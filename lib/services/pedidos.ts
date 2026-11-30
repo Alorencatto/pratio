@@ -1,0 +1,136 @@
+import { randomBytes } from "node:crypto"
+import type { Prisma } from "@/lib/generated/prisma/client"
+import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
+import { podeCancelar, podeEditarItens, podeTransicionar } from "@/lib/domain/status-pedido"
+import { custoDoPedido, descontoEmCentavos, descontoExigeAprovacao, subtotalDoPedido, totalDoPedido } from "@/lib/domain/pedido"
+import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
+import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
+import type { DadosAtualizarPedido, DadosCriarPedido, FiltrosDePedidos } from "@/lib/schemas/pedido"
+import { registrarAuditoria } from "@/lib/services/auditoria"
+import { proximoNumero } from "@/lib/services/contador-sequencial"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+
+type Ator = { userId: string | null; papel: PapelMembro }
+type OpcaoPreco = { canal?: "MANUAL" | "VITRINE"; cardapioId?: string; precos?: Record<string, number> }
+const incluiPedido = { itens: { orderBy: { id: "asc" as const } }, eventos: { orderBy: { createdAt: "asc" as const } }, pagamentos: { orderBy: { createdAt: "asc" as const } }, entrega: true, cliente: { select: { id: true, nome: true, telefone: true } } }
+
+function validarData(iso: string, timezone: string) {
+  if (iso < hojeNoFuso(timezone)) throw new ErroDeNegocio(422, "DATA_NO_PASSADO", "A data de entrega deve ser hoje ou futura.")
+}
+function formatar(valor: number) { return Math.round(valor) }
+async function validarAprovacao(tenantId: string, papel: PapelMembro, desconto: number, subtotal: number) {
+  const config = await prismaDoTenant(tenantId).configFinanceira.findUnique({ where: { tenantId }, select: { limiteDescontoPercent: true } })
+  const limite = config?.limiteDescontoPercent.toNumber() ?? 10
+  if (descontoExigeAprovacao(desconto, subtotal, limite) && !["DONO", "GERENTE"].includes(papel)) throw new ErroDeNegocio(403, "DESCONTO_ACIMA_DO_LIMITE", "O desconto ultrapassa o limite do seu perfil.")
+}
+function dadosFinanceiros(dados: Pick<DadosCriarPedido, "itens" | "taxaEntregaCentavos" | "desconto">, produtos: { id: string; precoVendaCentavos: number; custoTotalCentavos: Prisma.Decimal; nome: string }[]) {
+  const mapa = new Map(produtos.map((p) => [p.id, p]))
+  const linhas = dados.itens.map((i) => { const p = mapa.get(i.produtoId); if (!p) throw naoEncontrado("Produto"); return { ...i, nomeSnapshot: p.nome, precoUnitarioCentavos: p.precoVendaCentavos, custoUnitarioCentavos: formatar(p.custoTotalCentavos.toNumber()) } })
+  const subtotal = subtotalDoPedido(linhas)
+  const desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : 0
+  const total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos)
+  const custo = custoDoPedido(linhas)
+  return { linhas, subtotal, desconto, total, custo }
+}
+async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: string, ator: Ator, dados: DadosCriarPedido | DadosAtualizarPedido, extras: { clienteId: string; confirmar: boolean; motivoDesconto?: string }, opcoes: OpcaoPreco = {}) {
+  const numero = await proximoNumero(tenantId, "pedido", tx)
+  const produtos = await tx.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: { id: true, nome: true, precoVendaCentavos: true, custoTotalCentavos: true } })
+  if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
+  const snapshot = dadosFinanceiros(dados, produtos).linhas.map((i) => ({ ...i, precoUnitarioCentavos: opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos, totalCentavos: Math.round(i.quantidade * (opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos)) }))
+  const subtotal = subtotalDoPedido(snapshot), desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : 0
+  const total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos), custo = custoDoPedido(snapshot)
+  const pedido = await tx.pedido.create({ data: { tenantId, numero, clienteId: extras.clienteId, cardapioId: opcoes.cardapioId, canal: opcoes.canal ?? "MANUAL", tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: extras.motivoDesconto, taxaEntregaCentavos: dados.taxaEntregaCentavos, totalCentavos: total, custoTotalCentavos: custo, observacoes: dados.observacoes, criadoPorId: ator.userId, publicToken: randomBytes(24).toString("base64url") }, select: { id: true, numero: true } })
+  await tx.pedidoItem.createMany({ data: snapshot.map((i) => ({ tenantId, pedidoId: pedido.id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.totalCentavos, observacao: i.observacao })) })
+  await tx.pedidoEvento.create({ data: { tenantId, pedidoId: pedido.id, tipo: "STATUS", statusNovo: "PENDENTE", descricao: "Pedido criado", userId: ator.userId } })
+  if (desconto > 0) await validarAprovacao(tenantId, ator.papel, desconto, subtotal)
+  if (extras.confirmar) {
+    const permissao = podeTransicionar("PENDENTE", "CONFIRMADO", dados.tipoEntrega, ator.papel)
+    if (!permissao.ok) throw new ErroDeNegocio(403, permissao.code, permissao.motivo)
+    await tx.pedido.update({ where: { id: pedido.id }, data: { status: "CONFIRMADO" } })
+    await tx.pedidoEvento.create({ data: { tenantId, pedidoId: pedido.id, tipo: "STATUS", statusAnterior: "PENDENTE", statusNovo: "CONFIRMADO", descricao: "Pedido confirmado na criação", userId: ator.userId } })
+  }
+  return pedido
+}
+
+export async function criarPedido(tenantId: string, ator: Ator, dados: DadosCriarPedido, opcoes: OpcaoPreco = {}) {
+  validarData(dados.dataEntrega, (await prismaDoTenant(tenantId).tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } })).timezone)
+  const cliente = await prismaDoTenant(tenantId).cliente.findFirst({ where: { id: dados.clienteId, ativo: true }, select: { id: true } })
+  if (!cliente) throw naoEncontrado("Cliente")
+  const pedido = await prismaDoTenant(tenantId).$transaction((tx) => criarPedidoNaTransacao(tx as unknown as Prisma.TransactionClient, tenantId, ator, dados, { clienteId: dados.clienteId, confirmar: dados.confirmarAoCriar, motivoDesconto: dados.descontoMotivo }, opcoes))
+  await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: pedido.id, acao: "CRIAR" })
+  return pedido
+}
+
+export async function obterPedido(tenantId: string, id: string, papel: PapelMembro) {
+  const p = await prismaDoTenant(tenantId).pedido.findFirst({ where: { id }, include: incluiPedido })
+  if (!p) return null
+  const podePagamento = ["DONO", "GERENTE", "ATENDENTE"].includes(papel)
+  const verEndereco = papel !== "COZINHA"
+  const verCliente = papel !== "COZINHA"
+  return { ...p, dataEntrega: daDataDoBanco(p.dataEntrega), enderecoEntrega: verEndereco ? p.enderecoEntrega : null, cliente: verCliente ? p.cliente : { id: p.cliente.id, nome: p.cliente.nome }, pagamentos: podePagamento ? p.pagamentos : [], custoTotalCentavos: ["DONO", "GERENTE"].includes(papel) ? p.custoTotalCentavos : null }
+}
+
+export async function listarPedidos(tenantId: string, filtros: FiltrosDePedidos, papel: PapelMembro) {
+  const status = filtros.status?.split(",").filter(Boolean) as StatusPedido[] | undefined
+  const buscaNum = filtros.busca && /^\d+$/.test(filtros.busca) ? Number(filtros.busca) : undefined
+  const entregador = papel === "ENTREGADOR" ? ["PRONTO", "SAIU_PARA_ENTREGA", "ENTREGUE"] as StatusPedido[] : undefined
+  const linhas = await prismaDoTenant(tenantId).pedido.findMany({ where: { ...(filtros.de || filtros.ate ? { dataEntrega: { ...(filtros.de ? { gte: paraDataDoBanco(filtros.de as ISODateString) } : {}), ...(filtros.ate ? { lte: paraDataDoBanco(filtros.ate as ISODateString) } : {}) } } : {}), ...(status ? { status: { in: status } } : {}), ...(entregador ? { status: { in: entregador }, tipoEntrega: "ENTREGA" } : {}), ...(filtros.pagamento ? { statusPagamento: filtros.pagamento } : {}), ...(filtros.clienteId ? { clienteId: filtros.clienteId } : {}), ...(filtros.busca ? { OR: [{ ...(buscaNum ? { numero: buscaNum } : { numero: -1 }) }, { cliente: { nome: { contains: filtros.busca, mode: "insensitive" } } }] } : {}) }, include: { itens: { orderBy: { id: "asc" } }, cliente: { select: { id: true, nome: true, telefone: papel === "COZINHA" ? false : true } } }, orderBy: [{ dataEntrega: "asc" }, { numero: "asc" }], take: filtros.limite + 1, ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}) })
+  const itens = linhas.slice(0, filtros.limite).map((p) => ({ ...p, dataEntrega: daDataDoBanco(p.dataEntrega), custoTotalCentavos: ["DONO", "GERENTE"].includes(papel) ? p.custoTotalCentavos : null, pagamentos: undefined }))
+  return { itens, proximoCursor: linhas.length > filtros.limite ? itens.at(-1)?.id ?? null : null }
+}
+
+export async function atualizarPedido(tenantId: string, ator: Ator, id: string, dados: DadosAtualizarPedido) {
+  const db = prismaDoTenant(tenantId), atual = await db.pedido.findFirst({ where: { id }, include: { itens: true } })
+  if (!atual) throw naoEncontrado("Pedido")
+  if (!podeEditarItens(atual.status)) throw new ErroDeNegocio(409, "PEDIDO_NAO_EDITAVEL", "O pedido só pode ser editado antes de entrar em produção.")
+  const timezone = await db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } })
+  validarData(dados.dataEntrega, timezone.timezone)
+  const produtos = await db.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: { id: true, nome: true, precoVendaCentavos: true, custoTotalCentavos: true } })
+  if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
+  const existentes = new Map(atual.itens.map((i) => [i.produtoId, i]))
+  const linhas = dados.itens.map((i) => { const p = produtos.find((x) => x.id === i.produtoId)!; const anterior = existentes.get(i.produtoId); return { ...i, nomeSnapshot: p.nome, precoUnitarioCentavos: anterior?.precoUnitarioCentavos ?? p.precoVendaCentavos, custoUnitarioCentavos: anterior?.custoUnitarioCentavos ?? formatar(p.custoTotalCentavos.toNumber()) } })
+  const subtotal = subtotalDoPedido(linhas), desconto = Math.min(atual.descontoCentavos, subtotal), total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos)
+  await db.$transaction(async (tx) => {
+    await tx.pedido.update({ where: { id }, data: { tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, taxaEntregaCentavos: dados.taxaEntregaCentavos, subtotalCentavos: subtotal, descontoCentavos: desconto, totalCentavos: total, custoTotalCentavos: custoDoPedido(linhas), observacoes: dados.observacoes } })
+    await tx.pedidoItem.deleteMany({ where: { pedidoId: id } })
+    await tx.pedidoItem.createMany({ data: linhas.map((i) => ({ tenantId, pedidoId: id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.quantidade * i.precoUnitarioCentavos, observacao: i.observacao })) })
+    await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "EDICAO", descricao: "Pedido editado", userId: ator.userId } })
+  })
+  await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "ATUALIZAR" })
+}
+
+export async function duplicarPedido(tenantId: string, ator: Ator, id: string, dataEntrega: string) {
+  const origem = await prismaDoTenant(tenantId).pedido.findFirst({ where: { id }, include: { itens: true } })
+  if (!origem) throw naoEncontrado("Pedido")
+  const timezone = await prismaDoTenant(tenantId).tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } }); validarData(dataEntrega, timezone.timezone)
+  const ativos = await prismaDoTenant(tenantId).produto.findMany({ where: { id: { in: origem.itens.map((i) => i.produtoId) }, ativo: true }, select: { id: true } })
+  const itens = origem.itens.filter((i) => ativos.some((a) => a.id === i.produtoId))
+  if (!itens.length) throw new ErroDeNegocio(422, "SEM_PRODUTOS_ATIVOS", "Nenhum produto do pedido original está ativo.")
+  return criarPedido(tenantId, ator, { clienteId: origem.clienteId, itens: itens.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade, observacao: i.observacao ?? undefined })), tipoEntrega: origem.tipoEntrega, dataEntrega, janelaInicio: origem.janelaInicio ?? undefined, janelaFim: origem.janelaFim ?? undefined, enderecoEntrega: origem.enderecoEntrega as DadosCriarPedido["enderecoEntrega"], taxaEntregaCentavos: origem.taxaEntregaCentavos, observacoes: origem.observacoes ?? undefined, confirmarAoCriar: false })
+}
+
+export async function transicionarStatus(tenantId: string, ator: Ator, id: string, para: StatusPedido) {
+  const db = prismaDoTenant(tenantId), pedido = await db.pedido.findFirst({ where: { id }, select: { status: true, tipoEntrega: true } })
+  if (!pedido) throw naoEncontrado("Pedido")
+  const permitido = podeTransicionar(pedido.status, para, pedido.tipoEntrega, ator.papel)
+  if (!permitido.ok) throw new ErroDeNegocio(permitido.code === "SEM_PERMISSAO" ? 403 : 409, permitido.code, permitido.motivo)
+  await db.$transaction(async (tx) => {
+    const mudado = await tx.pedido.updateMany({ where: { id, status: pedido.status }, data: { status: para } })
+    if (mudado.count === 0) throw new ErroDeNegocio(409, "STATUS_DESATUALIZADO", "O status mudou em outra sessão. Atualize o pedido.")
+    await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "STATUS", statusAnterior: pedido.status, statusNovo: para, userId: ator.userId } })
+    if (para === "SAIU_PARA_ENTREGA") await tx.entrega.upsert({ where: { pedidoId: id }, create: { tenantId, pedidoId: id, status: "EM_ROTA", saiuEm: new Date() }, update: { status: "EM_ROTA", saiuEm: new Date() } })
+    if (para === "ENTREGUE" && pedido.tipoEntrega === "ENTREGA") await tx.entrega.upsert({ where: { pedidoId: id }, create: { tenantId, pedidoId: id, status: "ENTREGUE", saiuEm: new Date(), entregueEm: new Date() }, update: { status: "ENTREGUE", entregueEm: new Date() } })
+  })
+}
+
+export async function cancelarPedido(tenantId: string, ator: Ator, id: string, motivo: string) {
+  const db = prismaDoTenant(tenantId), pedido = await db.pedido.findFirst({ where: { id }, select: { status: true } })
+  if (!pedido) throw naoEncontrado("Pedido")
+  if (!podeCancelar(pedido.status)) throw new ErroDeNegocio(409, "CANCELAMENTO_NAO_PERMITIDO", "Este pedido não pode mais ser cancelado.")
+  await db.$transaction(async (tx) => {
+    const res = await tx.pedido.updateMany({ where: { id, status: pedido.status }, data: { status: "CANCELADO", canceladoMotivo: motivo, canceladoEm: new Date() } })
+    if (!res.count) throw new ErroDeNegocio(409, "STATUS_DESATUALIZADO", "O status mudou em outra sessão. Atualize o pedido.")
+    await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "STATUS", statusAnterior: pedido.status, statusNovo: "CANCELADO", descricao: motivo, userId: ator.userId } })
+  })
+  await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "CANCELAR", depois: { motivo } })
+}

@@ -8,19 +8,21 @@ budget_tokens: 1000
 
 ## Done
 
-- **Sprint 0 (passos 1-10) e fatia S0 concluídas.** lint, typecheck, 464 testes unit, 21 de isolamento/auth (integração) e 24 E2E (desktop + Pixel 7) verdes; `pnpm build` ok.
-- Spike do Astryx: `docs/decisoes/astryx-spike.md`. ADRs 0001-0005 em `docs/decisoes/`. `docs/rastreabilidade.md` preenchida.
-- Auth (RF-001/002), tenant + extension + teste de vazamento, `AppShell` com navegação, `/admin` mínimo (RF-010: só listagem).
+- **Sprint 0 (passos 1-10) e fatia S0 concluídas**, commit `fc21cc3`.
+- **S1 implementada (RF-003 parcial, RF-004, RF-005)** e fechadas as pendências da S0 (seed de modelos de mensagem, banner "Reenviar e-mail" via E2E, seção 19, rastreabilidade).
+- Validação local: lint, typecheck, 514 unit, 29 integração/isolamento, build sem avisos, E2E 34 (desktop + Pixel 7).
+- ADRs 0001-0006 em `docs/decisoes/`. `docs/rastreabilidade.md` com RF-001, RF-002, RF-003, RF-004, RF-005, RF-010.
 
 ## Next phase
 
-**Goal:** S1 (seção 22.5 de `docs/produto-saas.md`) — só após o dono do produto responder às perguntas abertas.
+**Goal:** fechar a S1 (commit) e levar as perguntas da ADR 0006 ao dono do produto antes da S2.
 
 ### Open decisions (levar ao dono do produto)
+- ADR 0006: onboarding parcial (D19); marca via AuditLog (D18); slug somente leitura depois de publicado (D20); categorias padrão (D21); desligar módulo só esconde a tela; logo fora da S1 (D22).
 - Valores dos planos (D3); meta de bundle da vitrine (linha de base 331 KB vs 200 KB).
 - Cadastro self-service vs convite; login sem e-mail verificado; manter Cache Components; `nodemailer` fora da lista; Turbopack-only.
 - Android de entrada e Safari 17 reais não verificados; impersonação auditada do RF-010 não implementada.
-- Repositório sem commits e sem remote: CI só validado localmente.
+- Repositório sem remote: CI só validado localmente.
 
 ## Active architecture
 

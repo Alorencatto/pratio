@@ -24,7 +24,8 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
   ] },
   { titulo: "Negócio", itens: [
     { label: "Clientes", href: "/clientes", emBreve: true },
-    { label: "Configurações", href: "/configuracoes", emBreve: true },
+    { label: "Configuração inicial", href: "/onboarding" },
+    { label: "Configurações", href: "/configuracoes" },
   ] },
 ]
 

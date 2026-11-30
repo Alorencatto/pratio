@@ -25,3 +25,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [astryx-spike](astryx-spike.md) | Spike técnico do design system Astryx (seção 21.10) | ver documento |
 | [0004](0004-autenticacao-s0.md) | Autenticação da S0: tokens, CSRF, rate limit | aceita |
 | [0005](0005-isolamento-de-tenant.md) | Isolamento de tenant: client bruto, extension e teste de vazamento | aceita |
+| [0006](0006-s1-onboarding-configuracoes.md) | S1: onboarding, configurações e módulos (RF-003 a RF-005) | aceita; pontos a confirmar pelo dono do produto |

@@ -59,3 +59,8 @@ description: chronological action log per session, consolidated weekly
 | 07:54 | Created app/(plataforma)/admin/layout.tsx | — | ~206 |
 <!-- session:YzZhMWEwZTYtYzMyMS00OWVjLThmZGUtOWY0ZWQ3NDc5OWQ2 -->
 | 2026-11-30T10:56:05.210Z | Corrigido aviso 'Could not validate instant' em /admin: export const instant = false em app/(plataforma)/admin/page.tsx (no layout não suprimia). Sprint 0 e ADRs já registrados antes. | app/(plataforma)/admin/page.tsx,app/(plataforma)/admin/layout.tsx | lint, typecheck, build e E2E RF-010 (desktop e mobile) verdes; aviso sumiu no dev |
+| 08:38 | Created components/configuracoes/secoes.tsx | — | ~2026 |
+| 08:40 | Created tests/integracao/negocio.test.ts | — | ~2427 |
+| 08:41 | Created tests/e2e/negocio.spec.ts | — | ~1087 |
+| 08:57 | Created docs/decisoes/0006-s1-onboarding-configuracoes.md | — | ~919 |
+| 09:10 | S1 concluída: onboarding (RF-003 parcial), configurações e módulos (RF-004, RF-005), seed de padrões, testes e ADR 0006; rota() repassa sinais do Next | components/configuracoes, components/onboarding, app/(app)/{onboarding,configuracoes,hoje}, lib/services, lib/http/rota.ts, tests | 514 unit, 29 integração, 34 E2E verdes | ~0 |

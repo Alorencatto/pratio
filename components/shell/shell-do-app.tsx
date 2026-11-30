@@ -52,9 +52,9 @@ export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, children }: Shel
             status="warning"
             title={reenviado ? "Enviamos um novo e-mail de confirmação" : "Confirme seu e-mail"}
             description="Abra o link que enviamos para ativar todos os recursos da conta."
-          >
-            {reenviado ? null : <Button label="Reenviar e-mail" variant="secondary" size="sm" onClick={reenviarVerificacao} />}
-          </Banner>
+            collapsible={false}
+            endContent={reenviado ? undefined : <Button label="Reenviar e-mail" variant="secondary" size="sm" onClick={reenviarVerificacao} />}
+          />
         )
       }
       topNav={

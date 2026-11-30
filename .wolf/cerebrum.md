@@ -29,8 +29,14 @@ budget_tokens: 2000
 - [2026-11-30] `export` de função auxiliar dentro de `route.ts` é inválido no Next; mova para `lib/`.
 - [2026-11-30] Após remover rotas, apague `.next` antes do `tsc` (tipos obsoletos). Rode `next start` em Shell separado (background).
 - [2026-11-30] `aplicarTenant` não pode sobrescrever `tenantId` informado em silêncio; lança "divergente".
+- [2026-11-30] `Banner` do Astryx é recolhível por padrão: ação em `endContent` e `collapsible={false}`, senão o botão some atrás de "Expandir".
+- [2026-11-30] `rota()` precisa repassar erros com `digest` (sinais internos do Next, uso dinâmico no build); senão viram 500 e geram aviso no build.
+- [2026-11-30] E2E: `isVisible()` não espera (corrida); use `expect(...).toBeVisible()` ou `click()`. Toast de uma gravação anterior pode continuar na tela: espere a resposta da API (`waitForResponse`).
+- [2026-11-30] `Stepper` mostra os rótulos dos passos o tempo todo; não use o rótulo como prova de que o passo mudou.
+- [2026-11-30] `StatusDot` usa `variant`, não `status`. Confira props com `pnpm astryx component <Nome> --props`.
 
 ## Decision Log
 
 <!-- Significant technical decisions with rationale. Why X was chosen over Y. -->
 - [2026-11-30] ADRs 0001-0005 em `docs/decisoes/` (bootstrap, Prisma 7, Sentry 11, auth S0, isolamento de tenant).
+- [2026-11-30] ADR 0006 (S1): onboarding marcado no AuditLog (sem coluna); configurações em duas chamadas PUT; RF-003 parcial; slug só no onboarding.

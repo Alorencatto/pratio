@@ -187,3 +187,18 @@ test.describe("RF-010 backoffice mínimo", () => {
     await expect(page.getByRole("cell", { name: u.nomeNegocio })).toBeVisible()
   })
 })
+
+test.describe("banner de confirmação de e-mail", () => {
+  test("Reenviar e-mail envia de novo a confirmação e troca o aviso", async ({ page }) => {
+    const u = await cadastrarPelaTela(page)
+    await expect(page.getByText("Confirme seu e-mail")).toBeVisible()
+
+    const resposta = page.waitForResponse((r) => r.url().endsWith("/api/auth/reenviar-verificacao") && r.request().method() === "POST")
+    await page.getByRole("button", { name: "Reenviar e-mail" }).click()
+    expect((await resposta).status()).toBeLessThan(400)
+
+    await expect(page.getByText("Enviamos um novo e-mail de confirmação").first()).toBeVisible()
+    await expect(page.getByRole("button", { name: "Reenviar e-mail" })).toHaveCount(0)
+    expect(await linkDoUltimoEmail(u.email, "/verificar-email")).toContain("/verificar-email")
+  })
+})

@@ -71,6 +71,8 @@ export function rota(
       return await handler(ctx)
     } catch (erro) {
       if (erro instanceof ErroDeNegocio) return respostaDeErro(erro)
+      // Sinais internos do Next (uso dinâmico no build, redirecionamento) têm `digest` e precisam chegar ao framework.
+      if (typeof erro === "object" && erro !== null && "digest" in erro) throw erro
       if (erro instanceof ZodError) {
         return NextResponse.json(
           {

@@ -2607,14 +2607,19 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D7 | Provedor de WhatsApp (F2) | Z-API · Evolution · Meta Cloud API | Decidir após validar volume e custo |
 | D8 | Base nutricional | TACO · USDA · mista | TACO (BR); verificar licença de uso e redistribuição |
 | D9 | Auth | **Decidido: JWT próprio** (access + refresh em cookies `httpOnly`, `jose` + `bcryptjs`) | Reavaliar só se social login virar requisito |
-| D10 | Idioma do schema | Português (como o Núcleo) · inglês | Português, por consistência com o domínio e a equipe |
+| D10 | Idioma do schema | Português (como o Núcleo) · inglês | **Adotado: português** (schema e UI), por consistência com o domínio e a equipe |
 | D11 | Offline/PWA | Não no MVP · PWA na F3 | Sem offline no MVP; PWA instalável na Fase 3 |
 | D12 | Medidas caseiras (xícara, colher) | MVP · F2 | Fase 2 |
 | D13 | Design system | Astryx · shadcn/ui | **Decidido: Astryx** (pedido do dono do produto). Registrar no `AGENTS.md` do novo repo |
-| D14 | Tema base do Astryx | `neutral` · `matcha` · `butter` · `chocolate` · `stone` · tema próprio (`defineTheme`) | Começar com `neutral` e validar `matcha`/`butter` (combinam com alimentos) no spike; criar tema próprio "Pratio" com `defineTheme({ extends })` quando a marca for definida |
+| D14 | Tema base do Astryx | `neutral` · `matcha` · `butter` · `chocolate` · `stone` · tema próprio (`defineTheme`) | **Adotado: `neutral`** (S0). Validar `matcha`/`butter` (combinam com alimentos) no spike; criar tema próprio "Pratio" com `defineTheme({ extends })` quando a marca for definida |
 | D15 | Estilo próprio sobre o Astryx | Só Tailwind (ponte) · StyleX (`xstyle`) · misto | **Tailwind via ponte** (sem compilador StyleX no build) e `xstyle` apenas se o spike mostrar necessidade. Evita o plugin StyleX no Next.js, que é de terceiros e tem ressalvas com Turbopack |
 | D16 | Gráficos | Recharts · aguardar `@astryxdesign/charts` | Recharts agora; reavaliar na Fase 2 |
-| D17 | Override de cor por tenant na vitrine | Token (`--color-accent`) · tema próprio por tenant | Token em wrapper renderizado no servidor (SSR sem flash). Evitar override de componente em runtime |
+| D17 | Override de cor por tenant na vitrine | Token (`--color-accent`) · tema próprio por tenant | Token em wrapper renderizado no servidor (SSR sem flash). Evitar override de componente em runtime. *Status S1: pendente; a vitrine chega na F1/F2* |
+| D18 | Marca de "onboarding concluído" | Coluna nova no Tenant · AuditLog | **AuditLog (adotado na S1, ADR 0006)**: sem mudar o schema. Trocar por coluna se a consulta pesar. Confirmar com o dono do produto |
+| D19 | Escopo do RF-003 na S1 | Onboarding completo (insumos, produtos e cardápio) · parcial | **Parcial (ADR 0006)**: nome, endereço, tipo e padrões. Insumos, produtos e cardápio aparecem como "Em breve" até as S2, S3 e S5. Confirmar |
+| D20 | Endereço da vitrine depois de publicado | Editável (com redirecionamento do antigo) · somente leitura | **Somente leitura nas configurações (ADR 0006)**. Confirmar com o dono do produto; mudar exigiria redirecionamento |
+| D21 | Categorias padrão por tipo de operação | Lista fixa do produto · proposta da equipe | **Proposta (`lib/config/categorias-padrao.ts`)**: o documento pede as categorias, mas não lista. Confirmar a lista antes da S2 |
+| D22 | Logo do negócio na S1 | Na S1 · com o armazenamento de imagens (S2/S3) | **S2/S3 (ADR 0006)**: a S1 tem só a cor da marca |
 
 ---
 

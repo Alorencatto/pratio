@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T10:54:34.609Z",
-    "fileCount": 39,
+    "lastScanned": "2026-11-30T11:57:52.247Z",
+    "fileCount": 43,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2b40354e9acbc9a87714913d1929c655109206dbcfe5a9bb7fa1118849842f90",
-    "storeUpdatedAt": "2026-11-30T10:54:34.616Z",
-    "rootHash": "da917cd86487e0c4"
+    "renderedHash": "36533235a8753e83d69ecaf7de16e7b857c95b03af1095c3adf446a2126e7648",
+    "storeUpdatedAt": "2026-11-30T11:57:52.253Z",
+    "rootHash": "edad9b033b83ccfe"
   },
   "files": {
     "AGENTS.md": {
@@ -433,6 +433,95 @@
       "size": 734,
       "mtimeMs": 1796036074544.8682,
       "updatedAt": "2026-11-30T10:54:34.608Z",
+      "source": "hook"
+    },
+    "components/configuracoes/secoes.tsx": {
+      "description": "Dados do negócio: nome, endereço e tipo são somente leitura aqui (mudam só no onboarding).",
+      "tokens": 2026,
+      "hash": "e7077410709e006c",
+      "size": 7122,
+      "mtimeMs": 1796038727585.1902,
+      "updatedAt": "2026-11-30T11:38:47.725Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SecaoProps",
+          "kind": "section",
+          "startLine": 19,
+          "endLine": 24,
+          "tokens": 50
+        },
+        {
+          "name": "SecaoNegocio",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 65,
+          "tokens": 427
+        },
+        {
+          "name": "SecaoMarca",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 81,
+          "tokens": 134
+        },
+        {
+          "name": "SecaoPagamento",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 94,
+          "tokens": 97
+        },
+        {
+          "name": "SecaoEntrega",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 178,
+          "tokens": 877
+        },
+        {
+          "name": "SecaoModulos",
+          "kind": "fn",
+          "startLine": 179,
+          "endLine": 204,
+          "tokens": 209
+        }
+      ]
+    },
+    "tests/integracao/negocio.test.ts": {
+      "description": "RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos.",
+      "tokens": 2427,
+      "hash": "191a245aa3f1d724",
+      "size": 8532,
+      "mtimeMs": 1796038848541.1228,
+      "updatedAt": "2026-11-30T11:40:48.605Z",
+      "source": "hook"
+    },
+    "tests/e2e/negocio.spec.ts": {
+      "description": "Abre uma seção de Configurações. No celular a seção fica atrás do menu: o botão \"Voltar\" leva ao men",
+      "tokens": 1087,
+      "hash": "1248e70f8ae75ed9",
+      "size": 3857,
+      "mtimeMs": 1796038900705.4373,
+      "updatedAt": "2026-11-30T11:41:40.767Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "abrirSecao",
+          "kind": "fn",
+          "startLine": 6,
+          "endLine": 79,
+          "tokens": 1017
+        }
+      ]
+    },
+    "docs/decisoes/0006-s1-onboarding-configuracoes.md": {
+      "description": "0006 — S1: onboarding, configurações e módulos (RF-003 a RF-005)",
+      "tokens": 862,
+      "hash": "20a400eee8301b5c",
+      "size": 3550,
+      "mtimeMs": 1796039872167.5332,
+      "updatedAt": "2026-11-30T11:57:52.247Z",
       "source": "hook"
     }
   },

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T10:54:34.609Z
-> Files: 39 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T11:57:52.247Z
+> Files: 43 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -45,6 +45,10 @@
 
 - `route.ts` — Next.js API route: GET (~116 tok)
 
+## components/configuracoes/
+
+- `secoes.tsx` — Dados do negócio: nome, endereço e tipo são somente leitura aqui (mudam só no onboarding). (~2026 tok)
+
 ## docs/
 
 - `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~39599 tok)
@@ -52,6 +56,7 @@
 
 ## docs/decisoes/
 
+- `0006-s1-onboarding-configuracoes.md` — 0006 — S1: onboarding, configurações e módulos (RF-003 a RF-005) (~862 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1931 tok)
 - `README.md` — Project documentation (~343 tok)
 
@@ -87,6 +92,11 @@
 - `banco-de-teste.ts` — URL do banco de testes: mesmo servidor do DATABASE_URL, banco `pratio_test`. (~422 tok)
 - `preparar-banco-de-teste.ts` (~88 tok)
 
+## tests/e2e/
+
+- `negocio.spec.ts` — Abre uma seção de Configurações. No celular a seção fica atrás do menu: o botão "Voltar" leva ao men (~1087 tok)
+
 ## tests/integracao/
 
 - `global-setup.ts` — Roda uma vez antes de toda a suíte de integração (DATABASE_URL já aponta para o banco de testes). (~110 tok)
+- `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~2427 tok)

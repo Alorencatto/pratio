@@ -14,6 +14,7 @@ export const PREFIXOS_PROTEGIDOS = [
   "/financeiro",
   "/producao",
   "/configuracoes",
+  "/onboarding",
 ] as const
 
 export function ehRotaProtegida(pathname: string): boolean {

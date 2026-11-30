@@ -21,6 +21,7 @@ export const SLUGS_RESERVADOS: ReadonlySet<string> = new Set([
   "financeiro",
   "producao",
   "configuracoes",
+  "onboarding",
   "esqueci-senha",
   "redefinir-senha",
   "verificar-email",

@@ -11,12 +11,12 @@ export class ErroApi extends Error {
   }
 }
 
-export async function postar<T = { ok: true }>(url: string, corpo?: unknown): Promise<T> {
+export async function enviarJson<T = { ok: true }>(metodo: "GET" | "POST" | "PUT", url: string, corpo?: unknown): Promise<T> {
   let resposta: Response
   try {
     resposta = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: metodo,
+      headers: corpo === undefined ? undefined : { "Content-Type": "application/json" },
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
     })
   } catch {
@@ -35,3 +35,7 @@ export async function postar<T = { ok: true }>(url: string, corpo?: unknown): Pr
   }
   return dados as T
 }
+
+export const postar = <T = { ok: true }>(url: string, corpo?: unknown) => enviarJson<T>("POST", url, corpo)
+export const atualizar = <T = { ok: true }>(url: string, corpo: unknown) => enviarJson<T>("PUT", url, corpo)
+export const consultar = <T>(url: string) => enviarJson<T>("GET", url)

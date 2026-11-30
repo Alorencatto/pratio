@@ -4,6 +4,8 @@ import { hashSync } from "bcryptjs"
 
 import { PLANOS_SAAS } from "../lib/config/planos"
 import { prisma } from "../lib/prisma"
+import { aplicarPadroesDoTenant } from "../lib/services/onboarding"
+import type { TipoOperacao } from "../lib/generated/prisma/enums"
 
 /** Senha única dos usuários de desenvolvimento. Nunca use fora do ambiente local. */
 export const SENHA_DE_DESENVOLVIMENTO = "pratio-dev-123"
@@ -40,8 +42,8 @@ async function semearUsuariosDeDesenvolvimento() {
   })
 
   for (const negocio of [
-    { email: "ana@pratio.local", nome: "Ana", nomeNegocio: "Doces da Ana", slug: "doces-da-ana" },
-    { email: "bruno@pratio.local", nome: "Bruno", nomeNegocio: "Salgados do Bruno", slug: "salgados-do-bruno" },
+    { email: "ana@pratio.local", nome: "Ana", nomeNegocio: "Doces da Ana", slug: "doces-da-ana", tipo: "DOCERIA" as TipoOperacao },
+    { email: "bruno@pratio.local", nome: "Bruno", nomeNegocio: "Salgados do Bruno", slug: "salgados-do-bruno", tipo: "MARMITA_TRADICIONAL" as TipoOperacao },
   ]) {
     const user = await prisma.user.upsert({
       where: { email: negocio.email },
@@ -50,8 +52,14 @@ async function semearUsuariosDeDesenvolvimento() {
     })
     const tenant = await prisma.tenant.upsert({
       where: { slug: negocio.slug },
-      create: { nome: negocio.nomeNegocio, slug: negocio.slug, email: negocio.email, trialAteEm: new Date(agora.getTime() + 14 * 86_400_000) },
-      update: {},
+      create: {
+        nome: negocio.nomeNegocio,
+        slug: negocio.slug,
+        email: negocio.email,
+        tipoOperacao: negocio.tipo,
+        trialAteEm: new Date(agora.getTime() + 14 * 86_400_000),
+      },
+      update: { tipoOperacao: negocio.tipo },
     })
     await prisma.membership.upsert({
       where: { userId_tenantId: { userId: user.id, tenantId: tenant.id } },
@@ -59,6 +67,8 @@ async function semearUsuariosDeDesenvolvimento() {
       update: {},
     })
     await prisma.configFinanceira.upsert({ where: { tenantId: tenant.id }, create: { tenantId: tenant.id }, update: {} })
+    // Padrões do tipo (módulos, categorias, modelos). Sem marcar o onboarding como concluído: o fluxo da tela ainda é testado.
+    await aplicarPadroesDoTenant(tenant.id, negocio.tipo)
   }
 }
 

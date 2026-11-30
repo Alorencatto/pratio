@@ -34,6 +34,63 @@
         "astryx",
         "mobile"
       ]
+    },
+    {
+      "id": "bug-004",
+      "timestamp": "2026-11-30T12:02:27Z",
+      "error_message": "Botão 'Reenviar e-mail' sumia: banner começava recolhido (Expandir)",
+      "root_cause": "Banner do Astryx é collapsible por padrão e a ação ficava nos children",
+      "fix": "Ação em endContent e collapsible={false} no banner do shell, hoje e configurações",
+      "tags": [
+        "astryx",
+        "banner",
+        "e2e"
+      ]
+    },
+    {
+      "id": "bug-005",
+      "timestamp": "2026-11-30T12:02:27Z",
+      "error_message": "tsc: StatusDot sem prop 'status' (checklist de ativação)",
+      "root_cause": "A prop do StatusDot é 'variant' (neutral, success, warning, error, accent)",
+      "fix": "variant=\"neutral\"; conferir com pnpm astryx component StatusDot --props",
+      "tags": [
+        "astryx",
+        "typescript"
+      ]
+    },
+    {
+      "id": "bug-006",
+      "timestamp": "2026-11-30T12:02:27Z",
+      "error_message": "Build: 'Falha inesperada na rota Error' em rotas GET dinâmicas",
+      "root_cause": "rota() capturava o sinal interno do Next (erro com digest) e tratava como falha de servidor (500)",
+      "fix": "rota() repassa erros com digest ao framework; aviso sumiu, rotas seguem ƒ (dinâmicas)",
+      "tags": [
+        "next",
+        "route-handler",
+        "build"
+      ]
+    },
+    {
+      "id": "bug-007",
+      "timestamp": "2026-11-30T12:02:27Z",
+      "error_message": "E2E instável: 'Alterações salvas' de outra gravação e isVisible() antes da navegação renderizar",
+      "root_cause": "Asserção de toast sem esperar a resposta da API; isVisible() é instantâneo",
+      "fix": "waitForResponse na gravação dos módulos; clique com espera automática no lugar de isVisible()",
+      "tags": [
+        "e2e",
+        "race"
+      ]
+    },
+    {
+      "id": "bug-008",
+      "timestamp": "2026-11-30T12:02:27Z",
+      "error_message": "Telefone voltava em E.164 (+5511...) no formulário de configurações",
+      "root_cause": "Gravação normalizada sem formatação de leitura na tela",
+      "fix": "formatarTelefoneBR (lib/domain/telefone.ts) ao carregar a página de configurações",
+      "tags": [
+        "telefone",
+        "ui"
+      ]
     }
   ]
 }

@@ -8,6 +8,8 @@ import { aplicarDesconto, estornarPagamento, registrarPagamento } from "@/lib/se
 import { criarProduto } from "@/lib/services/produtos"
 import { criarReceita } from "@/lib/services/receitas"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { montarMensagem, registrarEnvioDeMensagem } from "@/lib/services/mensagens-de-pedido"
+import { gerarReciboDePedido } from "@/lib/services/recibo-de-pedido"
 import type { DadosInsumo } from "@/lib/schemas/insumo"
 import type { DadosProduto } from "@/lib/schemas/produto"
 import type { DadosReceita } from "@/lib/schemas/receita"
@@ -49,6 +51,14 @@ describe("pedidos RF-401/402/409", () => {
     expect(pag2.statusPagamento).toBe("PAGO")
     await estornarPagamento(tenant.id, ator, p.id, pag1.pagamento.id, "Lançamento duplicado")
     expect((await estornarPagamento(tenant.id, ator, p.id, pag2.pagamento.id, "Lançamento incorreto")).statusPagamento).toBe("ESTORNADO")
+    await prismaDoTenant(tenant.id).modeloMensagem.create({ data: { tenantId: tenant.id, evento: "PEDIDO_CONFIRMADO", texto: "Oi {{cliente}}! Acompanhe: {{link}}" } })
+    const mensagem = await montarMensagem(tenant.id, p.id, "PEDIDO_CONFIRMADO")
+    expect(mensagem.texto).toBe("Oi Ana Lima!")
+    expect(mensagem.href).toContain("https://wa.me/5511999990001?text=")
+    await registrarEnvioDeMensagem(tenant.id, user.id, p.id, "PEDIDO_CONFIRMADO")
+    expect(await prismaDoTenant(tenant.id).notificacaoLog.count({ where: { pedidoId: p.id, status: "ENVIADA" } })).toBe(1)
+    const recibo = await gerarReciboDePedido(tenant.id, p.id)
+    expect(Buffer.from(recibo.pdf).subarray(0, 4).toString()).toBe("%PDF")
     await expect(aplicarDesconto(tenant.id, { userId: user.id, papel: "ATENDENTE" }, pedidos[1]!.id, { tipo: "PERCENTUAL", percent: 15 }, "Cliente recorrente")).rejects.toMatchObject({ code: "DESCONTO_ACIMA_DO_LIMITE", status: 403 })
     expect(await aplicarDesconto(tenant.id, ator, pedidos[1]!.id, { tipo: "PERCENTUAL", percent: 15 }, "Cliente recorrente")).toMatchObject({ descontoCentavos: 300, totalCentavos: 1700 })
     await cancelarPedido(tenant.id, ator, pedidos[1]!.id, "Cliente desistiu")

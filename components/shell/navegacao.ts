@@ -14,7 +14,7 @@ export interface SecaoDeNavegacao {
 export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
   { titulo: "Operação", itens: [
     { label: "Hoje", href: "/hoje" },
-    { label: "Pedidos", href: "/pedidos", emBreve: true },
+    { label: "Pedidos", href: "/pedidos" },
     { label: "Cardápios", href: "/cardapios", emBreve: true },
   ] },
   { titulo: "Catálogo", itens: [

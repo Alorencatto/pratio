@@ -1,6 +1,7 @@
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Heading } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import type { Metadata } from "next"
@@ -18,7 +19,7 @@ export default async function HojePage() {
   const concluido = await onboardingConcluido(contexto.tenantId)
   return (
     <VStack gap={6}>
-      <Heading level={1}>Hoje</Heading>
+      <HStack gap={3} vAlign="center" wrap="wrap"><Heading level={1}>Hoje</Heading><Button label="Novo pedido" href="/pedidos/novo" variant="primary" /></HStack>
       {concluido ? null : (
         <Banner
           status="info"

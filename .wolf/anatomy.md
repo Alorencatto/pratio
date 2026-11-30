@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T11:57:52.247Z
-> Files: 43 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T12:23:28.096Z
+> Files: 46 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -36,6 +36,14 @@
 - `globals.css` — Styles: 7 rules (~194 tok)
 - `layout.tsx` — Deve ser o primeiro import: declara a ordem das camadas CSS (seção 21.3). (~154 tok)
 - `page.tsx` — Page (~70 tok)
+
+## app/(app)/configuracoes/
+
+- `page.tsx` — RF-004 e RF-005: configuração do negócio e módulos. Só o Dono edita; os demais veem os campos bloque (~545 tok)
+
+## app/(app)/onboarding/
+
+- `page.tsx` — RF-003: onboarding do negócio. Os dados vêm da sessão; o layout do app já mostra o shell. (~317 tok)
 
 ## app/(plataforma)/admin/
 
@@ -99,4 +107,5 @@
 ## tests/integracao/
 
 - `global-setup.ts` — Roda uma vez antes de toda a suíte de integração (DATABASE_URL já aponta para o banco de testes). (~110 tok)
+- `insumos.test.ts` — RF-101 a RF-104 e RF-110: insumos, categorias e preço em lote, com isolamento de tenant. (~3061 tok)
 - `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~2427 tok)

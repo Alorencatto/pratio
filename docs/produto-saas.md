@@ -2620,6 +2620,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D20 | Endereço da vitrine depois de publicado | Editável (com redirecionamento do antigo) · somente leitura | **Somente leitura nas configurações (ADR 0006)**. Confirmar com o dono do produto; mudar exigiria redirecionamento |
 | D21 | Categorias padrão por tipo de operação | Lista fixa do produto · proposta da equipe | **Proposta (`lib/config/categorias-padrao.ts`)**: o documento pede as categorias, mas não lista. Confirmar a lista antes da S2 |
 | D22 | Logo do negócio na S1 | Na S1 · com o armazenamento de imagens (S2/S3) | **S2/S3 (ADR 0006)**: a S1 tem só a cor da marca |
+| D23 | Unidade da embalagem na edição de insumo | Guardar a unidade digitada (coluna nova) · mostrar a unidade base | **Unidade base (ADR 0007)**: sem coluna nova; insumo em kg aparece como 1000 g. Confirmar |
+| D24 | Limite do preço em lote | Sem limite · 200 por vez | **200 por vez (ADR 0007)**: tela mostra os 200 primeiros ativos e avisa. Confirmar com o dono do produto |
 
 ---
 

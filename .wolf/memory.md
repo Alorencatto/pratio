@@ -64,3 +64,7 @@ description: chronological action log per session, consolidated weekly
 | 08:41 | Created tests/e2e/negocio.spec.ts | — | ~1087 |
 | 08:57 | Created docs/decisoes/0006-s1-onboarding-configuracoes.md | — | ~919 |
 | 09:10 | S1 concluída: onboarding (RF-003 parcial), configurações e módulos (RF-004, RF-005), seed de padrões, testes e ADR 0006; rota() repassa sinais do Next | components/configuracoes, components/onboarding, app/(app)/{onboarding,configuracoes,hoje}, lib/services, lib/http/rota.ts, tests | 514 unit, 29 integração, 34 E2E verdes | ~0 |
+| 09:18 | Created app/(app)/onboarding/page.tsx | — | ~317 |
+| 09:18 | Created app/(app)/configuracoes/page.tsx | — | ~545 |
+| 09:23 | Created tests/integracao/insumos.test.ts | — | ~3067 |
+| 09:23 | Created tests/integracao/insumos.test.ts | — | ~3061 |

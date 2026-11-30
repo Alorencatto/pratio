@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
 import type { Metadata } from "next"
 
 import { FormularioConfiguracoes } from "@/components/configuracoes/formulario-configuracoes"
+import { Carregando } from "@/components/shell/carregando"
 import { formatarTelefoneBR } from "@/lib/domain/telefone"
 import { obterConfiguracaoDoNegocio } from "@/lib/services/configuracao-do-negocio"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
@@ -9,7 +11,16 @@ import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 export const metadata: Metadata = { title: "Configurações" }
 
 /** RF-004 e RF-005: configuração do negócio e módulos. Só o Dono edita; os demais veem os campos bloqueados. */
-export default async function PaginaDeConfiguracoes() {
+export default function PaginaDeConfiguracoes() {
+  return (
+    <Suspense fallback={<Carregando />}>
+      <ConteudoDasConfiguracoes />
+    </Suspense>
+  )
+}
+
+// Leituras de sessão e banco ficam dentro de <Suspense> (Cache Components), sem `instant = false`.
+async function ConteudoDasConfiguracoes() {
   const contexto = await exigirContextoDoTenantNaPagina()
   const negocio = await obterConfiguracaoDoNegocio(contexto.tenantId)
   if (!negocio) notFound()

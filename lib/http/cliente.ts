@@ -11,7 +11,11 @@ export class ErroApi extends Error {
   }
 }
 
-export async function enviarJson<T = { ok: true }>(metodo: "GET" | "POST" | "PUT", url: string, corpo?: unknown): Promise<T> {
+export async function enviarJson<T = { ok: true }>(
+  metodo: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+  url: string,
+  corpo?: unknown,
+): Promise<T> {
   let resposta: Response
   try {
     resposta = await fetch(url, {
@@ -39,3 +43,5 @@ export async function enviarJson<T = { ok: true }>(metodo: "GET" | "POST" | "PUT
 export const postar = <T = { ok: true }>(url: string, corpo?: unknown) => enviarJson<T>("POST", url, corpo)
 export const atualizar = <T = { ok: true }>(url: string, corpo: unknown) => enviarJson<T>("PUT", url, corpo)
 export const consultar = <T>(url: string) => enviarJson<T>("GET", url)
+export const aplicarParcial = <T = { ok: true }>(url: string, corpo: unknown) => enviarJson<T>("PATCH", url, corpo)
+export const excluir = <T = { ok: true }>(url: string) => enviarJson<T>("DELETE", url)

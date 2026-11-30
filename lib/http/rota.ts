@@ -7,11 +7,13 @@ import { limitar, type RegraDeLimite } from "@/lib/auth/rate-limit"
 
 import { ErroDeNegocio } from "./erros"
 
-export interface ContextoDaRota {
+export interface ContextoDaRota<P extends Record<string, string> = Record<string, string>> {
   request: Request
   /** Corpo JSON já lido (ou `undefined` quando não há corpo). */
   corpo: unknown
   ip: string
+  /** Segmentos dinâmicos da URL (ex.: `id` em `/api/v1/insumos/[id]`). Vazio quando a rota não tem. */
+  params: P
 }
 
 interface OpcoesDaRota {
@@ -36,11 +38,11 @@ export function respostaDeErro(erro: ErroDeNegocio): NextResponse {
  * Envolve um handler de `app/api/**`: CSRF, rate limit, JSON, validação Zod e erros no formato
  * `{ error, code, details }`. Falha inesperada vai ao Sentry e retorna 500 sem stack (seção 11.1).
  */
-export function rota(
-  handler: (ctx: ContextoDaRota) => Promise<Response>,
+export function rota<P extends Record<string, string> = Record<string, string>>(
+  handler: (ctx: ContextoDaRota<P>) => Promise<Response>,
   opcoes: OpcoesDaRota = {},
-): (request: Request) => Promise<Response> {
-  return async (request) => {
+): (request: Request, contextoDaUrl?: { params: Promise<P> }) => Promise<Response> {
+  return async (request, contextoDaUrl) => {
     try {
       const muda = !["GET", "HEAD", "OPTIONS"].includes(request.method)
       if (opcoes.csrf ?? muda) verificarOrigem(request)
@@ -57,7 +59,8 @@ export function rota(
           }
         }
       }
-      const ctx: ContextoDaRota = { request, corpo, ip }
+      const params = ((await contextoDaUrl?.params) ?? {}) as P
+      const ctx: ContextoDaRota<P> = { request, corpo, ip, params }
 
       if (opcoes.limite) {
         const chave = opcoes.limite.chave?.(ctx) ?? ip

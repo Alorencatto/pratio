@@ -1,0 +1,272 @@
+import type { Prisma } from "@/lib/generated/prisma/client"
+import type { TipoInsumo } from "@/lib/generated/prisma/enums"
+import { custoPorUnidadeBase } from "@/lib/domain/insumo"
+import { paraUnidadeBase, unidadeBaseDe, type UnidadeBase } from "@/lib/domain/conversao-unidades"
+import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
+import type { DadosInsumo, DadosPrecosEmLote, FiltrosInsumos } from "@/lib/schemas/insumo"
+import { registrarAuditoria } from "@/lib/services/auditoria"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+
+/** Campos de exibição e de custo. Custo fica fora da visão de quem não edita o catálogo (seção 8.4). */
+const SELECAO_BASE = {
+  id: true,
+  nome: true,
+  tipo: true,
+  unidadeBase: true,
+  embalagemQtde: true,
+  embalagemPrecoCentavos: true,
+  custoPorUnidadeBaseCentavos: true,
+  fatorCorrecao: true,
+  fatorCoccao: true,
+  ativo: true,
+  categoria: { select: { id: true, nome: true } },
+} as const
+
+type LinhaDeInsumo = Prisma.InsumoGetPayload<{ select: typeof SELECAO_BASE }>
+
+export interface ItemDeInsumo {
+  id: string
+  nome: string
+  tipo: TipoInsumo
+  /** Sempre g, ml ou un: o serviço só grava essas unidades (seção 10.1). */
+  unidadeBase: UnidadeBase
+  embalagemQtde: number
+  fatorCorrecao: number
+  fatorCoccao: number
+  ativo: boolean
+  categoria: { id: string; nome: string } | null
+  embalagemPrecoCentavos: number | null
+  custoPorUnidadeBaseCentavos: number | null
+}
+
+function paraItem(linha: LinhaDeInsumo, verCusto: boolean): ItemDeInsumo {
+  return {
+    id: linha.id,
+    nome: linha.nome,
+    tipo: linha.tipo,
+    unidadeBase: linha.unidadeBase as UnidadeBase,
+    embalagemQtde: linha.embalagemQtde.toNumber(),
+    fatorCorrecao: linha.fatorCorrecao.toNumber(),
+    fatorCoccao: linha.fatorCoccao.toNumber(),
+    ativo: linha.ativo,
+    categoria: linha.categoria,
+    embalagemPrecoCentavos: verCusto ? linha.embalagemPrecoCentavos : null,
+    custoPorUnidadeBaseCentavos: verCusto ? linha.custoPorUnidadeBaseCentavos.toNumber() : null,
+  }
+}
+
+/** Listagem por cursor (seção 11.1). Ordena por nome e desempata pelo id. */
+export async function listarInsumos(tenantId: string, filtros: FiltrosInsumos, verCusto: boolean) {
+  const db = prismaDoTenant(tenantId)
+  const where: Prisma.InsumoWhereInput = {
+    ...(filtros.ativo === "todos" ? {} : { ativo: filtros.ativo === "true" }),
+    ...(filtros.tipo ? { tipo: filtros.tipo } : {}),
+    ...(filtros.categoriaId ? { categoriaId: filtros.categoriaId } : {}),
+    ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" } } : {}),
+  }
+  const linhas = await db.insumo.findMany({
+    where,
+    select: SELECAO_BASE,
+    orderBy: [{ nome: "asc" }, { id: "asc" }],
+    take: filtros.limite + 1,
+    ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}),
+  })
+  const temMais = linhas.length > filtros.limite
+  const visiveis = linhas.slice(0, filtros.limite)
+  return {
+    itens: visiveis.map((l) => paraItem(l, verCusto)),
+    proximoCursor: temMais ? (visiveis.at(-1)?.id ?? null) : null,
+  }
+}
+
+export async function obterInsumo(tenantId: string, id: string, verCusto: boolean): Promise<ItemDeInsumo | null> {
+  const linha = await prismaDoTenant(tenantId).insumo.findFirst({ where: { id }, select: SELECAO_BASE })
+  return linha ? paraItem(linha, verCusto) : null
+}
+
+/** Calcula quantidade na base e custo a partir do que o produtor digitou. Função pura da regra. */
+function calcular(dados: DadosInsumo) {
+  const qtdeBase = paraUnidadeBase(dados.embalagemQuantidade, dados.unidadeEntrada)
+  const custo = custoPorUnidadeBase(dados.embalagemPrecoCentavos, qtdeBase)
+  return { qtdeBase, custo, unidadeBase: unidadeBaseDe(dados.unidadeEntrada) }
+}
+
+async function garantirNomeLivre(tenantId: string, nome: string, ignorarId?: string) {
+  const achado = await prismaDoTenant(tenantId).insumo.findFirst({
+    where: { nome, ...(ignorarId ? { NOT: { id: ignorarId } } : {}) },
+    select: { id: true },
+  })
+  if (achado) throw conflito("NOME_EM_USO", "Já existe um insumo com esse nome.")
+}
+
+async function garantirCategoria(tenantId: string, categoriaId: string | null) {
+  if (!categoriaId) return
+  const achada = await prismaDoTenant(tenantId).categoria.findFirst({
+    where: { id: categoriaId, tipo: "INSUMO" },
+    select: { id: true },
+  })
+  if (!achada) throw new ErroDeNegocio(422, "CATEGORIA_INVALIDA", "A categoria escolhida não existe.")
+}
+
+/** Cadastro (RF-101). O primeiro preço entra no histórico (RF-106 só lê; aqui apenas grava). */
+export async function criarInsumo(tenantId: string, userId: string, dados: DadosInsumo): Promise<string> {
+  const db = prismaDoTenant(tenantId)
+  await garantirNomeLivre(tenantId, dados.nome)
+  await garantirCategoria(tenantId, dados.categoriaId)
+  const { qtdeBase, custo, unidadeBase } = calcular(dados)
+
+  const criado = await db.$transaction(async (tx) => {
+    const insumo = await tx.insumo.create({
+      data: {
+        tenantId,
+        nome: dados.nome,
+        tipo: dados.tipo,
+        categoriaId: dados.categoriaId,
+        unidadeBase,
+        embalagemQtde: qtdeBase.toFixed(3),
+        embalagemPrecoCentavos: dados.embalagemPrecoCentavos,
+        custoPorUnidadeBaseCentavos: custo.toFixed(6),
+        fatorCorrecao: dados.fatorCorrecao.toFixed(3),
+        fatorCoccao: dados.fatorCoccao.toFixed(3),
+        ativo: dados.ativo,
+      },
+      select: { id: true },
+    })
+    await tx.insumoPrecoHistorico.create({
+      data: {
+        tenantId,
+        insumoId: insumo.id,
+        embalagemQtde: qtdeBase.toFixed(3),
+        embalagemPrecoCentavos: dados.embalagemPrecoCentavos,
+        custoPorUnidadeBaseCentavos: custo.toFixed(6),
+        origem: "MANUAL",
+      },
+    })
+    return insumo
+  })
+  await registrarAuditoria({ tenantId, userId, entidade: "Insumo", entidadeId: criado.id, acao: "CRIAR" })
+  return criado.id
+}
+
+/**
+ * Edição (RF-101, RF-103). Só grava histórico e auditoria quando a embalagem ou o preço mudam:
+ * trocar o nome ou os fatores não é alteração de preço (seção 10.2).
+ */
+export async function atualizarInsumo(tenantId: string, userId: string, id: string, dados: DadosInsumo): Promise<void> {
+  const db = prismaDoTenant(tenantId)
+  const antes = await db.insumo.findFirst({
+    where: { id },
+    select: { nome: true, embalagemQtde: true, embalagemPrecoCentavos: true },
+  })
+  if (!antes) throw naoEncontrado("Insumo")
+  await garantirNomeLivre(tenantId, dados.nome, id)
+  await garantirCategoria(tenantId, dados.categoriaId)
+  const { qtdeBase, custo, unidadeBase } = calcular(dados)
+
+  const precoMudou =
+    antes.embalagemPrecoCentavos !== dados.embalagemPrecoCentavos || antes.embalagemQtde.toNumber() !== qtdeBase
+
+  await db.$transaction(async (tx) => {
+    await tx.insumo.update({
+      where: { id },
+      data: {
+        nome: dados.nome,
+        tipo: dados.tipo,
+        categoriaId: dados.categoriaId,
+        unidadeBase,
+        embalagemQtde: qtdeBase.toFixed(3),
+        embalagemPrecoCentavos: dados.embalagemPrecoCentavos,
+        custoPorUnidadeBaseCentavos: custo.toFixed(6),
+        fatorCorrecao: dados.fatorCorrecao.toFixed(3),
+        fatorCoccao: dados.fatorCoccao.toFixed(3),
+        ativo: dados.ativo,
+      },
+    })
+    if (precoMudou) {
+      await tx.insumoPrecoHistorico.create({
+        data: {
+          tenantId,
+          insumoId: id,
+          embalagemQtde: qtdeBase.toFixed(3),
+          embalagemPrecoCentavos: dados.embalagemPrecoCentavos,
+          custoPorUnidadeBaseCentavos: custo.toFixed(6),
+          origem: "MANUAL",
+        },
+      })
+    }
+  })
+
+  if (precoMudou) {
+    await registrarAuditoria({
+      tenantId,
+      userId,
+      entidade: "Insumo",
+      entidadeId: id,
+      acao: "ALTERAR_PRECO",
+      antes: { embalagemQtde: antes.embalagemQtde.toNumber(), embalagemPrecoCentavos: antes.embalagemPrecoCentavos },
+      depois: { embalagemQtde: qtdeBase, embalagemPrecoCentavos: dados.embalagemPrecoCentavos },
+    })
+  }
+}
+
+/** Exclusão é desativação (soft delete, seção 9.1): o insumo some das listas, mas segue no histórico das receitas. */
+export async function desativarInsumo(tenantId: string, id: string): Promise<void> {
+  const db = prismaDoTenant(tenantId)
+  const existe = await db.insumo.findFirst({ where: { id }, select: { id: true } })
+  if (!existe) throw naoEncontrado("Insumo")
+  await db.insumo.update({ where: { id }, data: { ativo: false } })
+}
+
+/**
+ * Atualização de preços em lote (RF-110). Ignora os itens cujo preço não mudou. Tudo ou nada:
+ * se algum id não existir no tenant, nada é gravado.
+ */
+export async function atualizarPrecosEmLote(tenantId: string, userId: string, dados: DadosPrecosEmLote) {
+  const db = prismaDoTenant(tenantId)
+  const ids = dados.itens.map((i) => i.id)
+  const atuais = await db.insumo.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, embalagemQtde: true, embalagemPrecoCentavos: true },
+  })
+  if (atuais.length !== ids.length) throw naoEncontrado("Um ou mais insumos")
+
+  const alterados = dados.itens.flatMap((novo) => {
+    const atual = atuais.find((a) => a.id === novo.id)
+    if (!atual || atual.embalagemPrecoCentavos === novo.embalagemPrecoCentavos) return []
+    const qtde = atual.embalagemQtde.toNumber()
+    return [{ id: novo.id, qtde, antes: atual.embalagemPrecoCentavos, depois: novo.embalagemPrecoCentavos, custo: custoPorUnidadeBase(novo.embalagemPrecoCentavos, qtde) }]
+  })
+  if (alterados.length === 0) return { alterados: 0 }
+
+  await db.$transaction(async (tx) => {
+    for (const item of alterados) {
+      await tx.insumo.update({
+        where: { id: item.id },
+        data: { embalagemPrecoCentavos: item.depois, custoPorUnidadeBaseCentavos: item.custo.toFixed(6) },
+      })
+      await tx.insumoPrecoHistorico.create({
+        data: {
+          tenantId,
+          insumoId: item.id,
+          embalagemQtde: item.qtde.toFixed(3),
+          embalagemPrecoCentavos: item.depois,
+          custoPorUnidadeBaseCentavos: item.custo.toFixed(6),
+          origem: "MANUAL",
+        },
+      })
+    }
+  })
+
+  for (const item of alterados) {
+    await registrarAuditoria({
+      tenantId,
+      userId,
+      entidade: "Insumo",
+      entidadeId: item.id,
+      acao: "ALTERAR_PRECO",
+      antes: { embalagemPrecoCentavos: item.antes },
+      depois: { embalagemPrecoCentavos: item.depois },
+    })
+  }
+  return { alterados: alterados.length }
+}

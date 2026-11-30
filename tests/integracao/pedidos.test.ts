@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma"
 import { esquemaCriarPedido } from "@/lib/schemas/pedido"
 import { criarCliente } from "@/lib/services/clientes"
 import { criarInsumo } from "@/lib/services/insumos"
-import { criarPedido, listarPedidos, obterPedido } from "@/lib/services/pedidos"
+import { cancelarPedido, criarPedido, listarPedidos, obterPedido, transicionarStatus } from "@/lib/services/pedidos"
+import { estornarPagamento, registrarPagamento } from "@/lib/services/pagamentos-de-pedido"
 import { criarProduto } from "@/lib/services/produtos"
 import { criarReceita } from "@/lib/services/receitas"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -25,13 +26,30 @@ describe("pedidos RF-401/402/409", () => {
     const produtoId = await criarProduto(tenant.id, user.id, produtoDados)
     await prismaDoTenant(tenant.id).produto.update({ where: { id: produtoId }, data: { precoVendaCentavos: 1000 } })
     const base = { clienteId: cliente.id, itens: [{ produtoId, quantidade: 2 }], tipoEntrega: "RETIRADA" as const, dataEntrega: "2026-12-01", taxaEntregaCentavos: 0 }
+    await expect(criarPedido(tenant.id, { userId: user.id, papel: "DONO" }, esquemaCriarPedido.parse({ ...base, itens: [{ produtoId: "ausente", quantidade: 1 }] }))).rejects.toMatchObject({ code: "PRODUTO_INATIVO" })
     const pedidos = await Promise.all(Array.from({ length: 20 }, () => criarPedido(tenant.id, { userId: user.id, papel: "DONO" }, esquemaCriarPedido.parse(base))))
     expect(new Set(pedidos.map((p) => p.numero)).size).toBe(20)
+    expect(Math.min(...pedidos.map((p) => p.numero))).toBe(1)
     const pedido = await obterPedido(tenant.id, pedidos[0]!.id, "DONO")
     expect(pedido?.subtotalCentavos).toBe(2000)
     expect(pedido?.itens[0]?.precoUnitarioCentavos).toBe(1000)
     expect(await obterPedido(outro.id, pedidos[0]!.id, "DONO")).toBeNull()
     expect((await listarPedidos(outro.id, { limite: 20 }, "DONO")).itens).toHaveLength(0)
     expect((await listarPedidos(tenant.id, { clienteId: cliente.id, limite: 20 }, "COZINHA")).itens[0]?.cliente).not.toHaveProperty("telefone")
+    const ator = { userId: user.id, papel: "DONO" as const }
+    const p = pedidos[0]!
+    await transicionarStatus(tenant.id, ator, p.id, "CONFIRMADO")
+    await transicionarStatus(tenant.id, ator, p.id, "EM_PRODUCAO")
+    await transicionarStatus(tenant.id, ator, p.id, "PRONTO")
+    await transicionarStatus(tenant.id, ator, p.id, "ENTREGUE")
+    expect((await obterPedido(tenant.id, p.id, "DONO"))?.eventos.map((e) => e.statusNovo)).toEqual(["PENDENTE", "CONFIRMADO", "EM_PRODUCAO", "PRONTO", "ENTREGUE"])
+    const pag1 = await registrarPagamento(tenant.id, ator, p.id, { metodo: "PIX", valorCentavos: 1000 })
+    expect(pag1.statusPagamento).toBe("PARCIAL")
+    const pag2 = await registrarPagamento(tenant.id, ator, p.id, { metodo: "DINHEIRO", valorCentavos: 1000 })
+    expect(pag2.statusPagamento).toBe("PAGO")
+    await estornarPagamento(tenant.id, ator, p.id, pag1.pagamento.id, "Lançamento duplicado")
+    expect((await estornarPagamento(tenant.id, ator, p.id, pag2.pagamento.id, "Lançamento incorreto")).statusPagamento).toBe("ESTORNADO")
+    await cancelarPedido(tenant.id, ator, pedidos[1]!.id, "Cliente desistiu")
+    expect((await obterPedido(tenant.id, pedidos[1]!.id, "DONO"))?.canceladoMotivo).toBe("Cliente desistiu")
   })
 })

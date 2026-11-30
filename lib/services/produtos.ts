@@ -1,0 +1,101 @@
+import type { Prisma } from "@/lib/generated/prisma/client"
+import { custoDoProduto } from "@/lib/domain/produto"
+import { margemReal, lucroUnitario, precoSugerido, alertaDeMargem } from "@/lib/domain/preco"
+import { paraUnidadeBase, unidadeBaseDe, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
+import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
+import type { DadosProduto, DadosSimulacao, FiltrosProdutos } from "@/lib/schemas/produto"
+import { obterConfigFinanceira, validarCategoriaProduto } from "@/lib/services/config-financeira"
+import { registrarAuditoria } from "@/lib/services/auditoria"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+
+const n = (value: Prisma.Decimal | number | null | undefined): number => value === null || value === undefined ? 0 : typeof value === "number" ? value : value.toNumber()
+
+async function calcularProduto(tenantId: string, dados: Pick<DadosProduto, "itens" | "tempoPreparoMin" | "margemAlvoPercent"> | DadosSimulacao) {
+  const db = prismaDoTenant(tenantId)
+  const insumoIds = dados.itens.flatMap((i) => "insumoId" in i && i.insumoId ? [i.insumoId] : [])
+  const receitaIds = dados.itens.flatMap((i) => "receitaId" in i && i.receitaId ? [i.receitaId] : [])
+  const [insumos, receitas, config] = await Promise.all([
+    db.insumo.findMany({ where: { id: { in: insumoIds }, ativo: true }, select: { id: true, tipo: true, unidadeBase: true, custoPorUnidadeBaseCentavos: true } }),
+    db.receita.findMany({ where: { id: { in: receitaIds }, ativo: true }, select: { id: true, rendimentoUnidade: true, custoPorRendimentoCentavos: true } }),
+    obterConfigFinanceira(tenantId),
+  ])
+  if (insumos.length !== insumoIds.length) throw new ErroDeNegocio(422, "INSUMO_INATIVO", "Um ou mais insumos não existem ou estão inativos.")
+  if (receitas.length !== receitaIds.length) throw new ErroDeNegocio(422, "SUBRECEITA_INVALIDA", "Uma ou mais receitas não existem ou estão inativas.")
+  const custosInsumo = dados.itens.flatMap((item) => {
+    if (!("insumoId" in item) || !item.insumoId) return []
+    const insumo = insumos.find((i) => i.id === item.insumoId)!
+    const unidade = item.unidade as UnidadeDeEntrada
+    if ((unidade === "G" || unidade === "KG") !== (insumo.unidadeBase === "G") || (unidade === "ML" || unidade === "L") !== (insumo.unidadeBase === "ML") || (unidade === "UN") !== (insumo.unidadeBase === "UN")) throw new ErroDeNegocio(422, "UNIDADE_INCOMPATIVEL", "A unidade do item é incompatível com o insumo.")
+    const quantidade = paraUnidadeBase(item.quantidade, unidade)
+    return [{ tipo: insumo.tipo, custoCentavos: quantidade * n(insumo.custoPorUnidadeBaseCentavos) }]
+  })
+  const custosReceita = dados.itens.flatMap((item) => {
+    if (!("receitaId" in item) || !item.receitaId) return []
+    const receita = receitas.find((i) => i.id === item.receitaId)!
+    if (receita.rendimentoUnidade !== unidadeBaseDe(item.unidade as UnidadeDeEntrada)) throw new ErroDeNegocio(422, "UNIDADE_INCOMPATIVEL", "A unidade do item precisa corresponder ao rendimento da receita.")
+    return [{ custoCentavos: paraUnidadeBase(item.quantidade, item.unidade as UnidadeDeEntrada) * n(receita.custoPorRendimentoCentavos) }]
+  })
+  const custo = custoDoProduto({ itensDeInsumo: custosInsumo, itensDeReceita: custosReceita, tempoPreparoMin: dados.tempoPreparoMin ?? null, custoHoraMaoDeObraCentavos: config.custoHoraMaoDeObraCentavos, custoIndiretoCentavos: 0 })
+  const taxa = "taxaPagamentoPercent" in dados && dados.taxaPagamentoPercent !== undefined ? dados.taxaPagamentoPercent : Math.max(config.taxaPixPercent, config.taxaCartaoPercent)
+  const margemAlvo = dados.margemAlvoPercent ?? config.margemPadraoPercent
+  const sugerido = precoSugerido(custo.custoTotal, margemAlvo, taxa, config.impostoPercent, config.arredondamentoPreco)
+  const precoPraticado = "precoVendaCentavos" in dados ? dados.precoVendaCentavos ?? sugerido : sugerido
+  return { ...custo, margemAlvoPercent: margemAlvo, taxaPagamentoPercent: taxa, impostoPercent: config.impostoPercent, precoSugeridoCentavos: sugerido, precoVendaCentavos: precoPraticado, margemRealPercent: margemReal(precoPraticado, custo.custoTotal, taxa, config.impostoPercent), lucroUnitarioCentavos: lucroUnitario(precoPraticado, custo.custoTotal, taxa, config.impostoPercent), alerta: alertaDeMargem(margemReal(precoPraticado, custo.custoTotal, taxa, config.impostoPercent), margemAlvo) }
+}
+
+export async function simularPreco(tenantId: string, dados: DadosSimulacao) { return calcularProduto(tenantId, dados) }
+
+export async function listarProdutos(tenantId: string, filtros: FiltrosProdutos, verCusto: boolean) {
+  const [linhas, config] = await Promise.all([prismaDoTenant(tenantId).produto.findMany({ where: { ...(filtros.ativo === "todos" ? {} : { ativo: filtros.ativo === "true" }), ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" } } : {}) }, orderBy: [{ nome: "asc" }, { id: "asc" }], take: filtros.limite + 1, ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}), include: { categoria: { select: { id: true, nome: true } } } }), verCusto ? obterConfigFinanceira(tenantId) : Promise.resolve(null)])
+  const hasMore = linhas.length > filtros.limite
+  const itens = linhas.slice(0, filtros.limite).map((p) => {
+    const taxa = config ? Math.max(config.taxaPixPercent, config.taxaCartaoPercent) : 0
+    const alvo = p.margemAlvoPercent?.toNumber() ?? config?.margemPadraoPercent ?? 0
+    return { id: p.id, nome: p.nome, tipo: p.tipo, categoria: p.categoria, precoVendaCentavos: p.precoVendaCentavos, custoTotalCentavos: verCusto ? n(p.custoTotalCentavos) : null, precoSugeridoCentavos: verCusto ? p.precoSugeridoCentavos : null, margemAlvoPercent: verCusto ? alvo : null, margemRealPercent: verCusto ? margemReal(p.precoVendaCentavos, n(p.custoTotalCentavos), taxa, config?.impostoPercent ?? 0) : null, ativo: p.ativo }
+  })
+  return { itens, proximoCursor: hasMore ? itens.at(-1)?.id ?? null : null }
+}
+
+export async function obterProduto(tenantId: string, id: string, verCusto: boolean) {
+  const produto = await prismaDoTenant(tenantId).produto.findFirst({ where: { id }, include: { categoria: { select: { id: true, nome: true } }, itens: { orderBy: { ordem: "asc" }, include: { insumo: { select: { id: true, nome: true, tipo: true, unidadeBase: true } }, receita: { select: { id: true, nome: true, rendimentoUnidade: true } } } } } })
+  if (!produto) return null
+  return { ...produto, custoIngredientesCentavos: verCusto ? n(produto.custoIngredientesCentavos) : null, custoEmbalagemCentavos: verCusto ? n(produto.custoEmbalagemCentavos) : null, custoMaoDeObraCentavos: verCusto ? n(produto.custoMaoDeObraCentavos) : null, custoIndiretoCentavos: verCusto ? n(produto.custoIndiretoCentavos) : null, custoTotalCentavos: verCusto ? n(produto.custoTotalCentavos) : null }
+}
+
+export async function criarProduto(tenantId: string, userId: string, dados: DadosProduto) { return gravarProduto(tenantId, userId, null, dados) }
+export async function atualizarProduto(tenantId: string, userId: string, id: string, dados: DadosProduto) { return gravarProduto(tenantId, userId, id, dados) }
+async function gravarProduto(tenantId: string, userId: string, id: string | null, dados: DadosProduto) {
+  const db = prismaDoTenant(tenantId)
+  const anterior = id ? await db.produto.findFirst({ where: { id }, select: { id: true } }) : null
+  if (id && !anterior) throw naoEncontrado("Produto")
+  if (await db.produto.findFirst({ where: { nome: dados.nome, ...(id ? { NOT: { id } } : {}) }, select: { id: true } })) throw conflito("NOME_EM_USO", "Já existe um produto com esse nome.")
+  await validarCategoriaProduto(tenantId, dados.categoriaId)
+  const c = await calcularProduto(tenantId, dados)
+  const novoId = await db.$transaction(async (tx) => {
+    const input = { nome: dados.nome, descricao: dados.descricao, tipo: dados.tipo, categoriaId: dados.categoriaId, rotuloUnidadeVenda: dados.rotuloUnidadeVenda, tempoPreparoMin: dados.tempoPreparoMin, validadeDias: dados.validadeDias, margemAlvoPercent: c.margemAlvoPercent.toFixed(2), precoVendaCentavos: dados.precoVendaCentavos ?? c.precoSugeridoCentavos, precoManual: dados.precoVendaCentavos !== undefined, ativo: dados.ativo, custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoIndiretoCentavos: "0", custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, custoCalculadoEm: new Date() }
+    const p = id ? await tx.produto.update({ where: { id }, data: input, select: { id: true } }) : await tx.produto.create({ data: { ...input, tenantId }, select: { id: true } })
+    if (id) await tx.produtoItem.deleteMany({ where: { produtoId: id } })
+    await tx.produtoItem.createMany({ data: dados.itens.map((item) => ({ tenantId, produtoId: p.id, insumoId: "insumoId" in item ? item.insumoId ?? null : null, receitaId: "receitaId" in item ? item.receitaId ?? null : null, quantidade: item.quantidade.toFixed(3), unidade: item.unidade, ordem: item.ordem })) })
+    return p.id
+  })
+  await registrarAuditoria({ tenantId, userId, entidade: "Produto", entidadeId: novoId, acao: id ? "ATUALIZAR" : "CRIAR" })
+  return novoId
+}
+
+export async function desativarProduto(tenantId: string, id: string) { const db = prismaDoTenant(tenantId); if (!await db.produto.findFirst({ where: { id }, select: { id: true } })) throw naoEncontrado("Produto"); await db.produto.update({ where: { id }, data: { ativo: false } }) }
+export async function duplicarProduto(tenantId: string, userId: string, id: string) {
+  const p = await prismaDoTenant(tenantId).produto.findFirst({ where: { id }, include: { itens: true } })
+  if (!p) throw naoEncontrado("Produto")
+  return criarProduto(tenantId, userId, { nome: `${p.nome} (cópia)`, descricao: p.descricao ?? undefined, tipo: p.tipo, categoriaId: p.categoriaId, rotuloUnidadeVenda: p.rotuloUnidadeVenda, tempoPreparoMin: p.tempoPreparoMin, validadeDias: p.validadeDias, margemAlvoPercent: n(p.margemAlvoPercent) || undefined, precoVendaCentavos: p.precoManual ? p.precoVendaCentavos : undefined, ativo: true, itens: p.itens.map((i) => ({ insumoId: i.insumoId, receitaId: i.receitaId, quantidade: i.quantidade.toNumber(), unidade: i.unidade, ordem: i.ordem })) })
+}
+export async function recalcularProduto(tenantId: string, userId: string, id: string, aplicar: boolean) {
+  const db = prismaDoTenant(tenantId)
+  const p = await db.produto.findFirst({ where: { id }, include: { itens: true } })
+  if (!p) throw naoEncontrado("Produto")
+  const config = await obterConfigFinanceira(tenantId)
+  const dados: DadosProduto = { nome: p.nome, tipo: p.tipo, categoriaId: p.categoriaId, rotuloUnidadeVenda: p.rotuloUnidadeVenda, tempoPreparoMin: p.tempoPreparoMin, validadeDias: p.validadeDias, margemAlvoPercent: n(p.margemAlvoPercent) || config.margemPadraoPercent, precoVendaCentavos: p.precoVendaCentavos, ativo: p.ativo, itens: p.itens.map((i) => ({ insumoId: i.insumoId, receitaId: i.receitaId, quantidade: i.quantidade.toNumber(), unidade: i.unidade, ordem: i.ordem })) }
+  const c = await calcularProduto(tenantId, { ...dados, precoVendaCentavos: aplicar ? undefined : p.precoVendaCentavos })
+  await db.produto.update({ where: { id }, data: { custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoIndiretoCentavos: "0", custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, ...(aplicar ? { precoVendaCentavos: c.precoSugeridoCentavos, precoManual: false } : {}), custoCalculadoEm: new Date() } })
+  if (aplicar) await registrarAuditoria({ tenantId, userId, entidade: "Produto", entidadeId: id, acao: "ALTERAR_PRECO", antes: { precoVendaCentavos: p.precoVendaCentavos }, depois: { precoVendaCentavos: c.precoSugeridoCentavos } })
+  return c
+}

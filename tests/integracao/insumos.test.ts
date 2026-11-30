@@ -185,7 +185,7 @@ describe("insumos (RF-101 a RF-104, RF-110)", () => {
           { id: b, embalagemPrecoCentavos: 1200 }, // igual ao atual
         ],
       }
-      expect(await atualizarPrecosEmLote(tenant.id, user.id, dados)).toEqual({ alterados: 1 })
+      expect(await atualizarPrecosEmLote(tenant.id, user.id, dados)).toMatchObject({ alterados: 1, produtosImpactados: [] })
 
       expect((await obterInsumo(tenant.id, a, true))?.embalagemPrecoCentavos).toBe(1800)
       expect(await prismaDoTenant(tenant.id).insumoPrecoHistorico.count({ where: { insumoId: b } })).toBe(1)

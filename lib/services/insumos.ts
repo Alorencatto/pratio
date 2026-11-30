@@ -5,6 +5,7 @@ import { paraUnidadeBase, unidadeBaseDe, type UnidadeBase } from "@/lib/domain/c
 import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import type { DadosInsumo, DadosPrecosEmLote, FiltrosInsumos } from "@/lib/schemas/insumo"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { recalcularCascata } from "@/lib/services/cascata"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 /** Campos de exibição e de custo. Custo fica fora da visão de quem não edita o catálogo (seção 8.4). */
@@ -152,7 +153,7 @@ export async function criarInsumo(tenantId: string, userId: string, dados: Dados
  * Edição (RF-101, RF-103). Só grava histórico e auditoria quando a embalagem ou o preço mudam:
  * trocar o nome ou os fatores não é alteração de preço (seção 10.2).
  */
-export async function atualizarInsumo(tenantId: string, userId: string, id: string, dados: DadosInsumo): Promise<void> {
+export async function atualizarInsumo(tenantId: string, userId: string, id: string, dados: DadosInsumo) {
   const db = prismaDoTenant(tenantId)
   const antes = await db.insumo.findFirst({
     where: { id },
@@ -166,7 +167,7 @@ export async function atualizarInsumo(tenantId: string, userId: string, id: stri
   const precoMudou =
     antes.embalagemPrecoCentavos !== dados.embalagemPrecoCentavos || antes.embalagemQtde.toNumber() !== qtdeBase
 
-  await db.$transaction(async (tx) => {
+  const produtosImpactados = await db.$transaction(async (tx) => {
     await tx.insumo.update({
       where: { id },
       data: {
@@ -193,7 +194,9 @@ export async function atualizarInsumo(tenantId: string, userId: string, id: stri
           origem: "MANUAL",
         },
       })
+      return recalcularCascata(tx as unknown as Prisma.TransactionClient, tenantId, [id])
     }
+    return []
   })
 
   if (precoMudou) {
@@ -207,6 +210,7 @@ export async function atualizarInsumo(tenantId: string, userId: string, id: stri
       depois: { embalagemQtde: qtdeBase, embalagemPrecoCentavos: dados.embalagemPrecoCentavos },
     })
   }
+  return { produtosImpactados }
 }
 
 /** Exclusão é desativação (soft delete, seção 9.1): o insumo some das listas, mas segue no histórico das receitas. */
@@ -238,7 +242,7 @@ export async function atualizarPrecosEmLote(tenantId: string, userId: string, da
   })
   if (alterados.length === 0) return { alterados: 0 }
 
-  await db.$transaction(async (tx) => {
+  const produtosImpactados = await db.$transaction(async (tx) => {
     for (const item of alterados) {
       await tx.insumo.update({
         where: { id: item.id },
@@ -255,6 +259,7 @@ export async function atualizarPrecosEmLote(tenantId: string, userId: string, da
         },
       })
     }
+    return recalcularCascata(tx as unknown as Prisma.TransactionClient, tenantId, alterados.map((item) => item.id))
   })
 
   for (const item of alterados) {
@@ -268,5 +273,5 @@ export async function atualizarPrecosEmLote(tenantId: string, userId: string, da
       depois: { embalagemPrecoCentavos: item.depois },
     })
   }
-  return { alterados: alterados.length }
+  return { alterados: alterados.length, produtosImpactados }
 }

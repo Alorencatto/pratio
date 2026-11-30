@@ -22,8 +22,8 @@ export const GET = rota<Params>(async ({ params }) => {
 export const PUT = rota<Params>(async ({ corpo, params }) => {
   const contexto = await exigirContextoDoTenantNaApi([...PAPEIS_QUE_EDITAM_CATALOGO])
   const dados = esquemaInsumo.parse(corpo)
-  await atualizarInsumo(contexto.tenantId, contexto.userId, params.id, dados)
-  return NextResponse.json({ ok: true })
+  const resultado = await atualizarInsumo(contexto.tenantId, contexto.userId, params.id, dados)
+  return NextResponse.json({ ok: true, ...resultado })
 })
 
 /** Exclusão é desativação (soft delete, seção 9.1). */

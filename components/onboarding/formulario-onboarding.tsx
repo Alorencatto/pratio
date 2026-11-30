@@ -20,6 +20,7 @@ import { TIPOS_DE_OPERACAO, TIPOS_DE_OPERACAO_LISTA } from "@/lib/config/tipos-o
 import { BannerDeErro, mensagemGeralDoErro } from "@/components/auth/erro-do-formulario"
 import { ErroApi, consultar, postar } from "@/lib/http/cliente"
 import { esquemaOnboarding, type DadosOnboarding } from "@/lib/schemas/negocio"
+import type { ProgressoDeAtivacao } from "@/lib/services/onboarding"
 import type { TipoOperacao } from "@/lib/generated/prisma/enums"
 
 import { ChecklistDeAtivacao } from "./checklist-de-ativacao"
@@ -41,7 +42,15 @@ const MENSAGEM_POR_MOTIVO: Record<string, string> = {
 const PASSOS = ["Seu negócio", "Próximos passos"]
 
 /** RF-003: onboarding em dois passos (negócio, depois o checklist). Layout do template `form-wizard-vertical`, sem a régua lateral. */
-export function FormularioOnboarding({ inicial, jaConcluido }: { inicial: Inicial; jaConcluido: boolean }) {
+export function FormularioOnboarding({
+  inicial,
+  jaConcluido,
+  progresso,
+}: {
+  inicial: Inicial
+  jaConcluido: boolean
+  progresso: ProgressoDeAtivacao
+}) {
   const router = useRouter()
   const [passo, setPasso] = useState(0)
   const [erroGeral, setErroGeral] = useState("")
@@ -124,8 +133,17 @@ export function FormularioOnboarding({ inicial, jaConcluido }: { inicial: Inicia
     )
   }
 
+  const enviar = handleSubmit(concluir)
+
   return (
-    <form onSubmit={handleSubmit(concluir)} noValidate>
+    <form
+      noValidate
+      onSubmit={(evento) => {
+        evento.preventDefault()
+        if (passo === 0) void avancar()
+        else void enviar(evento)
+      }}
+    >
     <Layout
       contentWidth={640}
       header={
@@ -195,7 +213,7 @@ export function FormularioOnboarding({ inicial, jaConcluido }: { inicial: Inicia
                   />
                 </VStack>
               ) : (
-                <ChecklistDeAtivacao />
+                <ChecklistDeAtivacao progresso={progresso} />
               )}
             </VStack>
         </LayoutContent>
@@ -204,13 +222,27 @@ export function FormularioOnboarding({ inicial, jaConcluido }: { inicial: Inicia
         <LayoutFooter hasDivider>
           <HStack gap={3} vAlign="center">
             {passo === 1 ? (
-              <Button label="Voltar" variant="secondary" onClick={() => setPasso(0)} />
+              <Button label="Voltar" variant="secondary" size="lg" onClick={() => setPasso(0)} />
             ) : null}
             <StackItem size="fill" />
             {passo === 0 ? (
-              <Button label="Continuar" variant="primary" onClick={avancar} isDisabled={disponibilidade.estado === "verificando"} />
+              <Button
+                key="continuar"
+                label="Continuar"
+                variant="primary"
+                size="lg"
+                onClick={avancar}
+                isDisabled={disponibilidade.estado === "verificando"}
+              />
             ) : (
-              <Button label="Concluir configuração" type="submit" variant="primary" isLoading={isSubmitting} />
+              <Button
+                key="concluir"
+                label="Concluir configuração"
+                variant="primary"
+                size="lg"
+                isLoading={isSubmitting}
+                onClick={() => void enviar()}
+              />
             )}
           </HStack>
         </LayoutFooter>

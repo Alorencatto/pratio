@@ -19,6 +19,7 @@ export async function enviarEmail(email: Email): Promise<void> {
   if (RESEND_API_KEY) {
     const resposta = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(10_000),
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: EMAIL_FROM, to: [email.para], subject: email.assunto, text: email.texto, html: email.html }),
     })
@@ -27,7 +28,15 @@ export async function enviarEmail(email: Email): Promise<void> {
   }
 
   if (SMTP_HOST) {
-    const transporte = nodemailer.createTransport({ host: SMTP_HOST, port: SMTP_PORT, secure: false, ignoreTLS: true })
+    const transporte = nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: SMTP_PORT,
+      secure: false,
+      ignoreTLS: true,
+      connectionTimeout: 5_000,
+      greetingTimeout: 5_000,
+      socketTimeout: 10_000,
+    })
     await transporte.sendMail({ from: EMAIL_FROM, to: email.para, subject: email.assunto, text: email.texto, html: email.html })
     return
   }

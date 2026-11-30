@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server"
+import { after, NextResponse } from "next/server"
 
 import { gravarCookiesDeSessao } from "@/lib/auth/cookies"
 import { LIMITES } from "@/lib/auth/rate-limit"
@@ -11,7 +11,7 @@ import { cadastrar } from "@/lib/services/plataforma/cadastro"
 export const POST = rota(
   async ({ corpo, request, ip }) => {
     const dados = esquemaCadastro.parse(corpo)
-    const { user } = await cadastrar(dados)
+    const { user } = await cadastrar(dados, { agendarEnvio: (tarefa) => after(tarefa) })
     const tokens = await criarSessao(user, { userAgent: request.headers.get("user-agent"), ip })
     await gravarCookiesDeSessao(tokens.acesso, tokens.refresh)
     return NextResponse.json({ ok: true, destino: "/hoje" }, { status: 201 })

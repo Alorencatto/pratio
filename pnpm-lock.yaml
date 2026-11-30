@@ -47,6 +47,9 @@ importers:
       jspdf-autotable:
         specifier: 5.0.9
         version: 5.0.9(jspdf@4.2.1)
+      lucide-react:
+        specifier: 1.84.0
+        version: 1.84.0(@types/react@19.3.3)(react@19.3.0)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@24.19.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

@@ -20,3 +20,81 @@
     font-family: var(--font-family-body);
   }
 }
+
+@layer utilities {
+  /* Superfícies fixas e barra inferior (Onda 1 — tokens do tema Pratio, sem style inline). */
+  .pratio-nav-inferior {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    padding-bottom: env(safe-area-inset-bottom);
+    background-color: var(--color-background-surface);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .pratio-fab {
+    position: fixed;
+    inset-inline-end: 1rem;
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    z-index: 21;
+  }
+
+  .pratio-resumo-fixo {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    background-color: var(--color-background-surface);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .pratio-conteudo-com-nav {
+    padding-bottom: 10rem;
+  }
+
+  /* Seção 21 + plano UX mobile: alvo mínimo de 44 px e corpo de 16 px no celular. */
+  @media (pointer: coarse), (max-width: 768px) {
+    .pratio-resumo-fixo {
+      position: fixed;
+      inset-inline: 0;
+      bottom: calc(3.25rem + env(safe-area-inset-bottom));
+      z-index: 19;
+      padding-bottom: 0.75rem;
+    }
+
+    :root,
+    :root[data-astryx-theme] {
+      --font-size-base: 1rem;
+      --text-body-size: 1rem;
+    }
+
+    body {
+      font-size: 1rem;
+    }
+
+    :where(
+      button,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="option"],
+      a[href],
+      input,
+      select,
+      textarea
+    ) {
+      min-height: 44px;
+    }
+
+    :where(button, [role="button"], [role="tab"], a[href], input) {
+      min-width: 44px;
+    }
+
+    /* Links inline em parágrafo continuam inline: a área cresce com padding vertical. */
+    :where(p, li) > a[href] {
+      min-height: auto;
+      padding-block: 0.625rem;
+    }
+  }
+}

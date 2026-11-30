@@ -22,6 +22,25 @@ export async function onboardingConcluido(tenantId: string): Promise<boolean> {
   return marca !== null
 }
 
+/** Progresso real do checklist de ativação (RF-003), sempre isolado pelo tenant da sessão. */
+export async function progressoDeAtivacao(tenantId: string) {
+  const db = prismaDoTenant(tenantId)
+  const [insumos, receitas, produtos, publicados] = await Promise.all([
+    db.insumo.count({ where: { ativo: true } }),
+    db.receita.count(),
+    db.produto.count(),
+    db.cardapio.count({ where: { publicado: true } }),
+  ])
+  return {
+    insumo: insumos > 0,
+    receita: receitas > 0,
+    produto: produtos > 0,
+    cardapioPublicado: publicados > 0,
+  }
+}
+
+export type ProgressoDeAtivacao = Awaited<ReturnType<typeof progressoDeAtivacao>>
+
 /**
  * Padrões do tipo de operação, copiados para o tenant (seções 4 e 9.5): módulos, categorias e modelos
  * de mensagem. `skipDuplicates` preserva o que o produtor já editou.

@@ -1,15 +1,70 @@
-import { notFound } from "next/navigation"
-import { Suspense } from "react"
 import { Card } from "@astryxdesign/core/Card"
+import { HStack } from "@astryxdesign/core/HStack"
+import { StatusDot } from "@astryxdesign/core/StatusDot"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
-import { obterPedidoAcompanhado } from "@/lib/services/vitrine-publica"
-import { Carregando } from "@/components/shell/carregando"
+import { notFound } from "next/navigation"
+import { Suspense } from "react"
 
-export default async function PaginaPedido({ params }: { params: Promise<{ slug: string; token: string }> }) { return <Suspense fallback={<Carregando />}><Conteudo params={params} /></Suspense> }
+import { Carregando } from "@/components/shell/carregando"
+import { hojeNoFuso } from "@/lib/domain/datas"
+import {
+  corDoStatus,
+  dataAmigavel,
+  formatarReais,
+  ROTULO_STATUS_PAGAMENTO,
+  ROTULO_STATUS_PEDIDO,
+} from "@/lib/domain/rotulos"
+import { obterPedidoAcompanhado } from "@/lib/services/vitrine-publica"
+
+export default async function PaginaPedido({ params }: { params: Promise<{ slug: string; token: string }> }) {
+  return (
+    <Suspense fallback={<Carregando />}>
+      <Conteudo params={params} />
+    </Suspense>
+  )
+}
+
 async function Conteudo({ params }: { params: Promise<{ slug: string; token: string }> }) {
   const { slug, token } = await params
   const pedido = await obterPedidoAcompanhado(token, slug)
   if (!pedido) notFound()
-  return <main><VStack gap={4}><Heading level={1}>Acompanhe seu pedido</Heading><Card><VStack gap={2}><Heading level={2}>Pedido #{pedido.numero}</Heading><Text>Status: {pedido.status}</Text><Text>Pagamento: {pedido.statusPagamento === "PENDENTE" ? "Pix manual pendente de confirmação" : pedido.statusPagamento}</Text>{pedido.statusPagamento === "PENDENTE" && pedido.chavePix ? <Text>Chave Pix: {pedido.chavePix}. O pagamento será confirmado pelo negócio.</Text> : null}<Text>Entrega/retirada: {pedido.dataEntrega}</Text><Text>Total: {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(pedido.totalCentavos / 100)}</Text>{pedido.itens.map((item, i) => <Text key={i}>{item.quantidade} × {item.nomeSnapshot} — {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(item.totalCentavos / 100)}</Text>)}<Heading level={3}>Atualizações</Heading>{pedido.eventos.map((evento, i) => <Text key={i}>{evento.statusNovo} · {new Date(evento.createdAt).toLocaleString("pt-BR")}</Text>)}</VStack></Card></VStack></main>
+  const hoje = hojeNoFuso(pedido.timezone)
+  const rotuloPagamento = ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento]
+  return (
+    <main>
+      <VStack gap={4}>
+        <Heading level={1}>Acompanhe seu pedido</Heading>
+        <Card>
+          <VStack gap={3}>
+            <HStack gap={2} vAlign="center" wrap="wrap">
+              <Heading level={2}>Pedido #{pedido.numero}</Heading>
+              <StatusDot variant={corDoStatus(pedido.status)} label={ROTULO_STATUS_PEDIDO[pedido.status]} />
+            </HStack>
+            <Text>
+              Pagamento: {rotuloPagamento}
+              {pedido.statusPagamento === "PENDENTE" ? " · Pix manual pendente de confirmação" : ""}
+            </Text>
+            {pedido.statusPagamento === "PENDENTE" && pedido.chavePix ? (
+              <Text>Chave Pix: {pedido.chavePix}. O pagamento será confirmado pelo negócio.</Text>
+            ) : null}
+            <Text>Entrega/retirada: {dataAmigavel(pedido.dataEntrega, hoje)}</Text>
+            <Text weight="semibold">Total: {formatarReais(pedido.totalCentavos)}</Text>
+            {pedido.itens.map((item, i) => (
+              <Text key={i}>
+                {item.quantidade} × {item.nomeSnapshot} — {formatarReais(item.totalCentavos)}
+              </Text>
+            ))}
+            <Heading level={3}>Atualizações</Heading>
+            {pedido.eventos.map((evento, i) => (
+              <Text key={i}>
+                {evento.statusNovo ? ROTULO_STATUS_PEDIDO[evento.statusNovo] : "Atualização"} ·{" "}
+                {new Date(evento.createdAt).toLocaleString("pt-BR")}
+              </Text>
+            ))}
+          </VStack>
+        </Card>
+      </VStack>
+    </main>
+  )
 }

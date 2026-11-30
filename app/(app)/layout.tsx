@@ -1,11 +1,11 @@
 import { Suspense, type ReactNode } from "react"
 
-import { Carregando } from "@/components/shell/carregando"
+import { EsqueletoDeLista } from "@/components/comuns/esqueleto-de-lista"
 import { ShellAutenticado } from "@/components/shell/shell-autenticado"
 
 export default function LayoutDoApp({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<Carregando />}>
+    <Suspense fallback={<EsqueletoDeLista />}>
       <ShellAutenticado>{children}</ShellAutenticado>
     </Suspense>
   )

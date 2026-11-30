@@ -18,12 +18,15 @@ export async function obterVitrinePublica(slug: string) {
     include: { itens: { where: { produto: { ativo: true } }, orderBy: [{ data: "asc" }, { ordem: "asc" }], include: { produto: { select: { id: true, nome: true, descricao: true, precoVendaCentavos: true, rotuloUnidadeVenda: true } } } } },
   })
   if (!menu) return { negocio, cardapio: null }
+  const dataInicial = daDataDoBanco(menu.dataInicio) < daDataDoBanco(hoje) ? daDataDoBanco(hoje) : daDataDoBanco(menu.dataInicio)
+  const disponibilidadeInicial = await obterDisponibilidadePublica(slug, dataInicial)
+  const disponiveisPorItem = new Map(disponibilidadeInicial?.itens.map((item) => [item.cardapioItemId, item]) ?? [])
   return {
     negocio,
     cardapio: {
-      id: menu.id, titulo: menu.titulo, tipo: menu.tipo, dataInicio: daDataDoBanco(menu.dataInicio), dataFim: daDataDoBanco(menu.dataFim), dataInicial: daDataDoBanco(menu.dataInicio) < daDataDoBanco(hoje) ? daDataDoBanco(hoje) : daDataDoBanco(menu.dataInicio),
+      id: menu.id, titulo: menu.titulo, tipo: menu.tipo, dataInicio: daDataDoBanco(menu.dataInicio), dataFim: daDataDoBanco(menu.dataFim), dataInicial,
       corteEm: menu.corteEm?.toISOString() ?? null, mensagemTopo: menu.mensagemTopo,
-      itens: menu.itens.map((item) => ({ id: item.id, cardapioItemId: item.id, data: item.data ? daDataDoBanco(item.data) : null, produtoId: item.produto.id, nome: item.produto.nome, descricao: item.produto.descricao, unidade: item.produto.rotuloUnidadeVenda, precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos, limiteQuantidade: item.limiteQuantidade })),
+      itens: menu.itens.filter((item) => !item.data || daDataDoBanco(item.data) === dataInicial).map((item) => ({ id: item.id, cardapioItemId: item.id, data: item.data ? daDataDoBanco(item.data) : null, produtoId: item.produto.id, nome: item.produto.nome, descricao: item.produto.descricao, unidade: item.produto.rotuloUnidadeVenda, precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos, limiteQuantidade: item.limiteQuantidade, restantes: disponiveisPorItem.get(item.id)?.restantes ?? null, esgotado: disponiveisPorItem.get(item.id)?.esgotado ?? true })),
     },
   }
 }
@@ -79,9 +82,14 @@ export async function obterPedidoAcompanhado(token: string, slugEsperado?: strin
       itens: { orderBy: { id: "asc" }, select: { nomeSnapshot: true, quantidade: true, precoUnitarioCentavos: true, totalCentavos: true } },
       eventos: { where: { tipo: "STATUS" }, orderBy: { createdAt: "asc" }, select: { statusNovo: true, createdAt: true } },
     },
-  }), db.tenant.findUnique({ where: { id: tenant.id }, select: { chavePix: true, slug: true } })])
+  }), db.tenant.findUnique({ where: { id: tenant.id }, select: { chavePix: true, slug: true, timezone: true } })])
   if (!pedido || (slugEsperado && negocio?.slug !== slugEsperado)) return null
-  return { ...pedido, chavePix: negocio?.chavePix ?? null, dataEntrega: daDataDoBanco(pedido.dataEntrega) }
+  return {
+    ...pedido,
+    chavePix: negocio?.chavePix ?? null,
+    timezone: negocio?.timezone ?? "America/Sao_Paulo",
+    dataEntrega: daDataDoBanco(pedido.dataEntrega),
+  }
 }
 
 export async function buscarCardapioPublico(slug: string, id: string) {

@@ -57,6 +57,21 @@ describe("autenticação e cadastro (RF-001, RF-002)", () => {
     expect(enviados[0]?.assunto).toMatch(/Confirme seu e-mail/)
   })
 
+  it("RF-001: cadastro devolve antes do envio quando o envio é agendado", async () => {
+    const agendadas: (() => Promise<void>)[] = []
+    const { user } = await cadastrar(dadosDeCadastro, {
+      agendarEnvio: (tarefa) => {
+        agendadas.push(tarefa)
+      },
+    })
+    expect(user.email).toBe(dadosDeCadastro.email)
+    expect(enviados).toHaveLength(0)
+    expect(agendadas).toHaveLength(1)
+    await agendadas[0]!()
+    expect(enviados).toHaveLength(1)
+    expect(enviados[0]?.assunto).toMatch(/Confirme seu e-mail/)
+  })
+
   it("e-mail repetido é recusado e slugs são numerados", async () => {
     await cadastrar(dadosDeCadastro)
     await expect(cadastrar(dadosDeCadastro)).rejects.toMatchObject({ code: "EMAIL_JA_CADASTRADO", status: 409 })

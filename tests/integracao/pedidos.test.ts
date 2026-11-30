@@ -68,4 +68,41 @@ describe("pedidos RF-401/402/409", () => {
     await cancelarPedido(tenant.id, ator, pedidos[1]!.id, "Cliente desistiu")
     expect((await obterPedido(tenant.id, pedidos[1]!.id, "DONO"))?.canceladoMotivo).toBe("Cliente desistiu")
   })
+
+  it("volta o status um passo, desfaz a entrega e audita a reabertura (ADR 0012)", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Pedidos Voltar")
+    const cliente = await criarCliente(tenant.id, { nome: "Bia Souza", telefone: "+5511999990002" })
+    const farinha: DadosInsumo = { nome: "Farinha", tipo: "INGREDIENTE", categoriaId: null, unidadeEntrada: "G", embalagemQuantidade: 500, embalagemPrecoCentavos: 250, fatorCorrecao: 1, fatorCoccao: 1, ativo: true }
+    const insumo = await criarInsumo(tenant.id, user.id, farinha)
+    const receitaId = await criarReceita(tenant.id, user.id, { nome: "Massa", rendimentoQtde: 1, rendimentoUnidade: "UN", perdaPercent: 0, ativo: true, itens: [{ insumoId: insumo, subReceitaId: null, quantidade: 500, unidade: "G", quantidadeEhBruta: true, ordem: 0 }] })
+    const produtoId = await criarProduto(tenant.id, user.id, { nome: "Bolo", tipo: "DOCE", categoriaId: null, rotuloUnidadeVenda: "un", tempoPreparoMin: null, ativo: true, itens: [{ receitaId, insumoId: null, quantidade: 1, unidade: "UN", ordem: 0 }] })
+    await prismaDoTenant(tenant.id).produto.update({ where: { id: produtoId }, data: { precoVendaCentavos: 1000 } })
+    const dono = { userId: user.id, papel: "DONO" as const }
+    const p = await criarPedido(tenant.id, dono, esquemaCriarPedido.parse({ clienteId: cliente.id, itens: [{ produtoId, quantidade: 1 }], tipoEntrega: "RETIRADA", dataEntrega: "2026-12-01", taxaEntregaCentavos: 0 }))
+    const db = prismaDoTenant(tenant.id)
+
+    await transicionarStatus(tenant.id, dono, p.id, "CONFIRMADO")
+    await transicionarStatus(tenant.id, dono, p.id, "EM_PRODUCAO")
+    await transicionarStatus(tenant.id, dono, p.id, "PRONTO")
+    await transicionarStatus(tenant.id, dono, p.id, "EM_PRODUCAO")
+    await expect(transicionarStatus(tenant.id, dono, p.id, "PENDENTE")).rejects.toMatchObject({ code: "TRANSICAO_INVALIDA", status: 409 })
+    await expect(transicionarStatus(tenant.id, { userId: user.id, papel: "ATENDENTE" }, p.id, "CONFIRMADO")).rejects.toMatchObject({ code: "SEM_PERMISSAO", status: 403 })
+    expect((await obterPedido(tenant.id, p.id, "DONO"))?.status).toBe("EM_PRODUCAO")
+    const reverso = (await obterPedido(tenant.id, p.id, "DONO"))?.eventos.at(-1)
+    expect(reverso).toMatchObject({ statusAnterior: "PRONTO", statusNovo: "EM_PRODUCAO", descricao: "Status revertido" })
+
+    await db.pedido.update({ where: { id: p.id }, data: { tipoEntrega: "ENTREGA" } })
+    await transicionarStatus(tenant.id, dono, p.id, "PRONTO")
+    await transicionarStatus(tenant.id, dono, p.id, "SAIU_PARA_ENTREGA")
+    expect(await db.entrega.findFirst({ where: { pedidoId: p.id } })).toMatchObject({ status: "EM_ROTA" })
+    await transicionarStatus(tenant.id, dono, p.id, "PRONTO")
+    expect(await db.entrega.findFirst({ where: { pedidoId: p.id } })).toMatchObject({ status: "AGUARDANDO", saiuEm: null })
+
+    await transicionarStatus(tenant.id, dono, p.id, "SAIU_PARA_ENTREGA")
+    await transicionarStatus(tenant.id, dono, p.id, "ENTREGUE")
+    await expect(transicionarStatus(tenant.id, { userId: user.id, papel: "GERENTE" }, p.id, "SAIU_PARA_ENTREGA")).rejects.toMatchObject({ code: "SEM_PERMISSAO" })
+    await transicionarStatus(tenant.id, dono, p.id, "SAIU_PARA_ENTREGA")
+    expect(await db.entrega.findFirst({ where: { pedidoId: p.id } })).toMatchObject({ status: "EM_ROTA", entregueEm: null })
+    expect(await db.auditLog.count({ where: { entidade: "Pedido", entidadeId: p.id, acao: "REABRIR" } })).toBe(1)
+  })
 })

@@ -2217,7 +2217,7 @@ stateDiagram-v2
 
 - Toda transição grava `PedidoEvento` (quem e quando) e, quando aplicável, uma `NotificacaoLog`.
 - Transições inválidas retornam 409 com mensagem em português.
-- `ENTREGUE` e `CANCELADO` são terminais; correção exige reabertura auditada pelo Dono.
+- `CANCELADO` é terminal. Cada etapa pode ser desfeita um passo para trás pelos mesmos papéis do avanço; `ENTREGUE` só é reaberto pelo Dono, com auditoria `REABRIR` (ADR 0012).
 
 ### 10.10 Pagamento do pedido
 
@@ -2612,7 +2612,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D11 | Offline/PWA | Não no MVP · PWA na F3 | Sem offline no MVP; PWA instalável na Fase 3 |
 | D12 | Medidas caseiras (xícara, colher) | MVP · F2 | Fase 2 |
 | D13 | Design system | Astryx · shadcn/ui | **Decidido: Astryx** (pedido do dono do produto). Registrar no `AGENTS.md` do novo repo |
-| D14 | Tema base do Astryx | `neutral` · `matcha` · `butter` · `chocolate` · `stone` · tema próprio (`defineTheme`) | **Adotado: `neutral`** (S0). Validar `matcha`/`butter` (combinam com alimentos) no spike; criar tema próprio "Pratio" com `defineTheme({ extends })` quando a marca for definida |
+| D14 | Tema base do Astryx | `neutral` · `matcha` · `butter` · `chocolate` · `stone` · tema próprio (`defineTheme`) | **Adotado: tema próprio `pratio`**, derivado de `neutral`, com paleta verde e superfícies contornadas. Ver [ADR 0009](decisoes/0009-tema-pratio.md). |
 | D15 | Estilo próprio sobre o Astryx | Só Tailwind (ponte) · StyleX (`xstyle`) · misto | **Tailwind via ponte** (sem compilador StyleX no build) e `xstyle` apenas se o spike mostrar necessidade. Evita o plugin StyleX no Next.js, que é de terceiros e tem ressalvas com Turbopack |
 | D16 | Gráficos | Recharts · aguardar `@astryxdesign/charts` | Recharts agora; reavaliar na Fase 2 |
 | D17 | Override de cor por tenant na vitrine | Token (`--color-accent`) · tema próprio por tenant | Token em wrapper renderizado no servidor (SSR sem flash). Evitar override de componente em runtime. *Status S1: pendente; a vitrine chega na F1/F2* |
@@ -2703,7 +2703,7 @@ Pacotes relevantes:
 | --- | --- |
 | Estilo dos componentes | Pré-compilado do Astryx. **Sem compilador StyleX** no build do Next.js |
 | Estilo próprio (layout/wrappers) | **Tailwind CSS 4 via ponte** `@astryxdesign/core/tailwind-theme.css` (classes mapeiam para tokens). `xstyle` só se o spike mostrar necessidade |
-| Tema base | `neutral` no início; avaliar `matcha`/`butter` no spike; tema próprio com `defineTheme({ extends })` quando houver marca (D14) |
+| Tema base | `pratio` estende `neutral` com a paleta e os tokens visuais do produto (D14) |
 | Tema em produção | **Tema "built"** gerado por `astryx theme add` (SSR sem flash). **Não** usar tema em runtime em produção |
 | Toasts | `useToast` (tipos `info` e `error`; sucesso = `info`) |
 | Navegação | `LinkProvider` configurado com `next/link`; nunca `<a>` cru para rotas internas |

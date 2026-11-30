@@ -9,7 +9,7 @@ import {
   atualizarModulosDoNegocio,
   obterConfiguracaoDoNegocio,
 } from "@/lib/services/configuracao-do-negocio"
-import { concluirOnboarding, onboardingConcluido } from "@/lib/services/onboarding"
+import { concluirOnboarding, onboardingConcluido, progressoDeAtivacao } from "@/lib/services/onboarding"
 import { verificarSlug } from "@/lib/services/disponibilidade-de-slug"
 import { prisma } from "@/lib/prisma"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -79,6 +79,42 @@ describe("negócio: onboarding, configurações e módulos (RF-003 a RF-005)", (
         concluirOnboarding(b.id, ub.id, { nomeNegocio: "Negócio B", slug: "negocio-a-unico", tipoOperacao: "OUTRO" }),
       ).rejects.toMatchObject({ status: 409, code: "SLUG_EM_USO" })
       expect(await onboardingConcluido(b.id)).toBe(false)
+    })
+
+    it("progresso de ativação reflete o catálogo do tenant sem vazar outros negócios", async () => {
+      const { tenant: a } = await criarTenantDeTeste("ProgA")
+      const { tenant: b } = await criarTenantDeTeste("ProgB")
+      expect(await progressoDeAtivacao(a.id)).toEqual({
+        insumo: false,
+        receita: false,
+        produto: false,
+        cardapioPublicado: false,
+      })
+
+      await prismaDoTenant(a.id).insumo.create({
+        data: {
+          tenantId: a.id,
+          nome: "Farinha",
+          tipo: "INGREDIENTE",
+          unidadeBase: "G",
+          embalagemQtde: 1000,
+          embalagemPrecoCentavos: 600,
+          custoPorUnidadeBaseCentavos: 0.6,
+        },
+      })
+
+      expect(await progressoDeAtivacao(a.id)).toEqual({
+        insumo: true,
+        receita: false,
+        produto: false,
+        cardapioPublicado: false,
+      })
+      expect(await progressoDeAtivacao(b.id)).toEqual({
+        insumo: false,
+        receita: false,
+        produto: false,
+        cardapioPublicado: false,
+      })
     })
   })
 

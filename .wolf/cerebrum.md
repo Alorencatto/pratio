@@ -25,7 +25,7 @@ budget_tokens: 2000
 
 <!-- Mistakes made and corrected. Each entry prevents the same mistake recurring. -->
 <!-- Format: [YYYY-MM-DD] Description of what went wrong and what to do instead. -->
-- [2026-11-30] `Theme` do Astryx só grava `data-astryx-theme` após hidratar; ponha o atributo no `<html>` no SSR.
+- [2026-11-30] `Theme` do Astryx só grava `data-astryx-theme` após hidratar; ponha o atributo no `<html>` no SSR. O CSS do tema Pratio só vale em `[data-astryx-theme="pratio"]`: o slug padrão em `astryx-themes.ts` e o atributo do layout precisam ser o mesmo.
 - [2026-11-30] `export` de função auxiliar dentro de `route.ts` é inválido no Next; mova para `lib/`.
 - [2026-11-30] Após remover rotas, apague `.next` antes do `tsc` (tipos obsoletos). Rode `next start` em Shell separado (background).
 - [2026-11-30] `aplicarTenant` não pode sobrescrever `tenantId` informado em silêncio; lança "divergente".
@@ -34,6 +34,9 @@ budget_tokens: 2000
 - [2026-11-30] E2E: `isVisible()` não espera (corrida); use `expect(...).toBeVisible()` ou `click()`. Toast de uma gravação anterior pode continuar na tela: espere a resposta da API (`waitForResponse`).
 - [2026-11-30] `Stepper` mostra os rótulos dos passos o tempo todo; não use o rótulo como prova de que o passo mudou.
 - [2026-11-30] `StatusDot` usa `variant`, não `status`. Confira props com `pnpm astryx component <Nome> --props`.
+
+- [2026-11-30] Kanban sem StyleX: o template `kanban-board` do Astryx usa `xstyle`/`stylex.create`, inviável aqui (sem compilador). Use `Card`/`HStack isScrollable`/`StackItem` e arrasto por `pointer` events; colunas só têm área de soltura se tiverem a mesma altura (`crossAlignSelf="stretch"` + `Card height="100%"`).
+- [2026-11-30] Disco cheio derruba o Postgres do Docker (I/O error) e quebra E2E (`webServer` expira). Cheque `df -h` antes de culpar o código.
 
 ## Decision Log
 

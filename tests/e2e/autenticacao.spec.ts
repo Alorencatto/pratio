@@ -17,7 +17,7 @@ test.describe("RF-001 cadastro", () => {
     await expect(page.getByRole("heading", { name: "Hoje", level: 1 })).toBeVisible()
     await expect(page.getByRole("link", { name: new RegExp(u.nomeNegocio) })).toBeVisible()
     await garantirNavegacaoVisivel(page)
-    await expect(page.getByRole("link", { name: "Hoje" })).toBeVisible()
+    await expect(page.getByRole("link", { name: "Hoje" }).first()).toBeVisible()
 
     const cookies = await context.cookies()
     const acesso = cookies.find((c) => c.name === "pratio_acesso")
@@ -106,6 +106,22 @@ test.describe("RF-002 login, logout e proteção de rotas", () => {
     const depois = (await context.cookies()).find((c) => c.name === "pratio_refresh")?.value
     expect(depois).toBeTruthy()
     expect(depois).not.toBe(antes) // o refresh foi rotacionado
+  })
+
+  test("renovação no cliente: mutação após expiração do access token renova a sessão sem perder a tela", async ({ page, context }) => {
+    await cadastrarPelaTela(page)
+    await page.goto("/configuracoes")
+    const celular = (page.viewportSize()?.width ?? 1280) <= 768
+    if (celular) await page.getByRole("button", { name: "Voltar" }).click()
+    await page.getByText("Negócio", { exact: true }).first().click()
+    await page.getByLabel("Sobre o negócio").fill("Sessão renovada automaticamente.")
+
+    // Simula expiração do token de acesso mantendo o cookie de refresh intacto.
+    await context.clearCookies({ name: "pratio_acesso" })
+    await page.getByRole("button", { name: "Salvar alterações" }).click()
+
+    await expect(page.getByText("Alterações salvas").first()).toBeVisible()
+    await expect(page).toHaveURL(/\/configuracoes$/)
   })
 
   test("destino malicioso no login não vira redirecionamento aberto", async ({ page }) => {

@@ -4,6 +4,7 @@ import { AppShell } from "@astryxdesign/core/AppShell"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu"
+import { useMediaQuery } from "@astryxdesign/core/hooks"
 import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav"
 import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav"
 import { useRouter, usePathname } from "next/navigation"
@@ -11,18 +12,29 @@ import { useState, type ReactNode } from "react"
 
 import { postar } from "@/lib/http/cliente"
 
-import type { SecaoDeNavegacao } from "./navegacao"
+import { COOKIE_MENU_RECOLHIDO, type SecaoDeNavegacao } from "./navegacao"
+import { ICONES_DE_NAVEGACAO } from "./icones-de-navegacao"
+import { NavegacaoInferior } from "./navegacao-inferior"
 
 interface ShellDoAppProps {
   nomeDoNegocio: string
   usuario: { nome: string; email: string; superAdmin: boolean; emailVerificado: boolean }
   navegacao: SecaoDeNavegacao[]
+  /** Preferência salva do menu lateral (cookie); começa recolhido quando verdadeira. */
+  menuRecolhido?: boolean
   children: ReactNode
 }
 
-export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, children }: ShellDoAppProps) {
+const UM_ANO_EM_SEGUNDOS = 60 * 60 * 24 * 365
+
+function salvarPreferenciaDoMenu(recolhido: boolean) {
+  document.cookie = `${COOKIE_MENU_RECOLHIDO}=${recolhido ? "1" : "0"}; path=/; max-age=${UM_ANO_EM_SEGUNDOS}; samesite=lax`
+}
+
+export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, menuRecolhido = false, children }: ShellDoAppProps) {
   const router = useRouter()
   const caminho = usePathname()
+  const celular = useMediaQuery("(max-width: 768px)", false)
   const [reenviado, setReenviado] = useState(false)
 
   async function sair() {
@@ -72,7 +84,14 @@ export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, children }: Shel
         />
       }
       sideNav={
-        <SideNav aria-label="Navegação principal">
+        <SideNav
+          aria-label="Navegação principal"
+          collapsible={{
+            defaultIsCollapsed: menuRecolhido,
+            hasButton: true,
+            onCollapsedChange: salvarPreferenciaDoMenu,
+          }}
+        >
           {navegacao.map((secao) => (
             <SideNavSection key={secao.titulo} title={secao.titulo}>
               {secao.itens.map((item) => (
@@ -80,6 +99,7 @@ export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, children }: Shel
                   key={item.href}
                   label={item.label}
                   href={item.href}
+                  icon={ICONES_DE_NAVEGACAO[item.icone]}
                   isDisabled={item.emBreve}
                   isSelected={caminho === item.href || caminho.startsWith(`${item.href}/`)}
                 />
@@ -89,7 +109,8 @@ export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, children }: Shel
         </SideNav>
       }
     >
-      {children}
+      <section className={celular ? "pratio-conteudo-com-nav" : undefined}>{children}</section>
+      <NavegacaoInferior caminho={caminho} />
     </AppShell>
   )
 }

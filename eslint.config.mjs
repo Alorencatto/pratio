@@ -99,6 +99,12 @@ const eslintConfig = defineConfig([
     ".codex/**",
     ".cursor/**",
     "lib/generated/**",
+    // Saídas do compilador de temas Astryx.
+    "src/themes/**/*.js",
+    "src/themes/**/*.d.ts",
+    "src/themes/**/*.doc.mjs",
+    "themes/**/*.js",
+    "themes/**/*.d.ts",
     "coverage/**",
     "playwright-report/**",
     "test-results/**",

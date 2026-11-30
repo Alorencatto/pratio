@@ -1,0 +1,29 @@
+{
+  "name": "pratio",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "corners",
+      "value": "large",
+      "source": "dial"
+    },
+    {
+      "thing": "accent",
+      "value": "#286449",
+      "source": "dial"
+    },
+    {
+      "thing": "neutral",
+      "value": "#54665b",
+      "source": "dial"
+    },
+    {
+      "thing": "surfaces",
+      "value": "outlined",
+      "source": "dial"
+    }
+  ],
+  "palette": "b349fb38c593cfb007a4bb17f01f5a4ea1471958e04f554e4da745fd5523f1fa",
+  "lifted": []
+}

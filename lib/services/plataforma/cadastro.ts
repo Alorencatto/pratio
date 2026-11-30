@@ -21,11 +21,17 @@ function ehViolacaoDeUnicidade(erro: unknown): boolean {
   return typeof erro === "object" && erro !== null && (erro as { code?: string }).code === "P2002"
 }
 
+export interface OpcoesDeCadastro {
+  /** Como disparar o e-mail de verificação. Rotas usam `after()`; o padrão aguarda (testes e scripts). */
+  agendarEnvio?: (tarefa: () => Promise<void>) => void | Promise<void>
+}
+
 /**
  * RF-001: cria usuário, tenant (em trial), membership de Dono e configuração financeira padrão,
  * tudo numa transação. A verificação de e-mail é enviada depois (falha de e-mail não desfaz o cadastro).
  */
-export async function cadastrar(dados: DadosCadastro) {
+export async function cadastrar(dados: DadosCadastro, opcoes: OpcoesDeCadastro = {}) {
+  const agendarEnvio = opcoes.agendarEnvio ?? ((tarefa) => tarefa())
   const jaExiste = await prisma.user.findUnique({ where: { email: dados.email }, select: { id: true } })
   if (jaExiste) throw conflito("EMAIL_JA_CADASTRADO", "Este e-mail já está cadastrado. Entre ou recupere a senha.")
 
@@ -59,7 +65,8 @@ export async function cadastrar(dados: DadosCadastro) {
         return { user, tenant }
       })
 
-      await enviarVerificacaoDeEmail(resultado.user)
+      const usuarioCriado = resultado.user
+      await agendarEnvio(() => enviarVerificacaoDeEmail(usuarioCriado))
       return resultado
     } catch (erro) {
       if (ehViolacaoDeUnicidade(erro) && ++tentativas < 5) {

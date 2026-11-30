@@ -4,6 +4,6 @@ import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 export async function obterNegocio(tenantId: string) {
   return prismaDoTenant(tenantId).tenant.findUnique({
     where: { id: tenantId },
-    select: { id: true, nome: true, slug: true, status: true, trialAteEm: true },
+    select: { id: true, nome: true, slug: true, status: true, trialAteEm: true, timezone: true },
   })
 }

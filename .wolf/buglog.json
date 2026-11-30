@@ -91,6 +91,18 @@
         "telefone",
         "ui"
       ]
+    },
+    {
+      "id": "bug-009",
+      "timestamp": "2026-11-30T18:55:00Z",
+      "error_message": "Mudanças do tema Pratio não apareciam na interface",
+      "file": "astryx-themes.ts",
+      "root_cause": "O tema compilado estava só no stash e o app seguia em defaultThemeSlug neutral. O CSS do Pratio é escopado em [data-astryx-theme=pratio].",
+      "fix": "Restaurar themes/pratio e src/themes/pratio e apontar defaultThemeSlug e o Theme para pratio.",
+      "tags": [
+        "astryx",
+        "theme"
+      ]
     }
   ]
 }

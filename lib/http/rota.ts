@@ -41,7 +41,7 @@ export function respostaDeErro(erro: ErroDeNegocio): NextResponse {
 export function rota<P extends Record<string, string> = Record<string, string>>(
   handler: (ctx: ContextoDaRota<P>) => Promise<Response>,
   opcoes: OpcoesDaRota = {},
-): (request: Request, contextoDaUrl?: { params: Promise<P> }) => Promise<Response> {
+): (request: Request, contextoDaUrl: { params: Promise<P> }) => Promise<Response> {
   return async (request, contextoDaUrl) => {
     try {
       const muda = !["GET", "HEAD", "OPTIONS"].includes(request.method)
@@ -59,7 +59,7 @@ export function rota<P extends Record<string, string> = Record<string, string>>(
           }
         }
       }
-      const params = ((await contextoDaUrl?.params) ?? {}) as P
+      const params = await contextoDaUrl.params
       const ctx: ContextoDaRota<P> = { request, corpo, ip, params }
 
       if (opcoes.limite) {

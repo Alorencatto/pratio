@@ -1,0 +1,45 @@
+import type { StatusPagamentoPedido, StatusPedido } from "@/lib/generated/prisma/enums"
+import {
+  corDoStatus,
+  formatarReais,
+  ROTULO_STATUS_PAGAMENTO,
+  ROTULO_STATUS_PEDIDO,
+} from "@/lib/domain/rotulos"
+import { ehRetrocesso } from "@/lib/domain/status-pedido"
+
+/** Pedido como a listagem (`GET /api/v1/pedidos`) devolve, usado pela tabela e pelo kanban (RF-402). */
+export interface PedidoLinha {
+  id: string
+  numero: number
+  dataEntrega: string
+  status: StatusPedido
+  statusPagamento: StatusPagamentoPedido
+  tipoEntrega: string
+  totalCentavos: number
+  cliente: { nome: string; telefone?: string }
+  itens: { id: string; nomeSnapshot: string; quantidade: number }[]
+}
+
+export interface PaginaDePedidos {
+  itens: PedidoLinha[]
+  proximoCursor: string | null
+}
+
+export const STATUS_DO_PEDIDO: { value: StatusPedido; label: string }[] = (
+  ["PENDENTE", "CONFIRMADO", "EM_PRODUCAO", "PRONTO", "SAIU_PARA_ENTREGA", "ENTREGUE", "CANCELADO"] as const
+).map((value) => ({ value, label: ROTULO_STATUS_PEDIDO[value] }))
+
+export const rotuloDoStatus = (status: StatusPedido) => ROTULO_STATUS_PEDIDO[status] ?? status
+
+/** Texto do item de menu que leva o pedido a outro status: "Voltar para …" quando é um passo para trás. */
+export const rotuloDaMudanca = (de: StatusPedido, para: StatusPedido) =>
+  `${ehRetrocesso(de, para) ? "Voltar" : "Mover"} para ${rotuloDoStatus(para).toLocaleLowerCase("pt-BR")}`
+
+export const REAIS = formatarReais
+
+/** `2026-12-02` vira `02/12/2026` sem passar por `Date` (seção 21.8). */
+export const dataBR = (iso: string) => iso.split("-").reverse().join("/")
+
+export const varianteDoStatus = corDoStatus
+
+export const ROTULO_DO_PAGAMENTO: Record<string, string> = ROTULO_STATUS_PAGAMENTO

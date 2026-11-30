@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
-import { podeCancelar, podeEditarItens, podeTransicionar } from "@/lib/domain/status-pedido"
+import { ehRetrocesso, podeCancelar, podeEditarItens, podeTransicionar } from "@/lib/domain/status-pedido"
 import { custoDoPedido, descontoEmCentavos, descontoExigeAprovacao, margemDoPedido, subtotalDoPedido, taxasDePagamento, totalDoPedido } from "@/lib/domain/pedido"
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import { prazoLimite } from "@/lib/domain/cardapio"
@@ -228,13 +228,17 @@ export async function transicionarStatus(tenantId: string, ator: Ator, id: strin
   if (!pedido) throw naoEncontrado("Pedido")
   const permitido = podeTransicionar(pedido.status, para, pedido.tipoEntrega, ator.papel)
   if (!permitido.ok) throw new ErroDeNegocio(permitido.code === "SEM_PERMISSAO" ? 403 : 409, permitido.code, permitido.motivo)
+  const retrocesso = ehRetrocesso(pedido.status, para)
   await db.$transaction(async (tx) => {
     const mudado = await tx.pedido.updateMany({ where: { id, status: pedido.status }, data: { status: para } })
     if (mudado.count === 0) throw new ErroDeNegocio(409, "STATUS_DESATUALIZADO", "O status mudou em outra sessão. Atualize o pedido.")
-    await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "STATUS", statusAnterior: pedido.status, statusNovo: para, userId: ator.userId } })
-    if (para === "SAIU_PARA_ENTREGA") await tx.entrega.upsert({ where: { pedidoId: id }, create: { tenantId, pedidoId: id, status: "EM_ROTA", saiuEm: new Date() }, update: { status: "EM_ROTA", saiuEm: new Date() } })
+    await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "STATUS", statusAnterior: pedido.status, statusNovo: para, descricao: retrocesso ? "Status revertido" : undefined, userId: ator.userId } })
+    if (para === "SAIU_PARA_ENTREGA") await tx.entrega.upsert({ where: { pedidoId: id }, create: { tenantId, pedidoId: id, status: "EM_ROTA", saiuEm: new Date() }, update: { status: "EM_ROTA", saiuEm: new Date(), entregueEm: null } })
     if (para === "ENTREGUE" && pedido.tipoEntrega === "ENTREGA") await tx.entrega.upsert({ where: { pedidoId: id }, create: { tenantId, pedidoId: id, status: "ENTREGUE", saiuEm: new Date(), entregueEm: new Date() }, update: { status: "ENTREGUE", entregueEm: new Date() } })
+    // Voltar de "saiu para entrega" desfaz a saída; reabrir um entregue já foi tratado acima (volta a EM_ROTA).
+    if (retrocesso && pedido.status === "SAIU_PARA_ENTREGA" && para === "PRONTO") await tx.entrega.updateMany({ where: { pedidoId: id }, data: { status: "AGUARDANDO", saiuEm: null } })
   })
+  if (retrocesso && pedido.status === "ENTREGUE") await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "REABRIR", antes: { status: pedido.status }, depois: { status: para } })
 }
 
 export async function cancelarPedido(tenantId: string, ator: Ator, id: string, motivo: string) {

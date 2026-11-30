@@ -68,3 +68,4 @@ description: chronological action log per session, consolidated weekly
 | 09:18 | Created app/(app)/configuracoes/page.tsx | — | ~545 |
 | 09:23 | Created tests/integracao/insumos.test.ts | — | ~3067 |
 | 09:23 | Created tests/integracao/insumos.test.ts | — | ~3061 |
+| 15:55 | Tema Pratio religado: arquivos saíram do stash e `defaultThemeSlug` voltou para `pratio` | astryx-themes.ts, themes/pratio, src/themes/pratio, app/layout.tsx | login e Hoje com acento verde e raio 12px | ~0 |

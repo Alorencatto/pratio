@@ -24,16 +24,20 @@ test.describe("RF-401 a RF-406, RF-408 a RF-412 pedidos", () => {
   test("cria, avança status, registra pagamentos, abre WhatsApp e baixa recibo", async ({ page }) => {
     const { nomeCliente } = await criarPedidoPelaTela(page)
     await expect(page.getByText(`Cliente: ${nomeCliente}`)).toBeVisible()
-    for (const proximo of ["confirmado", "em producao", "pronto", "entregue"]) {
-      await page.getByRole("button", { name: `Avançar para ${proximo}` }).click()
-      await expect(page.getByRole("button", { name: `Avançar para ${proximo}` })).toHaveCount(0)
+    for (const acao of ["Confirmar pedido", "Iniciar produção", "Marcar como pronto", "Marcar como entregue"]) {
+      await page.getByRole("button", { name: acao }).click()
+      await expect(page.getByRole("button", { name: acao })).toHaveCount(0)
+    }
+    const abrirPagamento = page.getByRole("button", { name: "Registrar pagamento" })
+    if ((await abrirPagamento.getAttribute("aria-expanded")) === "false") {
+      await abrirPagamento.click()
     }
     await page.getByLabel("Valor do pagamento").fill("600")
     await page.getByRole("button", { name: "Registrar", exact: true }).click()
-    await expect(page.getByText("PARCIAL").first()).toBeVisible()
+    await expect(page.getByText("Pago em parte").first()).toBeVisible()
     await page.getByLabel("Valor do pagamento").fill("600")
     await page.getByRole("button", { name: "Registrar", exact: true }).click()
-    await expect(page.getByText("PAGO").first()).toBeVisible()
+    await expect(page.getByText("Pagamento: Pago").first()).toBeVisible()
 
     const popup = page.waitForEvent("popup")
     await page.getByRole("button", { name: "Avisar no WhatsApp" }).click()
@@ -46,25 +50,95 @@ test.describe("RF-401 a RF-406, RF-408 a RF-412 pedidos", () => {
     expect((await recibo.body()).subarray(0, 4).toString()).toBe("%PDF")
   })
 
-  test("cancela com motivo e duplica com nova data", async ({ page }) => {
+  test("cancela com confirmação e motivo e duplica com nova data (RF-408)", async ({ page }) => {
     await criarPedidoPelaTela(page)
-    await page.getByLabel("Motivo do cancelamento").fill("Cliente desistiu")
+    await expect(page.getByRole("button", { name: /Avançar para cancelado/i })).toHaveCount(0)
+    await expect(page.getByRole("button", { name: "Confirmar pedido" })).toBeVisible()
     await page.getByRole("button", { name: "Cancelar pedido" }).click()
+    const dialogo = page.getByRole("dialog")
+    await expect(dialogo.getByRole("heading", { name: /Cancelar o pedido #/ })).toBeVisible()
+    await dialogo.getByLabel("Motivo do cancelamento").fill("Cliente desistiu")
+    await dialogo.getByRole("button", { name: "Sim, cancelar" }).click()
     await expect(page.getByText("Pedido cancelado")).toBeVisible()
+    await page.getByRole("button", { name: "Duplicar pedido" }).first().click()
     await page.getByRole("button", { name: "Abrir calendário" }).click()
     await page.getByRole("button", { name: "Próximo mês" }).click()
     await page.getByRole("grid", { name: "dezembro de 2026" }).getByRole("button", { name: /quarta-feira, 2 de dezembro de 2026/ }).click()
     await page.keyboard.press("Escape")
-    await page.getByRole("button", { name: "Duplicar pedido" }).click()
+    await page.getByRole("button", { name: "Duplicar pedido" }).last().click()
     await expect(page).toHaveURL(/\/pedidos\/[^/]+$/)
     await expect(page.getByText("Pendente").first()).toBeVisible()
   })
 
-  test("lista em kanban no mobile", async ({ page }) => {
+  test("detalhe no celular: ação principal fixa no rodapé e pagamento recolhido (RF-402, RF-404)", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile)
+    await criarPedidoPelaTela(page)
+    const principal = page
+      .getByRole("region", { name: "Próxima etapa" })
+      .getByRole("button", { name: "Confirmar pedido" })
+    await expect(principal).toBeInViewport()
+    await expect(page.getByRole("button", { name: "Registrar pagamento" })).toHaveAttribute("aria-expanded", "false")
+  })
+
+  test("kanban: mostra o pedido na coluna e muda o status pelo menu do card (RF-402, RF-403)", async ({ page, isMobile }) => {
+    const { nomeCliente } = await criarPedidoPelaTela(page)
+    await page.goto("/pedidos")
+    await page.getByRole("button", { name: "Visão kanban" }).click()
+    if (isMobile) {
+      await expect(page.getByRole("tab", { name: /Pendente\s*1/ })).toHaveAttribute("aria-selected", "true")
+    } else {
+      await expect(page.getByRole("heading", { name: "Pendente", exact: true })).toBeVisible()
+    }
+    await expect(page.getByText(new RegExp(nomeCliente))).toBeVisible()
+
+    await page.getByRole("button", { name: "Ações do pedido #1" }).click()
+    const resposta = page.waitForResponse((r) => r.url().includes("/status") && r.request().method() === "POST")
+    await page.getByRole("menuitem", { name: "Mover para confirmado" }).or(page.getByRole("button", { name: "Mover para confirmado" })).first().click()
+    expect((await resposta).ok()).toBe(true)
+    if (isMobile) {
+      await page.getByRole("tab", { name: /Confirmado\s*1/ }).click()
+    }
+    await expect(page.getByRole("button", { name: "Ações do pedido #1" })).toBeVisible()
+    await page.reload()
+    await page.getByRole("button", { name: "Visão kanban" }).click()
+    await page.getByRole("button", { name: "Ações do pedido #1" }).click()
+    await expect(page.getByText("Mover para em produção")).toBeVisible()
+    await expect(page.getByText("Voltar para pendente")).toBeVisible()
+
+    // Movimentação para trás: volta o pedido para "Pendente".
+    const volta = page.waitForResponse((r) => r.url().includes("/status") && r.request().method() === "POST")
+    await page.getByRole("menuitem", { name: "Voltar para pendente" }).or(page.getByRole("button", { name: "Voltar para pendente" })).first().click()
+    expect((await volta).ok()).toBe(true)
+  })
+
+  test("RF-402: no celular o kanban vira abas com contagem", async ({ page, isMobile }) => {
+    test.skip(!isMobile)
     await criarPedidoPelaTela(page)
     await page.goto("/pedidos")
     await page.getByRole("button", { name: "Visão kanban" }).click()
-    await expect(page.getByText("Pendente (1)")).toBeVisible()
-    await expect(page.getByText(/#1 · Cliente/)).toBeVisible()
+    await expect(page.getByRole("tab", { name: /Pendente\s*1/ })).toHaveAttribute("aria-selected", "true")
+    await page.getByRole("tab", { name: /Confirmado/ }).click()
+    await expect(page.getByText("Nenhum pedido confirmado")).toBeVisible()
+  })
+
+  test("kanban: arrasta o card para a coluna seguinte com o mouse (RF-403)", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Arrasto é por mouse; no celular o menu do card faz a mudança.")
+    const { nomeCliente } = await criarPedidoPelaTela(page)
+    await page.goto("/pedidos")
+    await page.getByRole("button", { name: "Visão kanban" }).click()
+    const card = page.getByText(nomeCliente, { exact: true })
+    const destino = page.getByRole("heading", { name: "Confirmado", exact: true })
+    await expect(card).toBeVisible()
+    const resposta = page.waitForResponse((r) => r.url().includes("/status") && r.request().method() === "POST")
+    const origemBox = (await card.boundingBox())!
+    const destinoBox = (await destino.boundingBox())!
+    await page.mouse.move(origemBox.x + 5, origemBox.y + 5)
+    await page.mouse.down()
+    await page.mouse.move(destinoBox.x + 20, destinoBox.y + 80, { steps: 12 })
+    await page.mouse.up()
+    expect((await resposta).ok()).toBe(true)
   })
 })

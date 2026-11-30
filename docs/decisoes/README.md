@@ -28,5 +28,7 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0006](0006-s1-onboarding-configuracoes.md) | S1: onboarding, configurações e módulos (RF-003 a RF-005) | aceita; pontos a confirmar pelo dono do produto |
 | [0007](0007-s2-insumos.md) | S2: insumos, categorias e preço em lote (RF-101 a RF-104, RF-110) | aceita; pontos a confirmar pelo dono do produto |
 | [0008](0008-s3-receitas-produtos-preco.md) | S3: receitas, produtos e preço (RF-201 a RF-206, RF-208 e RF-214) | aceita; D29 pendente do dono do produto |
+| [0009](0009-tema-pratio.md) | Tema visual do Pratio (D14) | aceita |
 | [0010](0010-s4-pedidos-cliente-minimo.md) | S4: pedidos e cliente mínimo (RF-401 a RF-410, RF-412 e RF-701) | aceita; confirmações D33, D40 e D44 pendentes |
 | [0011](0011-s5-cardapio-vitrine-publica.md) | S5: cardápios, vitrine pública e checkout | aceita para o MVP; regras de sobreposição e Pix manual a confirmar |
+| [0012](0012-retrocesso-de-status-e-menu-lateral.md) | Retrocesso de status do pedido e menu lateral colapsável (RF-402, RF-403) | aceita |

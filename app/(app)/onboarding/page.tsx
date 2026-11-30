@@ -5,6 +5,7 @@ import type { Metadata } from "next"
 import { FormularioOnboarding } from "@/components/onboarding/formulario-onboarding"
 import { Carregando } from "@/components/shell/carregando"
 import { obterConfiguracaoDoNegocio } from "@/lib/services/configuracao-do-negocio"
+import { progressoDeAtivacao } from "@/lib/services/onboarding"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
 export const metadata: Metadata = { title: "Configuração inicial" }
@@ -22,11 +23,15 @@ export default function PaginaDeOnboarding() {
 // assim a página pode ser pré-renderizada sem `instant = false`, que travava a navegação no celular.
 async function ConteudoDoOnboarding() {
   const contexto = await exigirContextoDoTenantNaPagina()
-  const negocio = await obterConfiguracaoDoNegocio(contexto.tenantId)
+  const [negocio, progresso] = await Promise.all([
+    obterConfiguracaoDoNegocio(contexto.tenantId),
+    progressoDeAtivacao(contexto.tenantId),
+  ])
   if (!negocio) notFound()
   return (
     <FormularioOnboarding
       jaConcluido={negocio.onboardingConcluido}
+      progresso={progresso}
       inicial={{ nomeNegocio: negocio.nome, slug: negocio.slug, tipoOperacao: negocio.tipoOperacao }}
     />
   )

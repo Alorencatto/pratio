@@ -19,7 +19,10 @@ export default async function HojePage() {
   const concluido = await onboardingConcluido(contexto.tenantId)
   return (
     <VStack gap={6}>
-      <HStack gap={3} vAlign="center" wrap="wrap"><Heading level={1}>Hoje</Heading><Button label="Novo pedido" href="/pedidos/novo" variant="primary" /></HStack>
+      <HStack gap={3} vAlign="center" wrap="wrap">
+        <Heading level={1}>Hoje</Heading>
+        <Button label="Novo pedido" href="/pedidos/novo" variant="primary" size="lg" />
+      </HStack>
       {concluido ? null : (
         <Banner
           status="info"

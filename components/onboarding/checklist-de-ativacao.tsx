@@ -6,35 +6,67 @@ import { StatusDot } from "@astryxdesign/core/StatusDot"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-/**
- * Checklist de progresso (RF-003). Os itens que dependem de módulos futuros aparecem como "Em breve":
- * o insumo e o produto chegam com as fatias S2 e S3; cardápios e compartilhamento entram na S5.
- */
-const ITENS = [
-  { rotulo: "Cadastrar o primeiro insumo", descricao: "Ingredientes e embalagens, com o preço de compra.", href: "/insumos/novo" },
-  { rotulo: "Criar a primeira receita", descricao: "Registre o rendimento, os ingredientes e o preparo.", href: "/receitas/nova" },
-  { rotulo: "Criar o primeiro produto", descricao: "Com composição, custo calculado e preço sugerido.", href: "/produtos/novo" },
-  { rotulo: "Publicar o primeiro cardápio", descricao: "Escolha o que vai estar disponível nos próximos dias.", href: "/cardapios" },
-  { rotulo: "Compartilhar o link da vitrine", descricao: "Envie por WhatsApp ou QR code.", href: "/cardapios" },
-]
+import type { ProgressoDeAtivacao } from "@/lib/services/onboarding"
 
-export function ChecklistDeAtivacao() {
+const ITENS = [
+  {
+    chave: "insumo",
+    rotulo: "Cadastrar o primeiro insumo",
+    descricao: "Ingredientes e embalagens, com o preço de compra.",
+    href: "/insumos/novo",
+  },
+  {
+    chave: "receita",
+    rotulo: "Criar a primeira receita",
+    descricao: "Rendimento, ingredientes e preparo.",
+    href: "/receitas/nova",
+  },
+  {
+    chave: "produto",
+    rotulo: "Criar o primeiro produto",
+    descricao: "Custo calculado e preço sugerido.",
+    href: "/produtos/novo",
+  },
+  {
+    chave: "cardapioPublicado",
+    rotulo: "Publicar e compartilhar o cardápio",
+    descricao: "Escolha os dias e envie o link por WhatsApp.",
+    href: "/cardapios",
+  },
+] as const
+
+/** Checklist de ativação com progresso real do catálogo e da vitrine (RF-003). */
+export function ChecklistDeAtivacao({ progresso }: { progresso: ProgressoDeAtivacao }) {
+  const feitos = ITENS.filter((item) => progresso[item.chave]).length
   return (
     <VStack gap={5}>
       <Banner
-        status="info"
+        status="success"
         title="Seu negócio está criado"
-        description="Os próximos passos ficam disponíveis conforme os módulos forem chegando. Você pode sair agora e voltar depois."
+        description="Siga os passos abaixo para receber o primeiro pedido. Você pode sair agora e continuar depois."
         container="section"
+        collapsible={false}
       />
+      <Text weight="semibold">
+        {feitos} de {ITENS.length} concluídos
+      </Text>
       <List density="spacious">
         {ITENS.map((item) => (
           <ListItem
-            key={item.rotulo}
+            key={item.chave}
             label={item.rotulo}
-            description={<Text type="supporting" color="secondary">{item.descricao}</Text>}
-            href={"href" in item ? item.href : undefined}
-            endContent={"emBreve" in item ? <StatusDot variant="neutral" label="Em breve" /> : undefined}
+            description={
+              <Text type="supporting" color="secondary">
+                {item.descricao}
+              </Text>
+            }
+            href={item.href}
+            endContent={
+              <StatusDot
+                variant={progresso[item.chave] ? "success" : "neutral"}
+                label={progresso[item.chave] ? "Feito" : "A fazer"}
+              />
+            }
           />
         ))}
       </List>

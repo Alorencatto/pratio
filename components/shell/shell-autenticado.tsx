@@ -1,15 +1,21 @@
 import type { ReactNode } from "react"
 
 import { obterNegocio } from "@/lib/services/negocio"
+import { onboardingConcluido } from "@/lib/services/onboarding"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
-import { NAVEGACAO_DO_TENANT } from "./navegacao"
+import { navegacaoDoTenant } from "./navegacao"
+import { menuLateralRecolhido } from "./preferencia-do-menu"
 import { ShellDoApp } from "./shell-do-app"
 
 /** Lê a sessão (dinâmico: precisa estar dentro de <Suspense>) e monta o shell do produtor. */
 export async function ShellAutenticado({ children }: { children: ReactNode }) {
   const contexto = await exigirContextoDoTenantNaPagina()
-  const negocio = await obterNegocio(contexto.tenantId)
+  const [negocio, concluido, menuRecolhido] = await Promise.all([
+    obterNegocio(contexto.tenantId),
+    onboardingConcluido(contexto.tenantId),
+    menuLateralRecolhido(),
+  ])
   return (
     <ShellDoApp
       nomeDoNegocio={negocio?.nome ?? ""}
@@ -19,7 +25,8 @@ export async function ShellAutenticado({ children }: { children: ReactNode }) {
         superAdmin: contexto.superAdmin,
         emailVerificado: contexto.emailVerificado,
       }}
-      navegacao={NAVEGACAO_DO_TENANT}
+      navegacao={navegacaoDoTenant({ onboardingConcluido: concluido })}
+      menuRecolhido={menuRecolhido}
     >
       {children}
     </ShellDoApp>

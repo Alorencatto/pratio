@@ -23,6 +23,9 @@ test.describe("RF-003 onboarding", () => {
     await page.getByText("Doceria", { exact: true }).click()
     await page.getByRole("button", { name: "Continuar" }).click()
 
+    await expect(page).toHaveURL(/\/onboarding$/)
+    await expect(page.getByText("Seu negócio está criado")).toBeVisible()
+    await expect(page.getByText("0 de 4 concluídos")).toBeVisible()
     await expect(page.getByRole("button", { name: "Concluir configuração" })).toBeVisible()
     await page.getByRole("button", { name: "Concluir configuração" }).click()
     await expect(page).toHaveURL(/\/hoje$/)

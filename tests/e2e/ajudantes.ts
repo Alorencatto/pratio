@@ -29,6 +29,13 @@ export async function criarProdutoParaPedido(email: string, precoCentavos = 1200
   } finally { await client.end() }
 }
 
+export async function confirmarEmailDeTeste(email: string) {
+  const client = new Client({ connectionString: urlBancoDeTeste() })
+  await client.connect()
+  try { await client.query(`UPDATE users SET "emailVerifiedAt" = NOW() WHERE email = $1`, [email]) }
+  finally { await client.end() }
+}
+
 export async function cadastrarPelaTela(page: Page, usuario = novoUsuario()) {
   await page.goto("/cadastro")
   await page.getByLabel("Nome do negócio").fill(usuario.nomeNegocio)
@@ -56,10 +63,12 @@ export async function sairPelaTela(page: Page, nomeDoUsuario: string) {
 
 /** Abre a navegação lateral quando estamos no celular (no desktop ela já está visível). */
 export async function garantirNavegacaoVisivel(page: Page) {
-  const link = page.getByRole("link", { name: "Hoje" })
-  if (await link.isVisible()) return
-  await page.getByRole("button", { name: /navega/i }).first().click()
-  await expect(link).toBeVisible()
+  const linkDaGaveta = page.getByRole("link", { name: "Insumos" })
+  const celular = (page.viewportSize()?.width ?? 1280) <= 768
+  if (celular && !(await linkDaGaveta.isVisible())) {
+    await page.getByRole("button", { name: /navega/i }).first().click()
+  }
+  await expect(linkDaGaveta).toBeVisible()
 }
 
 /** Procura no Mailpit o último e-mail enviado ao endereço e devolve o primeiro link do texto. */

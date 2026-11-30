@@ -14,7 +14,7 @@ budget_tokens: 1000
 - Última suíte E2E completa: 42/46 passaram; quatro falhas observadas foram um cenário S4 de duplicação (corrigido e aprovado isoladamente), dois testes RF-003 de onboarding (desktop/mobile) e um cadastro RF-101 de insumo (desktop). Reexecutar a suíte completa depois de investigar os cenários antigos.
 - S5 (RF-301–305, RF-307 e RF-310): CRUD de cardápios, rascunho/publicação/cópia/QR, vitrine pública, disponibilidade com limites, checkout sem login e acompanhamento por token. Checkout compartilha o serviço de pedidos da S4, registra Pix manual e chave idempotente; telas públicas e de gestão usam Astryx. ADR 0011 e rastreabilidade registrados.
 - Validação S5: lint, typecheck, 579 testes unitários, 50 testes de integração/isolamento, build e E2E da vitrine 2/2 (desktop/mobile). Migration `20261130150000_s5_checkout_idempotencia` aplicada pelo harness no banco `_test`; não foi aplicada ao banco de desenvolvimento.
-- D17 continua pendente: a vitrine ainda não aplica a cor primária do tenant. A regra global do projeto proíbe estilos inline e a decisão de implementação de tema por tenant precisa ser fechada antes de mudar essa regra.
+- Personalização de marca pré-S6 (RF-005): logo normalizado (S3 compatível em produção e disco local só em desenvolvimento), cor de destaque com fallback/contraste, termos públicos e políticas comerciais. A vitrine e o shell autenticado recebem CSS escopado por tenant no SSR; ADR 0013, migration `20261130160000_marca_por_tenant` e rastreabilidade atualizados.
 - Tema Pratio (D14, ADR 0009) religado na interface: `astryx-themes.ts` volta a usar o tema compilado e o `<html>` nasce com `data-astryx-theme="pratio"`. Conferido no login e em Hoje (acento `#7abc9b` no modo escuro, raio 12px). O stash `pre-s4 tema pratio e contexto anterior` continua com o restante do contexto anterior.
 
 - Kanban de pedidos refeito (RF-402/RF-403): `quadro-kanban.tsx`, colunas fixas de 280px com rolagem horizontal e mesma altura; arrastar card (mouse/caneta) ou menu "Mover para" chama `POST /api/v1/pedidos/{id}/status`; cancelar pede motivo em diálogo.
@@ -23,9 +23,12 @@ budget_tokens: 1000
   - Onda 1: ergonomia mobile em `app/globals.css` (alvos ≥ 44 px, corpo 16 px, superfícies fixas com tokens do tema Pratio), barra inferior + FAB (`NavegacaoInferior`), esqueletos (`EsqueletoDeLista`, `loading.tsx`) + `app/(app)/error.tsx` + `app/not-found.tsx`, formulários de produto/receita em 1 coluna com `Collapsible` e `ResumoFixo`, `CartaoCardapio` com `Compartilhar` no celular mantendo `Table` no desktop, `KanbanEmAbas` no celular preservando `QuadroKanban` no desktop, e detalhe/ações do pedido divididos (`AcoesDeStatus`, `PainelPagamento`, `PainelDesconto`).
 - Validação completa após Ondas 0 e 1: `pnpm lint` (0 erros/avisos), `pnpm typecheck`, 586 testes unitários (32 arquivos), 52 testes de integração/isolamento (8 arquivos), `pnpm build`, `astryx doctor --built .` (26 pass, 0 fail) e suíte E2E completa 59/59 aprovados (9 ignorados por recorte desktop/mobile, 0 falhas). `docs/rastreabilidade.md` atualizado.
 
+- Plano enriquecido nas seções 22.5.1–22.5.3 de `docs/produto-saas.md`: S6 detalhada, Pix estático/sinal propostos, assinaturas, PWA, validação comercial e nutrição futura. Novos RFs e mudanças de fase/preço continuam propostas sujeitas a formalização.
+
 ## Next
 
-- Onda 2 (se priorizada): refino visual mobile e vitrine pública conforme `docs/superpowers/plans/2026-11-30-ux-mobile-onda-2.md`, ou avançar para S6 (produção e compras, RF-501–504 e RF-508).
+- Aplicar a migration `20261130160000_marca_por_tenant` no banco de desenvolvimento/produção e configurar variáveis `S3_*` antes de liberar upload de logo em produção.
+- Avançar para S6 (produção e compras, RF-501–504 e RF-508). Onda 2 de UX mobile continua opcional conforme `docs/superpowers/plans/2026-11-30-ux-mobile-onda-2.md`.
 
 ## Useful commands
 

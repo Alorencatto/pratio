@@ -34,6 +34,8 @@ async function ConteudoDasConfiguracoes() {
     telefone: formatarTelefoneBR(negocio.telefone),
     whatsapp: formatarTelefoneBR(negocio.whatsapp),
     corPrimaria: negocio.corPrimaria ?? "#16A34A",
+    termos: negocio.termos,
+    politicasComerciais: negocio.politicasComerciais ?? "",
     chavePix: negocio.chavePix ?? "",
     horarioCorte: negocio.horarioCorte ?? "",
     antecedenciaMinimaHoras: negocio.antecedenciaMinimaHoras,
@@ -48,7 +50,7 @@ async function ConteudoDasConfiguracoes() {
     <FormularioConfiguracoes
       podeEditar={contexto.papel === "DONO"}
       onboardingConcluido={onboardingConcluido}
-      inicial={{ valores, nomeDoNegocio: nome, slug, tipoOperacao }}
+      inicial={{ valores, nomeDoNegocio: nome, slug, tipoOperacao, logoUrl: negocio.logoUrl }}
     />
     <SecaoPrecosMargem inicial={financeiro} podeEditar={contexto.papel === "DONO"} />
     </VStack>

@@ -11,6 +11,7 @@ interface CampoTextoProps<T extends FieldValues> {
   autoComplete?: string
   description?: string
   placeholder?: string
+  isDisabled?: boolean
 }
 
 /** TextInput do Astryx ligado ao React Hook Form; o erro do Zod aparece em `status` (seção 21.8). */
@@ -22,6 +23,7 @@ export function CampoTexto<T extends FieldValues>({
   autoComplete,
   description,
   placeholder,
+  isDisabled = false,
 }: CampoTextoProps<T>) {
   return (
     <Controller
@@ -38,6 +40,7 @@ export function CampoTexto<T extends FieldValues>({
           onChange={field.onChange}
           onBlur={field.onBlur}
           size="lg"
+          isDisabled={isDisabled}
           status={fieldState.error ? { type: "error", message: fieldState.error.message ?? "Valor inválido." } : undefined}
         />
       )}

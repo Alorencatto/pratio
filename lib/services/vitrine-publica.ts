@@ -1,17 +1,38 @@
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import { prazoLimite } from "@/lib/domain/cardapio"
+import { termosDaMarca } from "@/lib/domain/termos-de-marca"
 import { naoEncontrado } from "@/lib/http/erros"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { resolverTenantDoPedidoPublico, resolverTenantPublico } from "@/lib/tenant/tenant-publico"
+
+/** Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. */
+export async function obterMarcaPublica(slug: string) {
+  const tenant = await resolverTenantPublico(slug)
+  if (!tenant) return null
+  return prismaDoTenant(tenant.id).tenant.findUnique({
+    where: { id: tenant.id },
+    select: { nome: true, descricao: true, logoUrl: true, corPrimaria: true, slug: true },
+  })
+}
+
+/** Chave interna de mídia, usada apenas pela rota que entrega o arquivo local de desenvolvimento. */
+export async function obterLogoPublico(slug: string) {
+  const tenant = await resolverTenantPublico(slug)
+  if (!tenant) return null
+  return prismaDoTenant(tenant.id).tenant.findUnique({ where: { id: tenant.id }, select: { id: true, logoChave: true } })
+}
 
 export async function obterVitrinePublica(slug: string) {
   const tenant = await resolverTenantPublico(slug)
   if (!tenant) return null
   const db = prismaDoTenant(tenant.id)
-  const negocio = await db.tenant.findUniqueOrThrow({ where: { id: tenant.id }, select: {
-    nome: true, slug: true, descricao: true, logoUrl: true, corPrimaria: true, whatsapp: true,
+  const negocioEncontrado = await db.tenant.findUniqueOrThrow({ where: { id: tenant.id }, select: {
+    nome: true, slug: true, descricao: true, logoUrl: true, corPrimaria: true, tipoOperacao: true, termosPersonalizados: true,
+    politicasComerciais: true, whatsapp: true,
     aceitaRetirada: true, aceitaEntrega: true, pedidoMinimoCentavos: true, taxaEntregaPadraoCentavos: true, timezone: true,
   } })
+  const { termosPersonalizados, ...negocioSemTermos } = negocioEncontrado
+  const negocio = { ...negocioSemTermos, termos: termosDaMarca(negocioEncontrado.tipoOperacao, termosPersonalizados) }
   const hoje = paraDataDoBanco(hojeNoFuso(negocio.timezone))
   const menu = await db.cardapio.findFirst({
     where: { publicado: true, dataFim: { gte: hoje } }, orderBy: [{ dataInicio: "asc" }, { createdAt: "desc" }],
@@ -82,12 +103,25 @@ export async function obterPedidoAcompanhado(token: string, slugEsperado?: strin
       itens: { orderBy: { id: "asc" }, select: { nomeSnapshot: true, quantidade: true, precoUnitarioCentavos: true, totalCentavos: true } },
       eventos: { where: { tipo: "STATUS" }, orderBy: { createdAt: "asc" }, select: { statusNovo: true, createdAt: true } },
     },
-  }), db.tenant.findUnique({ where: { id: tenant.id }, select: { chavePix: true, slug: true, timezone: true } })])
+  }), db.tenant.findUnique({
+    where: { id: tenant.id },
+    select: {
+      chavePix: true, slug: true, timezone: true, nome: true, logoUrl: true, corPrimaria: true,
+      tipoOperacao: true, termosPersonalizados: true, politicasComerciais: true,
+    },
+  })])
   if (!pedido || (slugEsperado && negocio?.slug !== slugEsperado)) return null
   return {
     ...pedido,
     chavePix: negocio?.chavePix ?? null,
     timezone: negocio?.timezone ?? "America/Sao_Paulo",
+    negocio: negocio ? {
+      nome: negocio.nome,
+      logoUrl: negocio.logoUrl,
+      corPrimaria: negocio.corPrimaria,
+      politicasComerciais: negocio.politicasComerciais,
+      termos: termosDaMarca(negocio.tipoOperacao, negocio.termosPersonalizados),
+    } : null,
     dataEntrega: daDataDoBanco(pedido.dataEntrega),
   }
 }

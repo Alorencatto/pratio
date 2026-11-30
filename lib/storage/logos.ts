@@ -1,0 +1,115 @@
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
+import { mkdir, rm, writeFile } from "node:fs/promises"
+import path from "node:path"
+import { randomUUID } from "node:crypto"
+import sharp from "sharp"
+
+import { env } from "@/lib/config/env"
+import { ErroDeNegocio } from "@/lib/http/erros"
+
+const TAMANHO_MAXIMO = 2 * 1024 * 1024
+const TIPOS_ACEITOS = new Set(["image/jpeg", "image/png", "image/webp"])
+
+export interface LogoArmazenado {
+  chave: string
+  url: string
+}
+
+function configuracaoS3Disponivel() {
+  const configuracao = env()
+  return Boolean(configuracao.S3_BUCKET && configuracao.S3_ACCESS_KEY_ID && configuracao.S3_SECRET_ACCESS_KEY && configuracao.S3_PUBLIC_URL)
+}
+
+function raizLocal() {
+  return path.join(process.cwd(), ".data", "uploads")
+}
+
+function chaveValidaDoTenant(tenantId: string, chave: string): boolean {
+  return new RegExp(`^logos/${tenantId}/[0-9a-f-]{36}\\.webp$`, "i").test(chave)
+}
+
+function clienteS3() {
+  const configuracao = env()
+  return new S3Client({
+    endpoint: configuracao.S3_ENDPOINT || undefined,
+    region: configuracao.S3_REGION,
+    forcePathStyle: Boolean(configuracao.S3_ENDPOINT),
+    credentials: {
+      accessKeyId: configuracao.S3_ACCESS_KEY_ID ?? "",
+      secretAccessKey: configuracao.S3_SECRET_ACCESS_KEY ?? "",
+    },
+  })
+}
+
+async function normalizarLogo(arquivo: File): Promise<Buffer> {
+  if (!TIPOS_ACEITOS.has(arquivo.type)) {
+    throw new ErroDeNegocio(422, "LOGO_INVALIDO", "Envie uma imagem PNG, JPEG ou WebP.")
+  }
+  if (arquivo.size > TAMANHO_MAXIMO) {
+    throw new ErroDeNegocio(422, "LOGO_GRANDE", "O logo pode ter no máximo 2 MB.")
+  }
+  try {
+    const imagem = sharp(Buffer.from(await arquivo.arrayBuffer()), { failOn: "error", limitInputPixels: 16_000_000 })
+    const metadados = await imagem.metadata()
+    if (!metadados.format || !["jpeg", "png", "webp"].includes(metadados.format)) {
+      throw new Error("Formato não permitido")
+    }
+    if (!metadados.width || !metadados.height || metadados.width * metadados.height > 16_000_000) {
+      throw new Error("Dimensões inválidas")
+    }
+    return await imagem
+      .rotate()
+      .resize(1200, 1200, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 85 })
+      .toBuffer()
+  } catch {
+    throw new ErroDeNegocio(422, "LOGO_INVALIDO", "Não foi possível ler a imagem enviada.")
+  }
+}
+
+/** Armazena sempre uma versão WebP normalizada; no desenvolvimento usa disco local. */
+export async function armazenarLogo(tenantId: string, slug: string, arquivo: File): Promise<LogoArmazenado> {
+  const bytes = await normalizarLogo(arquivo)
+  const chave = `logos/${tenantId}/${randomUUID()}.webp`
+  const configuracao = env()
+  if (configuracaoS3Disponivel()) {
+    await clienteS3().send(
+      new PutObjectCommand({
+        Bucket: configuracao.S3_BUCKET,
+        Key: chave,
+        Body: bytes,
+        ContentType: "image/webp",
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    )
+    const base = configuracao.S3_PUBLIC_URL!
+    return { chave, url: `${base.replace(/\/$/, "")}/${chave}` }
+  }
+  if (configuracao.NODE_ENV === "production") {
+    throw new ErroDeNegocio(503, "ARMAZENAMENTO_INDISPONIVEL", "O armazenamento de imagens não está configurado.")
+  }
+  const destino = path.join(raizLocal(), chave)
+  await mkdir(path.dirname(destino), { recursive: true })
+  await writeFile(destino, bytes)
+  return { chave, url: `/api/public/${slug}/logo` }
+}
+
+/** Apaga somente chaves do próprio armazenamento do Pratio; URLs externas nunca são tocadas. */
+export async function removerLogo(tenantId: string, chave: string | null | undefined): Promise<void> {
+  if (!chave || !chaveValidaDoTenant(tenantId, chave)) return
+  const configuracao = env()
+  if (configuracaoS3Disponivel()) {
+    await clienteS3().send(new DeleteObjectCommand({ Bucket: configuracao.S3_BUCKET, Key: chave }))
+    return
+  }
+  if (configuracao.NODE_ENV !== "production") {
+    await rm(path.join(raizLocal(), chave), { force: true })
+  }
+}
+
+/** Caminho local exclusivamente para a rota pública de mídia no desenvolvimento. */
+export function caminhoLocalDoLogo(tenantId: string, nomeDoArquivo: string): string | null {
+  const chave = `logos/${tenantId}/${nomeDoArquivo}`
+  if (!chaveValidaDoTenant(tenantId, chave)) return null
+  return path.join(raizLocal(), chave)
+}

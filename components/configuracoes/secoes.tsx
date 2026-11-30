@@ -10,6 +10,7 @@ import { Controller, type Control } from "react-hook-form"
 
 import { CampoMoeda } from "@/components/comuns/campo-moeda"
 import { CampoTexto } from "@/components/comuns/campo-texto"
+import { UploadDeLogo } from "@/components/configuracoes/upload-de-logo"
 import { TIPOS_DE_OPERACAO } from "@/lib/config/tipos-operacao"
 import type { TipoOperacao } from "@/lib/generated/prisma/enums"
 import type { DadosFormularioConfiguracao, DadosModulos } from "@/lib/schemas/negocio"
@@ -63,18 +64,50 @@ export function SecaoNegocio({
   )
 }
 
-export function SecaoMarca({ control }: SecaoProps) {
+export function SecaoMarca({ control, podeEditar, nomeDoNegocio, logoUrl }: SecaoProps & { nomeDoNegocio: string; logoUrl: string | null }) {
   return (
     <VStack gap={5}>
+      <UploadDeLogo nomeDoNegocio={nomeDoNegocio} logoUrl={logoUrl} podeEditar={podeEditar} />
       <CampoTexto
         control={control}
         name="corPrimaria"
         label="Cor da marca"
         description="Usada em botões e destaques da vitrine. Precisa aparecer bem sobre o fundo branco, como #16A34A."
       />
-      <Text type="supporting" color="secondary">
-        O logo chega com o armazenamento de imagens, na próxima etapa.
-      </Text>
+      <Controller
+        control={control}
+        name="politicasComerciais"
+        render={({ field, fieldState }) => (
+          <TextArea
+            label="Políticas comerciais"
+            description="Mostradas no checkout, como prazo para cancelamento, retirada e conservação."
+            value={field.value}
+            onChange={field.onChange}
+            maxLength={2000}
+            isDisabled={!podeEditar}
+            status={fieldState.error ? { type: "error", message: fieldState.error.message } : undefined}
+          />
+        )}
+      />
+    </VStack>
+  )
+}
+
+export function SecaoLinguagem({ control, podeEditar }: SecaoProps) {
+  return (
+    <VStack gap={5}>
+      <Text type="supporting" color="secondary">A linguagem aparece na vitrine e nas ações principais. Termos internos e status não são alterados.</Text>
+      {([
+        ["cardapio", "Cardápio"],
+        ["produto", "Produto"],
+        ["pedido", "Pedido"],
+      ] as const).map(([chave, titulo]) => (
+        <VStack key={chave} gap={3}>
+          <Text weight="semibold">{titulo}</Text>
+          <CampoTexto control={control} name={`termos.${chave}.singular`} label="Singular" isDisabled={!podeEditar} />
+          <CampoTexto control={control} name={`termos.${chave}.plural`} label="Plural" isDisabled={!podeEditar} />
+        </VStack>
+      ))}
     </VStack>
   )
 }

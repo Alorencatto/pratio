@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { EVENTOS_NOTIFICACAO } from "@/lib/config/modelos-mensagem"
 import { CATEGORIAS_PADRAO } from "@/lib/config/categorias-padrao"
 import { estadoDosModulos } from "@/lib/domain/modulos"
+import { termosDaMarca } from "@/lib/domain/termos-de-marca"
 import type { DadosConfiguracaoDoNegocio } from "@/lib/schemas/negocio"
 import {
   atualizarConfiguracaoDoNegocio,
@@ -29,6 +30,8 @@ describe("negócio: onboarding, configurações e módulos (RF-003 a RF-005)", (
     telefone: "(11) 3333-4444",
     whatsapp: "(11) 99999-0001",
     corPrimaria: "#16a34a",
+    termos: termosDaMarca("DOCERIA", null),
+    politicasComerciais: "",
     chavePix: "chave-secreta-pix-42",
     horarioCorte: "18:00",
     antecedenciaMinimaHoras: 12,

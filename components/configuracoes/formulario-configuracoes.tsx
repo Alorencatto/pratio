@@ -19,13 +19,14 @@ import { atualizar } from "@/lib/http/cliente"
 import type { TipoOperacao } from "@/lib/generated/prisma/enums"
 import { esquemaFormularioConfiguracao, type DadosFormularioConfiguracao } from "@/lib/schemas/negocio"
 
-import { SecaoEntrega, SecaoMarca, SecaoModulos, SecaoNegocio, SecaoPagamento, type Valores } from "./secoes"
+import { SecaoEntrega, SecaoLinguagem, SecaoMarca, SecaoModulos, SecaoNegocio, SecaoPagamento, type Valores } from "./secoes"
 
-type Secao = "negocio" | "marca" | "pagamento" | "entrega" | "modulos"
+type Secao = "negocio" | "marca" | "linguagem" | "pagamento" | "entrega" | "modulos"
 
 const SECOES: { id: Secao; titulo: string; campos: string[] }[] = [
   { id: "negocio", titulo: "Negócio", campos: ["descricao", "email", "telefone", "whatsapp"] },
-  { id: "marca", titulo: "Marca", campos: ["corPrimaria"] },
+  { id: "marca", titulo: "Marca", campos: ["corPrimaria", "politicasComerciais"] },
+  { id: "linguagem", titulo: "Linguagem", campos: ["termos"] },
   { id: "pagamento", titulo: "Pagamento", campos: ["chavePix"] },
   {
     id: "entrega",
@@ -45,6 +46,7 @@ export interface InicialConfiguracoes {
   nomeDoNegocio: string
   slug: string
   tipoOperacao: TipoOperacao
+  logoUrl: string | null
 }
 
 interface Props {
@@ -117,7 +119,9 @@ export function FormularioConfiguracoes({ inicial, podeEditar, onboardingConclui
       case "negocio":
         return <SecaoNegocio {...props} nome={inicial.nomeDoNegocio} slug={inicial.slug} tipo={inicial.tipoOperacao} />
       case "marca":
-        return <SecaoMarca {...props} />
+        return <SecaoMarca {...props} nomeDoNegocio={inicial.nomeDoNegocio} logoUrl={inicial.logoUrl} />
+      case "linguagem":
+        return <SecaoLinguagem {...props} />
       case "pagamento":
         return <SecaoPagamento {...props} />
       case "entrega":

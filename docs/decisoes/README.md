@@ -32,3 +32,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0010](0010-s4-pedidos-cliente-minimo.md) | S4: pedidos e cliente mínimo (RF-401 a RF-410, RF-412 e RF-701) | aceita; confirmações D33, D40 e D44 pendentes |
 | [0011](0011-s5-cardapio-vitrine-publica.md) | S5: cardápios, vitrine pública e checkout | aceita para o MVP; regras de sobreposição e Pix manual a confirmar |
 | [0012](0012-retrocesso-de-status-e-menu-lateral.md) | Retrocesso de status do pedido e menu lateral colapsável (RF-402, RF-403) | aceita |
+| [0013](0013-marca-por-tenant.md) | Marca por tenant antes da S6 (RF-005) | aceita |

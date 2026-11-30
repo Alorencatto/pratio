@@ -51,5 +51,8 @@ next-env.d.ts
 /test-results/
 /blob-report/
 
+# mídia local de desenvolvimento; produção usa S3/R2.
+/.data/
+
 # sentry
 .sentryclirc

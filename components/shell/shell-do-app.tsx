@@ -7,10 +7,12 @@ import { DropdownMenu } from "@astryxdesign/core/DropdownMenu"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav"
 import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav"
+import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter, usePathname } from "next/navigation"
 import { useState, type ReactNode } from "react"
 
 import { postar } from "@/lib/http/cliente"
+import { LogoDoNegocio } from "@/components/marca/logo-do-negocio"
 
 import { COOKIE_MENU_RECOLHIDO, type SecaoDeNavegacao } from "./navegacao"
 import { ICONES_DE_NAVEGACAO } from "./icones-de-navegacao"
@@ -18,6 +20,7 @@ import { NavegacaoInferior } from "./navegacao-inferior"
 
 interface ShellDoAppProps {
   nomeDoNegocio: string
+  logoUrl?: string | null
   usuario: { nome: string; email: string; superAdmin: boolean; emailVerificado: boolean }
   navegacao: SecaoDeNavegacao[]
   /** Preferência salva do menu lateral (cookie); começa recolhido quando verdadeira. */
@@ -31,7 +34,7 @@ function salvarPreferenciaDoMenu(recolhido: boolean) {
   document.cookie = `${COOKIE_MENU_RECOLHIDO}=${recolhido ? "1" : "0"}; path=/; max-age=${UM_ANO_EM_SEGUNDOS}; samesite=lax`
 }
 
-export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, menuRecolhido = false, children }: ShellDoAppProps) {
+export function ShellDoApp({ nomeDoNegocio, logoUrl, usuario, navegacao, menuRecolhido = false, children }: ShellDoAppProps) {
   const router = useRouter()
   const caminho = usePathname()
   const celular = useMediaQuery("(max-width: 768px)", false)
@@ -56,7 +59,8 @@ export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, menuRecolhido = 
   ]
 
   return (
-    <AppShell
+    <VStack className="pratio-marca-autenticada" gap={0}>
+      <AppShell
       contentPadding={4}
       banner={
         usuario.emailVerificado ? undefined : (
@@ -72,7 +76,7 @@ export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, menuRecolhido = 
       topNav={
         <TopNav
           label="Principal"
-          heading={<TopNavHeading heading="Pratio" subheading={nomeDoNegocio} headingHref="/hoje" />}
+          heading={<TopNavHeading logo={<LogoDoNegocio nome={nomeDoNegocio} logoUrl={logoUrl} tamanho="sm" />} superheading="Pratio" heading={nomeDoNegocio} headingHref="/hoje" />}
           endContent={
             <DropdownMenu
               button={{ label: usuario.nome, variant: "ghost" }}
@@ -109,8 +113,11 @@ export function ShellDoApp({ nomeDoNegocio, usuario, navegacao, menuRecolhido = 
         </SideNav>
       }
     >
-      <section className={celular ? "pratio-conteudo-com-nav" : undefined}>{children}</section>
+      <section className={celular ? "pratio-conteudo-com-nav" : undefined}>
+        {children}
+      </section>
       <NavegacaoInferior caminho={caminho} />
-    </AppShell>
+      </AppShell>
+    </VStack>
   )
 }

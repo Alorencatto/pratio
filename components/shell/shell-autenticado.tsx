@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { preinit } from "react-dom"
 
 import { obterNegocio } from "@/lib/services/negocio"
 import { onboardingConcluido } from "@/lib/services/onboarding"
@@ -16,9 +17,11 @@ export async function ShellAutenticado({ children }: { children: ReactNode }) {
     onboardingConcluido(contexto.tenantId),
     menuLateralRecolhido(),
   ])
+  preinit("/api/v1/negocio/marca.css", { as: "style", precedence: "marca-tenant", fetchPriority: "high" })
   return (
     <ShellDoApp
       nomeDoNegocio={negocio?.nome ?? ""}
+      logoUrl={negocio?.logoUrl}
       usuario={{
         nome: contexto.nome,
         email: contexto.email,

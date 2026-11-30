@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { esquemaConfiguracaoDoNegocio, esquemaModulos, esquemaOnboarding } from "./negocio"
+import { termosDaMarca } from "@/lib/domain/termos-de-marca"
 
 const onboardingValido = { nomeNegocio: "Doces da Ana", slug: "doces-da-ana", tipoOperacao: "DOCERIA" }
 
@@ -10,6 +11,8 @@ const configuracaoValida = {
   telefone: "",
   whatsapp: "",
   corPrimaria: "#16a34a",
+  termos: termosDaMarca("DOCERIA", null),
+  politicasComerciais: "",
   chavePix: "",
   horarioCorte: "18:00",
   antecedenciaMinimaHoras: 12,

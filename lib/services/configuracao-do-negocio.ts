@@ -5,6 +5,9 @@ import type { DadosConfiguracaoDoNegocio, DadosModulos } from "@/lib/schemas/neg
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { onboardingConcluido } from "@/lib/services/onboarding"
+import { termosDaMarca } from "@/lib/domain/termos-de-marca"
+import { removerLogo } from "@/lib/storage/logos"
+import * as Sentry from "@sentry/nextjs"
 
 const CAMPOS_DE_CONFIGURACAO = {
   nome: true,
@@ -17,6 +20,10 @@ const CAMPOS_DE_CONFIGURACAO = {
   telefone: true,
   whatsapp: true,
   corPrimaria: true,
+  logoUrl: true,
+  logoChave: true,
+  termosPersonalizados: true,
+  politicasComerciais: true,
   chavePix: true,
   horarioCorte: true,
   antecedenciaMinimaHoras: true,
@@ -37,8 +44,13 @@ export async function obterConfiguracaoDoNegocio(tenantId: string) {
   const modulos = Object.fromEntries(
     MODULOS_OPCIONAIS.map((m) => [m, negocio.modulos.find((x) => x.modulo === m)?.ativo ?? false]),
   ) as Record<(typeof MODULOS_OPCIONAIS)[number], boolean>
-  const { modulos: _, ...dados } = negocio
-  return { ...dados, modulos, onboardingConcluido: await onboardingConcluido(tenantId) }
+  const { modulos: _, termosPersonalizados, ...dados } = negocio
+  return {
+    ...dados,
+    termos: termosDaMarca(negocio.tipoOperacao, termosPersonalizados),
+    modulos,
+    onboardingConcluido: await onboardingConcluido(tenantId),
+  }
 }
 
 /** Texto vazio vira null no banco; o resto é normalizado (telefone em E.164, cor em maiúsculas). */
@@ -50,6 +62,8 @@ function paraGravacao(dados: DadosConfiguracaoDoNegocio) {
     telefone: dados.telefone === "" ? null : normalizarTelefoneBR(dados.telefone),
     whatsapp: dados.whatsapp === "" ? null : normalizarTelefoneBR(dados.whatsapp),
     corPrimaria: normalizarHex(dados.corPrimaria) ?? dados.corPrimaria,
+    termosPersonalizados: dados.termos,
+    politicasComerciais: textoOuNulo(dados.politicasComerciais),
     chavePix: textoOuNulo(dados.chavePix),
     horarioCorte: textoOuNulo(dados.horarioCorte),
     antecedenciaMinimaHoras: dados.antecedenciaMinimaHoras,
@@ -58,6 +72,16 @@ function paraGravacao(dados: DadosConfiguracaoDoNegocio) {
     taxaEntregaPadraoCentavos: dados.taxaEntregaPadraoCentavos,
     pedidoMinimoCentavos: dados.pedidoMinimoCentavos,
   }
+}
+
+function valoresIguais(antes: unknown, depois: unknown): boolean {
+  if (antes === depois) return true
+  if (!antes || !depois || typeof antes !== "object" || typeof depois !== "object") return false
+  const chavesAntes = Object.keys(antes).sort()
+  const chavesDepois = Object.keys(depois).sort()
+  return chavesAntes.length === chavesDepois.length
+    && chavesAntes.every((chave, indice) => chave === chavesDepois[indice]
+      && valoresIguais((antes as Record<string, unknown>)[chave], (depois as Record<string, unknown>)[chave]))
 }
 
 /**
@@ -72,7 +96,7 @@ export async function atualizarConfiguracaoDoNegocio(tenantId: string, userId: s
 
   await db.tenant.update({ where: { id: tenantId }, data: novo })
 
-  const alterados = Object.keys(novo).filter((k) => (antes as Record<string, unknown>)[k] !== (novo as Record<string, unknown>)[k])
+  const alterados = Object.keys(novo).filter((k) => !valoresIguais((antes as Record<string, unknown>)[k], (novo as Record<string, unknown>)[k]))
   if (alterados.length > 0) {
     const mascarar = (campo: string, valor: unknown) => (campo === "chavePix" ? "[alterada]" : valor ?? null)
     await registrarAuditoria({
@@ -84,6 +108,34 @@ export async function atualizarConfiguracaoDoNegocio(tenantId: string, userId: s
       antes: Object.fromEntries(alterados.map((c) => [c, mascarar(c, (antes as Record<string, unknown>)[c])])),
       depois: Object.fromEntries(alterados.map((c) => [c, mascarar(c, (novo as Record<string, unknown>)[c])])),
     })
+  }
+}
+
+/** Troca ou remove a referência do logo do tenant e mantém a auditoria sem expor a chave interna. */
+export async function atualizarLogoDoNegocio(
+  tenantId: string,
+  userId: string,
+  logo: { chave: string; url: string } | null,
+): Promise<void> {
+  const db = prismaDoTenant(tenantId)
+  const anterior = await db.tenant.findUnique({ where: { id: tenantId }, select: { logoChave: true, logoUrl: true } })
+  if (!anterior) throw new Error("Tenant da sessão não encontrado.")
+  await db.$transaction(async (tx) => {
+    await tx.tenant.update({ where: { id: tenantId }, data: { logoChave: logo?.chave ?? null, logoUrl: logo?.url ?? null } })
+    await tx.auditLog.create({
+      data: {
+        tenantId,
+        userId,
+        entidade: "Tenant",
+        entidadeId: tenantId,
+        acao: "ATUALIZAR",
+        antes: { logo: anterior.logoUrl ? "[configurado]" : null },
+        depois: { logo: logo ? "[configurado]" : null },
+      },
+    })
+  })
+  if (anterior.logoChave && anterior.logoChave !== logo?.chave) {
+    void removerLogo(tenantId, anterior.logoChave).catch(Sentry.captureException)
   }
 }
 

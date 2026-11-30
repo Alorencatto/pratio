@@ -3,6 +3,7 @@ import { z } from "zod"
 import { corDeMarcaAceitavel, normalizarHex } from "@/lib/domain/cor"
 import { slugEhValido } from "@/lib/domain/slug"
 import { normalizarTelefoneBR } from "@/lib/domain/telefone"
+import { esquemaTermosDaMarca } from "@/lib/domain/termos-de-marca"
 
 const TEXTO_OPCIONAL_EMAIL = z
   .string()
@@ -35,7 +36,7 @@ export const esquemaOnboarding = z.object({
   tipoOperacao: TIPO_DE_OPERACAO,
 })
 
-/** Configurações do negócio (RF-005). Logo fica de fora: depende do armazenamento de imagens (S2/S3). */
+/** Configurações do negócio (RF-005). O logo usa endpoint multipart separado. */
 export const esquemaConfiguracaoDoNegocio = z
   .object({
     descricao: z.string().trim().max(300, "A descrição pode ter no máximo 300 caracteres."),
@@ -50,6 +51,8 @@ export const esquemaConfiguracaoDoNegocio = z
         (v) => normalizarHex(v) === null || corDeMarcaAceitavel(v),
         "Essa cor tem pouco contraste com o texto dos botões. Escolha um tom mais escuro ou mais claro.",
       ),
+    termos: esquemaTermosDaMarca,
+    politicasComerciais: z.string().trim().max(2_000, "As políticas comerciais podem ter no máximo 2.000 caracteres."),
     chavePix: z.string().trim().max(77, "A chave Pix pode ter no máximo 77 caracteres."),
     horarioCorte: z
       .string()

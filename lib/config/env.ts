@@ -10,6 +10,12 @@ const esquemaEnv = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   EMAIL_FROM: z.string().default("Pratio <nao-responda@pratio.local>"),
   RESEND_API_KEY: z.string().optional(),
+  S3_ENDPOINT: z.string().url().optional().or(z.literal("")),
+  S3_REGION: z.string().default("auto"),
+  S3_BUCKET: z.string().optional(),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+  S3_PUBLIC_URL: z.string().url().optional().or(z.literal("")),
   /** Apenas testes E2E: multiplica os limites do rate limit. Ignorado em produção real (valor 1). */
   RATE_LIMIT_MULTIPLICADOR: z.coerce.number().int().min(1).default(1),
 })

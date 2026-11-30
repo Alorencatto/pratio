@@ -143,7 +143,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-002 | Login, logout, recuperação e troca de senha | MVP |
 | RF-003 | Onboarding guiado: nome do negócio, slug, tipo de operação, 1º insumo, 1º produto, publicar 1º cardápio, com checklist de progresso | MVP |
 | RF-004 | Ativação de módulos por tipo de operação e ajuste manual | MVP |
-| RF-005 | Configurações do negócio: marca (logo, cor), contatos, WhatsApp, chave Pix, horário de corte, antecedência mínima, retirada e entrega, pedido mínimo | MVP |
+| RF-005 | Configurações do negócio: marca (logo, cor e termos visíveis), contatos, WhatsApp, chave Pix, políticas comerciais, horário de corte, antecedência mínima, retirada e entrega, pedido mínimo | MVP |
 | RF-006 | Trial de 14 dias, planos, assinatura recorrente e bloqueio por inadimplência | MVP |
 | RF-007 | Limites por plano (pedidos/mês, produtos, usuários) com avisos | MVP |
 | RF-008 | Convite de membros por link e papéis (Dono, Gerente, Cozinha, Atendente, Entregador) | F2 |
@@ -943,7 +943,10 @@ model Tenant {
   chavePix                  String?
   descricao                 String?
   logoUrl                   String?
+  logoChave                 String?
   corPrimaria               String?      @default("#16a34a")
+  termosPersonalizados      Json?
+  politicasComerciais       String?
   timezone                  String       @default("America/Sao_Paulo")
   endereco                  Json?
   aceitaRetirada            Boolean      @default(true)
@@ -2615,19 +2618,19 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D14 | Tema base do Astryx | `neutral` · `matcha` · `butter` · `chocolate` · `stone` · tema próprio (`defineTheme`) | **Adotado: tema próprio `pratio`**, derivado de `neutral`, com paleta verde e superfícies contornadas. Ver [ADR 0009](decisoes/0009-tema-pratio.md). |
 | D15 | Estilo próprio sobre o Astryx | Só Tailwind (ponte) · StyleX (`xstyle`) · misto | **Tailwind via ponte** (sem compilador StyleX no build) e `xstyle` apenas se o spike mostrar necessidade. Evita o plugin StyleX no Next.js, que é de terceiros e tem ressalvas com Turbopack |
 | D16 | Gráficos | Recharts · aguardar `@astryxdesign/charts` | Recharts agora; reavaliar na Fase 2 |
-| D17 | Override de cor por tenant na vitrine | Token (`--color-accent`) · tema próprio por tenant | Token em wrapper renderizado no servidor (SSR sem flash). Evitar override de componente em runtime. *Status S1: pendente; a vitrine chega na F1/F2* |
+| D17 | Override de cor por tenant | Token (`--color-accent`) · tema próprio por tenant | **Token em wrapper SSR escopado por tenant** na vitrine e no shell autenticado, carregado com `preinit`; sem tema por tenant e sem estilo inline (ADR 0013). A vitrine fixa modo claro; o shell preserva o modo do usuário. |
 | D18 | Marca de "onboarding concluído" | Coluna nova no Tenant · AuditLog | **AuditLog (adotado na S1, ADR 0006)**: sem mudar o schema. Trocar por coluna se a consulta pesar. Confirmar com o dono do produto |
 | D19 | Escopo do RF-003 na S1 | Onboarding completo (insumos, produtos e cardápio) · parcial | **Parcial (ADR 0006)**: nome, endereço, tipo e padrões. Insumos e produtos completam a ativação nas S2/S3; cardápio e compartilhamento têm atalho para S5. Confirmar |
 | D20 | Endereço da vitrine depois de publicado | Editável (com redirecionamento do antigo) · somente leitura | **Somente leitura nas configurações (ADR 0006)**. Confirmar com o dono do produto; mudar exigiria redirecionamento |
 | D21 | Categorias padrão por tipo de operação | Lista fixa do produto · proposta da equipe | **Proposta (`lib/config/categorias-padrao.ts`)**: o documento pede as categorias, mas não lista. Confirmar a lista antes da S2 |
-| D22 | Logo do negócio na S1 | Na S1 · com o armazenamento de imagens (S2/S3) | **S2/S3 (ADR 0006)**: a S1 tem só a cor da marca |
+| D22 | Logo do negócio na S1 | Na S1 · com o armazenamento de imagens (S2/S3) | **Implementado antes da S6 (ADR 0013)**: upload restrito a PNG/JPEG/WebP, normalização WebP, chave interna e S3 compatível em produção; disco local somente em desenvolvimento. |
 | D23 | Unidade da embalagem na edição de insumo | Guardar a unidade digitada (coluna nova) · mostrar a unidade base | **Unidade base (ADR 0007)**: sem coluna nova; insumo em kg aparece como 1000 g. Confirmar |
 | D24 | Limite do preço em lote | Sem limite · 200 por vez | **200 por vez (ADR 0007)**: tela mostra os 200 primeiros ativos e avisa. Confirmar com o dono do produto |
 | D25 | Taxa de pagamento usada no preço sugerido | Maior taxa (Pix/cartão) · forma escolhida em cada venda | **Maior taxa (ADR 0008)**, por segurança; a simulação pode receber `taxaPagamentoPercent` explícita |
 | D26 | Arredondamento dos preços | Regras explícitas por modo | **Sempre para cima** nos modos de múltiplos e final ,90; `NENHUM` arredonda para o centavo mais próximo (ADR 0008) |
 | D27 | Preço praticado após mudança de custo | Automático · ação explícita | **Não muda sozinho**; aplicar o sugerido exige ação explícita (ADR 0008) |
 | D28 | Insumo `OUTRO` em produto | Ingrediente · ignorado · embalagem | **Conta em `custoIngredientes`** para não perder custo (ADR 0008) |
-| D29 | Foto de produto | S3 · depois da S3 | **Fora da S3**: aguardar definição de armazenamento de imagens da D22 e decisão do dono do produto |
+| D29 | Foto de produto | S3 · depois da S3 | **Fora da S3**: a infraestrutura de mídia definida na ADR 0013 pode ser reutilizada, mas foto de produto continua fora de escopo até decisão própria. |
 | D30 | Fator de correção em `ProdutoItem` de insumo | Aplicar FC · quantidade bruta | **Quantidade tratada como bruta; FC não se aplica**, pois `ProdutoItem` não tem `quantidadeEhBruta` (ADR 0008) |
 | D31 | Excluir receita ou produto em uso | Exclusão física · desativação | **Soft delete**; receita usada por receita ou produto ativo retorna `409 EM_USO`; produto pode ser desativado (ADR 0008) |
 | D32 | Tempo de preparo | Por lote · por unidade vendida | **Produto: por unidade vendida** e entra na mão de obra; **receita: informativo**, não entra no custo (ADR 0008) |
@@ -2918,7 +2921,7 @@ Observações por componente:
 
 - **Backoffice e plataforma:** tema da plataforma (`neutral` → tema próprio "Pratio"). `<Theme>` na raiz. `mode="system"` por padrão; usuário pode alternar claro/escuro (preferência persistida em cookie para evitar flash).
 - **Vitrine pública:** modo **claro** fixo por padrão (fotos e marca do tenant ficam previsíveis), configurável depois.
-- **Marca do tenant (logo e cor de destaque):** aplicada por **override de token** de cor de destaque em um wrapper da vitrine **renderizado no servidor** (SSR sem flash). Confirmar o nome do token com `astryx docs tokens` (a documentação usa `--color-accent` como exemplo) e validar contraste mínimo (rejeitar cores que reprovem em contraste com o texto do botão). **Não** criar um tema por tenant nem usar override de componente em runtime (causam flash na hidratação). `Tenant.corPrimaria` é o dado de entrada.
+- **Marca do tenant (logo e cor de destaque):** logo, cor, políticas comerciais e termos de vitrine são configurados pelo Dono. A cor é aplicada pelos tokens `--color-accent`, `--color-on-accent` e `--focus-outline-color`, em wrapper escopado do tenant renderizado no servidor e folha carregada com `preinit` (SSR sem flash). Validar contraste; cores legadas inválidas caem na padrão. **Não** criar tema por tenant, sobrescrever `:root` nem usar estilo inline. A vitrine fixa o modo claro; o shell autenticado mantém claro/escuro do usuário.
 - **Dark mode** usa tuplas `[claro, escuro]` nos tokens; nunca valores únicos em CSS próprio.
 - **Tipografia:** a fonte vem do tema. O projeto não adiciona outra família.
 - **Ícones:** nomes semânticos do Astryx (`close`, `check`, `calendar`, `search`, `funnel`, `copy`, `moreHorizontal`, etc.); demais ícones como SVG via `icon={Componente}` (ex.: Lucide), e, se desejado, registrados no tema pelo campo `icons` de `defineTheme()`.
@@ -3157,6 +3160,107 @@ Cada fatia entrega **tela + API + dados + testes** de ponta a ponta e termina de
 Depois do MVP, seguir a Fase 2 e a Fase 3 na ordem definida na seção 14.
 
 **Detalhamento de cada fatia (checklist):** para cada `RF-xxx` da fatia: (a) models e migration; (b) schema Zod compartilhado; (c) service em `lib/services/` + regra pura em `lib/domain/` quando houver cálculo; (d) rota em `app/api/v1/...` com `requireAuth`, contexto de tenant e papel; (e) tela a partir do template; (f) estados de carregando/vazio/erro; (g) testes (unidade, isolamento de tenant, E2E do fluxo crítico); (h) linha na `docs/rastreabilidade.md`.
+
+### 22.5.1 Plano detalhado a partir da S6
+
+Atualização de planejamento em 30/11/2026. **S6 é a prioridade absoluta**, completando o fluxo cardápio → pedido → produção → compras. Este detalhamento orienta implementação futura; não declara funcionalidades entregues. Propostas de novos RFs, antecipações de fase e preços abaixo **não alteram automaticamente** as seções 5, 9, 13, 14 ou decisões vigentes. Antes de implementá-las, formalizar aprovação, ADR e ajustes nas seções correspondentes.
+
+#### S6.1 — Domínio de produção (RF-502 e RF-503)
+
+Implementar primeiro funções puras em `lib/domain/`, sem banco:
+
+- Somar itens dos pedidos por produto e data; considerar por padrão `CONFIRMADO`, `EM_PRODUCAO` e `PRONTO`, permitindo incluir `PENDENTE` explicitamente.
+- Ignorar `CANCELADO` e pedidos fora do período; impedir contagem duplicada do mesmo pedido, preservando pedidos distintos com conteúdo igual.
+- Explodir produto → insumo ou receita → sub-receita → insumos; agregar o mesmo insumo em caminhos e produtos diferentes.
+- Usar aritmética decimal, sem ponto flutuante; calcular quantidade bruta conforme D30, aplicando fator de correção exatamente uma vez.
+- Testar produto com insumo direto, produto com receita, sub-receita de um nível, insumo compartilhado por caminhos diferentes, fator de correção, cancelados, pendentes, duplicados e dois tenants com produtos conceitualmente iguais. Validar conversões, rendimentos e bordas conforme seção 10.
+
+#### S6.2 — Serviços e APIs (RF-502 e RF-503)
+
+- `GET /api/v1/producao?de=&ate=` e `GET /api/v1/producao/necessidades?de=&ate=`.
+- Agregação sempre com `prismaDoTenant(tenantId)`, obtendo tenant da sessão; datas de calendário no fuso do tenant, sem interpretar `YYYY-MM-DD` como instante UTC.
+- Validar período e inclusão explícita de pendentes; autorização por papel conforme seção 8.4. Respostas para papéis sem acesso financeiro não expõem custos, inclusive nas exportações.
+- Não incluir ordem de produção persistente, quantidade produzida, baixa de estoque ou previsão por histórico: RF-505 e RF-507 permanecem fora desta entrega.
+
+#### S6.3 — Lista de compras (RF-504)
+
+Fluxo: selecionar período → calcular necessidades → arredondar cada insumo para embalagens inteiras → estimar custo pelo preço atual da embalagem → persistir `ListaCompras` e `ListaComprasItem` → marcar itens comprados.
+
+- `POST /api/v1/listas-compras`, `GET /api/v1/listas-compras/[id]` e `PUT /api/v1/listas-compras/[id]`.
+- Preservar snapshot de quantidades, embalagens e custos mesmo após mudanças de preços ou receitas; alterações no estado comprado não recalculam o snapshot.
+- Agrupar por categoria do insumo e mostrar fornecedor padrão quando já existir (`fornecedorPadraoId`). Gestão completa, agrupamento e filtro real por fornecedor/mercado ficam na F2, junto de fornecedores e compras registradas.
+- Conferir aderência do snapshot ao modelo da seção 9 antes da migration; qualquer ampliação exige documentar a decisão.
+
+#### S6.4 — Hoje operacional (RF-501)
+
+Reformular `/hoje` com seletor de data, pedidos por status, produtos e quantidades a produzir, entregas e retiradas do dia, totais recebidos, pendentes e parcialmente pagos, além de pendências operacionais. Explicitar os critérios dos totais para não contar pagamentos parciais duas vezes e respeitar permissões financeiras.
+
+Ações rápidas: Novo pedido, Ver produção, Gerar lista de compras e Compartilhar cardápio. No celular, priorizar: o que produzir → o que comprar → pedidos que exigem ação → entregas e pagamentos. Não transformar a tela em dashboard analítico: RF-901 permanece F2.
+
+#### S6.5 — Interfaces (RF-501–504)
+
+Telas `/producao`, `/listas-compras/[id]` e `/hoje` reformulada, seguindo Astryx e os templates da seção 21. Manter totais por produto e necessidades por categoria. Desktop usa linhas/tabela; mobile usa lista sem tabela horizontal. Incluir carregamento, vazio e erro, alvos de toque ≥ 44 px e atualização otimista ao marcar comprado, com reversão e mensagem em caso de erro.
+
+#### S6.6 — Compartilhamento (RF-508)
+
+Entregar texto preparado para WhatsApp e PDF monocromático para impressão, seguindo o padrão do recibo existente. Conteúdo mínimo: período, insumo, quantidade necessária, embalagens a comprar, custo estimado e estado comprado/pendente. Respeitar restrições financeiras do papel em todos os formatos. Impressão deve ser compreensível sem cores. Compartilhamento é assistido pelo usuário, sem chatbot ou envio automático.
+
+#### S6.7 — Critérios de conclusão (RF-501–504 e RF-508)
+
+- Testes unitários de todos os cálculos; integração de APIs, isolamento entre tenants e autorização por papel, incluindo ausência de custos nas respostas restritas.
+- E2E em desktop e mobile: criar pedido → confirmar → abrir Hoje → conferir produção → gerar lista → marcar comprado → compartilhar lista.
+- Verificar persistência do snapshot após mudança de receita/preço e reversão da marcação otimista quando a API falhar.
+- Atualizar `docs/rastreabilidade.md` para RF-501–504 e RF-508; lint, typecheck, testes, build e Astryx Doctor verdes.
+
+### 22.5.2 Complementos após S6 e antes da expansão
+
+#### S5.1 — Pix estático com QR (proposta RF-311)
+
+Prioridade logo após S6. **RF-311 é identificador provisório**, a cadastrar na seção 5 antes da implementação. Não é RF-306: não há cobrança dinâmica nem webhook.
+
+Gerar BR Code Pix estático como função pura, com valor exato do saldo do pedido e txid derivado de identificador estável aceito pelo padrão. Validar tipo/formato da chave; permitir configurar nome e cidade do recebedor. Exibir QR Code e copia e cola na confirmação e no acompanhamento, com botão “Copiar código Pix”. Gerar QR não confirma pagamento: estado financeiro permanece pendente até confirmação manual. Testar payload, valor em centavos, txid e validações conforme padrão vigente.
+
+Critério de saída: cliente paga por QR sem digitar chave ou valor, e produtor concilia manualmente.
+
+#### S5.2 — Sinal e saldo (proposta RF-413)
+
+**RF-413 é provisório**, complementar ao pagamento parcial já coberto pelo RF-404. Configurar percentual padrão no negócio e override por cardápio; 0% significa sem sinal. Registrar snapshot no pedido do percentual aplicado e valor do sinal; expor saldo restante a partir dos pagamentos, com arredondamento em centavos e regra documentada.
+
+Pedido nasce `PENDENTE`; confirmação manual do sinal produz situação financeira `PARCIAL`, sem confirmar automaticamente o status operacional do pedido. Expor política e valores em configuração do negócio, editor do cardápio, checkout, confirmação, acompanhamento, recibo e detalhe interno. Testar 0%, arredondamento, parcial, quitação e independência entre estados financeiro e operacional.
+
+#### S7 — Clientes completos e entregas
+
+Manter a fatia da tabela (RF-603, RF-601 e RF-701–703). Concluir cliente, endereço e agenda de entrega antes de assinaturas semanais.
+
+#### S7.1 — Assinaturas de clientes (RF-411; antecipação proposta)
+
+RF-411 permanece F2 até aprovação formal da antecipação, atualização da seção 14 e ADR. Corte inicial: assinatura por cliente com produtos, quantidades, dias da semana, retirada/entrega, início e fim opcional; pausar, reativar e pular uma ocorrência.
+
+Job diário protegido por `CRON_SECRET`, geração idempotente por `(assinaturaId, dataEntrega)`, pedido com canal `ASSINATURA` e preços vigentes na geração. Avisar sobre produto inativo ou indisponível; formalizar a política da ocorrência antes de implementar. Testar repetição do job, pausa, ocorrência pulada, limites de datas e isolamento de tenant.
+
+Não incluir autoatendimento do consumidor, cobrança recorrente do cliente, trocas livres, rota otimizada ou Pix automático.
+
+#### S8 — Validação comercial antes de planos e monetização (RF-006, RF-007, RF-010)
+
+Preservar o gate da Fase 1b. Antes de alterar `lib/config/planos.ts`, seed, limites ou páginas comerciais, entrevistar pelo menos cinco doceiras e cinco marmiteiras, testar R$ 39,90 contra R$ 49 e registrar intenção real de compra. Definir preservação do preço de lançamento para a primeira coorte; atualizar D3 e seção 13 após aprovação.
+
+Hipótese a validar: Grátis com 30 pedidos, 15 produtos, receitas sem limite explícito e calculadora; Essencial de lançamento a R$ 39,90 com produção e compras; R$ 49 posterior condicionado a evidência de valor e retenção; anual equivalente a dez mensalidades. Não comercializar Pro como completo antes de assinatura semanal, nutrição e etiquetas. Sem comissão por pedido; eventual taxa apenas para repassar custo real de pagamento quando Pix automático existir.
+
+#### S9a — Instalabilidade antes do lançamento (proposta de alteração de D11)
+
+Depende de aprovação formal e revisão de D11/seção 14. Entregar Web App Manifest, ícones e cores Pratio, `display: standalone`, atalhos Hoje/Novo pedido/Pedidos, página de indisponibilidade e testes de instalação/abertura em Android. Não prometer operação offline com dados de negócio.
+
+Push, sincronização em segundo plano, dados de negócio offline e filas locais de mutações permanecem F3. Manter na S9 os demais itens de endurecimento, segurança, observabilidade e lançamento.
+
+### 22.5.3 Expansões mantidas fora do MVP
+
+**Nutrição TACO e etiquetas — F2**, depois de S8 ou de pesquisa confirmar marmita fit como segmento principal:
+
+1. **Base nutricional (RF-105):** verificar licença e redistribuição da TACO; importador versionado, busca e vínculo com insumos, override manual.
+2. **Cálculo nutricional (RF-209/RF-1001):** macros de receitas e produtos por porção e por 100 g; estado incompleto quando faltar informação; testes determinísticos.
+3. **Etiqueta (RF-211/RF-1002):** ingredientes, alergênicos, validade, tabela nutricional e PDF térmico; aviso de estimativa e responsabilidade do produtor. Revisar regulamentação vigente antes de entregar. OCR fica fora do primeiro corte.
+
+Não antecipar chatbot/IA no WhatsApp, Pix dinâmico/webhook antes do gateway, push junto da primeira PWA, OCR nutricional, estoque/baixa automática na S6, fornecedores completos dentro da lista de compras ou taxa por pedido como modelo principal.
 
 ### 22.6 Definição de pronto (por requisito)
 

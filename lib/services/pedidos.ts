@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import { podeCancelar, podeEditarItens, podeTransicionar } from "@/lib/domain/status-pedido"
-import { custoDoPedido, descontoEmCentavos, descontoExigeAprovacao, subtotalDoPedido, totalDoPedido } from "@/lib/domain/pedido"
+import { custoDoPedido, descontoEmCentavos, descontoExigeAprovacao, margemDoPedido, subtotalDoPedido, taxasDePagamento, totalDoPedido } from "@/lib/domain/pedido"
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import type { DadosAtualizarPedido, DadosCriarPedido, FiltrosDePedidos } from "@/lib/schemas/pedido"
@@ -63,12 +63,20 @@ export async function criarPedido(tenantId: string, ator: Ator, dados: DadosCria
 }
 
 export async function obterPedido(tenantId: string, id: string, papel: PapelMembro) {
-  const p = await prismaDoTenant(tenantId).pedido.findFirst({ where: { id }, include: incluiPedido })
+  const db = prismaDoTenant(tenantId)
+  const p = await db.pedido.findFirst({ where: { id }, include: incluiPedido })
   if (!p) return null
+  if (papel === "ENTREGADOR" && (p.tipoEntrega !== "ENTREGA" || !["PRONTO", "SAIU_PARA_ENTREGA", "ENTREGUE"].includes(p.status))) return null
   const podePagamento = ["DONO", "GERENTE", "ATENDENTE"].includes(papel)
   const verEndereco = papel !== "COZINHA"
   const verCliente = papel !== "COZINHA"
-  return { ...p, dataEntrega: daDataDoBanco(p.dataEntrega), enderecoEntrega: verEndereco ? p.enderecoEntrega : null, cliente: verCliente ? p.cliente : { id: p.cliente.id, nome: p.cliente.nome }, pagamentos: podePagamento ? p.pagamentos : [], custoTotalCentavos: ["DONO", "GERENTE"].includes(papel) ? p.custoTotalCentavos : null }
+  const verCusto = ["DONO", "GERENTE"].includes(papel)
+  const idsAutores = [...new Set(p.eventos.map((e) => e.userId).filter((x): x is string => Boolean(x)))]
+  const autores = await db.membership.findMany({ where: { userId: { in: idsAutores } }, select: { userId: true, user: { select: { nome: true } } } })
+  const nomes = new Map(autores.map((a) => [a.userId, a.user.nome]))
+  const config = verCusto ? await db.configFinanceira.findUnique({ where: { tenantId }, select: { taxaPixPercent: true, taxaCartaoPercent: true } }) : null
+  const taxas = config ? taxasDePagamento(p.pagamentos.filter((x) => x.status === "CONFIRMADO"), { pixPercent: config.taxaPixPercent.toNumber(), cartaoPercent: config.taxaCartaoPercent.toNumber() }) : 0
+  return { ...p, dataEntrega: daDataDoBanco(p.dataEntrega), enderecoEntrega: verEndereco ? p.enderecoEntrega : null, cliente: verCliente ? p.cliente : { id: p.cliente.id, nome: p.cliente.nome }, pagamentos: podePagamento ? p.pagamentos : [], eventos: p.eventos.map((e) => ({ ...e, autorNome: e.userId ? nomes.get(e.userId) ?? "Membro" : "Sistema" })), itens: p.itens.map((i) => ({ ...i, custoUnitarioCentavos: verCusto ? i.custoUnitarioCentavos : null })), custoTotalCentavos: verCusto ? p.custoTotalCentavos : null, margemCentavos: verCusto ? margemDoPedido({ total: p.totalCentavos, taxaEntrega: p.taxaEntregaCentavos, custo: p.custoTotalCentavos, taxasDePagamento: taxas }) : null }
 }
 
 export async function listarPedidos(tenantId: string, filtros: FiltrosDePedidos, papel: PapelMembro) {
@@ -76,7 +84,8 @@ export async function listarPedidos(tenantId: string, filtros: FiltrosDePedidos,
   const buscaNum = filtros.busca && /^\d+$/.test(filtros.busca) ? Number(filtros.busca) : undefined
   const entregador = papel === "ENTREGADOR" ? ["PRONTO", "SAIU_PARA_ENTREGA", "ENTREGUE"] as StatusPedido[] : undefined
   const linhas = await prismaDoTenant(tenantId).pedido.findMany({ where: { ...(filtros.de || filtros.ate ? { dataEntrega: { ...(filtros.de ? { gte: paraDataDoBanco(filtros.de as ISODateString) } : {}), ...(filtros.ate ? { lte: paraDataDoBanco(filtros.ate as ISODateString) } : {}) } } : {}), ...(status ? { status: { in: status } } : {}), ...(entregador ? { status: { in: entregador }, tipoEntrega: "ENTREGA" } : {}), ...(filtros.pagamento ? { statusPagamento: filtros.pagamento } : {}), ...(filtros.clienteId ? { clienteId: filtros.clienteId } : {}), ...(filtros.busca ? { OR: [{ ...(buscaNum ? { numero: buscaNum } : { numero: -1 }) }, { cliente: { nome: { contains: filtros.busca, mode: "insensitive" } } }] } : {}) }, include: { itens: { orderBy: { id: "asc" } }, cliente: { select: { id: true, nome: true, telefone: papel === "COZINHA" ? false : true } } }, orderBy: [{ dataEntrega: "asc" }, { numero: "asc" }], take: filtros.limite + 1, ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}) })
-  const itens = linhas.slice(0, filtros.limite).map((p) => ({ ...p, dataEntrega: daDataDoBanco(p.dataEntrega), custoTotalCentavos: ["DONO", "GERENTE"].includes(papel) ? p.custoTotalCentavos : null, pagamentos: undefined }))
+  const verCusto = ["DONO", "GERENTE"].includes(papel)
+  const itens = linhas.slice(0, filtros.limite).map((p) => ({ ...p, dataEntrega: daDataDoBanco(p.dataEntrega), custoTotalCentavos: verCusto ? p.custoTotalCentavos : null, itens: p.itens.map((i) => ({ ...i, custoUnitarioCentavos: verCusto ? i.custoUnitarioCentavos : null })), pagamentos: undefined }))
   return { itens, proximoCursor: linhas.length > filtros.limite ? itens.at(-1)?.id ?? null : null }
 }
 
@@ -90,14 +99,16 @@ export async function atualizarPedido(tenantId: string, ator: Ator, id: string, 
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
   const existentes = new Map(atual.itens.map((i) => [i.produtoId, i]))
   const linhas = dados.itens.map((i) => { const p = produtos.find((x) => x.id === i.produtoId)!; const anterior = existentes.get(i.produtoId); return { ...i, nomeSnapshot: p.nome, precoUnitarioCentavos: anterior?.precoUnitarioCentavos ?? p.precoVendaCentavos, custoUnitarioCentavos: anterior?.custoUnitarioCentavos ?? formatar(p.custoTotalCentavos.toNumber()) } })
-  const subtotal = subtotalDoPedido(linhas), desconto = Math.min(atual.descontoCentavos, subtotal), total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos)
+  const subtotal = subtotalDoPedido(linhas), desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : Math.min(atual.descontoCentavos, subtotal), total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos)
+  if (desconto > 0) await validarAprovacao(tenantId, ator.papel, desconto, subtotal)
   await db.$transaction(async (tx) => {
-    await tx.pedido.update({ where: { id }, data: { tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, taxaEntregaCentavos: dados.taxaEntregaCentavos, subtotalCentavos: subtotal, descontoCentavos: desconto, totalCentavos: total, custoTotalCentavos: custoDoPedido(linhas), observacoes: dados.observacoes } })
+    await tx.pedido.update({ where: { id }, data: { tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, taxaEntregaCentavos: dados.taxaEntregaCentavos, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: dados.desconto ? dados.descontoMotivo : atual.descontoMotivo, totalCentavos: total, custoTotalCentavos: custoDoPedido(linhas), observacoes: dados.observacoes } })
     await tx.pedidoItem.deleteMany({ where: { pedidoId: id } })
     await tx.pedidoItem.createMany({ data: linhas.map((i) => ({ tenantId, pedidoId: id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.quantidade * i.precoUnitarioCentavos, observacao: i.observacao })) })
     await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "EDICAO", descricao: "Pedido editado", userId: ator.userId } })
   })
   await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "ATUALIZAR" })
+  if (desconto !== atual.descontoCentavos) await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "DESCONTO", antes: { descontoCentavos: atual.descontoCentavos }, depois: { descontoCentavos: desconto, motivo: dados.descontoMotivo ?? atual.descontoMotivo } })
 }
 
 export async function duplicarPedido(tenantId: string, ator: Ator, id: string, dataEntrega: string) {

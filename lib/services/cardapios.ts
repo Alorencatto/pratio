@@ -1,0 +1,138 @@
+import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
+import type { DadosSalvarCardapio } from "@/lib/schemas/cardapio"
+import { datasDoPeriodo, podePublicar } from "@/lib/domain/cardapio"
+import { daDataDoBanco, paraDataDoBanco } from "@/lib/domain/datas"
+import { registrarAuditoria } from "@/lib/services/auditoria"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+
+const incluirItens = { itens: { orderBy: [{ data: "asc" as const }, { ordem: "asc" as const }, { id: "asc" as const }], include: { produto: { select: { id: true, nome: true, descricao: true, precoVendaCentavos: true, ativo: true, capacidadeDiaria: true, rotuloUnidadeVenda: true } } } } }
+
+function dadosItens(tenantId: string, dados: DadosSalvarCardapio) {
+  return dados.itens.map((item, ordem) => ({
+    tenantId,
+    produtoId: item.produtoId,
+    data: item.data ? paraDataDoBanco(item.data as `${number}-${number}-${number}`) : null,
+    precoCentavos: item.precoCentavos ?? null,
+    limiteQuantidade: item.limiteQuantidade ?? null,
+    ordem,
+  }))
+}
+
+async function validarProdutos(tenantId: string, produtoIds: string[]) {
+  const ids = [...new Set(produtoIds)]
+  if (!ids.length) return
+  const encontrados = await prismaDoTenant(tenantId).produto.findMany({ where: { id: { in: ids }, ativo: true }, select: { id: true } })
+  if (encontrados.length !== ids.length) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Selecione apenas produtos ativos deste negócio.")
+}
+
+export async function listarCardapios(tenantId: string) {
+  return prismaDoTenant(tenantId).cardapio.findMany({
+    orderBy: [{ dataInicio: "desc" }, { createdAt: "desc" }], take: 100,
+    include: { _count: { select: { itens: true, pedidos: true } } },
+  })
+}
+
+export async function listarProdutosParaCardapio(tenantId: string) {
+  return prismaDoTenant(tenantId).produto.findMany({
+    where: { ativo: true }, orderBy: { nome: "asc" },
+    select: { id: true, nome: true, descricao: true, precoVendaCentavos: true, capacidadeDiaria: true, rotuloUnidadeVenda: true },
+  })
+}
+
+export async function obterCardapio(tenantId: string, id: string) {
+  return prismaDoTenant(tenantId).cardapio.findFirst({ where: { id }, include: incluirItens })
+}
+
+export async function criarCardapio(tenantId: string, userId: string, dados: DadosSalvarCardapio) {
+  await validarProdutos(tenantId, dados.itens.map((item) => item.produtoId))
+  const db = prismaDoTenant(tenantId)
+  const menu = await db.cardapio.create({
+    data: {
+      tenantId, titulo: dados.titulo, tipo: dados.tipo,
+      dataInicio: paraDataDoBanco(dados.dataInicio as `${number}-${number}-${number}`),
+      dataFim: paraDataDoBanco(dados.dataFim as `${number}-${number}-${number}`),
+      corteEm: dados.corteEm ? new Date(dados.corteEm) : null,
+      mensagemTopo: dados.mensagemTopo || null,
+      itens: { create: dadosItens(tenantId, dados) },
+    }, select: { id: true },
+  })
+  await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: menu.id, acao: "CRIAR" })
+  return menu
+}
+
+export async function atualizarCardapio(tenantId: string, userId: string, id: string, dados: DadosSalvarCardapio) {
+  const db = prismaDoTenant(tenantId)
+  const anterior = await db.cardapio.findFirst({ where: { id }, select: { id: true, publicado: true } })
+  if (!anterior) throw naoEncontrado("Cardápio")
+  if (anterior.publicado) throw new ErroDeNegocio(409, "DESPUBLIQUE_PARA_EDITAR", "Despublique o cardápio antes de editar.")
+  await validarProdutos(tenantId, dados.itens.map((item) => item.produtoId))
+  await db.$transaction(async (tx) => {
+    await tx.cardapio.update({ where: { id }, data: {
+      titulo: dados.titulo, tipo: dados.tipo,
+      dataInicio: paraDataDoBanco(dados.dataInicio as `${number}-${number}-${number}`),
+      dataFim: paraDataDoBanco(dados.dataFim as `${number}-${number}-${number}`),
+      corteEm: dados.corteEm ? new Date(dados.corteEm) : null,
+      mensagemTopo: dados.mensagemTopo || null,
+    } })
+    await tx.cardapioItem.deleteMany({ where: { cardapioId: id } })
+    if (dados.itens.length) await tx.cardapioItem.createMany({ data: dadosItens(tenantId, dados).map((item) => ({ ...item, cardapioId: id })) })
+  })
+  await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: id, acao: "ATUALIZAR" })
+}
+
+export async function publicarCardapio(tenantId: string, userId: string, id: string) {
+  const db = prismaDoTenant(tenantId)
+  const [menu, negocio] = await Promise.all([
+    db.cardapio.findFirst({ where: { id }, include: { itens: { select: { produtoId: true } } } }),
+    db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } }),
+  ])
+  if (!menu) throw naoEncontrado("Cardápio")
+  if (!podePublicar(menu.tipo, menu.itens.length, daDataDoBanco(menu.dataInicio), daDataDoBanco(menu.dataFim), negocio.timezone)) {
+    throw new ErroDeNegocio(422, "CARDAPIO_NAO_PUBLICAVEL", "Informe itens ativos e um período futuro válido para publicar.")
+  }
+  await validarProdutos(tenantId, menu.itens.map((item) => item.produtoId))
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('cardapio-publicacao'), hashtext(${tenantId})) IS NULL AS bloqueado`
+    const sobreposto = await tx.cardapio.findFirst({ where: { publicado: true, id: { not: id }, dataInicio: { lte: menu.dataFim }, dataFim: { gte: menu.dataInicio } }, select: { id: true } })
+    if (sobreposto) throw new ErroDeNegocio(409, "PERIODO_PUBLICADO_EM_USO", "Já existe outro cardápio publicado nesse período. Despublique-o ou escolha outras datas.")
+    await tx.cardapio.update({ where: { id }, data: { publicado: true, publicadoEm: new Date() } })
+  })
+  await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: id, acao: "PUBLICAR" })
+}
+
+export async function despublicarCardapio(tenantId: string, userId: string, id: string) {
+  const db = prismaDoTenant(tenantId)
+  const menu = await db.cardapio.findFirst({ where: { id }, select: { id: true, publicado: true } })
+  if (!menu) throw naoEncontrado("Cardápio")
+  if (!menu.publicado) return
+  await db.cardapio.update({ where: { id }, data: { publicado: false } })
+  await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: id, acao: "DESPUBLICAR" })
+}
+
+export async function copiarCardapio(tenantId: string, userId: string, id: string, novaDataInicio?: string) {
+  const db = prismaDoTenant(tenantId)
+  const origem = await db.cardapio.findFirst({ where: { id }, include: { itens: true } })
+  if (!origem) throw naoEncontrado("Cardápio")
+  const inicioAntigo = daDataDoBanco(origem.dataInicio), fimAntigo = daDataDoBanco(origem.dataFim)
+  const inicioNovo = novaDataInicio ?? new Date(paraDataDoBanco(fimAntigo).getTime() + 86_400_000).toISOString().slice(0, 10)
+  const dias = datasDoPeriodo(inicioAntigo, fimAntigo).length
+  const datasNovas = datasDoPeriodo(inicioNovo as `${number}-${number}-${number}`, new Date(paraDataDoBanco(inicioNovo as `${number}-${number}-${number}`).getTime() + (dias - 1) * 86_400_000).toISOString().slice(0, 10) as `${number}-${number}-${number}`)
+  const deslocamento = paraDataDoBanco(inicioNovo as `${number}-${number}-${number}`).getTime() - origem.dataInicio.getTime()
+  const copia = await db.cardapio.create({ data: {
+    tenantId, titulo: `${origem.titulo} (cópia)`, tipo: origem.tipo,
+    dataInicio: paraDataDoBanco(inicioNovo as `${number}-${number}-${number}`),
+    dataFim: paraDataDoBanco(datasNovas.at(-1)!), mensagemTopo: origem.mensagemTopo,
+    itens: { create: origem.itens.map((item) => ({ tenantId, produtoId: item.produtoId, data: item.data ? new Date(item.data.getTime() + deslocamento) : null, precoCentavos: item.precoCentavos, limiteQuantidade: item.limiteQuantidade, ordem: item.ordem })) },
+  }, select: { id: true } })
+  await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: copia.id, acao: "COPIAR", depois: { cardapioOrigemId: id } })
+  return copia
+}
+
+export async function excluirCardapio(tenantId: string, userId: string, id: string) {
+  const db = prismaDoTenant(tenantId)
+  const menu = await db.cardapio.findFirst({ where: { id }, select: { id: true, publicado: true } })
+  if (!menu) throw naoEncontrado("Cardápio")
+  if (menu.publicado) throw new ErroDeNegocio(409, "DESPUBLIQUE_PARA_EXCLUIR", "Despublique o cardápio antes de excluí-lo.")
+  await db.cardapio.delete({ where: { id } })
+  await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: id, acao: "EXCLUIR" })
+}

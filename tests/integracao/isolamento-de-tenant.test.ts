@@ -16,6 +16,7 @@ describe("isolamento entre tenants (Prisma extension)", () => {
   let tenantB: string
   let categoriaA: string
   let clienteA: string
+  let cardapioA: string
 
   beforeAll(limparBanco)
   afterAll(() => prisma.$disconnect())
@@ -27,6 +28,7 @@ describe("isolamento entre tenants (Prisma extension)", () => {
     const a = prismaDoTenant(tenantA)
     categoriaA = (await a.categoria.create({ data: { tenantId: tenantA, tipo: "INSUMO", nome: "Laticínios" } })).id
     clienteA = (await a.cliente.create({ data: { tenantId: tenantA, nome: "Maria", telefone: "+5511999990001" } })).id
+    cardapioA = (await a.cardapio.create({ data: { tenantId: tenantA, titulo: "Menu A", tipo: "DIA", dataInicio: new Date("2026-12-01T00:00:00Z"), dataFim: new Date("2026-12-01T00:00:00Z") } })).id
     await prismaDoTenant(tenantB).cliente.create({ data: { tenantId: tenantB, nome: "João", telefone: "+5511999990002" } })
   })
 
@@ -44,6 +46,8 @@ describe("isolamento entre tenants (Prisma extension)", () => {
     expect(agregado._count).toBe(1)
     const agrupado = await b.cliente.groupBy({ by: ["nome"], _count: true })
     expect(agrupado.map((g) => g.nome)).toEqual(["João"])
+    expect(await b.cardapio.findUnique({ where: { id: cardapioA } })).toBeNull()
+    expect(await b.cardapio.findMany()).toEqual([])
   })
 
   it("tenantId informado pelo chamador e divergente da sessão falha alto, nunca vaza", async () => {

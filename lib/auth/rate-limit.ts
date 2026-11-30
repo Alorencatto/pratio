@@ -41,6 +41,7 @@ export const LIMITES = {
   login: { max: 10, janelaMs: 15 * 60_000 },
   loginPorIp: { max: 40, janelaMs: 15 * 60_000 },
   cadastro: { max: 10, janelaMs: 60 * 60_000 },
+  checkoutPublico: { max: 12, janelaMs: 10 * 60_000 },
   esqueciSenha: { max: 5, janelaMs: 60 * 60_000 },
   redefinirSenha: { max: 10, janelaMs: 60 * 60_000 },
   verificarEmail: { max: 20, janelaMs: 60 * 60_000 },

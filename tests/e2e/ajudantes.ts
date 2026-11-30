@@ -21,10 +21,11 @@ export async function criarProdutoParaPedido(email: string, precoCentavos = 1200
     const membro = await client.query<{ tenantId: string }>(`SELECT m."tenantId" FROM memberships m JOIN users u ON u.id = m."userId" WHERE u.email = $1 AND m.papel = 'DONO' LIMIT 1`, [email])
     const tenantId = membro.rows[0]?.tenantId
     if (!tenantId) throw new Error("Tenant do usuário de teste não encontrado.")
+    const tenant = await client.query<{ slug: string }>(`SELECT slug FROM tenants WHERE id = $1`, [tenantId])
     const id = randomUUID().replaceAll("-", "").slice(0, 25)
     const nome = `Produto E2E ${id.slice(0, 8)}`
     await client.query(`INSERT INTO produtos (id, "tenantId", nome, tipo, "rotuloUnidadeVenda", "precoVendaCentavos", "custoTotalCentavos", "precoSugeridoCentavos", "createdAt", "updatedAt") VALUES ($1, $2, $3, 'OUTRO', 'un', $4, 300, $4, NOW(), NOW())`, [id, tenantId, nome, precoCentavos])
-    return { id, nome, tenantId }
+    return { id, nome, tenantId, slug: tenant.rows[0]!.slug }
   } finally { await client.end() }
 }
 

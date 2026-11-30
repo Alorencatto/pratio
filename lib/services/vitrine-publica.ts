@@ -1,0 +1,99 @@
+import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
+import { prazoLimite } from "@/lib/domain/cardapio"
+import { naoEncontrado } from "@/lib/http/erros"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { resolverTenantDoPedidoPublico, resolverTenantPublico } from "@/lib/tenant/tenant-publico"
+
+export async function obterVitrinePublica(slug: string) {
+  const tenant = await resolverTenantPublico(slug)
+  if (!tenant) return null
+  const db = prismaDoTenant(tenant.id)
+  const negocio = await db.tenant.findUniqueOrThrow({ where: { id: tenant.id }, select: {
+    nome: true, slug: true, descricao: true, logoUrl: true, corPrimaria: true, whatsapp: true,
+    aceitaRetirada: true, aceitaEntrega: true, pedidoMinimoCentavos: true, taxaEntregaPadraoCentavos: true, timezone: true,
+  } })
+  const hoje = paraDataDoBanco(hojeNoFuso(negocio.timezone))
+  const menu = await db.cardapio.findFirst({
+    where: { publicado: true, dataFim: { gte: hoje } }, orderBy: [{ dataInicio: "asc" }, { createdAt: "desc" }],
+    include: { itens: { where: { produto: { ativo: true } }, orderBy: [{ data: "asc" }, { ordem: "asc" }], include: { produto: { select: { id: true, nome: true, descricao: true, precoVendaCentavos: true, rotuloUnidadeVenda: true } } } } },
+  })
+  if (!menu) return { negocio, cardapio: null }
+  return {
+    negocio,
+    cardapio: {
+      id: menu.id, titulo: menu.titulo, tipo: menu.tipo, dataInicio: daDataDoBanco(menu.dataInicio), dataFim: daDataDoBanco(menu.dataFim), dataInicial: daDataDoBanco(menu.dataInicio) < daDataDoBanco(hoje) ? daDataDoBanco(hoje) : daDataDoBanco(menu.dataInicio),
+      corteEm: menu.corteEm?.toISOString() ?? null, mensagemTopo: menu.mensagemTopo,
+      itens: menu.itens.map((item) => ({ id: item.id, cardapioItemId: item.id, data: item.data ? daDataDoBanco(item.data) : null, produtoId: item.produto.id, nome: item.produto.nome, descricao: item.produto.descricao, unidade: item.produto.rotuloUnidadeVenda, precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos, limiteQuantidade: item.limiteQuantidade })),
+    },
+  }
+}
+
+export async function obterDisponibilidadePublica(slug: string, data: string) {
+  const tenant = await resolverTenantPublico(slug)
+  if (!tenant) return null
+  const db = prismaDoTenant(tenant.id)
+  const negocio = await db.tenant.findUniqueOrThrow({ where: { id: tenant.id }, select: { timezone: true, antecedenciaMinimaHoras: true, horarioCorte: true } })
+  const dataBanco = paraDataDoBanco(data as ISODateString)
+  const menu = await db.cardapio.findFirst({
+    where: { publicado: true, dataInicio: { lte: dataBanco }, dataFim: { gte: dataBanco } },
+    include: { itens: { where: { produto: { ativo: true }, OR: [{ data: null }, { data: dataBanco }] }, orderBy: [{ ordem: "asc" }, { id: "asc" }], include: { produto: { select: { id: true, capacidadeDiaria: true, nome: true, precoVendaCentavos: true, rotuloUnidadeVenda: true } } } } },
+  })
+  if (!menu) return null
+  const itemIds = [...new Set(menu.itens.map((item) => item.produtoId))]
+  const estoqueDiario = new Map<string, number>()
+  await Promise.all(itemIds.map(async (produtoId) => {
+    const soma = await db.pedidoItem.aggregate({
+      where: { produtoId, pedido: { is: { tenantId: tenant.id, dataEntrega: dataBanco, status: { not: "CANCELADO" } } } },
+      _sum: { quantidade: true },
+    })
+    estoqueDiario.set(produtoId, soma._sum.quantidade ?? 0)
+  }))
+  const prazo = prazoLimite(data, negocio, { corteEm: menu.corteEm })
+  const encerrado = Date.now() > prazo.getTime()
+  const itens = await Promise.all(menu.itens.map(async (item) => {
+    const limites: number[] = []
+    if (item.limiteQuantidade !== null) {
+      const soma = await db.pedidoItem.aggregate({ where: { produtoId: item.produtoId, pedido: { is: { tenantId: tenant.id, cardapioId: menu.id, dataEntrega: dataBanco, status: { not: "CANCELADO" } } } }, _sum: { quantidade: true } })
+      limites.push(Math.max(0, item.limiteQuantidade - (soma._sum.quantidade ?? 0)))
+    }
+    if (item.produto.capacidadeDiaria !== null) limites.push(Math.max(0, item.produto.capacidadeDiaria - (estoqueDiario.get(item.produtoId) ?? 0)))
+    const restantes = limites.length ? Math.min(...limites) : null
+    return {
+      cardapioItemId: item.id, produtoId: item.produtoId, nome: item.produto.nome, unidade: item.produto.rotuloUnidadeVenda,
+      precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos, restantes: encerrado ? 0 : restantes,
+      esgotado: encerrado || restantes === 0,
+    }
+  }))
+  return { cardapioId: menu.id, data, prazoLimite: prazo.toISOString(), encerrado, itens }
+}
+
+export async function obterPedidoAcompanhado(token: string, slugEsperado?: string) {
+  const tenant = await resolverTenantDoPedidoPublico(token)
+  if (!tenant) return null
+  const db = prismaDoTenant(tenant.id)
+  const [pedido, negocio] = await Promise.all([db.pedido.findFirst({
+    where: { publicToken: token },
+    select: {
+      numero: true, status: true, statusPagamento: true, dataEntrega: true, subtotalCentavos: true,
+      descontoCentavos: true, taxaEntregaCentavos: true, totalCentavos: true,
+      itens: { orderBy: { id: "asc" }, select: { nomeSnapshot: true, quantidade: true, precoUnitarioCentavos: true, totalCentavos: true } },
+      eventos: { where: { tipo: "STATUS" }, orderBy: { createdAt: "asc" }, select: { statusNovo: true, createdAt: true } },
+    },
+  }), db.tenant.findUnique({ where: { id: tenant.id }, select: { chavePix: true, slug: true } })])
+  if (!pedido || (slugEsperado && negocio?.slug !== slugEsperado)) return null
+  return { ...pedido, chavePix: negocio?.chavePix ?? null, dataEntrega: daDataDoBanco(pedido.dataEntrega) }
+}
+
+export async function buscarCardapioPublico(slug: string, id: string) {
+  const tenant = await resolverTenantPublico(slug)
+  if (!tenant) return null
+  const menu = await prismaDoTenant(tenant.id).cardapio.findFirst({ where: { id, publicado: true }, select: { id: true } })
+  if (!menu) return null
+  return { tenantId: tenant.id, cardapioId: menu.id }
+}
+
+export async function exigirMenuPublico(slug: string) {
+  const vitrine = await obterVitrinePublica(slug)
+  if (!vitrine?.cardapio) throw naoEncontrado("Cardápio publicado")
+  return vitrine
+}

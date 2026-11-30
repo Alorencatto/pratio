@@ -8,14 +8,14 @@ import { VStack } from "@astryxdesign/core/VStack"
 
 /**
  * Checklist de progresso (RF-003). Os itens que dependem de módulos futuros aparecem como "Em breve":
- * o insumo e o produto chegam com as fatias S2 e S3, o cardápio e o compartilhamento com a S5.
+ * o insumo e o produto chegam com as fatias S2 e S3; cardápios e compartilhamento entram na S5.
  */
 const ITENS = [
   { rotulo: "Cadastrar o primeiro insumo", descricao: "Ingredientes e embalagens, com o preço de compra.", href: "/insumos/novo" },
   { rotulo: "Criar a primeira receita", descricao: "Registre o rendimento, os ingredientes e o preparo.", href: "/receitas/nova" },
   { rotulo: "Criar o primeiro produto", descricao: "Com composição, custo calculado e preço sugerido.", href: "/produtos/novo" },
-  { rotulo: "Publicar o primeiro cardápio", descricao: "Escolha o que vai estar disponível nos próximos dias.", emBreve: true },
-  { rotulo: "Compartilhar o link da vitrine", descricao: "Envie por WhatsApp ou QR code.", emBreve: true },
+  { rotulo: "Publicar o primeiro cardápio", descricao: "Escolha o que vai estar disponível nos próximos dias.", href: "/cardapios" },
+  { rotulo: "Compartilhar o link da vitrine", descricao: "Envie por WhatsApp ou QR code.", href: "/cardapios" },
 ]
 
 export function ChecklistDeAtivacao() {

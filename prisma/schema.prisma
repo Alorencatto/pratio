@@ -895,6 +895,8 @@ model Pedido {
   canceladoEm         DateTime?
   criadoPorId         String? // userId (null = vitrine)
   publicToken         String                @unique // acompanhamento sem login
+  chaveIdempotencia   String?
+  hashIdempotencia    String?
   createdAt           DateTime              @default(now())
   updatedAt           DateTime              @updatedAt
 
@@ -910,6 +912,7 @@ model Pedido {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, numero])
+  @@unique([tenantId, chaveIdempotencia])
   @@index([tenantId, dataEntrega, status])
   @@index([tenantId, clienteId])
   @@index([tenantId, statusPagamento])

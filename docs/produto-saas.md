@@ -2617,7 +2617,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D16 | Gráficos | Recharts · aguardar `@astryxdesign/charts` | Recharts agora; reavaliar na Fase 2 |
 | D17 | Override de cor por tenant na vitrine | Token (`--color-accent`) · tema próprio por tenant | Token em wrapper renderizado no servidor (SSR sem flash). Evitar override de componente em runtime. *Status S1: pendente; a vitrine chega na F1/F2* |
 | D18 | Marca de "onboarding concluído" | Coluna nova no Tenant · AuditLog | **AuditLog (adotado na S1, ADR 0006)**: sem mudar o schema. Trocar por coluna se a consulta pesar. Confirmar com o dono do produto |
-| D19 | Escopo do RF-003 na S1 | Onboarding completo (insumos, produtos e cardápio) · parcial | **Parcial (ADR 0006)**: nome, endereço, tipo e padrões. Insumos, produtos e cardápio aparecem como "Em breve" até as S2, S3 e S5. Confirmar |
+| D19 | Escopo do RF-003 na S1 | Onboarding completo (insumos, produtos e cardápio) · parcial | **Parcial (ADR 0006)**: nome, endereço, tipo e padrões. Insumos e produtos completam a ativação nas S2/S3; cardápio e compartilhamento têm atalho para S5. Confirmar |
 | D20 | Endereço da vitrine depois de publicado | Editável (com redirecionamento do antigo) · somente leitura | **Somente leitura nas configurações (ADR 0006)**. Confirmar com o dono do produto; mudar exigiria redirecionamento |
 | D21 | Categorias padrão por tipo de operação | Lista fixa do produto · proposta da equipe | **Proposta (`lib/config/categorias-padrao.ts`)**: o documento pede as categorias, mas não lista. Confirmar a lista antes da S2 |
 | D22 | Logo do negócio na S1 | Na S1 · com o armazenamento de imagens (S2/S3) | **S2/S3 (ADR 0006)**: a S1 tem só a cor da marca |
@@ -2644,6 +2644,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D43 | Numeração sequencial | Antes da transação · na transação | **Dentro da transação de criação**, sem consumir número em falha (ADR 0010) |
 | D44 | Permissão para transições | Seção 8.4 · tabela 10.9 | **Tabela 10.9**, mais específica que a seção 8.4, controla as transições (ADR 0010); confirmar com o dono do produto |
 | D45 | Visibilidade por papel | Dados completos · filtrados por papel | **Custo/margem conforme permissão de custo; pagamento só Dono/Gerente/Atendente; Cozinha sem telefone/endereço; Entregador só entregas elegíveis** (ADR 0010) |
+| D46 | Períodos de cardápios publicados | Sobreposição permitida · um cardápio por data | **Um cardápio publicado por negócio em cada data**; sobreposição recusada dentro de transação (ADR 0011); confirmar |
+| D47 | Idempotência do checkout público | Sem chave · chave por negócio | **Chave obrigatória por negócio, vinculada ao hash do payload**; reenvio idêntico retorna o mesmo pedido (ADR 0011) |
 
 ---
 
@@ -3146,7 +3148,7 @@ Cada fatia entrega **tela + API + dados + testes** de ponta a ponta e termina de
 | **S2** | Insumos | RF-101–104, RF-110 | `Insumo`, `InsumoPrecoHistorico` (apenas grava) | `table-page`, `form-two-column`, `table` (preço rápido) |
 | **S3** | Receitas, produtos e preço | RF-201–206, RF-208, RF-214 | `Receita`, `ReceitaItem`, `Produto`, `ProdutoItem` | `table-page`, `form-two-column` + `LayoutPanel` de custo |
 | **S4** | Pedidos (criação manual) + cliente mínimo | RF-401–406, RF-408–410, RF-412; RF-701 (só nome e telefone) | `Cliente`, `Pedido`, `PedidoItem`, `PedidoEvento`, `Pagamento`, `ContadorSequencial` | `table-filter`, `kanban-board`, `detail-page` |
-| **S5** | Cardápio e vitrine (reusa o service de pedido da S4) | RF-301–305, RF-307, RF-310 | `Cardapio`, `CardapioItem` | `table-page`, `product-gallery`, `checkout-wizard` |
+| **S5** | Cardápio e vitrine (reusa o service de pedido da S4) | RF-301–305, RF-307, RF-310 | `Cardapio`, `CardapioItem`, idempotência em `Pedido` | `table-page`, `product-gallery`, `checkout-wizard` |
 | **S6** | Produção e compras | RF-501–504, RF-508 | `ListaCompras`, `ListaComprasItem` | `dashboard` (Hoje), `table-grouped` |
 | **S7** | Clientes (completo) e entregas | RF-603, RF-601, RF-701–703 | `Cliente`, `ClienteEndereco` | `table-page`, `detail-page` |
 | **S8** | Planos, cobrança e limites (**Fase 1b**: só após a saída do piloto) | RF-006, RF-007, RF-010 | `PlanoSaas`, `AssinaturaSaas`, `EventoWebhook` | `table-page` (admin), tela de plano |

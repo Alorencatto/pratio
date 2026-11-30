@@ -11,8 +11,9 @@ import { VStack } from "@astryxdesign/core/VStack"
  * o insumo e o produto chegam com as fatias S2 e S3, o cardápio e o compartilhamento com a S5.
  */
 const ITENS = [
-  { rotulo: "Cadastrar o primeiro insumo", descricao: "Ingredientes e embalagens, com o preço de compra.", emBreve: true },
-  { rotulo: "Criar o primeiro produto", descricao: "Com custo calculado e preço sugerido.", emBreve: true },
+  { rotulo: "Cadastrar o primeiro insumo", descricao: "Ingredientes e embalagens, com o preço de compra.", href: "/insumos/novo" },
+  { rotulo: "Criar a primeira receita", descricao: "Registre o rendimento, os ingredientes e o preparo.", href: "/receitas/nova" },
+  { rotulo: "Criar o primeiro produto", descricao: "Com composição, custo calculado e preço sugerido.", href: "/produtos/novo" },
   { rotulo: "Publicar o primeiro cardápio", descricao: "Escolha o que vai estar disponível nos próximos dias.", emBreve: true },
   { rotulo: "Compartilhar o link da vitrine", descricao: "Envie por WhatsApp ou QR code.", emBreve: true },
 ]
@@ -32,7 +33,8 @@ export function ChecklistDeAtivacao() {
             key={item.rotulo}
             label={item.rotulo}
             description={<Text type="supporting" color="secondary">{item.descricao}</Text>}
-            endContent={<StatusDot variant="neutral" label="Em breve" />}
+            href={"href" in item ? item.href : undefined}
+            endContent={"emBreve" in item ? <StatusDot variant="neutral" label="Em breve" /> : undefined}
           />
         ))}
       </List>

@@ -18,8 +18,8 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
     { label: "Cardápios", href: "/cardapios", emBreve: true },
   ] },
   { titulo: "Catálogo", itens: [
-    { label: "Produtos", href: "/produtos", emBreve: true },
-    { label: "Receitas", href: "/receitas", emBreve: true },
+    { label: "Produtos", href: "/produtos" },
+    { label: "Receitas", href: "/receitas" },
     { label: "Insumos", href: "/insumos" },
   ] },
   { titulo: "Negócio", itens: [

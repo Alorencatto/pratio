@@ -18,6 +18,7 @@ import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { BannerDeErro, mensagemGeralDoErro } from "@/components/auth/erro-do-formulario"
 import { CampoMoeda } from "@/components/comuns/campo-moeda"
+import { DialogoDeImpacto, type ProdutoImpactado } from "@/components/insumos/dialogo-de-impacto"
 import { custoPorUnidadeBase } from "@/lib/domain/insumo"
 import { paraUnidadeBase, unidadeBaseDe, UNIDADES_DE_ENTRADA, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
 import { ErroApi, atualizar, postar } from "@/lib/http/cliente"
@@ -55,6 +56,7 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
   const [erroGeral, setErroGeral] = useState("")
   const [novaCategoria, setNovaCategoria] = useState<string | null>(null)
   const [erroCategoria, setErroCategoria] = useState("")
+  const [impacto, setImpacto] = useState<ProdutoImpactado[]>([])
 
   const {
     control,
@@ -71,7 +73,12 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
     setErroGeral("")
     try {
       if (insumoId) {
-        await atualizar(`/api/v1/insumos/${insumoId}`, dados)
+        const resultado = await atualizar<{ produtosImpactados: ProdutoImpactado[] }>(`/api/v1/insumos/${insumoId}`, dados)
+        if (resultado.produtosImpactados.length) {
+          showToast({ body: "Insumo atualizado e custos recalculados", uniqueID: "insumo-salvo" })
+          setImpacto(resultado.produtosImpactados)
+          return
+        }
       } else {
         await postar("/api/v1/insumos", dados)
       }
@@ -106,6 +113,7 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
 
   return (
     <form onSubmit={handleSubmit(salvar)} noValidate>
+      <DialogoDeImpacto itens={impacto} onClose={() => { setImpacto([]); router.push("/insumos"); router.refresh() }} />
       <Layout
         contentWidth={640}
         header={

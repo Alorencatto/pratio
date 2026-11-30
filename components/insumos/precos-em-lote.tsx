@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 
 import { BannerDeErro } from "@/components/auth/erro-do-formulario"
+import { DialogoDeImpacto, type ProdutoImpactado } from "@/components/insumos/dialogo-de-impacto"
 import { CampoMoeda } from "@/components/comuns/campo-moeda"
 import { ErroApi, aplicarParcial } from "@/lib/http/cliente"
 import type { ItemDeInsumo } from "@/lib/services/insumos"
@@ -36,6 +37,7 @@ export function PrecosEmLote({ itens, mostrandoParcial }: Props) {
   )
   const [salvando, setSalvando] = useState(false)
   const [erroGeral, setErroGeral] = useState("")
+  const [impacto, setImpacto] = useState<ProdutoImpactado[]>([])
 
   const alterados = useMemo(
     () =>
@@ -49,8 +51,9 @@ export function PrecosEmLote({ itens, mostrandoParcial }: Props) {
     setErroGeral("")
     setSalvando(true)
     try {
-      await aplicarParcial("/api/v1/insumos/precos", { itens: alterados })
+      const resultado = await aplicarParcial<{ produtosImpactados: ProdutoImpactado[] }>("/api/v1/insumos/precos", { itens: alterados })
       showToast({ body: `${alterados.length} ${alterados.length === 1 ? "preço atualizado" : "preços atualizados"}`, uniqueID: "precos-em-lote" })
+      if (resultado.produtosImpactados.length) { setImpacto(resultado.produtosImpactados); return }
       router.push("/insumos")
     } catch (erro) {
       setErroGeral(erro instanceof ErroApi ? erro.message : "Não foi possível salvar os preços. Nenhum foi alterado.")
@@ -92,6 +95,7 @@ export function PrecosEmLote({ itens, mostrandoParcial }: Props) {
       }}
       noValidate
     >
+      <DialogoDeImpacto itens={impacto} onClose={() => { setImpacto([]); router.push("/insumos"); router.refresh() }} />
       <Layout
         contentWidth={960}
         header={

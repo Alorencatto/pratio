@@ -2287,9 +2287,10 @@ A lista pode ser compartilhada em texto (WhatsApp) e em PDF, e cada item pode se
 | --- | --- |
 | Auth | `POST /api/auth/cadastro` · `login` · `refresh` · `logout` · `esqueci-senha` · `redefinir-senha` · `verificar-email` |
 | Negócio | `GET/PUT /v1/negocio` · `GET/PUT /v1/negocio/config-financeira` · `GET/PUT /v1/negocio/modulos` · `GET /v1/negocio/slug-disponivel` |
-| Insumos | `GET/POST /v1/insumos` · `GET/PUT/DELETE /v1/insumos/:id` · `PATCH /v1/insumos/precos` (lote) · `GET /v1/insumos/:id/historico-preco` |
+| Insumos | `GET/POST /v1/insumos` · `GET/PUT/DELETE /v1/insumos/:id` · `PATCH /v1/insumos/precos` (lote; resposta inclui `produtosImpactados`) · `GET /v1/insumos/:id/historico-preco` |
 | Receitas | `GET/POST /v1/receitas` · `GET/PUT/DELETE /v1/receitas/:id` · `POST /v1/receitas/:id/duplicar` · `GET /v1/receitas/:id/calculo` |
-| Produtos | `GET/POST /v1/produtos` · `GET/PUT/DELETE /v1/produtos/:id` · `POST /v1/produtos/:id/duplicar` · `POST /v1/produtos/:id/recalcular` · `POST /v1/produtos/simular-preco` |
+| Produtos | `GET/POST /v1/produtos` · `GET/PUT/DELETE /v1/produtos/:id` · `POST /v1/produtos/:id/duplicar` · `POST /v1/produtos/:id/recalcular` (corpo `{ aplicarPrecoSugerido?: boolean }`) · `POST /v1/produtos/simular-preco` |
+| Categorias | `GET/POST /v1/categorias?tipo=INSUMO|PRODUTO` (`tipo` padrão `INSUMO`) |
 | Cardápios | `GET/POST /v1/cardapios` · `GET/PUT/DELETE /v1/cardapios/:id` · `POST /v1/cardapios/:id/publicar` · `POST /v1/cardapios/:id/despublicar` · `POST /v1/cardapios/:id/copiar` |
 | Clientes | `GET/POST /v1/clientes` · `GET/PUT /v1/clientes/:id` · `GET /v1/clientes/:id/pedidos` · `PUT /v1/clientes/:id/perfil-nutricional` |
 | Pedidos | `GET/POST /v1/pedidos` · `GET/PUT /v1/pedidos/:id` · `POST /v1/pedidos/:id/status` · `POST /v1/pedidos/:id/pagamentos` · `POST /v1/pedidos/:id/cancelar` · `POST /v1/pedidos/:id/desconto` · `GET /v1/pedidos/:id/recibo` · `POST /v1/pedidos/:id/duplicar` |
@@ -2622,6 +2623,14 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D22 | Logo do negócio na S1 | Na S1 · com o armazenamento de imagens (S2/S3) | **S2/S3 (ADR 0006)**: a S1 tem só a cor da marca |
 | D23 | Unidade da embalagem na edição de insumo | Guardar a unidade digitada (coluna nova) · mostrar a unidade base | **Unidade base (ADR 0007)**: sem coluna nova; insumo em kg aparece como 1000 g. Confirmar |
 | D24 | Limite do preço em lote | Sem limite · 200 por vez | **200 por vez (ADR 0007)**: tela mostra os 200 primeiros ativos e avisa. Confirmar com o dono do produto |
+| D25 | Taxa de pagamento usada no preço sugerido | Maior taxa (Pix/cartão) · forma escolhida em cada venda | **Maior taxa (ADR 0008)**, por segurança; a simulação pode receber `taxaPagamentoPercent` explícita |
+| D26 | Arredondamento dos preços | Regras explícitas por modo | **Sempre para cima** nos modos de múltiplos e final ,90; `NENHUM` arredonda para o centavo mais próximo (ADR 0008) |
+| D27 | Preço praticado após mudança de custo | Automático · ação explícita | **Não muda sozinho**; aplicar o sugerido exige ação explícita (ADR 0008) |
+| D28 | Insumo `OUTRO` em produto | Ingrediente · ignorado · embalagem | **Conta em `custoIngredientes`** para não perder custo (ADR 0008) |
+| D29 | Foto de produto | S3 · depois da S3 | **Fora da S3**: aguardar definição de armazenamento de imagens da D22 e decisão do dono do produto |
+| D30 | Fator de correção em `ProdutoItem` de insumo | Aplicar FC · quantidade bruta | **Quantidade tratada como bruta; FC não se aplica**, pois `ProdutoItem` não tem `quantidadeEhBruta` (ADR 0008) |
+| D31 | Excluir receita ou produto em uso | Exclusão física · desativação | **Soft delete**; receita usada por receita ou produto ativo retorna `409 EM_USO`; produto pode ser desativado (ADR 0008) |
+| D32 | Tempo de preparo | Por lote · por unidade vendida | **Produto: por unidade vendida** e entra na mão de obra; **receita: informativo**, não entra no custo (ADR 0008) |
 
 ---
 

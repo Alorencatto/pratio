@@ -4,7 +4,7 @@ import { esquemaCriarPedido } from "@/lib/schemas/pedido"
 import { criarCliente } from "@/lib/services/clientes"
 import { criarInsumo } from "@/lib/services/insumos"
 import { cancelarPedido, criarPedido, listarPedidos, obterPedido, transicionarStatus } from "@/lib/services/pedidos"
-import { estornarPagamento, registrarPagamento } from "@/lib/services/pagamentos-de-pedido"
+import { aplicarDesconto, estornarPagamento, registrarPagamento } from "@/lib/services/pagamentos-de-pedido"
 import { criarProduto } from "@/lib/services/produtos"
 import { criarReceita } from "@/lib/services/receitas"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -49,6 +49,8 @@ describe("pedidos RF-401/402/409", () => {
     expect(pag2.statusPagamento).toBe("PAGO")
     await estornarPagamento(tenant.id, ator, p.id, pag1.pagamento.id, "Lançamento duplicado")
     expect((await estornarPagamento(tenant.id, ator, p.id, pag2.pagamento.id, "Lançamento incorreto")).statusPagamento).toBe("ESTORNADO")
+    await expect(aplicarDesconto(tenant.id, { userId: user.id, papel: "ATENDENTE" }, pedidos[1]!.id, { tipo: "PERCENTUAL", percent: 15 }, "Cliente recorrente")).rejects.toMatchObject({ code: "DESCONTO_ACIMA_DO_LIMITE", status: 403 })
+    expect(await aplicarDesconto(tenant.id, ator, pedidos[1]!.id, { tipo: "PERCENTUAL", percent: 15 }, "Cliente recorrente")).toMatchObject({ descontoCentavos: 300, totalCentavos: 1700 })
     await cancelarPedido(tenant.id, ator, pedidos[1]!.id, "Cliente desistiu")
     expect((await obterPedido(tenant.id, pedidos[1]!.id, "DONO"))?.canceladoMotivo).toBe("Cliente desistiu")
   })

@@ -1,0 +1,189 @@
+import { expect, test } from "@playwright/test"
+
+import {
+  cadastrarPelaTela,
+  entrarPelaTela,
+  garantirNavegacaoVisivel,
+  linkDoUltimoEmail,
+  novoUsuario,
+  sairPelaTela,
+  SENHA,
+  tornarSuperAdmin,
+} from "./ajudantes"
+
+test.describe("RF-001 cadastro", () => {
+  test("cria a conta, abre o painel vazio com navegação e guarda a sessão só em cookies httpOnly", async ({ page, context }) => {
+    const u = await cadastrarPelaTela(page)
+    await expect(page.getByRole("heading", { name: "Hoje", level: 1 })).toBeVisible()
+    await expect(page.getByRole("link", { name: new RegExp(u.nomeNegocio) })).toBeVisible()
+    await garantirNavegacaoVisivel(page)
+    await expect(page.getByRole("link", { name: "Hoje" })).toBeVisible()
+
+    const cookies = await context.cookies()
+    const acesso = cookies.find((c) => c.name === "pratio_acesso")
+    const refresh = cookies.find((c) => c.name === "pratio_refresh")
+    expect(acesso?.httpOnly).toBe(true)
+    expect(refresh?.httpOnly).toBe(true)
+    expect(refresh?.path).toBe("/api/auth")
+    expect(acesso?.sameSite).toBe("Lax")
+    expect(await page.evaluate(() => document.cookie)).not.toContain("pratio_")
+  })
+
+  test("valida os campos em português e recusa e-mail repetido", async ({ page, browser }) => {
+    await page.goto("/cadastro")
+    await page.getByRole("button", { name: "Criar conta" }).click()
+    await expect(page.getByText("Informe o nome do negócio.", { exact: true })).toBeVisible()
+    await expect(page.getByText("É preciso aceitar os termos para continuar.", { exact: true })).toBeVisible()
+
+    const u = novoUsuario()
+    const primeira = await browser.newContext()
+    await cadastrarPelaTela(await primeira.newPage(), u)
+    await primeira.close()
+
+    await page.goto("/cadastro")
+    await page.getByLabel("Nome do negócio").fill("Outro Negócio")
+    await page.getByLabel("Seu nome").fill("Outra Pessoa")
+    await page.getByLabel("E-mail").fill(u.email)
+    await page.getByLabel("Senha", { exact: true }).fill(u.senha)
+    await page.getByRole("checkbox", { name: /aceito os termos/ }).check()
+    await page.getByRole("button", { name: "Criar conta" }).click()
+    await expect(page.getByText("Este e-mail já está cadastrado")).toBeVisible()
+  })
+
+  test("o e-mail de confirmação chega e o link confirma a conta", async ({ page }) => {
+    const u = await cadastrarPelaTela(page)
+    await expect(page.getByText("Confirme seu e-mail")).toBeVisible()
+    const link = await linkDoUltimoEmail(u.email, "/verificar-email")
+    await page.goto(link)
+    await expect(page.getByText("E-mail confirmado")).toBeVisible()
+    await page.goto("/hoje")
+    await expect(page.getByText("Confirme seu e-mail")).toHaveCount(0)
+  })
+})
+
+test.describe("RF-002 login, logout e proteção de rotas", () => {
+  test("sair encerra a sessão e login com a mesma conta volta ao painel", async ({ page }) => {
+    const u = await cadastrarPelaTela(page)
+    await sairPelaTela(page, u.nome)
+
+    await page.goto("/hoje")
+    await expect(page).toHaveURL(/\/login\?destino=%2Fhoje$/)
+
+    await entrarPelaTela(page, u.email, u.senha)
+    await expect(page).toHaveURL(/\/hoje$/)
+  })
+
+  test("senha errada e e-mail inexistente mostram a mesma mensagem", async ({ page }) => {
+    const u = await cadastrarPelaTela(page)
+    await page.context().clearCookies()
+    await page.goto("/login")
+    await entrarPelaTela(page, u.email, "senha-errada-123")
+    await expect(page.getByText("E-mail ou senha incorretos.")).toBeVisible()
+    await page.reload()
+    await entrarPelaTela(page, "ninguem@teste.local", "qualquer-senha-123")
+    await expect(page.getByText("E-mail ou senha incorretos.")).toBeVisible()
+  })
+
+  test("sem sessão o painel manda ao login e o destino é respeitado depois de entrar", async ({ page, browser }) => {
+    const u = novoUsuario()
+    const ctx = await browser.newContext()
+    await cadastrarPelaTela(await ctx.newPage(), u)
+    await ctx.close()
+
+    await page.goto("/hoje")
+    await expect(page).toHaveURL(/\/login\?destino=%2Fhoje$/)
+    await entrarPelaTela(page, u.email, u.senha)
+    await expect(page).toHaveURL(/\/hoje$/)
+  })
+
+  test("renovação silenciosa: sem o access token, o refresh mantém a pessoa logada", async ({ page, context }) => {
+    await cadastrarPelaTela(page)
+    const antes = (await context.cookies()).find((c) => c.name === "pratio_refresh")?.value
+    await context.clearCookies({ name: "pratio_acesso" })
+    await page.goto("/hoje")
+    await expect(page).toHaveURL(/\/hoje$/)
+    await expect(page.getByRole("heading", { name: "Hoje", level: 1 })).toBeVisible()
+    const depois = (await context.cookies()).find((c) => c.name === "pratio_refresh")?.value
+    expect(depois).toBeTruthy()
+    expect(depois).not.toBe(antes) // o refresh foi rotacionado
+  })
+
+  test("destino malicioso no login não vira redirecionamento aberto", async ({ page }) => {
+    const u = await cadastrarPelaTela(page)
+    await page.context().clearCookies()
+    await page.goto("/login?destino=https%3A%2F%2Fevil.com")
+    await entrarPelaTela(page, u.email, u.senha)
+    await expect(page).toHaveURL(/localhost:\d+\/hoje$/)
+  })
+
+  test("a API recusa mutação com Origin de outro site (CSRF) e sem sessão", async ({ request }) => {
+    const r = await request.post("/api/auth/login", {
+      headers: { origin: "https://evil.com" },
+      data: { email: "a@b.co", senha: "x" },
+    })
+    expect(r.status()).toBe(403)
+    expect(await r.json()).toMatchObject({ code: "ORIGEM_INVALIDA" })
+
+    const origem = new URL(r.url()).origin
+    const semSessao = await request.post("/api/auth/trocar-senha", {
+      headers: { origin: origem },
+      data: { senhaAtual: "x", senhaNova: "senha-nova-123456" },
+    })
+    expect(semSessao.status()).toBe(401)
+    expect(await semSessao.json()).toMatchObject({ code: "NAO_AUTENTICADO", error: expect.any(String) })
+  })
+
+  test("recuperação de senha: link por e-mail troca a senha e só vale uma vez", async ({ page, browser }) => {
+    const u = novoUsuario()
+    const ctx = await browser.newContext()
+    await cadastrarPelaTela(await ctx.newPage(), u)
+    await ctx.close()
+
+    await page.goto("/esqueci-senha")
+    await page.getByLabel("E-mail").fill(u.email)
+    await page.getByRole("button", { name: "Enviar link" }).click()
+    await expect(page.getByText("Verifique seu e-mail")).toBeVisible()
+
+    const link = await linkDoUltimoEmail(u.email, "/redefinir-senha")
+    await page.goto(link)
+    await page.getByLabel("Nova senha").fill("senha-renovada-456")
+    await page.getByRole("button", { name: "Salvar nova senha" }).click()
+    await expect(page.getByText("Senha alterada")).toBeVisible()
+
+    await page.goto("/login")
+    await entrarPelaTela(page, u.email, SENHA)
+    await expect(page.getByText("E-mail ou senha incorretos.")).toBeVisible()
+    await page.reload()
+    await entrarPelaTela(page, u.email, "senha-renovada-456")
+    await expect(page).toHaveURL(/\/hoje$/)
+
+    // O mesmo link não funciona uma segunda vez.
+    await page.goto(link)
+    await page.getByLabel("Nova senha").fill("outra-senha-qualquer-789")
+    await page.getByRole("button", { name: "Salvar nova senha" }).click()
+    await expect(page.getByText("Este link é inválido ou expirou")).toBeVisible()
+  })
+
+  test("esqueci-senha responde igual para e-mail inexistente", async ({ page }) => {
+    await page.goto("/esqueci-senha")
+    await page.getByLabel("E-mail").fill("ninguem-existe@teste.local")
+    await page.getByRole("button", { name: "Enviar link" }).click()
+    await expect(page.getByText("Verifique seu e-mail")).toBeVisible()
+  })
+})
+
+test.describe("RF-010 backoffice mínimo", () => {
+  test("só a equipe da plataforma vê /admin e a lista inclui o negócio criado", async ({ page }) => {
+    const u = await cadastrarPelaTela(page)
+    await page.goto("/admin")
+    await expect(page).toHaveURL(/\/hoje$/) // dono comum é mandado de volta ao painel
+
+    await tornarSuperAdmin(u.email)
+    await sairPelaTela(page, u.nome)
+    await entrarPelaTela(page, u.email, u.senha)
+    await expect(page).toHaveURL(/\/hoje$/)
+    await page.goto("/admin")
+    await expect(page.getByRole("heading", { name: "Negócios", level: 1 })).toBeVisible()
+    await expect(page.getByRole("cell", { name: u.nomeNegocio })).toBeVisible()
+  })
+})

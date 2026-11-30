@@ -1,0 +1,30 @@
+name: pratio
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pratio
+      POSTGRES_PASSWORD: pratio
+      POSTGRES_DB: pratio
+    ports:
+      - "5432:5432"
+    volumes:
+      - pratio-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pratio -d pratio"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # SMTP local para e-mails de desenvolvimento (verificação de e-mail, recuperação de senha).
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Interface web
+
+volumes:
+  pratio-postgres:

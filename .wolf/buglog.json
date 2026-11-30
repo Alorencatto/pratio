@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "bugs": [
+    {
+      "id": "bug-001",
+      "timestamp": "2026-11-30T00:00:00Z",
+      "error_message": "Tema Astryx piscava (fonte/fundo) sem JS",
+      "root_cause": "data-astryx-theme no <html> via SSR + regra de body em globals.css",
+      "fix": "data-astryx-theme no <html> via SSR + regra de body em globals.css",
+      "tags": [
+        "astryx",
+        "theme"
+      ]
+    },
+    {
+      "id": "bug-002",
+      "timestamp": "2026-11-30T00:00:00Z",
+      "error_message": "where sobrescrevia tenantId silenciosamente na extension",
+      "root_cause": "aplicarTenant lança 'divergente'",
+      "fix": "aplicarTenant lança 'divergente'",
+      "tags": [
+        "tenant",
+        "prisma"
+      ]
+    },
+    {
+      "id": "bug-003",
+      "timestamp": "2026-11-30T00:00:00Z",
+      "error_message": "E2E mobile: menuitem 'Sair' inexistente e texto duplicado no dialog",
+      "root_cause": "helper sairPelaTela (menuitem ou button) e seletores por role/exact",
+      "fix": "helper sairPelaTela (menuitem ou button) e seletores por role/exact",
+      "tags": [
+        "e2e",
+        "astryx",
+        "mobile"
+      ]
+    }
+  ]
+}

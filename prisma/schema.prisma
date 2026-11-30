@@ -1,0 +1,1341 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+// Prisma 7: a URL de conexão fica em `prisma.config.ts` (Migrate) e no adapter do PrismaClient (runtime).
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum TipoOperacao {
+  MARMITA_FIT
+  MARMITA_TRADICIONAL
+  DOCERIA
+  OUTRO
+}
+
+enum Modulo {
+  NUTRICAO
+  ENTREGAS
+  ASSINATURAS
+  ESTOQUE
+  FINANCEIRO
+}
+
+enum StatusTenant {
+  TRIAL
+  ATIVO
+  SUSPENSO
+  CANCELADO
+}
+
+enum PapelMembro {
+  DONO
+  GERENTE
+  COZINHA
+  ATENDENTE
+  ENTREGADOR
+}
+
+enum UnidadeMedida {
+  G
+  KG
+  ML
+  L
+  UN
+}
+
+enum TipoInsumo {
+  INGREDIENTE
+  EMBALAGEM
+  OUTRO
+}
+
+enum BaseNutricional {
+  CRU
+  COZIDO
+  PRONTO
+}
+
+enum TipoProduto {
+  MARMITA
+  DOCE
+  SALGADO
+  BEBIDA
+  KIT
+  OUTRO
+}
+
+enum TipoCategoria {
+  PRODUTO
+  INSUMO
+}
+
+enum TipoCardapio {
+  DIA
+  SEMANA
+  ENCOMENDA
+}
+
+enum CanalPedido {
+  MANUAL
+  VITRINE
+  WHATSAPP
+  ASSINATURA
+}
+
+enum TipoEntrega {
+  RETIRADA
+  ENTREGA
+}
+
+enum StatusPedido {
+  PENDENTE
+  CONFIRMADO
+  EM_PRODUCAO
+  PRONTO
+  SAIU_PARA_ENTREGA
+  ENTREGUE
+  CANCELADO
+}
+
+enum StatusPagamentoPedido {
+  PENDENTE
+  PARCIAL
+  PAGO
+  ESTORNADO
+}
+
+enum MetodoPagamento {
+  PIX
+  DINHEIRO
+  CARTAO
+  TRANSFERENCIA
+  OUTRO
+}
+
+enum StatusPagamento {
+  PENDENTE
+  CONFIRMADO
+  FALHOU
+  ESTORNADO
+}
+
+enum StatusEntrega {
+  AGUARDANDO
+  EM_ROTA
+  ENTREGUE
+  FALHOU
+}
+
+enum FrequenciaAssinatura {
+  SEMANAL
+  QUINZENAL
+  MENSAL
+}
+
+enum StatusOrdemProducao {
+  ABERTA
+  EM_ANDAMENTO
+  CONCLUIDA
+}
+
+enum StatusListaCompras {
+  RASCUNHO
+  EM_ANDAMENTO
+  CONCLUIDA
+}
+
+enum TipoItemEstoque {
+  INSUMO
+  PRODUTO
+}
+
+enum TipoMovimentacao {
+  ENTRADA
+  SAIDA
+  AJUSTE
+  PERDA
+  PRODUCAO
+}
+
+enum TipoLancamento {
+  RECEITA
+  DESPESA
+}
+
+enum TipoCustoIndireto {
+  FIXO
+  MAO_DE_OBRA
+  ENERGIA_GAS
+  OUTRO
+}
+
+enum OrigemPreco {
+  MANUAL
+  COMPRA
+  IMPORTACAO
+}
+
+enum OrigemCliente {
+  VITRINE
+  MANUAL
+  WHATSAPP
+  INDICACAO
+}
+
+enum ArredondamentoPreco {
+  NENHUM
+  PROXIMO_0_50
+  PROXIMO_1_00
+  TERMINA_90
+}
+
+enum EventoNotificacao {
+  PEDIDO_RECEBIDO
+  PEDIDO_CONFIRMADO
+  EM_PRODUCAO
+  PRONTO
+  SAIU_PARA_ENTREGA
+  ENTREGUE
+  CANCELADO
+  LEMBRETE_PAGAMENTO
+}
+
+enum CanalNotificacao {
+  WHATSAPP
+  EMAIL
+}
+
+enum StatusNotificacao {
+  PENDENTE
+  ENVIADA
+  FALHOU
+}
+
+enum TipoEventoPedido {
+  STATUS
+  PAGAMENTO
+  NOTA
+  NOTIFICACAO
+  EDICAO
+}
+
+enum StatusAssinaturaSaas {
+  TRIAL
+  CORTESIA // piloto da Fase 1a: acesso liberado sem cobrança
+  ATIVA
+  INADIMPLENTE
+  CANCELADA
+}
+
+// ============================================================
+// PLATAFORMA: TENANT, USUÁRIOS, SESSÕES, PLANOS
+// ============================================================
+
+model Tenant {
+  id                        String       @id @default(cuid())
+  nome                      String
+  slug                      String       @unique
+  tipoOperacao              TipoOperacao @default(OUTRO)
+  status                    StatusTenant @default(TRIAL)
+  trialAteEm                DateTime?
+  documento                 String? // CPF ou CNPJ
+  email                     String?
+  telefone                  String?
+  whatsapp                  String?
+  chavePix                  String?
+  descricao                 String?
+  logoUrl                   String?
+  corPrimaria               String?      @default("#16a34a")
+  timezone                  String       @default("America/Sao_Paulo")
+  endereco                  Json?
+  aceitaRetirada            Boolean      @default(true)
+  aceitaEntrega             Boolean      @default(false)
+  taxaEntregaPadraoCentavos Int          @default(0)
+  pedidoMinimoCentavos      Int          @default(0)
+  antecedenciaMinimaHoras   Int          @default(12)
+  horarioCorte              String? // "18:00" (horário local)
+  createdAt                 DateTime     @default(now())
+  updatedAt                 DateTime     @updatedAt
+
+  config                 ConfigFinanceira?
+  assinatura             AssinaturaSaas?
+  modulos                TenantModulo[]
+  membros                Membership[]
+  convites               Convite[]
+  categorias             Categoria[]
+  fornecedores           Fornecedor[]
+  insumos                Insumo[]
+  precosHistoricoInsumo  InsumoPrecoHistorico[]
+  receitas               Receita[]
+  receitaItens           ReceitaItem[]
+  produtos               Produto[]
+  produtoItens           ProdutoItem[]
+  custosIndiretos        CustoIndireto[]
+  cardapios              Cardapio[]
+  cardapioItens          CardapioItem[]
+  clientes               Cliente[]
+  clienteEnderecos       ClienteEndereco[]
+  perfisNutricionais     ClientePerfilNutricional[]
+  pedidos                Pedido[]
+  pedidoItens            PedidoItem[]
+  pedidoEventos          PedidoEvento[]
+  pagamentos             Pagamento[]
+  contadores             ContadorSequencial[]
+  zonasEntrega           ZonaEntrega[]
+  entregas               Entrega[]
+  assinaturasCliente     AssinaturaCliente[]
+  assinaturaClienteItens AssinaturaClienteItem[]
+  ordensProducao         OrdemProducao[]
+  ordemProducaoItens     OrdemProducaoItem[]
+  listaCompras           ListaCompras[]
+  listaComprasItens      ListaComprasItem[]
+  estoqueInsumos         EstoqueInsumo[]
+  estoqueProdutos        EstoqueProduto[]
+  movimentacoesEstoque   MovimentacaoEstoque[]
+  compras                Compra[]
+  compraItens            CompraItem[]
+  lancamentosFinanceiros LancamentoFinanceiro[]
+  modelosMensagem        ModeloMensagem[]
+  notificacaoLogs        NotificacaoLog[]
+  auditLogs              AuditLog[]
+
+  @@map("tenants")
+}
+
+model TenantModulo {
+  id       String  @id @default(cuid())
+  tenantId String
+  modulo   Modulo
+  ativo    Boolean @default(true)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, modulo])
+  @@map("tenant_modulos")
+}
+
+model ConfigFinanceira {
+  id                         String              @id @default(cuid())
+  tenantId                   String              @unique
+  margemPadraoPercent        Decimal             @default(40) @db.Decimal(5, 2)
+  taxaPixPercent             Decimal             @default(0) @db.Decimal(5, 2)
+  taxaCartaoPercent          Decimal             @default(3.5) @db.Decimal(5, 2)
+  impostoPercent             Decimal             @default(0) @db.Decimal(5, 2)
+  custoHoraMaoDeObraCentavos Int                 @default(0)
+  volumeMensalEstimado       Int                 @default(100) // unidades vendidas/mês p/ ratear indiretos
+  arredondamentoPreco        ArredondamentoPreco @default(NENHUM)
+  limiteDescontoPercent      Decimal             @default(10) @db.Decimal(5, 2) // acima exige Dono/Gerente
+  updatedAt                  DateTime            @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("config_financeira")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  nome            String
+  telefone        String?
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  ativo           Boolean   @default(true)
+  ultimoLoginEm   DateTime?
+  superAdmin      Boolean   @default(false) // equipe da plataforma
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  memberships Membership[]
+  sessoes     Sessao[]
+
+  @@map("users")
+}
+
+model Membership {
+  id        String      @id @default(cuid())
+  userId    String
+  tenantId  String
+  papel     PapelMembro @default(DONO)
+  ativo     Boolean     @default(true)
+  createdAt DateTime    @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId])
+  @@index([tenantId])
+  @@map("memberships")
+}
+
+model Convite {
+  id        String      @id @default(cuid())
+  tenantId  String
+  email     String
+  papel     PapelMembro
+  tokenHash String      @unique
+  expiraEm  DateTime
+  aceitoEm  DateTime?
+  createdAt DateTime    @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, email])
+  @@map("convites")
+}
+
+model Sessao {
+  id               String    @id @default(cuid())
+  userId           String
+  tenantId         String?
+  refreshTokenHash String    @unique
+  userAgent        String?
+  ip               String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  lastUsedAt       DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessoes")
+}
+
+model PlanoSaas {
+  id                  String   @id @default(cuid())
+  codigo              String   @unique // "gratis", "essencial", "pro"
+  nome                String
+  precoMensalCentavos Int
+  limitePedidosMes    Int? // null = ilimitado
+  limiteProdutos      Int?
+  limiteMembros       Int?
+  modulosIncluidos    Modulo[]
+  ativo               Boolean  @default(true)
+  createdAt           DateTime @default(now())
+
+  assinaturas AssinaturaSaas[]
+
+  @@map("planos_saas")
+}
+
+model AssinaturaSaas {
+  id                  String               @id @default(cuid())
+  tenantId            String               @unique
+  planoId             String
+  status              StatusAssinaturaSaas @default(TRIAL)
+  gateway             String? // "asaas"
+  gatewayClienteId    String?
+  gatewayAssinaturaId String?
+  inicioEm            DateTime             @default(now())
+  proximaCobrancaEm   DateTime?
+  canceladaEm         DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  tenant Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  plano  PlanoSaas @relation(fields: [planoId], references: [id])
+
+  @@map("assinaturas_saas")
+}
+
+model EventoWebhook {
+  id           String    @id @default(cuid())
+  provedor     String
+  eventoId     String
+  tipo         String?
+  payload      Json
+  processadoEm DateTime?
+  erro         String?
+  createdAt    DateTime  @default(now())
+
+  @@unique([provedor, eventoId]) // idempotência
+  @@map("eventos_webhook")
+}
+
+// ============================================================
+// REFERÊNCIA GLOBAL (somente leitura): BASE NUTRICIONAL
+// ============================================================
+
+model AlimentoReferencia {
+  id              String          @id @default(cuid())
+  fonte           String // "TACO", "USDA", "MANUAL"
+  codigoFonte     String
+  nome            String
+  categoria       String?
+  baseNutricional BaseNutricional @default(CRU)
+  calorias        Decimal         @db.Decimal(10, 3) // por 100 g
+  proteinas       Decimal         @db.Decimal(10, 3)
+  carboidratos    Decimal         @db.Decimal(10, 3)
+  gorduras        Decimal         @db.Decimal(10, 3)
+  fibras          Decimal         @db.Decimal(10, 3)
+  sodioMg         Decimal?        @db.Decimal(10, 3)
+  createdAt       DateTime        @default(now())
+
+  insumos Insumo[]
+
+  @@unique([fonte, codigoFonte])
+  @@index([nome])
+  @@map("alimentos_referencia")
+}
+
+// ============================================================
+// CADASTROS DO TENANT: CATEGORIAS, FORNECEDORES, INSUMOS
+// ============================================================
+
+model Categoria {
+  id       String        @id @default(cuid())
+  tenantId String
+  tipo     TipoCategoria
+  nome     String
+  ordem    Int           @default(0)
+
+  insumos  Insumo[]
+  produtos Produto[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, tipo, nome])
+  @@map("categorias")
+}
+
+model Fornecedor {
+  id          String   @id @default(cuid())
+  tenantId    String
+  nome        String
+  telefone    String?
+  observacoes String?
+  ativo       Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  insumos Insumo[]
+  compras Compra[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, nome])
+  @@map("fornecedores")
+}
+
+model Insumo {
+  id                          String          @id @default(cuid())
+  tenantId                    String
+  nome                        String
+  tipo                        TipoInsumo      @default(INGREDIENTE)
+  categoriaId                 String?
+  fornecedorPadraoId          String?
+  alimentoReferenciaId        String?
+  unidadeBase                 UnidadeMedida // G, ML ou UN
+  // Embalagem de compra (na unidade base)
+  embalagemQtde               Decimal         @db.Decimal(12, 3)
+  embalagemPrecoCentavos      Int
+  // Custo derivado: embalagemPrecoCentavos / embalagemQtde (centavos por unidade base)
+  custoPorUnidadeBaseCentavos Decimal         @db.Decimal(14, 6)
+  fatorCorrecao               Decimal         @default(1) @db.Decimal(6, 3) // peso bruto / peso líquido (>= 1)
+  fatorCoccao                 Decimal         @default(1) @db.Decimal(6, 3) // peso cozido / peso cru
+  baseNutricional             BaseNutricional @default(CRU)
+  // Macros por 100 g/ml (override da referência)
+  calorias                    Decimal?        @db.Decimal(10, 3)
+  proteinas                   Decimal?        @db.Decimal(10, 3)
+  carboidratos                Decimal?        @db.Decimal(10, 3)
+  gorduras                    Decimal?        @db.Decimal(10, 3)
+  fibras                      Decimal?        @db.Decimal(10, 3)
+  sodioMg                     Decimal?        @db.Decimal(10, 3)
+  alergenicos                 String[]        @default([])
+  imagemRotuloUrl             String?
+  estoqueMinimo               Decimal?        @db.Decimal(12, 3)
+  ativo                       Boolean         @default(true)
+  createdAt                   DateTime        @default(now())
+  updatedAt                   DateTime        @updatedAt
+
+  categoria          Categoria?             @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
+  fornecedorPadrao   Fornecedor?            @relation(fields: [fornecedorPadraoId], references: [id], onDelete: SetNull)
+  alimentoReferencia AlimentoReferencia?    @relation(fields: [alimentoReferenciaId], references: [id], onDelete: SetNull)
+  precosHistorico    InsumoPrecoHistorico[]
+  receitaItens       ReceitaItem[]
+  produtoItens       ProdutoItem[]
+  estoque            EstoqueInsumo?
+  movimentacoes      MovimentacaoEstoque[]
+  compraItens        CompraItem[]
+  listaComprasItens  ListaComprasItem[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, nome])
+  @@index([tenantId, ativo])
+  @@map("insumos")
+}
+
+model InsumoPrecoHistorico {
+  id                          String      @id @default(cuid())
+  tenantId                    String
+  insumoId                    String
+  embalagemQtde               Decimal     @db.Decimal(12, 3)
+  embalagemPrecoCentavos      Int
+  custoPorUnidadeBaseCentavos Decimal     @db.Decimal(14, 6)
+  origem                      OrigemPreco @default(MANUAL)
+  registradoEm                DateTime    @default(now())
+
+  insumo Insumo @relation(fields: [insumoId], references: [id], onDelete: Cascade)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, insumoId, registradoEm])
+  @@map("insumos_preco_historico")
+}
+
+// ============================================================
+// RECEITAS E PRODUTOS (FICHA TÉCNICA)
+// ============================================================
+
+model Receita {
+  id                         String        @id @default(cuid())
+  tenantId                   String
+  nome                       String
+  descricao                  String?
+  modoPreparo                String?
+  rendimentoQtde             Decimal       @db.Decimal(12, 3)
+  rendimentoUnidade          UnidadeMedida // G, ML ou UN
+  perdaPercent               Decimal       @default(0) @db.Decimal(5, 2)
+  tempoPreparoMin            Int?
+  validadeDias               Int?
+  // Cache de custo (recalculado por serviço)
+  custoTotalCentavos         Decimal       @default(0) @db.Decimal(14, 6)
+  custoPorRendimentoCentavos Decimal       @default(0) @db.Decimal(14, 6)
+  calculadoEm                DateTime?
+  ativo                      Boolean       @default(true)
+  createdAt                  DateTime      @default(now())
+  updatedAt                  DateTime      @updatedAt
+
+  itens           ReceitaItem[]
+  usadaEmReceitas ReceitaItem[] @relation("SubReceita")
+  produtoItens    ProdutoItem[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, nome])
+  @@index([tenantId, ativo])
+  @@map("receitas")
+}
+
+model ReceitaItem {
+  id                String        @id @default(cuid())
+  tenantId          String
+  receitaId         String
+  insumoId          String?
+  subReceitaId      String? // CHECK: exatamente um entre insumoId e subReceitaId
+  quantidade        Decimal       @db.Decimal(12, 3)
+  unidade           UnidadeMedida
+  quantidadeEhBruta Boolean       @default(true) // false = quantidade já líquida (aplica FC no custo)
+  ordem             Int           @default(0)
+
+  receita    Receita  @relation(fields: [receitaId], references: [id], onDelete: Cascade)
+  insumo     Insumo?  @relation(fields: [insumoId], references: [id])
+  subReceita Receita? @relation("SubReceita", fields: [subReceitaId], references: [id])
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, receitaId])
+  @@map("receita_itens")
+}
+
+model Produto {
+  id                        String      @id @default(cuid())
+  tenantId                  String
+  nome                      String
+  descricao                 String?
+  tipo                      TipoProduto @default(OUTRO)
+  categoriaId               String?
+  imagemUrl                 String?
+  rotuloUnidadeVenda        String      @default("un") // "un", "marmita", "caixa c/ 12"
+  // Preço
+  precoVendaCentavos        Int
+  margemAlvoPercent         Decimal?    @db.Decimal(5, 2)
+  precoManual               Boolean     @default(false) // true = produtor definiu preço diferente do sugerido
+  // Operação
+  tempoPreparoMin           Int?
+  validadeDias              Int?
+  capacidadeDiaria          Int? // limite padrão de unidades/dia
+  destaque                  Boolean     @default(false)
+  ativo                     Boolean     @default(true)
+  // Cache de custo (centavos por unidade vendida)
+  custoIngredientesCentavos Decimal     @default(0) @db.Decimal(14, 6)
+  custoEmbalagemCentavos    Decimal     @default(0) @db.Decimal(14, 6)
+  custoMaoDeObraCentavos    Decimal     @default(0) @db.Decimal(14, 6)
+  custoIndiretoCentavos     Decimal     @default(0) @db.Decimal(14, 6)
+  custoTotalCentavos        Decimal     @default(0) @db.Decimal(14, 6)
+  precoSugeridoCentavos     Int         @default(0)
+  custoCalculadoEm          DateTime?
+  // Cache nutricional por unidade vendida (módulo NUTRICAO)
+  exibirNutricional         Boolean     @default(false)
+  pesoLiquidoG              Decimal?    @db.Decimal(12, 3)
+  calorias                  Decimal?    @db.Decimal(10, 3)
+  proteinas                 Decimal?    @db.Decimal(10, 3)
+  carboidratos              Decimal?    @db.Decimal(10, 3)
+  gorduras                  Decimal?    @db.Decimal(10, 3)
+  fibras                    Decimal?    @db.Decimal(10, 3)
+  sodioMg                   Decimal?    @db.Decimal(10, 3)
+  ingredientesTexto         String? // lista para rótulo (gerada, editável)
+  alergenicos               String[]    @default([])
+  createdAt                 DateTime    @default(now())
+  updatedAt                 DateTime    @updatedAt
+
+  categoria       Categoria?              @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
+  itens           ProdutoItem[]
+  cardapioItens   CardapioItem[]
+  pedidoItens     PedidoItem[]
+  producaoItens   OrdemProducaoItem[]
+  assinaturaItens AssinaturaClienteItem[]
+  estoque         EstoqueProduto?
+  movimentacoes   MovimentacaoEstoque[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, nome])
+  @@index([tenantId, ativo])
+  @@map("produtos")
+}
+
+model ProdutoItem {
+  id         String        @id @default(cuid())
+  tenantId   String
+  produtoId  String
+  insumoId   String? // ingrediente ou embalagem
+  receitaId  String? // CHECK: exatamente um entre insumoId e receitaId
+  quantidade Decimal       @db.Decimal(12, 3) // para receita: em unidades do rendimento da receita
+  unidade    UnidadeMedida
+  ordem      Int           @default(0)
+
+  produto Produto  @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+  insumo  Insumo?  @relation(fields: [insumoId], references: [id])
+  receita Receita? @relation(fields: [receitaId], references: [id])
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, produtoId])
+  @@map("produto_itens")
+}
+
+model CustoIndireto {
+  id                  String            @id @default(cuid())
+  tenantId            String
+  nome                String
+  tipo                TipoCustoIndireto @default(FIXO)
+  valorMensalCentavos Int
+  ativo               Boolean           @default(true)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, ativo])
+  @@map("custos_indiretos")
+}
+
+// ============================================================
+// CARDÁPIO E VITRINE
+// ============================================================
+
+model Cardapio {
+  id           String       @id @default(cuid())
+  tenantId     String
+  titulo       String
+  tipo         TipoCardapio @default(SEMANA)
+  dataInicio   DateTime     @db.Date
+  dataFim      DateTime     @db.Date
+  publicado    Boolean      @default(false)
+  publicadoEm  DateTime?
+  corteEm      DateTime? // limite para novos pedidos (instante UTC)
+  mensagemTopo String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  itens   CardapioItem[]
+  pedidos Pedido[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, publicado, dataInicio])
+  @@map("cardapios")
+}
+
+model CardapioItem {
+  id               String    @id @default(cuid())
+  tenantId         String
+  cardapioId       String
+  produtoId        String
+  data             DateTime? @db.Date // dia da semana a que o item se aplica (null = todo o período)
+  precoCentavos    Int? // override do preço do produto neste cardápio
+  limiteQuantidade Int? // capacidade deste item neste cardápio/dia
+  ordem            Int       @default(0)
+
+  cardapio Cardapio @relation(fields: [cardapioId], references: [id], onDelete: Cascade)
+  produto  Produto  @relation(fields: [produtoId], references: [id])
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([cardapioId, produtoId, data])
+  @@index([tenantId, cardapioId])
+  @@map("cardapio_itens")
+}
+
+// ============================================================
+// CLIENTES
+// ============================================================
+
+model Cliente {
+  id                  String        @id @default(cuid())
+  tenantId            String
+  nome                String
+  telefone            String // E.164 normalizado
+  email               String?
+  documento           String?
+  observacoes         String?
+  origem              OrigemCliente @default(MANUAL)
+  tags                String[]      @default([])
+  consentimentoLgpdEm DateTime?
+  aceitaMarketing     Boolean       @default(false)
+  ativo               Boolean       @default(true)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  enderecos   ClienteEndereco[]
+  perfil      ClientePerfilNutricional?
+  pedidos     Pedido[]
+  assinaturas AssinaturaCliente[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, telefone])
+  @@index([tenantId, nome])
+  @@map("clientes")
+}
+
+model ClienteEndereco {
+  id          String  @id @default(cuid())
+  tenantId    String
+  clienteId   String
+  apelido     String? // "Casa", "Trabalho"
+  cep         String?
+  logradouro  String
+  numero      String?
+  complemento String?
+  bairro      String
+  cidade      String
+  uf          String
+  referencia  String?
+  padrao      Boolean @default(false)
+
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, clienteId])
+  @@map("cliente_enderecos")
+}
+
+// Dado potencialmente sensível (saúde): exige consentimento específico (módulo NUTRICAO)
+model ClientePerfilNutricional {
+  id                      String    @id @default(cuid())
+  tenantId                String
+  clienteId               String    @unique
+  objetivo                String? // "emagrecimento", "hipertrofia", "manutenção"
+  pesoKg                  Decimal?  @db.Decimal(6, 2)
+  alturaCm                Int?
+  metaCalorias            Int?
+  metaProteinaG           Int?
+  metaCarboidratoG        Int?
+  metaGorduraG            Int?
+  restricoes              String[]  @default([])
+  preferencias            String[]  @default([])
+  observacoes             String?
+  consentimentoSensivelEm DateTime?
+  updatedAt               DateTime  @updatedAt
+
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("cliente_perfis_nutricionais")
+}
+
+// ============================================================
+// PEDIDOS, PAGAMENTOS, ENTREGAS
+// ============================================================
+
+model Pedido {
+  id                  String                @id @default(cuid())
+  tenantId            String
+  numero              Int // sequencial por tenant
+  clienteId           String
+  cardapioId          String?
+  assinaturaId        String?
+  canal               CanalPedido           @default(MANUAL)
+  tipoEntrega         TipoEntrega           @default(RETIRADA)
+  status              StatusPedido          @default(PENDENTE)
+  statusPagamento     StatusPagamentoPedido @default(PENDENTE)
+  dataEntrega         DateTime              @db.Date
+  janelaInicio        String? // "11:30"
+  janelaFim           String? // "12:30"
+  enderecoEntrega     Json? // snapshot do endereço
+  zonaEntregaId       String?
+  subtotalCentavos    Int
+  descontoCentavos    Int                   @default(0)
+  descontoMotivo      String?
+  taxaEntregaCentavos Int                   @default(0)
+  totalCentavos       Int
+  custoTotalCentavos  Int                   @default(0) // snapshot para margem
+  observacoes         String?
+  canceladoMotivo     String?
+  canceladoEm         DateTime?
+  criadoPorId         String? // userId (null = vitrine)
+  publicToken         String                @unique // acompanhamento sem login
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  cliente     Cliente            @relation(fields: [clienteId], references: [id])
+  cardapio    Cardapio?          @relation(fields: [cardapioId], references: [id], onDelete: SetNull)
+  assinatura  AssinaturaCliente? @relation(fields: [assinaturaId], references: [id], onDelete: SetNull)
+  zonaEntrega ZonaEntrega?       @relation(fields: [zonaEntregaId], references: [id], onDelete: SetNull)
+  itens       PedidoItem[]
+  eventos     PedidoEvento[]
+  pagamentos  Pagamento[]
+  entrega     Entrega?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, numero])
+  @@index([tenantId, dataEntrega, status])
+  @@index([tenantId, clienteId])
+  @@index([tenantId, statusPagamento])
+  @@map("pedidos")
+}
+
+model PedidoItem {
+  id                    String  @id @default(cuid())
+  tenantId              String
+  pedidoId              String
+  produtoId             String
+  nomeSnapshot          String
+  quantidade            Int
+  precoUnitarioCentavos Int
+  custoUnitarioCentavos Int     @default(0)
+  totalCentavos         Int
+  observacao            String?
+
+  pedido  Pedido  @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  produto Produto @relation(fields: [produtoId], references: [id])
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, pedidoId])
+  @@index([tenantId, produtoId])
+  @@map("pedido_itens")
+}
+
+model PedidoEvento {
+  id             String           @id @default(cuid())
+  tenantId       String
+  pedidoId       String
+  tipo           TipoEventoPedido
+  statusAnterior StatusPedido?
+  statusNovo     StatusPedido?
+  descricao      String?
+  userId         String?
+  createdAt      DateTime         @default(now())
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, pedidoId, createdAt])
+  @@map("pedido_eventos")
+}
+
+model Pagamento {
+  id              String          @id @default(cuid())
+  tenantId        String
+  pedidoId        String
+  metodo          MetodoPagamento
+  valorCentavos   Int
+  status          StatusPagamento @default(PENDENTE)
+  gatewayId       String?
+  pixCopiaCola    String?
+  pixExpiraEm     DateTime?
+  pagoEm          DateTime?
+  registradoPorId String?
+  createdAt       DateTime        @default(now())
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, pedidoId])
+  @@index([gatewayId])
+  @@map("pagamentos")
+}
+
+model ContadorSequencial {
+  tenantId  String
+  chave     String // ex.: "pedido"
+  valor     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, chave])
+  @@map("contadores_sequenciais")
+}
+
+model ZonaEntrega {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  nome                 String
+  bairros              String[] @default([])
+  taxaCentavos         Int
+  pedidoMinimoCentavos Int?
+  prazoMinutos         Int?
+  ativo                Boolean  @default(true)
+
+  pedidos Pedido[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, ativo])
+  @@map("zonas_entrega")
+}
+
+model Entrega {
+  id                     String        @id @default(cuid())
+  tenantId               String
+  pedidoId               String        @unique
+  entregadorMembershipId String?
+  status                 StatusEntrega @default(AGUARDANDO)
+  ordemRota              Int?
+  saiuEm                 DateTime?
+  entregueEm             DateTime?
+  observacao             String?
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+  @@map("entregas")
+}
+
+// ============================================================
+// ASSINATURAS DE CLIENTE (PEDIDOS RECORRENTES) — módulo ASSINATURAS
+// ============================================================
+
+model AssinaturaCliente {
+  id               String               @id @default(cuid())
+  tenantId         String
+  clienteId        String
+  nome             String
+  frequencia       FrequenciaAssinatura @default(SEMANAL)
+  diasSemana       Int[]                @default([]) // 0 = domingo ... 6 = sábado
+  tipoEntrega      TipoEntrega          @default(RETIRADA)
+  enderecoId       String?
+  janelaInicio     String?
+  janelaFim        String?
+  ativa            Boolean              @default(true)
+  inicioEm         DateTime             @db.Date
+  fimEm            DateTime?            @db.Date
+  proximaGeracaoEm DateTime?            @db.Date
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  cliente Cliente                 @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  itens   AssinaturaClienteItem[]
+  pedidos Pedido[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, ativa, proximaGeracaoEm])
+  @@map("assinaturas_cliente")
+}
+
+model AssinaturaClienteItem {
+  id           String @id @default(cuid())
+  tenantId     String
+  assinaturaId String
+  produtoId    String
+  quantidade   Int
+
+  assinatura AssinaturaCliente @relation(fields: [assinaturaId], references: [id], onDelete: Cascade)
+  produto    Produto           @relation(fields: [produtoId], references: [id])
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("assinatura_cliente_itens")
+}
+
+// ============================================================
+// PRODUÇÃO E COMPRAS
+// ============================================================
+
+model OrdemProducao {
+  id          String              @id @default(cuid())
+  tenantId    String
+  data        DateTime            @db.Date
+  status      StatusOrdemProducao @default(ABERTA)
+  observacoes String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  itens         OrdemProducaoItem[]
+  listasCompras ListaCompras[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, data])
+  @@map("ordens_producao")
+}
+
+model OrdemProducaoItem {
+  id              String @id @default(cuid())
+  tenantId        String
+  ordemProducaoId String
+  produtoId       String
+  qtdePlanejada   Int
+  qtdeProduzida   Int    @default(0)
+
+  ordem   OrdemProducao @relation(fields: [ordemProducaoId], references: [id], onDelete: Cascade)
+  produto Produto       @relation(fields: [produtoId], references: [id])
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([ordemProducaoId, produtoId])
+  @@map("ordem_producao_itens")
+}
+
+model ListaCompras {
+  id                    String             @id @default(cuid())
+  tenantId              String
+  ordemProducaoId       String?
+  titulo                String
+  periodoDe             DateTime           @db.Date
+  periodoAte            DateTime           @db.Date
+  status                StatusListaCompras @default(RASCUNHO)
+  custoEstimadoCentavos Int                @default(0)
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  ordemProducao OrdemProducao?     @relation(fields: [ordemProducaoId], references: [id], onDelete: SetNull)
+  itens         ListaComprasItem[]
+  compras       Compra[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, periodoDe])
+  @@map("listas_compras")
+}
+
+model ListaComprasItem {
+  id                    String        @id @default(cuid())
+  tenantId              String
+  listaId               String
+  insumoId              String
+  unidade               UnidadeMedida // unidade base do insumo
+  qtdeNecessaria        Decimal       @db.Decimal(12, 3) // bruta, já com FC
+  qtdeEmEstoque         Decimal       @default(0) @db.Decimal(12, 3)
+  qtdeComprar           Decimal       @db.Decimal(12, 3)
+  embalagensComprar     Int           @default(0)
+  custoEstimadoCentavos Int           @default(0)
+  comprado              Boolean       @default(false)
+
+  lista  ListaCompras @relation(fields: [listaId], references: [id], onDelete: Cascade)
+  insumo Insumo       @relation(fields: [insumoId], references: [id])
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([listaId, insumoId])
+  @@map("lista_compras_itens")
+}
+
+// ============================================================
+// ESTOQUE E COMPRAS REGISTRADAS — módulo ESTOQUE
+// ============================================================
+
+model EstoqueInsumo {
+  id         String   @id @default(cuid())
+  tenantId   String
+  insumoId   String   @unique
+  qtdeAtual  Decimal  @default(0) @db.Decimal(12, 3)
+  qtdeMinima Decimal  @default(0) @db.Decimal(12, 3)
+  updatedAt  DateTime @updatedAt
+
+  insumo Insumo @relation(fields: [insumoId], references: [id], onDelete: Cascade)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("estoque_insumos")
+}
+
+model EstoqueProduto {
+  id         String   @id @default(cuid())
+  tenantId   String
+  produtoId  String   @unique
+  qtdeAtual  Int      @default(0)
+  qtdeMinima Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  produto Produto @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("estoque_produtos")
+}
+
+model MovimentacaoEstoque {
+  id              String           @id @default(cuid())
+  tenantId        String
+  tipoItem        TipoItemEstoque
+  insumoId        String? // CHECK: exatamente um entre insumoId e produtoId
+  produtoId       String?
+  tipo            TipoMovimentacao
+  quantidade      Decimal          @db.Decimal(12, 3)
+  saldoAnterior   Decimal          @db.Decimal(12, 3)
+  saldoAtual      Decimal          @db.Decimal(12, 3)
+  motivo          String?
+  pedidoId        String?
+  compraId        String?
+  ordemProducaoId String?
+  userId          String?
+  createdAt       DateTime         @default(now())
+
+  insumo  Insumo?  @relation(fields: [insumoId], references: [id])
+  produto Produto? @relation(fields: [produtoId], references: [id])
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, insumoId])
+  @@index([tenantId, produtoId])
+  @@map("movimentacoes_estoque")
+}
+
+model Compra {
+  id             String   @id @default(cuid())
+  tenantId       String
+  fornecedorId   String?
+  listaComprasId String?
+  data           DateTime @db.Date
+  totalCentavos  Int
+  comprovanteUrl String?
+  observacoes    String?
+  createdAt      DateTime @default(now())
+
+  fornecedor   Fornecedor?   @relation(fields: [fornecedorId], references: [id], onDelete: SetNull)
+  listaCompras ListaCompras? @relation(fields: [listaComprasId], references: [id], onDelete: SetNull)
+  itens        CompraItem[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, data])
+  @@map("compras")
+}
+
+model CompraItem {
+  id                 String  @id @default(cuid())
+  tenantId           String
+  compraId           String
+  insumoId           String
+  quantidade         Decimal @db.Decimal(12, 3) // na unidade base do insumo
+  precoTotalCentavos Int
+  atualizaCusto      Boolean @default(true)
+
+  compra Compra @relation(fields: [compraId], references: [id], onDelete: Cascade)
+  insumo Insumo @relation(fields: [insumoId], references: [id])
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("compra_itens")
+}
+
+// ============================================================
+// FINANCEIRO LEVE — módulo FINANCEIRO
+// ============================================================
+
+model LancamentoFinanceiro {
+  id            String         @id @default(cuid())
+  tenantId      String
+  tipo          TipoLancamento
+  categoria     String
+  descricao     String?
+  valorCentavos Int
+  data          DateTime       @db.Date
+  pago          Boolean        @default(true)
+  pedidoId      String?
+  compraId      String?
+  createdAt     DateTime       @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, data])
+  @@map("lancamentos_financeiros")
+}
+
+// ============================================================
+// NOTIFICAÇÕES E AUDITORIA
+// ============================================================
+
+model ModeloMensagem {
+  id       String            @id @default(cuid())
+  tenantId String
+  evento   EventoNotificacao
+  canal    CanalNotificacao  @default(WHATSAPP)
+  texto    String // variáveis: {{cliente}}, {{numero}}, {{negocio}}, {{total}}, {{link}}
+  ativo    Boolean           @default(true)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, evento, canal])
+  @@map("modelos_mensagem")
+}
+
+model NotificacaoLog {
+  id        String            @id @default(cuid())
+  tenantId  String
+  pedidoId  String?
+  clienteId String?
+  evento    EventoNotificacao
+  canal     CanalNotificacao
+  destino   String
+  status    StatusNotificacao @default(PENDENTE)
+  erro      String?
+  enviadaEm DateTime?
+  createdAt DateTime          @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, pedidoId])
+  @@index([status])
+  @@map("notificacoes_log")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  tenantId   String
+  userId     String?
+  entidade   String // "Pedido", "Produto", ...
+  entidadeId String
+  acao       String // "CRIAR", "ATUALIZAR", "EXCLUIR", "DESCONTO", "CANCELAR"
+  antes      Json?
+  depois     Json?
+  createdAt  DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, entidade, entidadeId])
+  @@index([tenantId, createdAt])
+  @@map("audit_logs")
+}

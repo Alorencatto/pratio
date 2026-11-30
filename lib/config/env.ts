@@ -1,0 +1,37 @@
+import { z } from "zod"
+
+const esquemaEnv = z.object({
+  DATABASE_URL: z.string().min(1),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET deve ter ao menos 32 caracteres."),
+  JWT_REFRESH_SECRET: z.string().min(32, "JWT_REFRESH_SECRET deve ter ao menos 32 caracteres."),
+  APP_URL: z.url(),
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
+  EMAIL_FROM: z.string().default("Pratio <nao-responda@pratio.local>"),
+  RESEND_API_KEY: z.string().optional(),
+  /** Apenas testes E2E: multiplica os limites do rate limit. Ignorado em produção real (valor 1). */
+  RATE_LIMIT_MULTIPLICADOR: z.coerce.number().int().min(1).default(1),
+})
+
+export type Env = z.infer<typeof esquemaEnv>
+
+let cache: Env | undefined
+
+/** Variáveis de ambiente validadas. Lida sob demanda para não quebrar o `next build` sem `.env`. */
+export function env(): Env {
+  if (!cache) {
+    const resultado = esquemaEnv.safeParse(process.env)
+    if (!resultado.success) {
+      const problemas = resultado.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")
+      throw new Error(`Variáveis de ambiente inválidas: ${problemas}`)
+    }
+    cache = resultado.data
+  }
+  return cache
+}
+
+/** Somente para testes que alteram `process.env`. */
+export function reiniciarEnvParaTestes(): void {
+  cache = undefined
+}

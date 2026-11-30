@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "meta": {
+    "lastScanned": "2026-11-30T10:54:34.609Z",
+    "fileCount": 39,
+    "hits": 0,
+    "misses": 0,
+    "renderedHash": "2b40354e9acbc9a87714913d1929c655109206dbcfe5a9bb7fa1118849842f90",
+    "storeUpdatedAt": "2026-11-30T10:54:34.616Z",
+    "rootHash": "da917cd86487e0c4"
+  },
+  "files": {
+    "AGENTS.md": {
+      "description": "OpenWolf",
+      "tokens": 1953,
+      "hash": "91ac392cd153dba5",
+      "size": 7910,
+      "mtimeMs": 1796033511582.4888,
+      "updatedAt": "2026-11-30T10:11:51.638Z",
+      "source": "hook"
+    },
+    "CLAUDE.md": {
+      "description": "OpenWolf",
+      "tokens": 1029,
+      "hash": "113aa58465eb2bae",
+      "size": 4135,
+      "mtimeMs": 1796033517081.372,
+      "updatedAt": "2026-11-30T10:11:57.137Z",
+      "source": "hook"
+    },
+    "docs/produto-saas.md": {
+      "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
+      "tokens": 39599,
+      "hash": "83e6a1e4e00462e4",
+      "size": 161697,
+      "mtimeMs": 1796032452342.7625,
+      "updatedAt": "2026-11-30T09:56:07.929Z",
+      "source": "scan"
+    },
+    "GEMINI.md": {
+      "description": "OpenWolf",
+      "tokens": 75,
+      "hash": "e401f79554a8d796",
+      "size": 297,
+      "mtimeMs": 1796032567905.9019,
+      "updatedAt": "2026-11-30T09:56:07.929Z",
+      "source": "scan"
+    },
+    "pnpm-workspace.yaml": {
+      "description": "",
+      "tokens": 91,
+      "hash": "0b46188fc862787b",
+      "size": 318,
+      "mtimeMs": 1796032829530.3992,
+      "updatedAt": "2026-11-30T10:00:29.592Z",
+      "source": "hook"
+    },
+    "app/globals.css": {
+      "description": "Styles: 7 rules",
+      "tokens": 194,
+      "hash": "79f7d711cee31dd1",
+      "size": 683,
+      "mtimeMs": 1796032891785.0613,
+      "updatedAt": "2026-11-30T10:01:31.846Z",
+      "source": "hook"
+    },
+    "providers.tsx": {
+      "description": "Providers",
+      "tokens": 238,
+      "hash": "87c55029b6b2a772",
+      "size": 831,
+      "mtimeMs": 1796032907019.5981,
+      "updatedAt": "2026-11-30T10:01:47.078Z",
+      "source": "hook"
+    },
+    "app/layout.tsx": {
+      "description": "Deve ser o primeiro import: declara a ordem das camadas CSS (seção 21.3).",
+      "tokens": 154,
+      "hash": "5702fce8e7711711",
+      "size": 540,
+      "mtimeMs": 1796032908544.5105,
+      "updatedAt": "2026-11-30T10:01:48.598Z",
+      "source": "hook"
+    },
+    "next.config.ts": {
+      "description": "Sentry 11: `withSentryConfig` vive em \"@sentry/nextjs/config\" (docs/decisoes/0003).",
+      "tokens": 229,
+      "hash": "797ac8a33d7b71a6",
+      "size": 802,
+      "mtimeMs": 1796033306036.3547,
+      "updatedAt": "2026-11-30T10:08:26.097Z",
+      "source": "hook"
+    },
+    "app/page.tsx": {
+      "description": "Page",
+      "tokens": 70,
+      "hash": "4a92b6ce33899a26",
+      "size": 243,
+      "mtimeMs": 1796032917517.4387,
+      "updatedAt": "2026-11-30T10:01:57.575Z",
+      "source": "hook"
+    },
+    "prisma.config.ts": {
+      "description": "Divergência registrada em docs/decisoes/0002: `env(\"DATABASE_URL\")` lança erro quando a",
+      "tokens": 177,
+      "hash": "5a893756473364f2",
+      "size": 624,
+      "mtimeMs": 1796033240396.956,
+      "updatedAt": "2026-11-30T10:07:20.469Z",
+      "source": "hook"
+    },
+    "docker-compose.yml": {
+      "description": "Docker Compose services",
+      "tokens": 196,
+      "hash": "9a6e530f6f04c196",
+      "size": 690,
+      "mtimeMs": 1796032992012.4597,
+      "updatedAt": "2026-11-30T10:03:12.077Z",
+      "source": "hook"
+    },
+    "lib/prisma.ts": {
+      "description": "Client Prisma BRUTO (sem isolamento de tenant).",
+      "tokens": 274,
+      "hash": "575825895d51e21d",
+      "size": 962,
+      "mtimeMs": 1796033203798.6013,
+      "updatedAt": "2026-11-30T10:06:43.858Z",
+      "source": "hook"
+    },
+    "lib/config/planos.ts": {
+      "description": "Valor em centavos. HIPÓTESE (seção 13, D3): validar com produtores reais na Fase 0.",
+      "tokens": 337,
+      "hash": "646d4bae113b7c4b",
+      "size": 1188,
+      "mtimeMs": 1796033207038.4194,
+      "updatedAt": "2026-11-30T10:06:47.120Z",
+      "source": "hook"
+    },
+    "lib/config/modelos-mensagem.ts": {
+      "description": "Modelos padrão de mensagem por evento (seção 9.5). São copiados para o tenant",
+      "tokens": 416,
+      "hash": "c22263d088997dd5",
+      "size": 1477,
+      "mtimeMs": 1796033211716.8435,
+      "updatedAt": "2026-11-30T10:06:51.774Z",
+      "source": "hook"
+    },
+    "prisma/seed.ts": {
+      "description": "Planos (seção 13). Idempotente: pode ser executado várias vezes.",
+      "tokens": 310,
+      "hash": "a0e6c58337a869c0",
+      "size": 1089,
+      "mtimeMs": 1796033214307.664,
+      "updatedAt": "2026-11-30T10:06:54.362Z",
+      "source": "hook"
+    },
+    "sentry.server.config.ts": {
+      "description": "Sem DSN (desenvolvimento local, CI), o SDK fica inerte.",
+      "tokens": 71,
+      "hash": "9de3a70faabb39c2",
+      "size": 247,
+      "mtimeMs": 1796033323003.2288,
+      "updatedAt": "2026-11-30T10:08:43.060Z",
+      "source": "hook"
+    },
+    "sentry.edge.config.ts": {
+      "description": "",
+      "tokens": 54,
+      "hash": "4557e0048c0d0c28",
+      "size": 188,
+      "mtimeMs": 1796033323933.969,
+      "updatedAt": "2026-11-30T10:08:43.988Z",
+      "source": "hook"
+    },
+    "instrumentation-client.ts": {
+      "description": "Exports onRouterTransitionStart",
+      "tokens": 79,
+      "hash": "cbd63bccbe20c426",
+      "size": 276,
+      "mtimeMs": 1796033326138.4377,
+      "updatedAt": "2026-11-30T10:08:46.216Z",
+      "source": "hook"
+    },
+    "instrumentation.ts": {
+      "description": "Exports register, onRequestError",
+      "tokens": 114,
+      "hash": "7f76e97b9b943dc5",
+      "size": 402,
+      "mtimeMs": 1796033275686.4783,
+      "updatedAt": "2026-11-30T10:07:55.744Z",
+      "source": "hook"
+    },
+    "app/global-error.tsx": {
+      "description": "GlobalError",
+      "tokens": 222,
+      "hash": "d73bd18bd6cc759c",
+      "size": 777,
+      "mtimeMs": 1796033290169.7812,
+      "updatedAt": "2026-11-30T10:08:10.228Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/saude.ts": {
+      "description": "Verifica as dependências críticas. Usado por `GET /api/health` (healthcheck do deploy).",
+      "tokens": 157,
+      "hash": "b00e25a751e8cd91",
+      "size": 550,
+      "mtimeMs": 1796033279133.513,
+      "updatedAt": "2026-11-30T10:07:59.194Z",
+      "source": "hook"
+    },
+    "app/api/health/route.ts": {
+      "description": "Next.js API route: GET",
+      "tokens": 116,
+      "hash": "245d526e80f76d3d",
+      "size": 405,
+      "mtimeMs": 1796033279801.3662,
+      "updatedAt": "2026-11-30T10:07:59.858Z",
+      "source": "hook"
+    },
+    "lib/observabilidade/sentry-opcoes.ts": {
+      "description": "Opções comuns do Sentry (cliente, servidor e edge).",
+      "tokens": 149,
+      "hash": "a16707530f7b3daa",
+      "size": 527,
+      "mtimeMs": 1796033334033.6367,
+      "updatedAt": "2026-11-30T10:08:54.099Z",
+      "source": "hook"
+    },
+    "eslint.config.mjs": {
+      "description": "Quem pode importar o client Prisma bruto (sem tenant). Ver lib/prisma.ts e seção 8.1.",
+      "tokens": 994,
+      "hash": "0a1d9ef97458c7dc",
+      "size": 3755,
+      "mtimeMs": 1796033410040.1987,
+      "updatedAt": "2026-11-30T10:10:10.102Z",
+      "source": "hook"
+    },
+    "vitest.config.ts": {
+      "description": "URL do banco de testes: mesmo servidor do DATABASE_URL, banco `pratio_test`.",
+      "tokens": 504,
+      "hash": "5ab3bc50e7a66e79",
+      "size": 1765,
+      "mtimeMs": 1796033436528.3372,
+      "updatedAt": "2026-11-30T10:10:36.592Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "urlBancoDeTeste",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 57,
+          "tokens": 442
+        }
+      ]
+    },
+    "tests/integracao/global-setup.ts": {
+      "description": "Roda uma vez antes de toda a suíte de integração (DATABASE_URL já aponta para o banco de testes).",
+      "tokens": 110,
+      "hash": "76e94be8f51ce5e0",
+      "size": 388,
+      "mtimeMs": 1796033470284.917,
+      "updatedAt": "2026-11-30T10:11:10.405Z",
+      "source": "hook"
+    },
+    "playwright.config.ts": {
+      "description": "E2E roda contra o banco de testes (`pratio_test`), nunca contra o de desenvolvimento.",
+      "tokens": 406,
+      "hash": "c126f7268e3c071a",
+      "size": 1421,
+      "mtimeMs": 1796033443789.197,
+      "updatedAt": "2026-11-30T10:10:43.852Z",
+      "source": "hook"
+    },
+    "lib/config/planos.test.ts": {
+      "description": "Declares codigos",
+      "tokens": 226,
+      "hash": "1541e9ab41e6f21e",
+      "size": 800,
+      "mtimeMs": 1796033445897.5264,
+      "updatedAt": "2026-11-30T10:10:45.951Z",
+      "source": "hook"
+    },
+    ".github/workflows/ci.yml": {
+      "description": "CI: CI",
+      "tokens": 772,
+      "hash": "9eab0f3dfdf25858",
+      "size": 2703,
+      "mtimeMs": 1796033460462.113,
+      "updatedAt": "2026-11-30T10:11:00.520Z",
+      "source": "hook"
+    },
+    "tests/banco-de-teste.ts": {
+      "description": "URL do banco de testes: mesmo servidor do DATABASE_URL, banco `pratio_test`.",
+      "tokens": 422,
+      "hash": "d88132c1ea937475",
+      "size": 1477,
+      "mtimeMs": 1796033467472.9558,
+      "updatedAt": "2026-11-30T10:11:07.635Z",
+      "source": "hook"
+    },
+    "tests/preparar-banco-de-teste.ts": {
+      "description": "",
+      "tokens": 88,
+      "hash": "66e57a67048833b6",
+      "size": 308,
+      "mtimeMs": 1796033468526.3003,
+      "updatedAt": "2026-11-30T10:11:08.675Z",
+      "source": "hook"
+    },
+    "docs/decisoes/README.md": {
+      "description": "Project documentation",
+      "tokens": 343,
+      "hash": "3f0c39ab8c3c1440",
+      "size": 1398,
+      "mtimeMs": 1796033521637.2974,
+      "updatedAt": "2026-11-30T10:12:01.700Z",
+      "source": "hook"
+    },
+    "docs/rastreabilidade.md": {
+      "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
+      "tokens": 61,
+      "hash": "ff9d98f11bf9fc8a",
+      "size": 250,
+      "mtimeMs": 1796033522701.1196,
+      "updatedAt": "2026-11-30T10:12:02.758Z",
+      "source": "hook"
+    },
+    "README.md": {
+      "description": "Project documentation",
+      "tokens": 248,
+      "hash": "028ce6c573663dfe",
+      "size": 1004,
+      "mtimeMs": 1796033527413.943,
+      "updatedAt": "2026-11-30T10:12:07.472Z",
+      "source": "hook"
+    },
+    "docs/decisoes/astryx-spike.md": {
+      "description": "Spike técnico do design system Astryx (seção 21.10)",
+      "tokens": 1931,
+      "hash": "ca401e611d3dc78f",
+      "size": 7869,
+      "mtimeMs": 1796034386827.434,
+      "updatedAt": "2026-11-30T10:26:26.888Z",
+      "source": "hook"
+    },
+    "lib/domain/slug.ts": {
+      "description": "Rotas e nomes que não podem virar slug de tenant (seção 7.4).",
+      "tokens": 498,
+      "hash": "eae1a0ac3199679a",
+      "size": 1749,
+      "mtimeMs": 1796034671353.2288,
+      "updatedAt": "2026-11-30T10:31:11.411Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/autenticacao.ts": {
+      "description": "RF-002: login. Mesma resposta e mesmo custo de tempo para e-mail inexistente, senha errada ou conta ",
+      "tokens": 1178,
+      "hash": "8b89214224fd7f86",
+      "size": 4134,
+      "mtimeMs": 1796034673187.046,
+      "updatedAt": "2026-11-30T10:31:13.247Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Origem",
+          "kind": "section",
+          "startLine": 11,
+          "endLine": 15,
+          "tokens": 20
+        },
+        {
+          "name": "credenciaisInvalidas",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 17,
+          "tokens": 33
+        },
+        {
+          "name": "linkInvalido",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 21,
+          "tokens": 68
+        },
+        {
+          "name": "entrar",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 29,
+          "tokens": 131
+        },
+        {
+          "name": "solicitarRedefinicaoDeSenha",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 41,
+          "tokens": 172
+        },
+        {
+          "name": "redefinirSenha",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 55,
+          "tokens": 194
+        },
+        {
+          "name": "trocarSenha",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 73,
+          "tokens": 209
+        },
+        {
+          "name": "verificarEmail",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 83,
+          "tokens": 134
+        },
+        {
+          "name": "reenviarVerificacaoDeEmail",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 89,
+          "tokens": 68
+        }
+      ]
+    },
+    "app/(plataforma)/admin/layout.tsx": {
+      "description": "A autorização lê a sessão e pode redirecionar (não superAdmin -> /hoje). Essa rota não tem",
+      "tokens": 206,
+      "hash": "edcabc8f3a50c0c7",
+      "size": 734,
+      "mtimeMs": 1796036074544.8682,
+      "updatedAt": "2026-11-30T10:54:34.608Z",
+      "source": "hook"
+    }
+  },
+  "preamble": [
+    "> Project structure index. Auto-maintained by OpenWolf hooks and daemon.",
+    "> Run `openwolf scan` to generate, or wait for the first Claude Code session.",
+    "> Status: Pending initial scan"
+  ]
+}

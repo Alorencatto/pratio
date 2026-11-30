@@ -1,0 +1,27 @@
+# Decisões de arquitetura (ADRs)
+
+Cada decisão relevante vira um arquivo `NNNN-titulo.md` (regra de ouro 12, seção 22.1 de `docs/produto-saas.md`). Se a decisão afeta a seção 19 do documento de produto, atualize-a também.
+
+Formato curto:
+
+```markdown
+# NNNN — Título
+- Status: aceita | pendente de confirmação do dono do produto | substituída por NNNN
+- Data: AAAA-MM-DD
+- Contexto: o que o documento dizia e o que a realidade mostrou
+- Decisão: o que foi feito
+- Consequências: impacto e como reverter
+```
+
+Divergências entre o documento e a realidade (versão de pacote, API do Astryx, comando do Prisma) são registradas aqui **antes** de seguir, e levadas ao dono do produto quando mudam o escopo ou o modelo.
+
+## Índice
+
+| ADR | Título | Status |
+| --- | --- | --- |
+| [0001](0001-bootstrap-e-divergencias-de-ambiente.md) | Bootstrap do projeto e divergências de ambiente | aceita |
+| [0002](0002-prisma-7-divergencias.md) | Prisma 7: divergências do bootstrap | aceita |
+| [0003](0003-sentry-11.md) | Sentry 11: API diferente do esperado | aceita |
+| [astryx-spike](astryx-spike.md) | Spike técnico do design system Astryx (seção 21.10) | ver documento |
+| [0004](0004-autenticacao-s0.md) | Autenticação da S0: tokens, CSRF, rate limit | aceita |
+| [0005](0005-isolamento-de-tenant.md) | Isolamento de tenant: client bruto, extension e teste de vazamento | aceita |

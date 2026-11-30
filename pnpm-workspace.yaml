@@ -1,0 +1,12 @@
+allowBuilds:
+  '@astryxdesign/cli': false
+  '@astryxdesign/core': false
+  '@prisma/engines': true
+  core-js: false
+  esbuild: true
+  prisma: true
+  sharp: false
+  unrs-resolver: false
+# Todos os pacotes @astryxdesign/* devem ser da mesma release (seção 21.2 e 21.13).
+minimumReleaseAgeExclude:
+  - '@astryxdesign/*'

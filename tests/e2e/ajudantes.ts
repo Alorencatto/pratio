@@ -13,6 +13,21 @@ export function novoUsuario() {
   return { id, nomeNegocio: `Doces ${id}`, nome: `Dona ${id}`, email: `e2e-${id}@teste.local`, senha: SENHA }
 }
 
+/** Cria um produto isolado no tenant do usuário para exercitar pedidos sem repetir o onboarding do catálogo. */
+export async function criarProdutoParaPedido(email: string, precoCentavos = 1200) {
+  const client = new Client({ connectionString: urlBancoDeTeste() })
+  await client.connect()
+  try {
+    const membro = await client.query<{ tenantId: string }>(`SELECT m."tenantId" FROM memberships m JOIN users u ON u.id = m."userId" WHERE u.email = $1 AND m.papel = 'DONO' LIMIT 1`, [email])
+    const tenantId = membro.rows[0]?.tenantId
+    if (!tenantId) throw new Error("Tenant do usuário de teste não encontrado.")
+    const id = randomUUID().replaceAll("-", "").slice(0, 25)
+    const nome = `Produto E2E ${id.slice(0, 8)}`
+    await client.query(`INSERT INTO produtos (id, "tenantId", nome, tipo, "rotuloUnidadeVenda", "precoVendaCentavos", "custoTotalCentavos", "precoSugeridoCentavos", "createdAt", "updatedAt") VALUES ($1, $2, $3, 'OUTRO', 'un', $4, 300, $4, NOW(), NOW())`, [id, tenantId, nome, precoCentavos])
+    return { id, nome, tenantId }
+  } finally { await client.end() }
+}
+
 export async function cadastrarPelaTela(page: Page, usuario = novoUsuario()) {
   await page.goto("/cadastro")
   await page.getByLabel("Nome do negócio").fill(usuario.nomeNegocio)

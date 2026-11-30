@@ -2293,14 +2293,14 @@ A lista pode ser compartilhada em texto (WhatsApp) e em PDF, e cada item pode se
 | Categorias | `GET/POST /v1/categorias?tipo=INSUMO|PRODUTO` (`tipo` padrão `INSUMO`) |
 | Cardápios | `GET/POST /v1/cardapios` · `GET/PUT/DELETE /v1/cardapios/:id` · `POST /v1/cardapios/:id/publicar` · `POST /v1/cardapios/:id/despublicar` · `POST /v1/cardapios/:id/copiar` |
 | Clientes | `GET/POST /v1/clientes` · `GET/PUT /v1/clientes/:id` · `GET /v1/clientes/:id/pedidos` · `PUT /v1/clientes/:id/perfil-nutricional` |
-| Pedidos | `GET/POST /v1/pedidos` · `GET/PUT /v1/pedidos/:id` · `POST /v1/pedidos/:id/status` · `POST /v1/pedidos/:id/pagamentos` · `POST /v1/pedidos/:id/cancelar` · `POST /v1/pedidos/:id/desconto` · `GET /v1/pedidos/:id/recibo` · `POST /v1/pedidos/:id/duplicar` |
+| Pedidos | `GET/POST /v1/pedidos` (`GET` aceita `clienteId`) · `GET/PUT /v1/pedidos/:id` · `POST /v1/pedidos/:id/status` · `POST /v1/pedidos/:id/pagamentos` · `POST /v1/pedidos/:id/pagamentos/:pagamentoId/estornar` · `POST /v1/pedidos/:id/cancelar` · `POST /v1/pedidos/:id/desconto` · `GET /v1/pedidos/:id/recibo` · `POST /v1/pedidos/:id/duplicar` · `GET /v1/pedidos/:id/mensagem` · `POST /v1/pedidos/:id/notificacoes` |
 | Hoje | `GET /v1/hoje?data=YYYY-MM-DD` |
 | Produção | `GET /v1/producao?de=&ate=` · `GET /v1/producao/necessidades?de=&ate=` · `POST/GET /v1/producao/ordens` · `PATCH /v1/producao/ordens/:id/itens` |
 | Compras | `POST /v1/listas-compras` (gera) · `GET/PUT /v1/listas-compras/:id` · `POST /v1/compras` (registrada) |
 | Entregas | `GET /v1/entregas?data=` · `PATCH /v1/entregas/:id` · `GET/POST/PUT/DELETE /v1/zonas-entrega` |
 | Estoque | `GET /v1/estoque/insumos` · `GET /v1/estoque/produtos` · `POST /v1/estoque/movimentacoes` |
 | Financeiro | `GET /v1/financeiro/resumo?de=&ate=` · `GET /v1/financeiro/margens` · `GET/POST /v1/financeiro/lancamentos` |
-| Notificações | `GET/PUT /v1/notificacoes/modelos` · `POST /v1/pedidos/:id/notificar` |
+| Notificações | `GET/PUT /v1/notificacoes/modelos` · `POST /v1/pedidos/:id/notificacoes` |
 | Equipe (F2) | `GET /v1/equipe` · `POST /v1/equipe/convites` · `PATCH /v1/equipe/:id` |
 | Assinatura SaaS | `GET /v1/assinatura` · `POST /v1/assinatura/trocar-plano` · `POST /v1/assinatura/cancelar` |
 | Arquivos | `POST /v1/uploads` (URL assinada) |
@@ -2631,6 +2631,19 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D30 | Fator de correção em `ProdutoItem` de insumo | Aplicar FC · quantidade bruta | **Quantidade tratada como bruta; FC não se aplica**, pois `ProdutoItem` não tem `quantidadeEhBruta` (ADR 0008) |
 | D31 | Excluir receita ou produto em uso | Exclusão física · desativação | **Soft delete**; receita usada por receita ou produto ativo retorna `409 EM_USO`; produto pode ser desativado (ADR 0008) |
 | D32 | Tempo de preparo | Por lote · por unidade vendida | **Produto: por unidade vendida** e entra na mão de obra; **receita: informativo**, não entra no custo (ADR 0008) |
+| D33 | Status inicial do pedido manual | `PENDENTE` · `CONFIRMADO` | **PENDENTE**, com opção de confirmação explícita durante a criação (ADR 0010); confirmar com o dono do produto |
+| D34 | Regras de vitrine no pedido manual | Bloqueiam · informativas | **Não bloqueiam**; a interface informa que prazo, pedido mínimo, aceitação de retirada/entrega e capacidade da vitrine não valem para cadastro manual; confirmar disponibilidade antes de aceitar (ADR 0010) |
+| D35 | Recibo compartilhável | PDF no servidor · página imprimível | **PDF no servidor via jsPDF**; versão já fixada e assinatura `%PDF` verificada por integração (ADR 0010); confirmar formato com o dono do produto |
+| D36 | Mensagem por transição | Envio automático · WhatsApp assistido | **WhatsApp assistido** com modelo e `wa.me`; sem link público remove a frase `{{link}}`; registra notificação e evento (ADR 0010) |
+| D37 | Pagamento manual e estorno | Gateway · confirmação manual | **Confirmação manual imediata**; excesso do saldo recusado; estorno com motivo apenas para Dono/Gerente; total zero é pago (ADR 0010) |
+| D38 | Desconto | Limite sobre subtotal · total | **Centavos sobre subtotal**; acima do limite exige Dono/Gerente, com motivo e auditoria (ADR 0010) |
+| D39 | Edição do pedido | Até produção · sempre | **Só PENDENTE/CONFIRMADO**; linhas existentes mantêm preço snapshot e linhas novas usam preço atual (ADR 0010) |
+| D40 | Cancelamento e reabertura | Cancelar até PRONTO · após saída; reabrir · duplicar | **Cancelar até PRONTO**, sem reabrir; pagamentos ficam registrados para eventual estorno; duplicar é a correção (ADR 0010); confirmar com o dono do produto |
+| D41 | Entrega mínima | Agenda/zona · eventos de entrega | **Snapshot de endereço e taxa no pedido**; `SAIU_PARA_ENTREGA` cria/atualiza entrega e `ENTREGUE` conclui; zonas e atribuição ficam para S7 (ADR 0010) |
+| D42 | Cliente mínimo | Cadastro amplo · nome e telefone | **Cadastro manual com nome e telefone E.164**; duplicidade retorna o cliente existente; consentimento e perfil ficam para S7 (ADR 0010) |
+| D43 | Numeração sequencial | Antes da transação · na transação | **Dentro da transação de criação**, sem consumir número em falha (ADR 0010) |
+| D44 | Permissão para transições | Seção 8.4 · tabela 10.9 | **Tabela 10.9**, mais específica que a seção 8.4, controla as transições (ADR 0010); confirmar com o dono do produto |
+| D45 | Visibilidade por papel | Dados completos · filtrados por papel | **Custo/margem conforme permissão de custo; pagamento só Dono/Gerente/Atendente; Cozinha sem telefone/endereço; Entregador só entregas elegíveis** (ADR 0010) |
 
 ---
 

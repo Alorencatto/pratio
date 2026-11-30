@@ -5,6 +5,9 @@ import type { Metadata } from "next"
 import { FormularioConfiguracoes } from "@/components/configuracoes/formulario-configuracoes"
 import { Carregando } from "@/components/shell/carregando"
 import { formatarTelefoneBR } from "@/lib/domain/telefone"
+import { SecaoPrecosMargem } from "@/components/configuracoes/secao-precos-margem"
+import { VStack } from "@astryxdesign/core/VStack"
+import { obterConfigFinanceira } from "@/lib/services/config-financeira"
 import { obterConfiguracaoDoNegocio } from "@/lib/services/configuracao-do-negocio"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
@@ -22,7 +25,7 @@ export default function PaginaDeConfiguracoes() {
 // Leituras de sessão e banco ficam dentro de <Suspense> (Cache Components), sem `instant = false`.
 async function ConteudoDasConfiguracoes() {
   const contexto = await exigirContextoDoTenantNaPagina()
-  const negocio = await obterConfiguracaoDoNegocio(contexto.tenantId)
+  const [negocio, financeiro] = await Promise.all([obterConfiguracaoDoNegocio(contexto.tenantId), obterConfigFinanceira(contexto.tenantId)])
   if (!negocio) notFound()
   const { nome, slug, tipoOperacao, onboardingConcluido } = negocio
   const valores = {
@@ -41,10 +44,13 @@ async function ConteudoDasConfiguracoes() {
     modulos: negocio.modulos,
   }
   return (
+    <VStack gap={5}>
     <FormularioConfiguracoes
       podeEditar={contexto.papel === "DONO"}
       onboardingConcluido={onboardingConcluido}
       inicial={{ valores, nomeDoNegocio: nome, slug, tipoOperacao }}
     />
+    <SecaoPrecosMargem inicial={financeiro} podeEditar={contexto.papel === "DONO"} />
+    </VStack>
   )
 }

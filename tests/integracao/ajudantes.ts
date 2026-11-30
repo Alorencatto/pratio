@@ -29,5 +29,6 @@ export async function criarTenantDeTeste(nome = "Negocio") {
   })
   const tenant = await prisma.tenant.create({ data: { nome, slug: `negocio-${sufixo}` } })
   await prisma.membership.create({ data: { userId: user.id, tenantId: tenant.id, papel: "DONO" } })
+  await prisma.configFinanceira.create({ data: { tenantId: tenant.id } })
   return { user, tenant }
 }

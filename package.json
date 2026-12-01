@@ -33,6 +33,7 @@
     "@stylexjs/stylex": "0.19.2",
     "bcryptjs": "3.0.3",
     "date-fns": "4.4.0",
+    "decimal.js": "10.6.0",
     "jose": "6.2.18",
     "jspdf": "4.2.1",
     "jspdf-autotable": "5.0.9",

@@ -21,3 +21,17 @@ export const PAPEIS_DE_PRODUCAO: readonly PapelMembro[] = ["DONO", "GERENTE", "C
 export function podeAcessarProducao(papel: PapelMembro): boolean {
   return PAPEIS_DE_PRODUCAO.includes(papel)
 }
+
+/** Cadastro completo de clientes e consentimentos (RF-701–703): Cozinha e Entregador não acessam. */
+export const PAPEIS_DE_CLIENTES: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
+
+export function podeAcessarClientes(papel: PapelMembro): boolean {
+  return PAPEIS_DE_CLIENTES.includes(papel)
+}
+
+/** Agenda de entregas do dia (RF-603): Cozinha não acessa; Entregador vê apenas entregas elegíveis. */
+export const PAPEIS_DE_ENTREGAS: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE", "ENTREGADOR"]
+
+export function podeAcessarEntregas(papel: PapelMembro): boolean {
+  return PAPEIS_DE_ENTREGAS.includes(papel)
+}

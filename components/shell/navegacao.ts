@@ -1,4 +1,4 @@
-import { podeAcessarProducao } from "@/lib/domain/permissoes"
+import { podeAcessarClientes, podeAcessarEntregas, podeAcessarProducao } from "@/lib/domain/permissoes"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
 
 /** Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar na carga. */
@@ -8,6 +8,7 @@ export type NomeDoIconeDeNavegacao =
   | "hoje"
   | "pedidos"
   | "producao"
+  | "entregas"
   | "cardapios"
   | "produtos"
   | "receitas"
@@ -39,6 +40,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
       { label: "Hoje", href: "/hoje", icone: "hoje" },
       { label: "Pedidos", href: "/pedidos", icone: "pedidos" },
       { label: "Produção", href: "/producao", icone: "producao" },
+      { label: "Entregas", href: "/entregas", icone: "entregas" },
       { label: "Cardápios", href: "/cardapios", icone: "cardapios" },
     ],
   },
@@ -53,7 +55,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
   {
     titulo: "Negócio",
     itens: [
-      { label: "Clientes", href: "/clientes", icone: "clientes", emBreve: true },
+      { label: "Clientes", href: "/clientes", icone: "clientes" },
       { label: "Configuração inicial", href: "/onboarding", icone: "onboarding" },
       { label: "Configurações", href: "/configuracoes", icone: "configuracoes" },
     ],
@@ -62,7 +64,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
 
 /**
  * Filtra itens futuros, oculta "Configuração inicial" depois que o onboarding foi concluído (RF-003) e
- * esconde "Produção" de quem não acessa produção e compras (D50). Quem não informa o papel vê tudo.
+ * respeita as permissões por papel para Produção (D50), Entregas (RF-603) e Clientes (RF-701).
  */
 export function navegacaoDoTenant({
   onboardingConcluido,
@@ -77,7 +79,9 @@ export function navegacaoDoTenant({
       (item) =>
         !item.emBreve &&
         !(onboardingConcluido && item.href === "/onboarding") &&
-        !(item.href === "/producao" && papel !== undefined && !podeAcessarProducao(papel)),
+        !(item.href === "/producao" && papel !== undefined && !podeAcessarProducao(papel)) &&
+        !(item.href === "/entregas" && papel !== undefined && !podeAcessarEntregas(papel)) &&
+        !(item.href === "/clientes" && papel !== undefined && !podeAcessarClientes(papel)),
     ),
   })).filter((secao) => secao.itens.length > 0)
 }

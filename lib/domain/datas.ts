@@ -11,3 +11,8 @@ export function ehDataValida(iso: string): boolean {
 }
 export function paraDataDoBanco(iso: ISODateString): Date { const [a, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(a, m - 1, d)) }
 export function daDataDoBanco(data: Date): ISODateString { return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, "0")}-${String(data.getUTCDate()).padStart(2, "0")}` as ISODateString }
+export function somarDias(iso: ISODateString, dias: number): ISODateString {
+  const base = paraDataDoBanco(iso)
+  base.setUTCDate(base.getUTCDate() + dias)
+  return daDataDoBanco(base)
+}

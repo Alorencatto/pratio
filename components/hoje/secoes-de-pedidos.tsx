@@ -1,3 +1,4 @@
+import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { List, ListItem } from "@astryxdesign/core/List"
 import { StatusDot } from "@astryxdesign/core/StatusDot"
@@ -34,7 +35,10 @@ export function SecaoDeAcoes({ pedidos, hoje }: { pedidos: PedidoQueExigeAcao[];
 /** Entregas e retiradas do dia, ordenadas pela janela combinada. */
 export function SecaoDeEntregas({ pedidos, titulo }: { pedidos: PedidoDoDia[]; titulo: string }) {
   return (
-    <SecaoDoPainel titulo={titulo}>
+    <SecaoDoPainel
+      titulo={titulo}
+      acao={<Button label="Agenda de entregas" variant="secondary" size="sm" href="/entregas" />}
+    >
       {pedidos.length === 0 ? (
         <EmptyState isCompact title="Nenhuma entrega ou retirada" description="Nada combinado para esta data." />
       ) : (

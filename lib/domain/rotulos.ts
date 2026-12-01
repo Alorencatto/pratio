@@ -1,5 +1,8 @@
 import type {
+  CanalPedido,
   MetodoPagamento,
+  OrigemCliente,
+  StatusEntrega,
   StatusPagamentoPedido,
   StatusPedido,
   TipoProduto,
@@ -50,6 +53,27 @@ export const ROTULO_TIPO_PRODUTO: Record<TipoProduto, string> = {
   OUTRO: "Outro",
 }
 
+export const ROTULO_ORIGEM_CLIENTE: Record<OrigemCliente, string> = {
+  VITRINE: "Vitrine",
+  MANUAL: "Manual",
+  WHATSAPP: "WhatsApp",
+  INDICACAO: "Indicação",
+}
+
+export const ROTULO_CANAL_PEDIDO: Record<CanalPedido, string> = {
+  MANUAL: "Manual",
+  VITRINE: "Vitrine",
+  WHATSAPP: "WhatsApp",
+  ASSINATURA: "Assinatura",
+}
+
+export const ROTULO_STATUS_ENTREGA: Record<StatusEntrega, string> = {
+  AGUARDANDO: "Aguardando saída",
+  EM_ROTA: "Em rota",
+  ENTREGUE: "Entregue",
+  FALHOU: "Não entregue",
+}
+
 /** Valores aceitos por `StatusDot` (`success`, `warning`, `error`, `accent`, `neutral`). */
 export type CorDeStatus = "neutral" | "accent" | "warning" | "success" | "error"
 
@@ -58,6 +82,13 @@ export function corDoStatus(status: StatusPedido): CorDeStatus {
   if (status === "ENTREGUE") return "success"
   if (status === "PENDENTE") return "warning"
   return "accent"
+}
+
+export function corDoStatusEntrega(status: StatusEntrega): CorDeStatus {
+  if (status === "FALHOU") return "error"
+  if (status === "ENTREGUE") return "success"
+  if (status === "EM_ROTA") return "accent"
+  return "warning"
 }
 
 const dataCurta = new Intl.DateTimeFormat("pt-BR", {

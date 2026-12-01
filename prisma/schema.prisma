@@ -814,6 +814,7 @@ model Cliente {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, telefone])
+  @@unique([id, tenantId])
   @@index([tenantId, nome])
   @@map("clientes")
 }
@@ -833,7 +834,7 @@ model ClienteEndereco {
   referencia  String?
   padrao      Boolean @default(false)
 
-  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  cliente Cliente @relation(fields: [clienteId, tenantId], references: [id, tenantId], onDelete: Cascade)
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 

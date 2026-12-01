@@ -2094,7 +2094,7 @@ Todo o código desta seção vive em `lib/domain/` e tem testes unitários com c
 
 - Unidade base do insumo: `G`, `ML` ou `UN`.
 - `KG → G` (× 1000) e `L → ML` (× 1000). Conversões **entre** massa, volume e unidade **não existem** por padrão.
-- Para insumos que o produtor mede em colher, xícara ou dente (ex.: "1 xícara de farinha = 120 g"), o cadastro oferece **medidas caseiras** por insumo (fase 2: tabela `InsumoMedida`).
+- Para insumos que o produtor mede em colher ou xícara, o cadastro registra a equivalência por insumo (ex.: 1 xícara de farinha = 120 g). A receita grava a quantidade convertida para a unidade base ([ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md)).
 
 ### 10.2 Custo do insumo
 
@@ -2304,7 +2304,9 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 | --- | --- |
 | Auth | `POST /api/auth/cadastro` · `login` · `refresh` · `logout` · `esqueci-senha` · `redefinir-senha` · `verificar-email` |
 | Negócio | `GET/PUT /v1/negocio` · `GET/PUT /v1/negocio/config-financeira` · `GET/PUT /v1/negocio/modulos` · `GET /v1/negocio/slug-disponivel` |
-| Insumos | `GET/POST /v1/insumos` · `GET/PUT/DELETE /v1/insumos/:id` · `PATCH /v1/insumos/precos` (lote; resposta inclui `produtosImpactados`) · `GET /v1/insumos/:id/historico-preco` |
+| Fornecedores e medidas | `GET/POST /v1/fornecedores` · `PUT /v1/insumos/:id/medidas` |
+| Custos indiretos | `POST /v1/custos-indiretos` |
+| Insumos | `GET/POST /v1/insumos` · `GET/PUT/DELETE /v1/insumos/:id` · `PATCH /v1/insumos/precos` (lote; resposta inclui `produtosImpactados`) · `GET /v1/insumos/:id/historico-preco` · `GET/POST /v1/insumos/importacao` (modelo, prévia e confirmação) |
 | Receitas | `GET/POST /v1/receitas` · `GET/PUT/DELETE /v1/receitas/:id` · `POST /v1/receitas/:id/duplicar` · `GET /v1/receitas/:id/calculo` |
 | Produtos | `GET/POST /v1/produtos` · `GET/PUT/DELETE /v1/produtos/:id` · `POST /v1/produtos/:id/duplicar` · `POST /v1/produtos/:id/recalcular` (corpo `{ aplicarPrecoSugerido?: boolean }`) · `POST /v1/produtos/simular-preco` |
 | Categorias | `GET/POST /v1/categorias?tipo=INSUMO|PRODUTO` (`tipo` padrão `INSUMO`) |
@@ -2464,6 +2466,12 @@ Checklist da Fase 1 (1a + 1b):
 
 **Critério de saída da Fase 1 (após a 1b):** 10 produtores ativos usando por 2 semanas, ≥ 60% criaram o primeiro pedido em até 7 dias (mesma meta de ativação da seção 17), pelo menos 3 pagantes.
 
+### Entregas implementadas no workspace, em revisão
+
+| Issue | Entrega | Validação e pendências |
+| --- | --- | --- |
+| [#42](https://github.com/Alorencatto/pratio/issues/42) | **RF-106, RF-107, RF-109, RF-207 e D12.** Histórico com gráfico e alerta acima de 10% em preços comparáveis, CSV de até 500 linhas com prévia e confirmação integral, fornecedor padrão, rateio de custos ativos pelo volume estimado e conversão de xícara e colher no editor de receita. | Testes focados aprovados. Migrações locais aplicadas. Preços antigos sem unidade conhecida aparecem sem comparação. O rateio atualiza custo e preço sugerido, preservando o preço praticado. [ADR 0020](decisoes/0020-historico-e-csv-de-insumos.md) e [ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md). |
+
 ### Fase 2 — Crescimento (10–14 semanas)
 
 - [ ] Pix dinâmico na vitrine com confirmação automática
@@ -2472,7 +2480,7 @@ Checklist da Fase 1 (1a + 1b):
 - [ ] Zonas de entrega, papel Entregador, rota simples
 - [ ] Base nutricional (TACO), macros por produto, etiqueta e ficha técnica em PDF
 - [ ] OCR de rótulo nutricional
-- [ ] Histórico de preço de insumo, importação CSV, fornecedores
+- [x] Histórico de preço, CSV, fornecedores, custos indiretos e medidas caseiras — #42.
 - [ ] Custos indiretos e rateio
 - [ ] Módulo ESTOQUE (saldos, movimentações, baixa automática, compras registradas)
 - [ ] Financeiro: dashboard, margem por produto e por pedido, lançamentos, rankings, CSV
@@ -2627,7 +2635,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D9 | Auth | **Decidido: JWT próprio** (access + refresh em cookies `httpOnly`, `jose` + `bcryptjs`) | Reavaliar só se social login virar requisito |
 | D10 | Idioma do schema | Português (como o Núcleo) · inglês | **Adotado: português** (schema e UI), por consistência com o domínio e a equipe |
 | D11 | Offline/PWA | Não no MVP · PWA na F3 | Sem offline no MVP; PWA instalável na Fase 3 |
-| D12 | Medidas caseiras (xícara, colher) | MVP · F2 | Fase 2 |
+| D12 | Medidas caseiras (xícara, colher) | Equivalência por insumo | Conversão na entrada da receita e armazenamento na unidade base ([ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md)). |
 | D13 | Design system | Astryx · shadcn/ui | **Decidido: Astryx** (pedido do dono do produto). Registrar no `AGENTS.md` do novo repo |
 | D14 | Tema base do Astryx | `neutral` · `matcha` · `butter` · `chocolate` · `stone` · tema próprio (`defineTheme`) | **Adotado: tema próprio `pratio`**, derivado de `neutral`, com paleta verde e superfícies contornadas. Ver [ADR 0009](decisoes/0009-tema-pratio.md). |
 | D15 | Estilo próprio sobre o Astryx | Só Tailwind (ponte) · StyleX (`xstyle`) · misto | **Tailwind via ponte** (sem compilador StyleX no build) e `xstyle` apenas se o spike mostrar necessidade. Evita o plugin StyleX no Next.js, que é de terceiros e tem ressalvas com Turbopack |
@@ -2669,6 +2677,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D51 | E2E na entrega de funcionalidades | Exigir · dispensar | **E2E fora do gate de entrega; o dono do produto valida manualmente**. Unidade, integração, isolamento, `lint`, `typecheck` e `build` seguem obrigatórios (ADR 0017). |
 | D52 | Cobrança SaaS (S8) | Agora · depois | **Adiada**: RF-006, RF-007 e as issues #21 a #26 saem do escopo atual; piloto em `CORTESIA`; D3 e D4 deixam de bloquear (ADR 0017). |
 | D53 | Pix estático (RF-311) | Só chave em texto · BR Code com QR | **BR Code estático com saldo exato, txid `PED` + número, chave validada (inclui CNPJ alfanumérico) e recebedor configurável; pagamento segue manual** (ADR 0018). Negócio sem nome e cidade do recebedor continua só com a chave em texto. |
+| D54 | Histórico e CSV (RF-106, RF-107) | Limiar, formato e confirmação | Alta acima de 10% no custo unitário; CSV até 500 linhas, prévia obrigatória e gravação integral ([ADR 0020](decisoes/0020-historico-e-csv-de-insumos.md)). |
 
 ---
 

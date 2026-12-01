@@ -38,3 +38,5 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0016](0016-s7-clientes-lgpd-entregas.md) | S7: clientes completos, LGPD/marketing e agenda de entregas (RF-701 a RF-703, RF-601, RF-603) | aceita |
 | [0017](0017-e2e-fora-do-gate-e-cobranca-adiada.md) | E2E fora do gate de entrega e cobrança (S8) adiada | aceita |
 | [0018](0018-s5-pix-estatico-rf-311.md) | Pix estático com QR e copia e cola (RF-311) | aceita |
+| [0020](0020-historico-e-csv-de-insumos.md) | Histórico e CSV de insumos (RF-106, RF-107) | aceita |
+| [0022](0022-fornecedores-custos-e-medidas.md) | Fornecedores, custos indiretos e medidas caseiras | aceita |

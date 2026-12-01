@@ -13,6 +13,8 @@ import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useEffect, useRef, useState } from "react"
 
+import { ImportarCsv } from "./importar-csv"
+
 import { consultar } from "@/lib/http/cliente"
 import type { ItemDeInsumo } from "@/lib/services/insumos"
 
@@ -57,6 +59,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
   const [estado, setEstado] = useState<"ocioso" | "carregando" | "erro">("ocioso")
   const [carregandoMais, setCarregandoMais] = useState(false)
   const [tentativa, setTentativa] = useState(0)
+  const [importando, setImportando] = useState(false)
   const primeiraVez = useRef(true)
 
   // Busca com espera (300 ms) para não consultar a cada tecla. A primeira página já veio do servidor.
@@ -137,6 +140,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
           <HStack gap={3} vAlign="center">
             <Heading level={1}>Insumos</Heading>
             <HStack gap={2} hAlign="end">
+              {podeEditar ? <Button label={importando ? "Fechar importação" : "Importar CSV"} variant="secondary" onClick={() => setImportando(!importando)} /> : null}
               {podeEditar ? <Button label="Preço rápido" variant="secondary" href="/insumos/precos" /> : null}
               {podeEditar ? <Button label="Novo insumo" variant="primary" href="/insumos/novo" /> : null}
             </HStack>
@@ -146,6 +150,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
       content={
         <LayoutContent role="main">
           <VStack gap={5}>
+            {podeEditar && importando ? <ImportarCsv aoImportar={() => setTentativa((valor) => valor + 1)} /> : null}
             <HStack gap={3} wrap="wrap" vAlign="end">
               <TextInput
                 label="Buscar insumo"

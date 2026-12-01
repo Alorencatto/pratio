@@ -1,3 +1,4 @@
+import { ratearCustoIndireto } from "@/lib/domain/insumos-avancados"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { custoDaReceita, custoDoItemDeInsumo, custoDoItemDeSubReceita } from "@/lib/domain/receita"
 import { custoDoProduto } from "@/lib/domain/produto"
@@ -8,10 +9,11 @@ import { ErroDeNegocio } from "@/lib/http/erros"
 const numero = (v: Prisma.Decimal | number | null | undefined): number => v === null || v === undefined ? 0 : typeof v === "number" ? v : v.toNumber()
 
 /** Recalcula caches de receita e produto afetados dentro da mesma transação da mudança de insumo (RF-214). */
-export async function recalcularCascata(tx: Prisma.TransactionClient, tenantId: string, insumoIds: string[]) {
-  const [receitas, config] = await Promise.all([
+export async function recalcularCascata(tx: Prisma.TransactionClient, tenantId: string, insumoIds: string[], recalcularTodosProdutos = false) {
+  const [receitas, config, despesas] = await Promise.all([
     tx.receita.findMany({ where: { ativo: true }, include: { itens: { include: { insumo: true, subReceita: true } } } }),
     tx.configFinanceira.findUnique({ where: { tenantId } }),
+    tx.custoIndireto.aggregate({ where: { ativo: true }, _sum: { valorMensalCentavos: true } }),
   ])
   if (!config) throw new Error("Configuração financeira do negócio não encontrada.")
   const porReceita = new Map(receitas.map((r) => [r.id, r]))
@@ -53,7 +55,7 @@ export async function recalcularCascata(tx: Prisma.TransactionClient, tenantId: 
     await tx.receita.update({ where: { id }, data: { custoTotalCentavos: valor.total.toFixed(6), custoPorRendimentoCentavos: valor.porRendimento.toFixed(6), calculadoEm: new Date() } })
   }
 
-  const produtosRelacionados = await tx.produto.findMany({ where: { ativo: true, OR: [{ itens: { some: { insumoId: { in: insumoIds } } } }, { itens: { some: { receitaId: { in: [...afetadas] } } } }] }, include: { itens: { include: { insumo: true, receita: true } } } })
+  const produtosRelacionados = await tx.produto.findMany({ where: { ativo: true, OR: recalcularTodosProdutos ? undefined : [{ itens: { some: { insumoId: { in: insumoIds } } } }, { itens: { some: { receitaId: { in: [...afetadas] } } } }] }, include: { itens: { include: { insumo: true, receita: true } } } })
   const produtosImpactados: { id: string; nome: string; custoAntesCentavos: number; custoDepoisCentavos: number; margemAntesPercent: number; margemDepoisPercent: number; precoAtualCentavos: number; precoSugeridoCentavos: number; precoManual: boolean }[] = []
   for (const produto of produtosRelacionados) {
     const custosInsumos = produto.itens.flatMap((item) => {
@@ -64,14 +66,14 @@ export async function recalcularCascata(tx: Prisma.TransactionClient, tenantId: 
       return [{ tipo: item.insumo.tipo, custoCentavos: paraUnidadeBase(numero(item.quantidade), un) * numero(item.insumo.custoPorUnidadeBaseCentavos) }]
     })
     const custosReceitas = produto.itens.flatMap((item) => item.receita ? [{ custoCentavos: paraUnidadeBase(numero(item.quantidade), item.unidade as UnidadeDeEntrada) * (custos.get(item.receita.id)?.porRendimento ?? numero(item.receita.custoPorRendimentoCentavos)) }] : [])
-    const novo = custoDoProduto({ itensDeInsumo: custosInsumos, itensDeReceita: custosReceitas, tempoPreparoMin: produto.tempoPreparoMin, custoHoraMaoDeObraCentavos: config.custoHoraMaoDeObraCentavos, custoIndiretoCentavos: 0 })
+    const novo = custoDoProduto({ itensDeInsumo: custosInsumos, itensDeReceita: custosReceitas, tempoPreparoMin: produto.tempoPreparoMin, custoHoraMaoDeObraCentavos: config.custoHoraMaoDeObraCentavos, custoIndiretoCentavos: ratearCustoIndireto(despesas._sum.valorMensalCentavos ?? 0, config.volumeMensalEstimado) })
     const custoAntes = numero(produto.custoTotalCentavos)
     const taxa = Math.max(numero(config.taxaPixPercent), numero(config.taxaCartaoPercent))
     const alvo = produto.margemAlvoPercent?.toNumber() ?? numero(config.margemPadraoPercent)
     const novoSugerido = precoSugerido(novo.custoTotal, alvo, taxa, numero(config.impostoPercent), config.arredondamentoPreco)
     const margemAntes = margemReal(produto.precoVendaCentavos, custoAntes, taxa, numero(config.impostoPercent))
     const margemDepois = margemReal(produto.precoVendaCentavos, novo.custoTotal, taxa, numero(config.impostoPercent))
-    await tx.produto.update({ where: { id: produto.id }, data: { custoIngredientesCentavos: novo.custoIngredientes.toFixed(6), custoEmbalagemCentavos: novo.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: novo.custoMaoDeObra.toFixed(6), custoIndiretoCentavos: "0", custoTotalCentavos: novo.custoTotal.toFixed(6), precoSugeridoCentavos: novoSugerido, custoCalculadoEm: new Date() } })
+    await tx.produto.update({ where: { id: produto.id }, data: { custoIngredientesCentavos: novo.custoIngredientes.toFixed(6), custoEmbalagemCentavos: novo.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: novo.custoMaoDeObra.toFixed(6), custoIndiretoCentavos: novo.custoIndireto.toFixed(6), custoTotalCentavos: novo.custoTotal.toFixed(6), precoSugeridoCentavos: novoSugerido, custoCalculadoEm: new Date() } })
     produtosImpactados.push({ id: produto.id, nome: produto.nome, custoAntesCentavos: custoAntes, custoDepoisCentavos: novo.custoTotal, margemAntesPercent: margemAntes, margemDepoisPercent: margemDepois, precoAtualCentavos: produto.precoVendaCentavos, precoSugeridoCentavos: novoSugerido, precoManual: produto.precoManual })
   }
   return produtosImpactados

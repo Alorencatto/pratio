@@ -16,5 +16,5 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const [receita, pagina] = await Promise.all([obterReceita(c.tenantId, id, podeVerCusto(c.papel)), listarInsumos(c.tenantId, { ativo: "true", limite: 20 }, podeVerCusto(c.papel))])
   if (!receita) notFound()
   const inicial = { nome: receita.nome, descricao: receita.descricao ?? undefined, modoPreparo: receita.modoPreparo ?? undefined, rendimentoQtde: receita.rendimentoQtde, rendimentoUnidade: receita.rendimentoUnidade, perdaPercent: receita.perdaPercent, tempoPreparoMin: receita.tempoPreparoMin, validadeDias: receita.validadeDias, ativo: receita.ativo, itens: receita.itens.map((i) => ({ insumoId: i.insumoId, subReceitaId: i.subReceitaId, quantidade: i.quantidade, unidade: i.unidade, quantidadeEhBruta: i.quantidadeEhBruta, ordem: i.ordem })) }
-  return <FormularioReceita id={id} inicial={inicial} insumos={pagina.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidadeBase: i.unidadeBase }))} />
+  return <FormularioReceita id={id} inicial={inicial} insumos={pagina.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidadeBase: i.unidadeBase, xicaraNaBase: i.xicaraNaBase, colherNaBase: i.colherNaBase }))} />
 }

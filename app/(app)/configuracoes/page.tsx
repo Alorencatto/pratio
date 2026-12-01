@@ -1,3 +1,5 @@
+import { CustosIndiretos } from "@/components/configuracoes/custos-indiretos"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import type { Metadata } from "next"
@@ -54,6 +56,7 @@ async function ConteudoDasConfiguracoes() {
       onboardingConcluido={onboardingConcluido}
       inicial={{ valores, nomeDoNegocio: nome, slug, tipoOperacao, logoUrl: negocio.logoUrl }}
     />
+    {contexto.papel === "DONO" ? <CustosIndiretos inicial={await prismaDoTenant(contexto.tenantId).custoIndireto.findMany({ orderBy: { nome: "asc" } })} /> : null}
     <SecaoPrecosMargem inicial={financeiro} podeEditar={contexto.papel === "DONO"} />
     </VStack>
   )

@@ -1,5 +1,7 @@
 "use client"
 
+import { converterMedidaCaseira } from "@/lib/domain/insumos-avancados"
+
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Collapsible } from "@astryxdesign/core/Collapsible"
@@ -20,7 +22,10 @@ import { ResumoFixo } from "@/components/comuns/resumo-fixo"
 import { atualizar, postar } from "@/lib/http/cliente"
 
 type Unidade = "G" | "KG" | "ML" | "L" | "UN"
+type UnidadeDigitada = Unidade | "XICARA" | "COLHER"
 interface Insumo {
+  xicaraNaBase?: number | null
+  colherNaBase?: number | null
   id: string
   nome: string
   tipo: string
@@ -67,13 +72,24 @@ export function FormularioReceita({
   const [salvando, setSalvando] = useState(false)
   const [novoId, setNovoId] = useState("")
   const [quantidade, setQuantidade] = useState(1)
-  const [unidade, setUnidade] = useState<Unidade>("G")
+  const [unidade, setUnidade] = useState<UnidadeDigitada>("G")
   const [bruta, setBruta] = useState(true)
 
   const formatar = (v: Partial<Receita>) => setForm((f) => ({ ...f, ...v }))
 
+  const insumoSelecionado = insumos.find((i) => i.id === novoId)
+  const medidas = [
+    ...(insumoSelecionado?.xicaraNaBase ? [{ value: "XICARA", label: "Xícara" }] : []),
+    ...(insumoSelecionado?.colherNaBase ? [{ value: "COLHER", label: "Colher" }] : []),
+  ]
+
   function adicionar() {
-    if (!novoId) return
+    if (!insumoSelecionado) return
+    const fator = unidade === "XICARA" ? insumoSelecionado.xicaraNaBase : insumoSelecionado.colherNaBase
+    const caseira = unidade === "XICARA" || unidade === "COLHER"
+    if (caseira && !fator) return
+    const quantidadeBase = caseira ? converterMedidaCaseira(quantidade, fator!) : quantidade
+    if (quantidadeBase <= 0) return setErro("Informe uma quantidade acima de zero.")
     setForm((f) => ({
       ...f,
       itens: [
@@ -81,8 +97,8 @@ export function FormularioReceita({
         {
           insumoId: novoId,
           subReceitaId: null,
-          quantidade,
-          unidade,
+          quantidade: quantidadeBase,
+          unidade: unidade === "XICARA" || unidade === "COLHER" ? insumoSelecionado.unidadeBase : unidade,
           quantidadeEhBruta: bruta,
           ordem: f.itens.length,
         },
@@ -169,7 +185,7 @@ export function FormularioReceita({
                 label="Unidade do rendimento"
                 value={form.rendimentoUnidade}
                 onChange={(v) => v && formatar({ rendimentoUnidade: v as Unidade })}
-                options={UNIDADES.map((v) => ({ value: v, label: v }))}
+                options={[...UNIDADES.map((v) => ({ value: v, label: v }))]}
               />
               <NumberInput
                 label="Perda (%)"
@@ -204,7 +220,10 @@ export function FormularioReceita({
               <Selector
                 label="Insumo"
                 value={novoId}
-                onChange={(v) => setNovoId(v ?? "")}
+                onChange={(v) => {
+                  setNovoId(v ?? "")
+                  setUnidade(insumos.find((i) => i.id === v)?.unidadeBase ?? "G")
+                }}
                 options={insumos.map((i) => ({ value: i.id, label: `${i.nome} · ${i.tipo}` }))}
               />
               <NumberInput
@@ -216,8 +235,8 @@ export function FormularioReceita({
               <Selector
                 label="Unidade"
                 value={unidade}
-                onChange={(v) => v && setUnidade(v as Unidade)}
-                options={UNIDADES.map((v) => ({ value: v, label: v }))}
+                onChange={(v) => v && setUnidade(v as UnidadeDigitada)}
+                options={[...UNIDADES.map((v) => ({ value: v, label: v })), ...medidas]}
               />
               <Switch label="Quantidade bruta" value={bruta} onChange={setBruta} />
               <Button label="Adicionar item" variant="secondary" size="lg" onClick={adicionar} />

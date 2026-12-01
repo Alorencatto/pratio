@@ -28,6 +28,7 @@ export async function ShellAutenticado({ children }: { children: ReactNode }) {
         superAdmin: contexto.superAdmin,
         emailVerificado: contexto.emailVerificado,
       }}
+      impersonacao={contexto.impersonacao}
       navegacao={navegacaoDoTenant({ onboardingConcluido: concluido, papel: contexto.papel })}
       menuRecolhido={menuRecolhido}
     >

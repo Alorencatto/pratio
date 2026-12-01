@@ -11,6 +11,7 @@ import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
 import { CampoTexto } from "@/components/comuns/campo-texto"
+import { DOCUMENTOS_LEGAIS } from "@/lib/config/documentos-legais"
 import { postar } from "@/lib/http/cliente"
 import { esquemaCadastro } from "@/lib/schemas/auth"
 
@@ -70,13 +71,24 @@ export function FormularioCadastro() {
           name="aceiteTermos"
           render={({ field, fieldState }) => (
             <CheckboxInput
-              label="Li e aceito os termos de uso e a política de privacidade"
+              label={`Li e aceito os termos de uso (${DOCUMENTOS_LEGAIS.versaoTermos}) e a política de privacidade (${DOCUMENTOS_LEGAIS.versaoPrivacidade})`}
               value={field.value}
               onChange={field.onChange}
               status={fieldState.error ? { type: "error", message: fieldState.error.message ?? "Aceite os termos." } : undefined}
             />
           )}
         />
+        <Text type="supporting" color="secondary">
+          Consulte os{" "}
+          <Link href={DOCUMENTOS_LEGAIS.urlTermos} type="supporting">
+            Termos de Uso
+          </Link>{" "}
+          e a{" "}
+          <Link href={DOCUMENTOS_LEGAIS.urlPrivacidade} type="supporting">
+            Política de Privacidade e DPA
+          </Link>
+          .
+        </Text>
         <Button label="Criar conta" type="submit" variant="primary" size="lg" isLoading={isSubmitting} />
         <VStack hAlign="center">
           <Text type="supporting" color="secondary">

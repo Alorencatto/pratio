@@ -9,6 +9,7 @@ export const DURACAO_ACESSO_SEGUNDOS = 15 * 60
 export const DURACAO_REFRESH_SEGUNDOS = 30 * 24 * 60 * 60
 export const DURACAO_TOKEN_EMAIL_SEGUNDOS = 24 * 60 * 60
 export const DURACAO_TOKEN_RESET_SEGUNDOS = 60 * 60
+export const DURACAO_IMPERSONACAO_SEGUNDOS = 30 * 60
 
 const chave = (valor: string) => new TextEncoder().encode(valor)
 
@@ -129,7 +130,73 @@ export async function verificarTokenEmail(
   }
 }
 
-/** SHA-256 em hex: é o que guardamos de refresh tokens (nunca o token). */
+/** SHA-256 em hex: é o que guardamos de refresh tokens e convites (nunca o token). */
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex")
+}
+
+export interface ClaimsImpersonacao {
+  /** userId do superAdmin (ator original) */
+  sub: string
+  /** id da sessão do superAdmin */
+  sid: string
+  /** tenantId alvo da impersonação */
+  tid: string
+  /** nome do tenant alvo para exibição no banner */
+  nomeTenant: string
+  /** motivo obrigatório informado pelo suporte */
+  motivo: string
+  /** expiração em ISO UTC */
+  expiraEm: string
+}
+
+export async function assinarImpersonacao(
+  claims: Omit<ClaimsImpersonacao, "expiraEm">,
+): Promise<{ token: string; expiraEm: string }> {
+  const expiraEm = new Date(Date.now() + DURACAO_IMPERSONACAO_SEGUNDOS * 1000).toISOString()
+  const token = await new SignJWT({
+    sid: claims.sid,
+    tid: claims.tid,
+    nomeTenant: claims.nomeTenant,
+    motivo: claims.motivo,
+    expiraEm,
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(claims.sub)
+    .setIssuer(EMISSOR)
+    .setAudience("pratio:impersonacao")
+    .setIssuedAt()
+    .setExpirationTime(`${DURACAO_IMPERSONACAO_SEGUNDOS}s`)
+    .sign(chave(env().JWT_SECRET))
+  return { token, expiraEm }
+}
+
+export async function verificarImpersonacao(token: string): Promise<ClaimsImpersonacao | null> {
+  try {
+    const { payload } = await jwtVerify(token, chave(env().JWT_SECRET), {
+      issuer: EMISSOR,
+      audience: "pratio:impersonacao",
+      algorithms: ["HS256"],
+    })
+    if (
+      typeof payload.sub !== "string" ||
+      typeof payload.sid !== "string" ||
+      typeof payload.tid !== "string" ||
+      typeof payload.nomeTenant !== "string" ||
+      typeof payload.motivo !== "string" ||
+      typeof payload.expiraEm !== "string"
+    ) {
+      return null
+    }
+    return {
+      sub: payload.sub,
+      sid: payload.sid,
+      tid: payload.tid,
+      nomeTenant: payload.nomeTenant,
+      motivo: payload.motivo,
+      expiraEm: payload.expiraEm,
+    }
+  } catch {
+    return null
+  }
 }

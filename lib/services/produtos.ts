@@ -6,6 +6,7 @@ import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import type { DadosProduto, DadosSimulacao, FiltrosProdutos } from "@/lib/schemas/produto"
 import { obterConfigFinanceira, validarCategoriaProduto } from "@/lib/services/config-financeira"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { registrarEventoProduto } from "@/lib/services/eventos-produto"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 const n = (value: Prisma.Decimal | number | null | undefined): number => value === null || value === undefined ? 0 : typeof value === "number" ? value : value.toNumber()
@@ -79,6 +80,16 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
     return p.id
   })
   await registrarAuditoria({ tenantId, userId, entidade: "Produto", entidadeId: novoId, acao: id ? "ATUALIZAR" : "CRIAR" })
+  if (!id) {
+    await registrarEventoProduto({
+      tenantId,
+      userId,
+      evento: "produto_criado",
+      entidadeId: `produto:${novoId}:criado`,
+      canal: "web",
+      metadados: { temCustoCalculado: c.custoTotal > 0 },
+    })
+  }
   return novoId
 }
 

@@ -9,6 +9,7 @@ import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import type { DadosAtualizarPedido, DadosCriarPedido, FiltrosDePedidos } from "@/lib/schemas/pedido"
 import type { DadosCheckoutPublico } from "@/lib/schemas/cardapio"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { registrarEventoProduto } from "@/lib/services/eventos-produto"
 import { proximoNumero } from "@/lib/services/contador-sequencial"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -64,6 +65,14 @@ export async function criarPedido(tenantId: string, ator: Ator, dados: DadosCria
     return criarPedidoNaTransacao(tx, tenantId, ator, dados, { clienteId: dados.clienteId, confirmar: dados.confirmarAoCriar, motivoDesconto: dados.descontoMotivo }, opcoes)
   })
   await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: pedido.id, acao: "CRIAR" })
+  await registrarEventoProduto({
+    tenantId,
+    userId: ator.userId,
+    evento: "pedido_criado",
+    entidadeId: `pedido:${pedido.id}:criado`,
+    canal: "web",
+    metadados: { totalCentavos: pedido.totalCentavos },
+  })
   if (dados.desconto) await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: pedido.id, acao: "DESCONTO", depois: { descontoCentavos: pedido.descontoCentavos, motivo: dados.descontoMotivo } })
   return pedido
 }
@@ -150,6 +159,13 @@ export async function criarPedidoDaVitrine(tenantId: string, cardapioId: string,
       })
     })
     await registrarAuditoria({ tenantId, entidade: "Pedido", entidadeId: pedido.id, acao: "CRIAR", depois: { canal: "VITRINE" } })
+    await registrarEventoProduto({
+      tenantId,
+      evento: "pedido_criado",
+      entidadeId: `pedido:${pedido.id}:criado`,
+      canal: "vitrine",
+      metadados: { totalCentavos: pedido.totalCentavos },
+    })
     return { pedido, chavePix: negocio.chavePix, repetido: false }
   } catch (erro) {
     if (erro instanceof ErroDeNegocio) throw erro

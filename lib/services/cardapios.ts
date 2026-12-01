@@ -3,6 +3,7 @@ import type { DadosSalvarCardapio } from "@/lib/schemas/cardapio"
 import { datasDoPeriodo, podePublicar } from "@/lib/domain/cardapio"
 import { daDataDoBanco, paraDataDoBanco } from "@/lib/domain/datas"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { registrarEventoProduto } from "@/lib/services/eventos-produto"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 const incluirItens = { itens: { orderBy: [{ data: "asc" as const }, { ordem: "asc" as const }, { id: "asc" as const }], include: { produto: { select: { id: true, nome: true, descricao: true, precoVendaCentavos: true, ativo: true, capacidadeDiaria: true, rotuloUnidadeVenda: true } } } } }
@@ -98,6 +99,14 @@ export async function publicarCardapio(tenantId: string, userId: string, id: str
     await tx.cardapio.update({ where: { id }, data: { publicado: true, publicadoEm: new Date() } })
   })
   await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: id, acao: "PUBLICAR" })
+  await registrarEventoProduto({
+    tenantId,
+    userId,
+    evento: "cardapio_publicado",
+    entidadeId: `cardapio:${id}:publicado`,
+    canal: "web",
+    metadados: { tipo: menu.tipo },
+  })
 }
 
 export async function despublicarCardapio(tenantId: string, userId: string, id: string) {

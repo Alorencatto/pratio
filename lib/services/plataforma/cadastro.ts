@@ -6,6 +6,7 @@ import { enviarEmail } from "@/lib/integrations/email"
 import { emailVerificacao } from "@/lib/integrations/email/modelos"
 import { prisma } from "@/lib/prisma"
 import type { DadosCadastro } from "@/lib/schemas/auth"
+import { registrarEventoProduto } from "@/lib/services/eventos-produto"
 
 export const DIAS_DE_TRIAL = 14
 
@@ -66,6 +67,13 @@ export async function cadastrar(dados: DadosCadastro, opcoes: OpcoesDeCadastro =
       })
 
       const usuarioCriado = resultado.user
+      await registrarEventoProduto({
+        tenantId: resultado.tenant.id,
+        userId: usuarioCriado.id,
+        evento: "cadastro",
+        entidadeId: `tenant:${resultado.tenant.id}:cadastro`,
+        canal: "web",
+      })
       await agendarEnvio(() => enviarVerificacaoDeEmail(usuarioCriado))
       return resultado
     } catch (erro) {

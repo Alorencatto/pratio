@@ -23,3 +23,12 @@ export function emailRedefinicaoSenha(para: string, nome: string, token: string)
     texto: `Olá, ${nome}!\n\nPara criar uma nova senha, acesse:\n${url}\n\nO link vale por 1 hora e só pode ser usado uma vez. Se não foi você, ignore esta mensagem: sua senha continua a mesma.`,
   }
 }
+
+export function emailConvitePiloto(para: string, nomeNegocio: string, token: string): Email {
+  const url = link("/convite", token)
+  return {
+    para,
+    assunto: `Convite para o piloto do Pratio — ${nomeNegocio}`,
+    texto: `Olá!\n\nVocê foi convidado para testar o Pratio com o negócio "${nomeNegocio}" em plano de cortesia do piloto.\n\nAcesse o link abaixo para definir sua senha e entrar no painel:\n${url}\n\nO convite vale por 7 dias.`,
+  }
+}

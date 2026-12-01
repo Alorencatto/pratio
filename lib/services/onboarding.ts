@@ -8,6 +8,7 @@ import { ErroDeNegocio, conflito } from "@/lib/http/erros"
 import { slugEstaEmUso } from "@/lib/services/plataforma/slug"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { registrarEventoProduto } from "@/lib/services/eventos-produto"
 import type { TipoOperacao } from "@/lib/generated/prisma/enums"
 import { Prisma } from "@/lib/generated/prisma/client"
 
@@ -106,5 +107,13 @@ export async function concluirOnboarding(tenantId: string, userId: string, dados
     entidadeId: tenantId,
     acao: ACAO_ONBOARDING,
     depois: { nome: dados.nomeNegocio, slug: dados.slug, tipoOperacao: dados.tipoOperacao, tipoDoNegocio: TIPOS_DE_OPERACAO[dados.tipoOperacao].rotulo },
+  })
+  await registrarEventoProduto({
+    tenantId,
+    userId,
+    evento: "onboarding_passo",
+    entidadeId: `tenant:${tenantId}:onboarding:concluido`,
+    canal: "web",
+    metadados: { passo: "concluido", tipoOperacao: dados.tipoOperacao },
   })
 }

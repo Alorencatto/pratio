@@ -35,6 +35,7 @@ export const SLUGS_RESERVADOS: ReadonlySet<string> = new Set([
   "ajuda",
   "termos",
   "privacidade",
+  "convite",
   "www",
 ])
 

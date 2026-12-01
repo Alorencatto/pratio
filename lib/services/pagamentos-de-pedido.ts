@@ -2,6 +2,7 @@ import { statusPagamentoDoPedido } from "@/lib/domain/pagamento"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { registrarEventoProduto } from "@/lib/services/eventos-produto"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 type AtorPedido = { userId: string; papel: PapelMembro }
@@ -25,6 +26,16 @@ export async function registrarPagamento(tenantId: string, ator: AtorPedido, ped
     return { pagamento, statusPagamento }
   })
   await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pagamento", entidadeId: result.pagamento.id, acao: "STATUS_PAGAMENTO", depois: { status: "CONFIRMADO", valorCentavos: dados.valorCentavos } })
+  if (result.statusPagamento === "PAGO") {
+    await registrarEventoProduto({
+      tenantId,
+      userId: ator.userId,
+      evento: "pedido_pago",
+      entidadeId: `pedido:${pedidoId}:pago`,
+      canal: "web",
+      metadados: { metodo: dados.metodo },
+    })
+  }
   return result
 }
 export async function estornarPagamento(tenantId: string, ator: AtorPedido, pedidoId: string, pagamentoId: string, motivo: string) {

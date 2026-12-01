@@ -5,11 +5,14 @@ import { useRouter } from "next/navigation"
 
 import { Button } from "@astryxdesign/core/Button"
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
+import { Link } from "@astryxdesign/core/Link"
 import { Selector } from "@astryxdesign/core/Selector"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextArea } from "@astryxdesign/core/TextArea"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
+
+import { DOCUMENTOS_LEGAIS } from "@/lib/config/documentos-legais"
 
 type Carrinho = { cardapioId: string; dataEntrega: string; itens: { cardapioItemId: string; quantidade: number }[] }
 
@@ -101,6 +104,17 @@ export function CheckoutPublico({ slug, cardapioId, aceitaEntrega, aceitaRetirad
       <TextArea label="Observações" value={observacoes} onChange={setObservacoes} maxLength={500} />
       {politicasComerciais ? <Text type="supporting">{politicasComerciais}</Text> : null}
       <CheckboxInput label={`Aceito o uso dos meus dados para registrar e acompanhar este ${termoPedido.toLowerCase()}.`} value={consentimento} onChange={setConsentimento} />
+      <Text type="supporting" color="secondary">
+        Tratamento de dados conforme a{" "}
+        <Link href={DOCUMENTOS_LEGAIS.urlPrivacidade} type="supporting">
+          Política de Privacidade ({DOCUMENTOS_LEGAIS.versaoPrivacidade})
+        </Link>{" "}
+        e os{" "}
+        <Link href={DOCUMENTOS_LEGAIS.urlTermos} type="supporting">
+          Termos de Uso ({DOCUMENTOS_LEGAIS.versaoTermos})
+        </Link>
+        .
+      </Text>
       {erro ? <Text>{erro}</Text> : null}
       <Button label={ocupado ? "Enviando…" : `Confirmar ${termoPedido.toLowerCase()}`} variant="primary" isDisabled={ocupado || !nome.trim() || !telefone.trim() || !consentimento || (tipoEntrega === "ENTREGA" && (!logradouro || !bairro || !cidade || uf.length !== 2))} onClick={() => void enviar()} />
     </VStack>

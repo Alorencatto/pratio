@@ -4,6 +4,7 @@ import type { PapelMembro } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import type { DadosGerarListaCompras, DadosMarcarComprados } from "@/lib/schemas/lista-compras"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { registrarEventoProduto } from "@/lib/services/eventos-produto"
 import { calcularCompras, calcularPlanoDoPeriodo, exigirAcessoAProducao as exigirAcesso } from "@/lib/services/producao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -123,6 +124,15 @@ export async function gerarOuAbrirLista(tenantId: string, ator: Ator, dados: Dad
   }
   try {
     const { id, criada } = await criarVersao(tenantId, ator, dados)
+    if (criada) {
+      await registrarEventoProduto({
+        tenantId,
+        userId: ator.userId,
+        evento: "lista_compras_gerada",
+        entidadeId: `lista:${id}:gerada`,
+        canal: "web",
+      })
+    }
     return { criada, lista: await obterLista(tenantId, ator.papel, id) }
   } catch (erro) {
     if (!ehConflitoDeUnico(erro)) throw erro

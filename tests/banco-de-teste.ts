@@ -33,5 +33,7 @@ export async function prepararBancoDeTeste(urlTeste: string = urlBancoDeTeste())
   execFileSync("pnpm", ["exec", "prisma", "migrate", "deploy"], {
     stdio: "pipe",
     env: { ...process.env, DATABASE_URL: urlTeste },
+    // No Windows o `pnpm` é um .cmd, que o execFileSync só resolve por um shell.
+    shell: process.platform === "win32",
   })
 }

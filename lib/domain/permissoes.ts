@@ -11,3 +11,13 @@ export function podeVerCusto(papel: PapelMembro): boolean {
 export function podeEditarCatalogo(papel: PapelMembro): boolean {
   return PAPEIS_QUE_EDITAM_CATALOGO.includes(papel)
 }
+
+/**
+ * Produção planejada e lista de compras (RF-501–504 e RF-508, D50/ADR 0014): Dono e Gerente veem
+ * custos; Cozinha usa produção e lista sem custos; Atendente e Entregador não acessam.
+ */
+export const PAPEIS_DE_PRODUCAO: readonly PapelMembro[] = ["DONO", "GERENTE", "COZINHA"]
+
+export function podeAcessarProducao(papel: PapelMembro): boolean {
+  return PAPEIS_DE_PRODUCAO.includes(papel)
+}

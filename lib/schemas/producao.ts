@@ -1,0 +1,44 @@
+import { z } from "zod"
+
+import { ehDataValida, type ISODateString } from "@/lib/domain/datas"
+import { validarPeriodo } from "@/lib/domain/producao"
+
+const dataDeCalendario = (mensagem: string) =>
+  z.string({ error: mensagem }).refine(ehDataValida, "Informe uma data válida no formato AAAA-MM-DD.")
+
+/** Na query string chega "true"/"false"; no corpo JSON, booleano. Padrão: não incluir pendentes. */
+const incluirPendentes = z
+  .union([z.boolean(), z.stringbool({ error: "Use true ou false para incluir pedidos pendentes." })])
+  .default(false)
+
+/** Campos do período de produção e de lista de compras (RF-502 a RF-504). */
+export const camposDoPeriodo = {
+  de: dataDeCalendario("Informe a data inicial."),
+  ate: dataDeCalendario("Informe a data final.").optional(),
+  incluirPendentes,
+}
+
+interface DadosDoPeriodo {
+  de: string
+  ate?: string | undefined
+  incluirPendentes: boolean
+}
+
+/** Período válido: datas reais, `de` <= `ate` e no máximo 31 dias. */
+export function refinarPeriodo(dados: DadosDoPeriodo, ctx: z.RefinementCtx): void {
+  if (!ehDataValida(dados.de) || (dados.ate !== undefined && !ehDataValida(dados.ate))) return
+  try {
+    validarPeriodo({ de: dados.de as ISODateString, ate: (dados.ate ?? dados.de) as ISODateString })
+  } catch (erro) {
+    ctx.addIssue({ code: "custom", path: ["ate"], message: erro instanceof Error ? erro.message : "Período inválido." })
+  }
+}
+
+export function normalizarPeriodo(dados: DadosDoPeriodo) {
+  return { de: dados.de as ISODateString, ate: (dados.ate ?? dados.de) as ISODateString, incluirPendentes: dados.incluirPendentes }
+}
+
+/** `de` obrigatório, `ate` opcional (padrão: o mesmo dia), no máximo 31 dias, `incluirPendentes` explícito. */
+export const esquemaPeriodoDeProducao = z.object(camposDoPeriodo).superRefine(refinarPeriodo).transform(normalizarPeriodo)
+
+export type PeriodoDaRequisicao = z.infer<typeof esquemaPeriodoDeProducao>

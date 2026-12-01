@@ -1819,8 +1819,9 @@ model ListaCompras {
   periodoAte            DateTime           @db.Date
   status                StatusListaCompras @default(RASCUNHO)
   custoEstimadoCentavos Int                @default(0)
-  incluirPendentes       Boolean            @default(false) // critério congelado na geração
-  pedidosSnapshot        Json               // IDs e quantidades considerados
+  incluirPendentes      Boolean            @default(false) // critério congelado na geração
+  versao                Int                @default(1) // por tenant, período e critério (ADR 0015)
+  pedidosSnapshot       Json               @default("[]") // pedidos considerados: id, número, status, data e itens
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
 
@@ -1847,9 +1848,12 @@ model ListaComprasItem {
   embalagemPrecoCentavosSnapshot Int
   embalagensComprar     Int           @default(0)
   custoEstimadoCentavos Int           @default(0)
+  nomeSnapshot          String        // textos congelados (ADR 0015)
+  categoriaSnapshot     String?
+  fornecedorSnapshot    String?
   comprado              Boolean       @default(false)
 
-  lista  ListaCompras @relation(fields: [listaId], references: [id], onDelete: Cascade)
+  lista  ListaCompras @relation(fields: [listaId, tenantId], references: [id, tenantId], onDelete: Cascade)
   insumo Insumo       @relation(fields: [insumoId], references: [id])
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)

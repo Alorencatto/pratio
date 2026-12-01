@@ -1,5 +1,5 @@
 import { hashSenha } from "@/lib/auth/senha"
-import { assinarTokenEmail, impressao } from "@/lib/auth/tokens"
+import { assinarTokenEmail, hashToken, impressao } from "@/lib/auth/tokens"
 import { candidatosDeSlug } from "@/lib/domain/slug"
 import { conflito } from "@/lib/http/erros"
 import { enviarEmail } from "@/lib/integrations/email"
@@ -8,6 +8,8 @@ import { prisma } from "@/lib/prisma"
 import type { DadosCadastro } from "@/lib/schemas/auth"
 
 export const DIAS_DE_TRIAL = 14
+
+const conviteInvalido = () => conflito("CONVITE_INVALIDO", "Este convite é inválido, expirou ou já foi usado.")
 
 async function escolherSlug(nomeNegocio: string): Promise<string> {
   for (const candidato of candidatosDeSlug(nomeNegocio)) {
@@ -38,6 +40,12 @@ export async function cadastrar(dados: DadosCadastro, opcoes: OpcoesDeCadastro =
   const passwordHash = await hashSenha(dados.senha)
   const trialAteEm = new Date(Date.now() + DIAS_DE_TRIAL * 24 * 60 * 60 * 1000)
 
+  const convite = dados.conviteToken
+    ? await prisma.convite.findUnique({ where: { tokenHash: hashToken(dados.conviteToken) }, select: { id: true, tenantId: true, email: true, papel: true, expiraEm: true, aceitoEm: true } })
+    : null
+  if (dados.conviteToken && (!convite || convite.aceitoEm || convite.expiraEm <= new Date())) throw conviteInvalido()
+  if (convite && convite.email !== dados.email) throw conflito("EMAIL_CONVITE_DIVERGENTE", "Use o e-mail que recebeu o convite.")
+
   // O slug é único no banco; em corrida, tentamos de novo com o próximo candidato.
   let tentativas = 0
   for (;;) {
@@ -47,6 +55,14 @@ export async function cadastrar(dados: DadosCadastro, opcoes: OpcoesDeCadastro =
         const user = await tx.user.create({
           data: { email: dados.email, nome: dados.nome, passwordHash },
         })
+        if (convite) {
+          const consumido = await tx.convite.updateMany({ where: { id: convite.id, aceitoEm: null, expiraEm: { gt: new Date() } }, data: { aceitoEm: new Date() } })
+          if (consumido.count !== 1) throw conviteInvalido()
+          await tx.membership.create({ data: { userId: user.id, tenantId: convite.tenantId, papel: convite.papel } })
+          await tx.auditLog.create({ data: { tenantId: convite.tenantId, userId: user.id, entidade: "Convite", entidadeId: convite.id, acao: "ACEITAR_CONVITE", depois: { papel: convite.papel, email: user.email } } })
+          const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: convite.tenantId } })
+          return { user, tenant }
+        }
         const tenant = await tx.tenant.create({
           data: { nome: dados.nomeNegocio, slug, email: dados.email, status: "TRIAL", trialAteEm },
         })

@@ -14,6 +14,7 @@ export const PREFIXOS_PROTEGIDOS = [
   "/financeiro",
   "/producao",
   "/configuracoes",
+  "/equipe",
   "/onboarding",
 ] as const
 

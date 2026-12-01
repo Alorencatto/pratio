@@ -6,7 +6,7 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
 import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
@@ -23,10 +23,12 @@ interface Valores {
   email: string
   senha: string
   aceiteTermos: boolean
+  conviteToken?: string
 }
 
 export function FormularioCadastro() {
   const router = useRouter()
+  const conviteToken = useSearchParams().get("convite") ?? undefined
   const [erroGeral, setErroGeral] = useState("")
   const {
     control,
@@ -36,13 +38,13 @@ export function FormularioCadastro() {
   } = useForm<Valores>({
     // `aceiteTermos` é `z.literal(true)` no schema e `boolean` no formulário; o zodResolver não aceita essa diferença de tipos.
     resolver: zodResolver(esquemaCadastro) as never,
-    defaultValues: { nomeNegocio: "", nome: "", email: "", senha: "", aceiteTermos: false },
+    defaultValues: { nomeNegocio: "", nome: "", email: "", senha: "", aceiteTermos: false, conviteToken },
   })
 
   async function enviar(dados: Valores) {
     setErroGeral("")
     try {
-      await postar("/api/auth/cadastro", dados)
+      await postar("/api/auth/cadastro", { ...dados, conviteToken })
       router.replace("/hoje")
       router.refresh()
     } catch (erro) {
@@ -54,6 +56,7 @@ export function FormularioCadastro() {
     <form onSubmit={handleSubmit(enviar)} noValidate>
       <VStack gap={4}>
         <BannerDeErro mensagem={erroGeral} />
+        {conviteToken ? <Text color="secondary">Sua conta será adicionada ao negócio do convite.</Text> : null}
         <CampoTexto control={control} name="nomeNegocio" label="Nome do negócio" autoComplete="organization" placeholder="Ex.: Doces da Ana" />
         <CampoTexto control={control} name="nome" label="Seu nome" autoComplete="name" />
         <CampoTexto control={control} name="email" label="E-mail" type="email" autoComplete="email" />

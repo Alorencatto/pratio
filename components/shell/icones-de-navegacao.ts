@@ -29,5 +29,6 @@ export const ICONES_DE_NAVEGACAO: Record<NomeDoIconeDeNavegacao, LucideIcon> = {
   clientes: Users,
   onboarding: Rocket,
   configuracoes: Settings,
+  equipe: Users,
   negocios: Building2,
 }

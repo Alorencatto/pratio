@@ -75,7 +75,11 @@ export async function renovarSessao(refreshRecebido: string): Promise<TokensDeSe
     return null
   }
 
-  const tenantId = await tenantAtivoDoUsuario(sessao.userId)
+  const atual = sessao.tenantId ? await prisma.membership.findFirst({
+    where: { userId: sessao.userId, tenantId: sessao.tenantId, ativo: true, tenant: { status: { not: "CANCELADO" } } },
+    select: { tenantId: true },
+  }) : null
+  const tenantId = atual?.tenantId ?? await tenantAtivoDoUsuario(sessao.userId)
   const refresh = await assinarRefresh({ sub: sessao.userId, sid: sessao.id })
   await prisma.sessao.update({
     where: { id: sessao.id },
@@ -104,4 +108,12 @@ export async function encerrarSessaoPeloRefresh(refresh: string | undefined): Pr
 /** Revoga todas as sessões de um usuário (após troca/redefinição de senha). */
 export async function revogarSessoesDoUsuario(userId: string): Promise<void> {
   await prisma.sessao.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } })
+}
+
+/** Troca o tenant ativo depois que uma pessoa aceita um convite. */
+export async function selecionarTenantNaSessao(sessaoId: string, userId: string, tenantId: string): Promise<string | null> {
+  const sessao = await prisma.sessao.findUnique({ where: { id: sessaoId }, include: { user: { select: { id: true, superAdmin: true } } } })
+  if (!sessao || sessao.userId !== userId || sessao.revokedAt) return null
+  await prisma.sessao.update({ where: { id: sessaoId }, data: { tenantId } })
+  return assinarAcesso({ sub: userId, sid: sessaoId, tid: tenantId, sa: sessao.user.superAdmin })
 }

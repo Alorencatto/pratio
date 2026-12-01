@@ -628,7 +628,7 @@ CREATE POLICY tenant_isolation ON pedidos
 | Financeiro | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 | Clientes | ✅ | ✅ | ⬜ | ✅ | ⬜ (só endereço do pedido) |
 
-No MVP só existe o papel **Dono**; os demais entram com RF-008.
+O piloto pode operar com convites e papéis do RF-008. Convites pendentes contam no limite de membros quando há plano configurado. A integração completa de limites permanece em #24.
 
 ---
 
@@ -2464,6 +2464,12 @@ Checklist da Fase 1 (1a + 1b):
 
 **Critério de saída da Fase 1 (após a 1b):** 10 produtores ativos usando por 2 semanas, ≥ 60% criaram o primeiro pedido em até 7 dias (mesma meta de ativação da seção 17), pelo menos 3 pagantes.
 
+### Entregas implementadas no workspace, em revisão
+
+| Issue | Entrega | Validação e pendências |
+| --- | --- | --- |
+| [#38](https://github.com/Alorencatto/pratio/issues/38) | **RF-008.** Dono gera link de uso único, válido por sete dias. Aceite por login ou cadastro com o e-mail convidado. Gestão de papéis e remoções com auditoria e proteção do último Dono. A renovação da sessão mantém o negócio selecionado. | Testes de equipe, autenticação e isolamento aprovados. Convites pendentes contam no limite quando há plano configurado. A integração completa com RF-007 continua adiada em [#24](https://github.com/Alorencatto/pratio/issues/24). [ADR 0019](decisoes/0019-rf-008-convites-equipe.md). |
+
 ### Fase 2 — Crescimento (10–14 semanas)
 
 - [ ] Pix dinâmico na vitrine com confirmação automática
@@ -2669,6 +2675,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D51 | E2E na entrega de funcionalidades | Exigir · dispensar | **E2E fora do gate de entrega; o dono do produto valida manualmente**. Unidade, integração, isolamento, `lint`, `typecheck` e `build` seguem obrigatórios (ADR 0017). |
 | D52 | Cobrança SaaS (S8) | Agora · depois | **Adiada**: RF-006, RF-007 e as issues #21 a #26 saem do escopo atual; piloto em `CORTESIA`; D3 e D4 deixam de bloquear (ADR 0017). |
 | D53 | Pix estático (RF-311) | Só chave em texto · BR Code com QR | **BR Code estático com saldo exato, txid `PED` + número, chave validada (inclui CNPJ alfanumérico) e recebedor configurável; pagamento segue manual** (ADR 0018). Negócio sem nome e cidade do recebedor continua só com a chave em texto. |
+| D56 | Convites RF-008 | Link sem expiração · link com token e expiração | **Token aleatório com hash no banco, uso único e validade de 7 dias; convites pendentes contam no limite do plano; tenant de piloto sem assinatura não recebe limite artificial** (ADR 0019). |
 
 ---
 

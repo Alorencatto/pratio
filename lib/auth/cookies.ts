@@ -23,6 +23,11 @@ export async function gravarCookiesDeSessao(acesso: string, refresh: string): Pr
   jar.set(COOKIE_REFRESH, refresh, { ...base(), path: CAMINHO_REFRESH, maxAge: DURACAO_REFRESH_SEGUNDOS })
 }
 
+export async function gravarCookieDeAcesso(acesso: string): Promise<void> {
+  const jar = await cookies()
+  jar.set(COOKIE_ACESSO, acesso, { ...base(), path: "/", maxAge: DURACAO_ACESSO_SEGUNDOS })
+}
+
 export async function limparCookiesDeSessao(): Promise<void> {
   const jar = await cookies()
   jar.set(COOKIE_ACESSO, "", { ...base(), path: "/", maxAge: 0 })

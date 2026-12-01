@@ -1,11 +1,14 @@
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
-import { EmptyState } from "@astryxdesign/core/EmptyState"
-import { HStack } from "@astryxdesign/core/HStack"
-import { Heading } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
+import { EsqueletoDeLista } from "@/components/comuns/esqueleto-de-lista"
+import { PainelDeHojeTela } from "@/components/hoje/painel-de-hoje"
+import { ehDataValida, hojeNoFuso, type ISODateString } from "@/lib/domain/datas"
+import { obterNegocio } from "@/lib/services/negocio"
+import { obterPainelDeHoje } from "@/lib/services/hoje"
 import { onboardingConcluido } from "@/lib/services/onboarding"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
@@ -14,15 +17,28 @@ export const metadata: Metadata = { title: "Hoje" }
 // validação de navegação instantânea não conclui; o bloqueio no servidor é o esperado aqui.
 export const instant = false
 
-export default async function HojePage() {
-  const contexto = await exigirContextoDoTenantNaPagina()
-  const concluido = await onboardingConcluido(contexto.tenantId)
+export default function HojePage({ searchParams }: { searchParams: Promise<{ data?: string | string[] }> }) {
   return (
-    <VStack gap={6}>
-      <HStack gap={3} vAlign="center" wrap="wrap">
-        <Heading level={1}>Hoje</Heading>
-        <Button label="Novo pedido" href="/pedidos/novo" variant="primary" size="lg" />
-      </HStack>
+    <Suspense fallback={<EsqueletoDeLista linhas={4} />}>
+      <Conteudo searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+async function Conteudo({ searchParams }: { searchParams: Promise<{ data?: string | string[] }> }) {
+  const contexto = await exigirContextoDoTenantNaPagina()
+  const [parametros, negocio, concluido] = await Promise.all([
+    searchParams,
+    obterNegocio(contexto.tenantId),
+    onboardingConcluido(contexto.tenantId),
+  ])
+  const hoje = hojeNoFuso(negocio?.timezone ?? "America/Sao_Paulo")
+  const pedida = Array.isArray(parametros.data) ? parametros.data[0] : parametros.data
+  const data = pedida && ehDataValida(pedida) ? (pedida as ISODateString) : hoje
+  const painel = await obterPainelDeHoje(contexto.tenantId, contexto.papel, data)
+
+  return (
+    <VStack gap={5}>
       {concluido ? null : (
         <Banner
           status="info"
@@ -32,10 +48,7 @@ export default async function HojePage() {
           endContent={<Button label="Continuar configuração" href="/onboarding" variant="primary" size="sm" />}
         />
       )}
-      <EmptyState
-        title="Nada por aqui ainda"
-        description="Quando você receber pedidos, o que precisa ser produzido e entregue hoje aparece nesta tela."
-      />
+      <PainelDeHojeTela painel={painel} hoje={hoje} />
     </VStack>
   )
 }

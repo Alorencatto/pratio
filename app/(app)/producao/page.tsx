@@ -1,0 +1,74 @@
+import { Banner } from "@astryxdesign/core/Banner"
+import { Button } from "@astryxdesign/core/Button"
+import { VStack } from "@astryxdesign/core/VStack"
+import type { Metadata } from "next"
+import { redirect } from "next/navigation"
+import { Suspense } from "react"
+
+import { EsqueletoDeLista } from "@/components/comuns/esqueleto-de-lista"
+import { FiltrosDeProducao } from "@/components/producao/filtros-de-producao"
+import { TelaDeProducao } from "@/components/producao/tela-de-producao"
+import { hojeNoFuso } from "@/lib/domain/datas"
+import { podeAcessarProducao } from "@/lib/domain/permissoes"
+import { esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
+import { obterNegocio } from "@/lib/services/negocio"
+import { obterProducaoCompleta } from "@/lib/services/producao"
+import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
+
+export const metadata: Metadata = { title: "Produção" }
+export const instant = false
+
+type Consulta = Record<string, string | string[] | undefined>
+
+export default function PaginaDeProducao({ searchParams }: { searchParams: Promise<Consulta> }) {
+  return (
+    <Suspense fallback={<EsqueletoDeLista linhas={4} />}>
+      <Conteudo searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+const primeiro = (valor: string | string[] | undefined) => (Array.isArray(valor) ? valor[0] : valor)
+
+async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
+  const contexto = await exigirContextoDoTenantNaPagina()
+  if (!podeAcessarProducao(contexto.papel)) redirect("/hoje")
+  const [consulta, negocio] = await Promise.all([searchParams, obterNegocio(contexto.tenantId)])
+  const hoje = hojeNoFuso(negocio?.timezone ?? "America/Sao_Paulo")
+
+  const analise = esquemaPeriodoDeProducao.safeParse({
+    de: primeiro(consulta.de) ?? hoje,
+    ate: primeiro(consulta.ate),
+    incluirPendentes: primeiro(consulta.incluirPendentes),
+  })
+  if (!analise.success) {
+    return (
+      <VStack gap={4}>
+        <Banner
+          status="error"
+          title="Período inválido"
+          description={analise.error.issues[0]?.message ?? "Revise as datas informadas."}
+          collapsible={false}
+          endContent={<Button label="Voltar para hoje" href="/producao" variant="secondary" size="sm" />}
+        />
+        <FiltrosDeProducao periodo={{ de: hoje, ate: hoje, incluirPendentes: false }} />
+      </VStack>
+    )
+  }
+
+  const periodo = analise.data
+  const { producao, necessidades } = await obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo)
+  return (
+    <TelaDeProducao
+      dados={{
+        periodo,
+        pedidos: producao.resumo.pedidos,
+        unidades: producao.resumo.unidades,
+        produtos: producao.produtos,
+        necessidades: necessidades.necessidades,
+        ...("custoEstimadoCentavos" in producao.resumo ? { custoEstimadoCentavos: producao.resumo.custoEstimadoCentavos } : {}),
+        ...("custoEstimadoCentavos" in necessidades ? { custoDeComprasCentavos: necessidades.custoEstimadoCentavos } : {}),
+      }}
+    />
+  )
+}

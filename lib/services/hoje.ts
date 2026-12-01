@@ -1,0 +1,207 @@
+import { daDataDoBanco, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
+import type { UnidadeDaLista } from "@/lib/domain/lista-compras-texto"
+import { podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
+import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+
+import { calcularPlanoDoPeriodo, projetarNecessidades, projetarProducao } from "./producao"
+
+/**
+ * Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio.
+ * A resposta é projetada por papel antes de sair do servidor (D50): a Cozinha nunca recebe custo ou
+ * valores financeiros; o Entregador só vê as entregas; o Atendente não vê produção nem compras.
+ */
+
+const STATUS_ABERTOS: StatusPedido[] = ["PENDENTE", "CONFIRMADO", "EM_PRODUCAO", "PRONTO", "SAIU_PARA_ENTREGA"]
+const LIMITE_DE_ACOES = 20
+const LIMITE_DE_COMPRAS = 8
+
+const PAPEIS_FINANCEIROS: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
+
+export interface PedidoDoDia {
+  id: string
+  numero: number
+  cliente: string
+  status: StatusPedido
+  tipoEntrega: "RETIRADA" | "ENTREGA"
+  janela: string | null
+}
+
+export interface PedidoQueExigeAcao {
+  id: string
+  numero: number
+  cliente: string
+  motivo: string
+  dataEntrega: ISODateString
+}
+
+export interface PainelDeProducao {
+  produtos: { produtoId: string; nome: string; quantidade: number }[]
+  unidades: number
+  compras: { insumoId: string; nome: string; unidade: UnidadeDaLista; quantidadeNecessaria: number; embalagens: number; embalagemQuantidade: number }[]
+  totalDeInsumos: number
+  /** Só Dono e Gerente. */
+  custoEstimadoCentavos?: number
+}
+
+export interface PainelFinanceiro {
+  recebidoCentavos: number
+  aReceberCentavos: number
+  pagos: number
+  parciais: number
+  naoPagos: number
+  criterio: string
+}
+
+export interface PainelDeHoje {
+  data: ISODateString
+  papel: PapelMembro
+  totalDePedidos: number
+  porStatus: Partial<Record<StatusPedido, number>>
+  /** Dono, Gerente e Cozinha. */
+  producao?: PainelDeProducao
+  exigemAcao: PedidoQueExigeAcao[]
+  entregas: PedidoDoDia[]
+  /** Dono, Gerente e Atendente. */
+  financeiro?: PainelFinanceiro
+}
+
+function janelaDoPedido(inicio: string | null, fim: string | null): string | null {
+  if (inicio && fim) return `${inicio} às ${fim}`
+  return inicio ?? fim ?? null
+}
+
+async function montarProducao(tenantId: string, papel: PapelMembro, data: ISODateString): Promise<PainelDeProducao> {
+  const verCusto = podeVerCusto(papel)
+  const calculado = await calcularPlanoDoPeriodo(tenantId, { de: data, ate: data, incluirPendentes: false })
+  const producao = projetarProducao(calculado, verCusto)
+  const necessidades = projetarNecessidades(calculado, verCusto)
+  const painel: PainelDeProducao = {
+    produtos: producao.produtos.map((p) => ({ produtoId: p.produtoId, nome: p.nome, quantidade: p.quantidade })),
+    unidades: producao.resumo.unidades,
+    compras: necessidades.necessidades.slice(0, LIMITE_DE_COMPRAS).map((n) => ({
+      insumoId: n.insumoId,
+      nome: n.nome,
+      unidade: n.unidade,
+      quantidadeNecessaria: n.quantidadeNecessaria,
+      embalagens: n.embalagens,
+      embalagemQuantidade: n.embalagem.quantidade,
+    })),
+    totalDeInsumos: necessidades.necessidades.length,
+  }
+  if ("custoEstimadoCentavos" in necessidades) painel.custoEstimadoCentavos = necessidades.custoEstimadoCentavos
+  return painel
+}
+
+/**
+ * Valores dos pedidos com entrega na data, sem cancelados. Recebido = pagamentos confirmados;
+ * a receber = total menos recebido (nunca negativo). Um pedido com pagamento parcial entra uma vez
+ * em cada lado: a parte paga em "recebido" e o saldo em "a receber".
+ */
+function totalizarFinanceiro(
+  pedidos: { totalCentavos: number; pagamentos: { valorCentavos: number }[] }[],
+): PainelFinanceiro {
+  let recebido = 0
+  let aReceber = 0
+  let pagos = 0
+  let parciais = 0
+  let naoPagos = 0
+  for (const pedido of pedidos) {
+    const pago = pedido.pagamentos.reduce((soma, p) => soma + p.valorCentavos, 0)
+    const saldo = Math.max(0, pedido.totalCentavos - pago)
+    recebido += Math.min(pago, pedido.totalCentavos)
+    aReceber += saldo
+    if (saldo === 0) pagos += 1
+    else if (pago > 0) parciais += 1
+    else naoPagos += 1
+  }
+  return {
+    recebidoCentavos: recebido,
+    aReceberCentavos: aReceber,
+    pagos,
+    parciais,
+    naoPagos,
+    criterio:
+      "Pedidos com entrega na data, sem cancelados. Recebido soma os pagamentos confirmados; a receber é o total menos o recebido. Pagamento parcial conta uma vez em cada lado.",
+  }
+}
+
+function sobreOPedido(p: { id: string; numero: number; cliente: { nome: string } }) {
+  return { id: p.id, numero: p.numero, cliente: p.cliente.nome }
+}
+
+/** GET do painel "Hoje" para a data informada (já no fuso do negócio). */
+export async function obterPainelDeHoje(tenantId: string, papel: PapelMembro, data: ISODateString): Promise<PainelDeHoje> {
+  const db = prismaDoTenant(tenantId)
+  const dia = paraDataDoBanco(data)
+  const verFinanceiro = PAPEIS_FINANCEIROS.includes(papel)
+  const soEntregas = papel === "ENTREGADOR"
+
+  const [doDia, atrasados] = await Promise.all([
+    db.pedido.findMany({
+      where: { dataEntrega: dia, status: { not: "CANCELADO" }, ...(soEntregas ? { tipoEntrega: "ENTREGA" } : {}) },
+      select: {
+        id: true,
+        numero: true,
+        status: true,
+        tipoEntrega: true,
+        janelaInicio: true,
+        janelaFim: true,
+        totalCentavos: true,
+        dataEntrega: true,
+        cliente: { select: { nome: true } },
+        pagamentos: { where: { status: "CONFIRMADO" }, select: { valorCentavos: true } },
+      },
+      orderBy: [{ janelaInicio: "asc" }, { numero: "asc" }],
+    }),
+    soEntregas
+      ? Promise.resolve([])
+      : db.pedido.findMany({
+          where: { dataEntrega: { lt: dia }, status: { in: STATUS_ABERTOS } },
+          select: { id: true, numero: true, dataEntrega: true, cliente: { select: { nome: true } } },
+          orderBy: { dataEntrega: "asc" },
+          take: LIMITE_DE_ACOES,
+        }),
+  ])
+
+  const porStatus: Partial<Record<StatusPedido, number>> = {}
+  for (const pedido of doDia) porStatus[pedido.status] = (porStatus[pedido.status] ?? 0) + 1
+
+  const exigemAcao: PedidoQueExigeAcao[] = []
+  if (!soEntregas) {
+    for (const p of doDia.filter((x) => x.status === "PENDENTE"))
+      exigemAcao.push({ ...sobreOPedido(p), motivo: "Aguardando confirmação", dataEntrega: daDataDoBanco(p.dataEntrega) })
+    for (const p of atrasados)
+      exigemAcao.push({ ...sobreOPedido(p), motivo: "Entrega atrasada", dataEntrega: daDataDoBanco(p.dataEntrega) })
+    if (verFinanceiro) {
+      for (const p of doDia.filter((x) => x.status === "ENTREGUE")) {
+        const pago = p.pagamentos.reduce((soma, x) => soma + x.valorCentavos, 0)
+        if (pago < p.totalCentavos)
+          exigemAcao.push({ ...sobreOPedido(p), motivo: "Entregue sem pagamento completo", dataEntrega: daDataDoBanco(p.dataEntrega) })
+      }
+    }
+  }
+
+  const entregas: PedidoDoDia[] = doDia
+    .filter((p) => (soEntregas ? true : p.status !== "PENDENTE"))
+    .map((p) => ({
+      id: p.id,
+      numero: p.numero,
+      cliente: p.cliente.nome,
+      status: p.status,
+      tipoEntrega: p.tipoEntrega,
+      janela: janelaDoPedido(p.janelaInicio, p.janelaFim),
+    }))
+
+  const painel: PainelDeHoje = {
+    data,
+    papel,
+    totalDePedidos: doDia.length,
+    porStatus: soEntregas ? {} : porStatus,
+    exigemAcao: exigemAcao.slice(0, LIMITE_DE_ACOES),
+    entregas,
+  }
+  if (podeAcessarProducao(papel)) painel.producao = await montarProducao(tenantId, papel, data)
+  if (verFinanceiro) painel.financeiro = totalizarFinanceiro(doDia)
+  return painel
+}

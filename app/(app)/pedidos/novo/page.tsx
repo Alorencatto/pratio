@@ -3,17 +3,50 @@ import { Suspense } from "react"
 import { FormularioPedido } from "@/components/pedidos/formulario-pedido"
 import { Carregando } from "@/components/shell/carregando"
 import { esquemaFiltrosProdutos } from "@/lib/schemas/produto"
+import { obterCliente } from "@/lib/services/clientes"
 import { listarProdutos } from "@/lib/services/produtos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
 export const metadata: Metadata = { title: "Novo pedido" }
-export default function PaginaNovoPedido() { return <Suspense fallback={<Carregando />}><Conteudo /></Suspense> }
-async function Conteudo() {
+
+export default function PaginaNovoPedido({
+  searchParams,
+}: {
+  searchParams: Promise<{ clienteId?: string }>
+}) {
+  return (
+    <Suspense fallback={<Carregando />}>
+      <Conteudo searchParams={searchParams} />
+    </Suspense>
+  )
+}
+
+async function Conteudo({ searchParams }: { searchParams: Promise<{ clienteId?: string }> }) {
   const c = await exigirContextoDoTenantNaPagina()
-  const [pagina, tenant] = await Promise.all([
+  const { clienteId } = await searchParams
+  const [pagina, tenant, clienteInicial] = await Promise.all([
     listarProdutos(c.tenantId, esquemaFiltrosProdutos.parse({ ativo: "true", limite: 200 }), false),
-    prismaDoTenant(c.tenantId).tenant.findUniqueOrThrow({ where: { id: c.tenantId }, select: { taxaEntregaPadraoCentavos: true } }),
+    prismaDoTenant(c.tenantId).tenant.findUniqueOrThrow({
+      where: { id: c.tenantId },
+      select: { taxaEntregaPadraoCentavos: true },
+    }),
+    clienteId ? obterCliente(c.tenantId, clienteId, { exigirAtivo: true }) : Promise.resolve(null),
   ])
-  return <FormularioPedido produtos={pagina.itens} taxaPadrao={tenant.taxaEntregaPadraoCentavos} />
+  return (
+    <FormularioPedido
+      produtos={pagina.itens}
+      taxaPadrao={tenant.taxaEntregaPadraoCentavos}
+      clienteInicial={
+        clienteInicial
+          ? {
+              id: clienteInicial.id,
+              nome: clienteInicial.nome,
+              telefone: clienteInicial.telefone,
+              enderecos: clienteInicial.enderecos,
+            }
+          : undefined
+      }
+    />
+  )
 }

@@ -3,6 +3,7 @@ import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
+import { Link } from "@astryxdesign/core/Link"
 import { List, ListItem } from "@astryxdesign/core/List"
 import { Step, Stepper } from "@astryxdesign/core/Stepper"
 import { StatusDot } from "@astryxdesign/core/StatusDot"
@@ -10,7 +11,9 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { AcoesDoPedido } from "@/components/pedidos/acoes-do-pedido"
+import { extrairEndereco, formatarEnderecoResumo, linkMapaEndereco } from "@/lib/domain/cliente"
 import type { ISODateString } from "@/lib/domain/datas"
+import { podeAcessarClientes } from "@/lib/domain/permissoes"
 import {
   corDoStatus,
   dataAmigavel,
@@ -133,16 +136,33 @@ export function DetalheDoPedido({
               <VStack gap={2}>
                 <Heading level={2}>Resumo</Heading>
                 <Text>
-                  Cliente: {pedido.cliente.nome}
+                  Cliente:{" "}
+                  {podeAcessarClientes(papel) ? (
+                    <Link href={`/clientes/${pedido.cliente.id}`}>{pedido.cliente.nome}</Link>
+                  ) : (
+                    pedido.cliente.nome
+                  )}
                   {"telefone" in pedido.cliente ? ` · ${pedido.cliente.telefone}` : ""}
                 </Text>
                 <Text>
                   Entrega: {dataAmigavel(pedido.dataEntrega as ISODateString, hoje)} ·{" "}
                   {pedido.tipoEntrega === "ENTREGA" ? "Entrega" : "Retirada"}
                 </Text>
-                {pedido.enderecoEntrega ? (
-                  <Text>Endereço: {JSON.stringify(pedido.enderecoEntrega)}</Text>
-                ) : null}
+                {pedido.enderecoEntrega ? (() => {
+                  const end = extrairEndereco(pedido.enderecoEntrega)
+                  const resumo = formatarEnderecoResumo(end)
+                  const mapa = linkMapaEndereco(end)
+                  return (
+                    <HStack gap={2} wrap="wrap" vAlign="center">
+                      <Text>Endereço: {resumo || "Não informado"}</Text>
+                      {mapa ? (
+                        <Link href={mapa} target="_blank">
+                          Abrir mapa
+                        </Link>
+                      ) : null}
+                    </HStack>
+                  )
+                })() : null}
                 <Text>Pagamento: {ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento]}</Text>
                 <Text>
                   Subtotal: {formatarReais(pedido.subtotalCentavos)} · Desconto:{" "}

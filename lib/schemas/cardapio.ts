@@ -49,6 +49,7 @@ export const esquemaCheckoutPublico = z.object({
   itens: z.array(z.object({ cardapioItemId: z.string().min(1), quantidade: z.number().int().min(1).max(999) })).min(1).max(60),
   observacoes: z.string().trim().max(500).optional(),
   consentimentoLgpd: z.literal(true, { error: "É necessário aceitar o uso dos dados para registrar o pedido." }),
+  aceitaMarketing: z.boolean().default(false),
 }).superRefine((dados, contexto) => {
   if (dados.tipoEntrega === "ENTREGA" && !dados.enderecoEntrega) contexto.addIssue({ code: "custom", path: ["enderecoEntrega"], message: "Informe o endereço de entrega." })
   if (dados.tipoEntrega === "RETIRADA" && dados.enderecoEntrega) contexto.addIssue({ code: "custom", path: ["enderecoEntrega"], message: "Retirada não exige endereço." })

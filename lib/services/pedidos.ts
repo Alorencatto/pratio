@@ -9,6 +9,7 @@ import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import type { DadosAtualizarPedido, DadosCriarPedido, FiltrosDePedidos } from "@/lib/schemas/pedido"
 import type { DadosCheckoutPublico } from "@/lib/schemas/cardapio"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { VERSAO_TERMOS_LGPD } from "@/lib/services/clientes"
 import { proximoNumero } from "@/lib/services/contador-sequencial"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -135,21 +136,79 @@ export async function criarPedidoDaVitrine(tenantId: string, cardapioId: string,
         if ((reservados._sum.quantidade ?? 0) + linha.quantidade > linha.item.limiteQuantidade) throw new ErroDeNegocio(409, "ITEM_ESGOTADO", "A quantidade disponível desse item acabou.")
       }
 
-      const clienteAtual = await tx.cliente.findUnique({ where: { tenantId_telefone: { tenantId, telefone: dados.telefone } }, select: { id: true } })
+      const clienteAtual = await tx.cliente.findUnique({ where: { tenantId_telefone: { tenantId, telefone: dados.telefone } }, select: { id: true, aceitaMarketing: true } })
       const cliente = clienteAtual
-        ? await tx.cliente.update({ where: { id: clienteAtual.id }, data: { nome: dados.nome, ativo: true, consentimentoLgpdEm: new Date() }, select: { id: true } })
-        : await tx.cliente.create({ data: { tenantId, nome: dados.nome, telefone: dados.telefone, origem: "VITRINE", consentimentoLgpdEm: new Date() }, select: { id: true } })
+        ? await tx.cliente.update({
+            where: { id: clienteAtual.id },
+            data: {
+              nome: dados.nome,
+              ativo: true,
+              consentimentoLgpdEm: new Date(),
+              ...(dados.aceitaMarketing ? { aceitaMarketing: true } : {}),
+            },
+            select: { id: true },
+          })
+        : await tx.cliente.create({
+            data: {
+              tenantId,
+              nome: dados.nome,
+              telefone: dados.telefone,
+              origem: "VITRINE",
+              consentimentoLgpdEm: new Date(),
+              aceitaMarketing: dados.aceitaMarketing ?? false,
+            },
+            select: { id: true },
+          })
+      if (dados.tipoEntrega === "ENTREGA" && dados.enderecoEntrega) {
+        const end = dados.enderecoEntrega
+        const existentes = await tx.clienteEndereco.findMany({ where: { clienteId: cliente.id }, select: { id: true, logradouro: true, numero: true, bairro: true, cidade: true, uf: true, padrao: true } })
+        const igual = existentes.find(
+          (e) =>
+            e.logradouro.toLowerCase() === end.logradouro.toLowerCase() &&
+            (e.numero ?? "") === (end.numero ?? "") &&
+            e.bairro.toLowerCase() === end.bairro.toLowerCase() &&
+            e.cidade.toLowerCase() === end.cidade.toLowerCase() &&
+            e.uf.toUpperCase() === end.uf.toUpperCase(),
+        )
+        if (!igual) {
+          await tx.clienteEndereco.create({
+            data: {
+              tenantId,
+              clienteId: cliente.id,
+              logradouro: end.logradouro,
+              numero: end.numero ?? null,
+              complemento: end.complemento ?? null,
+              bairro: end.bairro,
+              cidade: end.cidade,
+              uf: end.uf,
+              cep: end.cep ?? null,
+              referencia: end.referencia ?? null,
+              padrao: !existentes.some((e) => e.padrao),
+            },
+          })
+        }
+      }
       const dadosPedido: DadosCriarPedido = {
         clienteId: cliente.id,
         itens: itens.map((item) => ({ produtoId: item.produtoId, quantidade: item.quantidade })),
         tipoEntrega: dados.tipoEntrega, dataEntrega: data, enderecoEntrega: dados.enderecoEntrega ?? null,
         taxaEntregaCentavos, observacoes: dados.observacoes, confirmarAoCriar: false,
       }
-      return criarPedidoNaTransacao(tx, tenantId, { userId: null, papel: "ATENDENTE" }, dadosPedido, { clienteId: cliente.id, confirmar: false }, {
+      const criado = await criarPedidoNaTransacao(tx, tenantId, { userId: null, papel: "ATENDENTE" }, dadosPedido, { clienteId: cliente.id, confirmar: false }, {
         canal: "VITRINE", cardapioId, precos: Object.fromEntries(itens.map((item) => [item.produtoId, item.precoCentavos])), chaveIdempotencia, hashIdempotencia,
       })
+      return { ...criado, clienteId: cliente.id }
     })
     await registrarAuditoria({ tenantId, entidade: "Pedido", entidadeId: pedido.id, acao: "CRIAR", depois: { canal: "VITRINE" } })
+    if ("clienteId" in pedido && pedido.clienteId) {
+      await registrarAuditoria({
+        tenantId,
+        entidade: "Cliente",
+        entidadeId: pedido.clienteId,
+        acao: "CONSENTIMENTO",
+        depois: { versaoTermos: VERSAO_TERMOS_LGPD, consentimentoLgpd: true, aceitaMarketing: dados.aceitaMarketing ?? false, origem: "VITRINE" },
+      })
+    }
     return { pedido, chavePix: negocio.chavePix, repetido: false }
   } catch (erro) {
     if (erro instanceof ErroDeNegocio) throw erro

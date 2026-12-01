@@ -23,7 +23,7 @@ import { CampoMoeda } from "@/components/comuns/campo-moeda"
 type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
 interface Produto { id: string; nome: string; precoVendaCentavos: number; capacidadeDiaria: number | null; rotuloUnidadeVenda: string }
 interface Item { produtoId: string; data: string | null; precoCentavos: number | null; limiteQuantidade: number | null }
-interface Inicial { titulo: string; tipo: TipoCardapio; dataInicio: string; dataFim: string; corteEm: string | null; mensagemTopo: string | null; itens: Item[] }
+interface Inicial { sinalPercentual?: number | null; titulo: string; tipo: TipoCardapio; dataInicio: string; dataFim: string; corteEm: string | null; mensagemTopo: string | null; itens: Item[] }
 
 function horaLocal(iso: string | null, timezone: string) {
   if (!iso) return ""
@@ -39,6 +39,7 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
   const [dataInicio, setDataInicio] = useState(inicial?.dataInicio ?? hoje)
   const [dataFim, setDataFim] = useState(inicial?.dataFim ?? hoje)
   const [corteEm, setCorteEm] = useState(inicial?.corteEm ? horaLocal(inicial.corteEm, timezone) : "")
+  const [sinal, setSinal] = useState(inicial?.sinalPercentual?.toString() ?? "")
   const [mensagemTopo, setMensagemTopo] = useState(inicial?.mensagemTopo ?? "")
   const [itens, setItens] = useState<Item[]>(inicial?.itens ?? [])
   const [erro, setErro] = useState("")
@@ -52,11 +53,17 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
 
   async function salvar() {
     setErro("")
+    const percentual = sinal.trim()
+    if (tipo === "ENCOMENDA" && percentual && !/^(100|[0-9]{1,2})$/.test(percentual)) {
+      setErro("Informe um percentual inteiro de 0 a 100.")
+      return
+    }
     setSalvando(true)
     try {
       const dados = {
         titulo, tipo, dataInicio, dataFim,
         corteEm: corteEm ? horaLocalParaInstante(corteEm, timezone).toISOString() : null,
+        sinalPercentual: tipo === "ENCOMENDA" && percentual ? Number(percentual) : null,
         mensagemTopo: mensagemTopo || null,
         itens: itens.filter((item) => item.produtoId).map((item) => ({ ...item, data: item.data || null })),
       }
@@ -86,6 +93,7 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
         <DateInput label="Data do prazo próprio (opcional)" value={(corteEm ? corteEm.slice(0, 10) : "") as DataAstryx} min={hoje as DataAstryx} onChange={(valor) => setCorteEm(valor ? `${valor}T${corteEm.slice(11, 16) || "18:00"}` : "")} presentation="adaptive-bottom-sheet" />
         <TextInput label="Horário do prazo" description="No fuso do negócio, formato HH:MM." value={corteEm.slice(11, 16)} onChange={(valor) => setCorteEm(corteEm ? `${corteEm.slice(0, 10)}T${valor}` : `${dataInicio}T${valor}`)} />
       </HStack>
+      {tipo === "ENCOMENDA" ? <TextInput label="Sinal da encomenda (%)" description="Deixe vazio para usar o padrão do negócio. Use 0 para dispensar sinal." value={sinal} onChange={setSinal} /> : null}
       <TextArea label="Mensagem no topo da vitrine" value={mensagemTopo} onChange={setMensagemTopo} maxLength={500} />
     </VStack></Card>
     <Card><VStack gap={3}>

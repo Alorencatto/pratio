@@ -62,6 +62,7 @@ export const esquemaConfiguracaoDoNegocio = z
         (v) => v === "" || normalizarChavePix(v) !== null,
         "Informe uma chave Pix válida: CPF, CNPJ, e-mail, telefone com DDD ou chave aleatória.",
       ),
+    sinalPadraoPercentual: z.string().regex(/^(100|[0-9]{1,2})$/, "Informe um percentual inteiro de 0 a 100.").optional(),
     pixNomeRecebedor: z.string().trim().max(25, "O nome do recebedor pode ter no máximo 25 caracteres (limite do Pix)."),
     pixCidadeRecebedor: z.string().trim().max(15, "A cidade pode ter no máximo 15 caracteres (limite do Pix)."),
     horarioCorte: z

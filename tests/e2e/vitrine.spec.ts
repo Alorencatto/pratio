@@ -37,7 +37,9 @@ test.describe("RF-301 a RF-305 e RF-307 vitrine e checkout", () => {
     await expect(page.getByText(/Pix manual pendente de confirmação/)).toBeVisible()
   })
 
-  test("RF-311: o acompanhamento mostra QR e Pix copia e cola do saldo, e o código é copiável", async ({
+  for (const encomenda of [false, true]) test(encomenda
+    ? "RF-413: encomenda cobra o sinal e depois o saldo"
+    : "RF-311: acompanhamento mostra QR e Pix copia e cola", async ({
     page,
     context,
   }) => {
@@ -74,6 +76,7 @@ test.describe("RF-301 a RF-305 e RF-307 vitrine e checkout", () => {
         corPrimaria: atual.corPrimaria ?? "#16A34A",
         termos: atual.termos,
         politicasComerciais: atual.politicasComerciais ?? "",
+        sinalPadraoPercentual: "20",
         chavePix: "529.982.247-25",
         pixNomeRecebedor: "Cozinha E2E",
         pixCidadeRecebedor: "Sao Paulo",
@@ -89,7 +92,7 @@ test.describe("RF-301 a RF-305 e RF-307 vitrine e checkout", () => {
 
     const criado = await page.request.post("/api/v1/cardapios", {
       headers: { Origin: origem },
-      data: { titulo: "Cardápio Pix E2E", tipo: "DIA", dataInicio: data, dataFim: data, corteEm: null, mensagemTopo: null, itens: [{ produtoId: produto.id, data: null, precoCentavos: null, limiteQuantidade: 5 }] },
+      data: { titulo: "Cardápio Pix E2E", tipo: encomenda ? "ENCOMENDA" : "DIA", sinalPercentual: encomenda ? 25 : null, dataInicio: data, dataFim: data, corteEm: null, mensagemTopo: null, itens: [{ produtoId: produto.id, data: null, precoCentavos: null, limiteQuantidade: 5 }] },
     })
     expect(criado.ok(), await criado.text()).toBe(true)
     const cardapio = (await criado.json()) as { id: string }
@@ -105,7 +108,21 @@ test.describe("RF-301 a RF-305 e RF-307 vitrine e checkout", () => {
     await page.getByRole("button", { name: "Confirmar pedido" }).click()
     await expect(page).toHaveURL(new RegExp(`/${produto.slug}/pedido/[^/]+$`))
 
-    // 2 × R$ 12,00 = R$ 24,00: o QR e o código trazem o valor sem o cliente digitar.
+    if (encomenda) {
+      await expect(page.getByRole("heading", { name: "Pague o sinal com Pix" })).toBeVisible()
+      await expect(page.getByRole("img", { name: /QR code do Pix de R\$\s6,00/ })).toBeVisible()
+      const lista = await page.request.get("/api/v1/pedidos")
+      expect(lista.ok()).toBe(true)
+      const { itens } = await lista.json()
+      const pagamento = await page.request.post(`/api/v1/pedidos/${itens[0].id}/pagamentos`, {
+        headers: { Origin: origem }, data: { metodo: "PIX", valorCentavos: 600 },
+      })
+      expect(pagamento.ok(), await pagamento.text()).toBe(true)
+      await page.reload()
+      await expect(page.getByRole("img", { name: /QR code do Pix de R\$\s18,00/ })).toBeVisible()
+      return
+    }
+
     await expect(page.getByRole("heading", { name: "Pague com Pix" })).toBeVisible()
     await expect(page.getByRole("img", { name: /QR code do Pix de R\$\s24,00/ })).toBeVisible()
     const codigo = page.getByRole("textbox", { name: "Pix copia e cola" })

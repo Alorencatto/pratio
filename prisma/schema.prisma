@@ -239,6 +239,7 @@ enum StatusAssinaturaSaas {
 // ============================================================
 
 model Tenant {
+  sinalPadraoPercentual Int @default(0)
   id                        String       @id @default(cuid())
   nome                      String
   slug                      String       @unique
@@ -746,6 +747,7 @@ model CustoIndireto {
 // ============================================================
 
 model Cardapio {
+  sinalPercentual Int?
   id           String       @id @default(cuid())
   tenantId     String
   titulo       String
@@ -875,6 +877,8 @@ model ClientePerfilNutricional {
 // ============================================================
 
 model Pedido {
+  sinalPercentual Int @default(0)
+  sinalCentavos Int @default(0)
   id                  String                @id @default(cuid())
   tenantId            String
   numero              Int // sequencial por tenant

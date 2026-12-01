@@ -115,6 +115,7 @@ export function SecaoLinguagem({ control, podeEditar }: SecaoProps) {
 export function SecaoPagamento({ control, podeEditar }: SecaoProps) {
   return (
     <VStack gap={5}>
+      <CampoTexto control={control} name="sinalPadraoPercentual" label="Sinal padrão para encomendas (%)" description="Informe de 0 a 100. Use 0 para dispensar sinal." isDisabled={!podeEditar} />
       <CampoTexto
         control={control}
         name="chavePix"

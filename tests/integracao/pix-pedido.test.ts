@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 
 import { crc16Pix } from "@/lib/domain/pix"
 import { prisma } from "@/lib/prisma"
-import { registrarPagamento } from "@/lib/services/pagamentos-de-pedido"
+import { estornarPagamento, registrarPagamento } from "@/lib/services/pagamentos-de-pedido"
 import { obterPedidoAcompanhado } from "@/lib/services/vitrine-publica"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -68,6 +68,24 @@ describe("Pix estático do pedido (RF-311)", () => {
     const quitado = await obterPedidoAcompanhado(publicToken, tenant.slug)
     expect(quitado?.statusPagamento).toBe("PAGO")
     expect(quitado?.pix).toBeNull()
+  })
+
+  it("RF-413 cobra sinal, depois saldo, e volta a cobrar sinal após estorno", async () => {
+    const { tenant, ator, criado, publicToken } = await cenario("Sinal")
+    const db = prismaDoTenant(tenant.id)
+    await db.pedido.update({ where: { id: criado.id }, data: { sinalPercentual: 30, sinalCentavos: 600 } })
+    const consultar = () => obterPedidoAcompanhado(publicToken, tenant.slug)
+    expect((await consultar())?.pix?.valorCentavos).toBe(600)
+    await registrarPagamento(tenant.id, ator, criado.id, { metodo: "PIX", valorCentavos: 200 })
+    expect((await consultar())?.pix?.valorCentavos).toBe(400)
+    await registrarPagamento(tenant.id, ator, criado.id, { metodo: "PIX", valorCentavos: 400 })
+    expect(await consultar()).toMatchObject({ status: "PENDENTE", statusPagamento: "PARCIAL", pix: { valorCentavos: 1400 } })
+    const pagamento = await db.pagamento.findFirstOrThrow({ where: { pedidoId: criado.id, valorCentavos: 400 } })
+    await estornarPagamento(tenant.id, ator, criado.id, pagamento.id, "Pagamento devolvido")
+    expect((await consultar())?.pix?.valorCentavos).toBe(400)
+    await registrarPagamento(tenant.id, ator, criado.id, { metodo: "PIX", valorCentavos: 1800 })
+    expect(await consultar()).toMatchObject({ status: "PENDENTE", statusPagamento: "PAGO", pix: null })
+    expect(await obterPedidoAcompanhado(publicToken, "outro-negocio")).toBeNull()
   })
 
   it("não oferece Pix para pedido cancelado", async () => {

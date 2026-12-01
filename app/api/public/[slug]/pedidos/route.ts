@@ -15,7 +15,7 @@ export const POST = rota<Params>(async ({ corpo, params, request }) => {
   if (!cardapio) throw new ErroDeNegocio(404, "CARDAPIO_NAO_ENCONTRADO", "O cardápio não está mais disponível.")
   const resultado = await criarPedidoDaVitrine(cardapio.tenantId, cardapio.cardapioId, chave, dados)
   return NextResponse.json({
-    pedido: { numero: resultado.pedido.numero, totalCentavos: resultado.pedido.totalCentavos, publicToken: resultado.pedido.publicToken },
+    pedido: { numero: resultado.pedido.numero, totalCentavos: resultado.pedido.totalCentavos, sinalPercentual: resultado.pedido.sinalPercentual, sinalCentavos: resultado.pedido.sinalCentavos, publicToken: resultado.pedido.publicToken },
     chavePix: resultado.chavePix,
     repetido: resultado.repetido,
   }, { status: resultado.repetido ? 200 : 201 })

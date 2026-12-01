@@ -216,6 +216,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-410 | Desconto por valor ou percentual, com motivo e auditoria | MVP |
 | RF-411 | Pedido recorrente gerado automaticamente a partir de assinatura de cliente | F2 (ASSINATURAS) |
 | RF-412 | Reabrir/duplicar pedido ("repetir último pedido") | MVP |
+| RF-413 | Sinal e saldo para encomendas, com percentual padrão e ajuste por cardápio, snapshot no pedido e Pix do valor da etapa | MVP |
 
 ### 5.6 M5 — Produção e compras
 
@@ -2329,7 +2330,7 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 | `GET /api/public/:slug` | Dados do negócio e cardápio publicado (sem custo, sem margem) |
 | `GET /api/public/:slug/disponibilidade?data=` | Capacidade restante por item na data |
 | `POST /api/public/:slug/pedidos` | Cria pedido (Idempotency-Key, rate limit, validação de corte/capacidade) |
-| `GET /api/public/pedidos/:token` | Acompanhamento do pedido; inclui `pix` (copia e cola do saldo, RF-311) quando o negócio configurou chave, nome e cidade |
+| `GET /api/public/pedidos/:token` | Acompanhamento do pedido; inclui `pix` (copia e cola da etapa em aberto, RF-311 e RF-413) quando o negócio configurou chave, nome e cidade |
 | `POST /api/public/pedidos/:token/pagamento` | (F2) Gera cobrança Pix |
 
 ### 11.4 Webhooks e cron
@@ -2463,6 +2464,12 @@ Checklist da Fase 1 (1a + 1b):
 - [ ] Testes unitários do domínio e E2E do checkout
 
 **Critério de saída da Fase 1 (após a 1b):** 10 produtores ativos usando por 2 semanas, ≥ 60% criaram o primeiro pedido em até 7 dias (mesma meta de ativação da seção 17), pelo menos 3 pagantes.
+
+### Entregas implementadas no workspace, em revisão
+
+| Issue | Entrega | Validação e pendências |
+| --- | --- | --- |
+| [#14](https://github.com/Alorencatto/pratio/issues/14) | **RF-413.** Percentual padrão do negócio e ajuste por cardápio de encomenda. Pedido pendente com valor de sinal congelado. Pix cobra sinal em aberto e depois saldo, considerando pagamentos confirmados e estornos. | Fluxo verificado em desktop e mobile. Migração aplicada no banco local. [ADR 0021](decisoes/0021-sinal-e-saldo.md). |
 
 ### Fase 2 — Crescimento (10–14 semanas)
 
@@ -2669,6 +2676,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D51 | E2E na entrega de funcionalidades | Exigir · dispensar | **E2E fora do gate de entrega; o dono do produto valida manualmente**. Unidade, integração, isolamento, `lint`, `typecheck` e `build` seguem obrigatórios (ADR 0017). |
 | D52 | Cobrança SaaS (S8) | Agora · depois | **Adiada**: RF-006, RF-007 e as issues #21 a #26 saem do escopo atual; piloto em `CORTESIA`; D3 e D4 deixam de bloquear (ADR 0017). |
 | D53 | Pix estático (RF-311) | Só chave em texto · BR Code com QR | **BR Code estático com saldo exato, txid `PED` + número, chave validada (inclui CNPJ alfanumérico) e recebedor configurável; pagamento segue manual** (ADR 0018). Negócio sem nome e cidade do recebedor continua só com a chave em texto. |
+| D55 | Sinal e saldo (RF-413) | Percentual e arredondamento | Sinal para cardápio de encomenda, com percentual inteiro, snapshot em centavos e Pix por etapa ([ADR 0021](decisoes/0021-sinal-e-saldo.md)). |
 
 ---
 
@@ -3242,9 +3250,9 @@ Gerar BR Code Pix estático como função pura, com valor exato do saldo do pedi
 
 Critério de saída: cliente paga por QR sem digitar chave ou valor, e produtor concilia manualmente.
 
-#### S5.2 — Sinal e saldo (proposta RF-413)
+#### S5.2 — Sinal e saldo (RF-413)
 
-**RF-413 é provisório**, complementar ao pagamento parcial já coberto pelo RF-404. Configurar percentual padrão no negócio e override por cardápio; 0% significa sem sinal. Registrar snapshot no pedido do percentual aplicado e valor do sinal; expor saldo restante a partir dos pagamentos, com arredondamento em centavos e regra documentada.
+**RF-413** é complementar ao pagamento parcial já coberto pelo RF-404. Configurar percentual padrão no negócio e override por cardápio; 0% significa sem sinal. Registrar snapshot no pedido do percentual aplicado e valor do sinal; expor saldo restante a partir dos pagamentos, com arredondamento em centavos e regra documentada.
 
 Pedido nasce `PENDENTE`; confirmação manual do sinal produz situação financeira `PARCIAL`, sem confirmar automaticamente o status operacional do pedido. Expor política e valores em configuração do negócio, editor do cardápio, checkout, confirmação, acompanhamento, recibo e detalhe interno. Testar 0%, arredondamento, parcial, quitação e independência entre estados financeiro e operacional.
 

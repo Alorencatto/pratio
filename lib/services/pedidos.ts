@@ -1,3 +1,4 @@
+import { calcularSinal, percentualDeSinal } from "@/lib/domain/sinal-do-pedido"
 import { createHash, randomBytes } from "node:crypto"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
@@ -14,7 +15,7 @@ import { proximoNumero } from "@/lib/services/contador-sequencial"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 type Ator = { userId: string | null; papel: PapelMembro }
-type OpcaoPreco = { canal?: "MANUAL" | "VITRINE"; cardapioId?: string; precos?: Record<string, number>; chaveIdempotencia?: string; hashIdempotencia?: string }
+type OpcaoPreco = { sinalPercentual?: number; canal?: "MANUAL" | "VITRINE"; cardapioId?: string; precos?: Record<string, number>; chaveIdempotencia?: string; hashIdempotencia?: string }
 const incluiPedido = { itens: { orderBy: { id: "asc" as const } }, eventos: { orderBy: { createdAt: "asc" as const } }, pagamentos: { orderBy: { createdAt: "asc" as const } }, entrega: true, cliente: { select: { id: true, nome: true, telefone: true } } }
 
 function validarData(iso: string, timezone: string) {
@@ -42,7 +43,9 @@ async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: st
   const snapshot = dadosFinanceiros(dados, produtos).linhas.map((i) => ({ ...i, precoUnitarioCentavos: opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos, totalCentavos: Math.round(i.quantidade * (opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos)) }))
   const subtotal = subtotalDoPedido(snapshot), desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : 0
   const total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos), custo = custoDoPedido(snapshot)
-  const pedido = await tx.pedido.create({ data: { tenantId, numero, clienteId: extras.clienteId, cardapioId: opcoes.cardapioId, canal: opcoes.canal ?? "MANUAL", tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: extras.motivoDesconto, taxaEntregaCentavos: dados.taxaEntregaCentavos, totalCentavos: total, statusPagamento: total === 0 ? "PAGO" : "PENDENTE", custoTotalCentavos: custo, observacoes: dados.observacoes, criadoPorId: ator.userId, publicToken: randomBytes(24).toString("base64url"), chaveIdempotencia: opcoes.chaveIdempotencia, hashIdempotencia: opcoes.hashIdempotencia }, select: { id: true, numero: true, subtotalCentavos: true, descontoCentavos: true, publicToken: true, totalCentavos: true } })
+  const sinalPercentual = opcoes.sinalPercentual ?? 0
+  const sinalCentavos = calcularSinal(total, sinalPercentual)
+  const pedido = await tx.pedido.create({ data: { tenantId, numero, sinalPercentual, sinalCentavos, clienteId: extras.clienteId, cardapioId: opcoes.cardapioId, canal: opcoes.canal ?? "MANUAL", tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: extras.motivoDesconto, taxaEntregaCentavos: dados.taxaEntregaCentavos, totalCentavos: total, statusPagamento: total === 0 ? "PAGO" : "PENDENTE", custoTotalCentavos: custo, observacoes: dados.observacoes, criadoPorId: ator.userId, publicToken: randomBytes(24).toString("base64url"), chaveIdempotencia: opcoes.chaveIdempotencia, hashIdempotencia: opcoes.hashIdempotencia }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, subtotalCentavos: true, descontoCentavos: true, publicToken: true, totalCentavos: true } })
   await tx.pedidoItem.createMany({ data: snapshot.map((i) => ({ tenantId, pedidoId: pedido.id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.totalCentavos, observacao: i.observacao })) })
   await tx.pedidoEvento.create({ data: { tenantId, pedidoId: pedido.id, tipo: "STATUS", statusNovo: "PENDENTE", descricao: "Pedido criado", userId: ator.userId } })
   if (desconto > 0) await validarAprovacao(tenantId, ator.papel, desconto, subtotal)
@@ -81,7 +84,7 @@ function hashDoCheckout(cardapioId: string, dados: DadosCheckoutPublico): string
 }
 
 async function pedidoExistentePorChave(tenantId: string, chave: string, hash: string) {
-  const existente = await prismaDoTenant(tenantId).pedido.findFirst({ where: { chaveIdempotencia: chave }, select: { id: true, numero: true, totalCentavos: true, publicToken: true, hashIdempotencia: true } })
+  const existente = await prismaDoTenant(tenantId).pedido.findFirst({ where: { chaveIdempotencia: chave }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, totalCentavos: true, publicToken: true, hashIdempotencia: true } })
   if (existente && existente.hashIdempotencia !== hash) throw new ErroDeNegocio(409, "CHAVE_IDEMPOTENCIA_REUTILIZADA", "Esta chave já foi usada em outro pedido.")
   return existente
 }
@@ -95,7 +98,7 @@ export async function criarPedidoDaVitrine(tenantId: string, cardapioId: string,
 
   const [menu, negocio] = await Promise.all([
     db.cardapio.findFirst({ where: { id: cardapioId, publicado: true }, include: { itens: { include: { produto: { select: { id: true, nome: true, ativo: true, precoVendaCentavos: true } } } } } }),
-    db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { id: true, timezone: true, aceitaRetirada: true, aceitaEntrega: true, taxaEntregaPadraoCentavos: true, pedidoMinimoCentavos: true, antecedenciaMinimaHoras: true, horarioCorte: true, chavePix: true } }),
+    db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { sinalPadraoPercentual: true, id: true, timezone: true, aceitaRetirada: true, aceitaEntrega: true, taxaEntregaPadraoCentavos: true, pedidoMinimoCentavos: true, antecedenciaMinimaHoras: true, horarioCorte: true, chavePix: true } }),
   ])
   if (!menu) throw naoEncontrado("Cardápio publicado")
   const data = dados.dataEntrega
@@ -116,7 +119,7 @@ export async function criarPedidoDaVitrine(tenantId: string, cardapioId: string,
     const pedido = await db.$transaction(async (transacao) => {
       const tx = transacao as unknown as Prisma.TransactionClient
       await travarCapacidade(tx, tenantId, data, itens.map((item) => item.produtoId))
-      const dentroDaTransacao = await tx.pedido.findFirst({ where: { chaveIdempotencia }, select: { id: true, numero: true, totalCentavos: true, publicToken: true, hashIdempotencia: true } })
+      const dentroDaTransacao = await tx.pedido.findFirst({ where: { chaveIdempotencia }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, totalCentavos: true, publicToken: true, hashIdempotencia: true } })
       if (dentroDaTransacao) {
         if (dentroDaTransacao.hashIdempotencia !== hashIdempotencia) throw new ErroDeNegocio(409, "CHAVE_IDEMPOTENCIA_REUTILIZADA", "Esta chave já foi usada em outro pedido.")
         return dentroDaTransacao
@@ -195,6 +198,7 @@ export async function criarPedidoDaVitrine(tenantId: string, cardapioId: string,
         taxaEntregaCentavos, observacoes: dados.observacoes, confirmarAoCriar: false,
       }
       const criado = await criarPedidoNaTransacao(tx, tenantId, { userId: null, papel: "ATENDENTE" }, dadosPedido, { clienteId: cliente.id, confirmar: false }, {
+        sinalPercentual: percentualDeSinal(menu.tipo, menu.sinalPercentual, negocio.sinalPadraoPercentual),
         canal: "VITRINE", cardapioId, precos: Object.fromEntries(itens.map((item) => [item.produtoId, item.precoCentavos])), chaveIdempotencia, hashIdempotencia,
       })
       return { ...criado, clienteId: cliente.id }

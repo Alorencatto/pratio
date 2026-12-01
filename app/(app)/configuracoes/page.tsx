@@ -37,6 +37,7 @@ async function ConteudoDasConfiguracoes() {
     termos: negocio.termos,
     politicasComerciais: negocio.politicasComerciais ?? "",
     chavePix: negocio.chavePix ?? "",
+    sinalPadraoPercentual: String(negocio.sinalPadraoPercentual),
     pixNomeRecebedor: negocio.pixNomeRecebedor ?? "",
     pixCidadeRecebedor: negocio.pixCidadeRecebedor ?? "",
     horarioCorte: negocio.horarioCorte ?? "",

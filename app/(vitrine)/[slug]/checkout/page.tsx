@@ -27,6 +27,7 @@ async function Conteudo({ params }: { params: Promise<{ slug: string }> }) {
         <CheckoutPublico
           slug={slug}
           cardapioId={dados.cardapio.id}
+          sinalPercentual={dados.cardapio.sinalPercentual}
           aceitaEntrega={dados.negocio.aceitaEntrega}
           aceitaRetirada={dados.negocio.aceitaRetirada}
           taxaEntregaPadraoCentavos={dados.negocio.taxaEntregaPadraoCentavos}

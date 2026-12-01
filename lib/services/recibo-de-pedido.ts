@@ -22,6 +22,10 @@ export async function gerarReciboDePedido(tenantId: string, pedidoId: string): P
   doc.text("Pagamentos", 15, y + 3); y += 9
   for (const pg of pedido.pagamentos) { doc.text(`${pg.metodo}: ${dinheiro(pg.valorCentavos)}`, 15, y); y += 5 }
   const pago = pedido.pagamentos.reduce((s, p) => s + p.valorCentavos, 0)
+  if (pedido.sinalCentavos > 0) {
+    doc.text(`Sinal combinado (${pedido.sinalPercentual}%): ${dinheiro(pedido.sinalCentavos)}`, 15, y + 2)
+    y += 6
+  }
   doc.text(`Saldo: ${dinheiro(Math.max(0, pedido.totalCentavos - pago))}`, 15, y + 2)
   const bytes = new Uint8Array(doc.output("arraybuffer"))
   return { numero: pedido.numero, pdf: bytes }

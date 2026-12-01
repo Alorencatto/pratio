@@ -12,6 +12,11 @@ export function unidadeBaseDe(unidade: UnidadeDeEntrada): UnidadeBase {
   return BASE_DE[unidade]
 }
 
+/** Multiplicador inteiro da unidade de entrada para a unidade base (KG e L = 1000; demais = 1). */
+export function fatorParaBase(unidade: UnidadeDeEntrada): number {
+  return FATOR_PARA_BASE[unidade]
+}
+
 /**
  * Converte a quantidade da embalagem para a unidade base (KG × 1000, L × 1000), com 3 casas decimais
  * como no banco (`embalagemQtde Decimal(12,3)`).

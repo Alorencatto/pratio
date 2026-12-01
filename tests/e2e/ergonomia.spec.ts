@@ -22,7 +22,7 @@ test.describe("ergonomia mobile (seção 21)", () => {
     await expect(page).toHaveURL(/\/pedidos\/[^/]+$/)
     const rotaDetalhe = new URL(page.url()).pathname
 
-    for (const rota of ["/hoje", "/pedidos", "/pedidos/novo", rotaDetalhe, "/cardapios"]) {
+    for (const rota of ["/hoje", "/producao", "/pedidos", "/pedidos/novo", rotaDetalhe, "/cardapios"]) {
       await page.goto(rota)
       await page.waitForLoadState("networkidle")
       const pequenos = await page

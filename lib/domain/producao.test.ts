@@ -52,6 +52,12 @@ describe("seleção de pedidos da produção RF-502", () => {
     expect(() => selecionarPedidosDoPeriodo(todos, { de: "10/12/2026", ate: "12/12/2026" } as never)).toThrow("Informe datas válidas")
   })
 
+  it("limita o período a 31 dias, contando as duas pontas", () => {
+    expect(() => selecionarPedidosDoPeriodo([], { de: "2026-12-01", ate: "2026-12-31" })).not.toThrow()
+    expect(() => selecionarPedidosDoPeriodo([], { de: "2026-12-01", ate: "2027-01-01" })).toThrow("O período não pode passar de 31 dias.")
+    expect(() => selecionarPedidosDoPeriodo([], { de: "2026-01-01", ate: "2027-01-01" })).toThrow("31 dias")
+  })
+
   it("aceita período de um único dia e lista vazia", () => {
     expect(selecionarPedidosDoPeriodo(todos, { de: "2026-12-11", ate: "2026-12-11" }).map((p) => p.id)).toEqual(["p-producao"])
     expect(selecionarPedidosDoPeriodo([], periodo)).toEqual([])

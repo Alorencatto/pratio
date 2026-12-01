@@ -34,3 +34,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0012](0012-retrocesso-de-status-e-menu-lateral.md) | Retrocesso de status do pedido e menu lateral colapsável (RF-402, RF-403) | aceita |
 | [0013](0013-marca-por-tenant.md) | Marca por tenant antes da S6 (RF-005) | aceita |
 | [0014](0014-s6-producao-lista-compras.md) | Contratos de produção e compras da S6 (RF-501–504, RF-508) | aceita |
+| [0015](0015-s6-versao-e-snapshot-da-lista.md) | Versão, chave e snapshot da lista de compras (S6.3) | aceita |

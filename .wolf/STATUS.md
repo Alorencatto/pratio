@@ -28,6 +28,8 @@ budget_tokens: 1000
 ## Next
 
 - Migration `20261130160000_marca_por_tenant` aplicada no banco de desenvolvimento em 01/12/2026; configurar variáveis `S3_*` antes de liberar upload de logo em produção.
+- S6 implementada na branch `feat/s6-producao-dominio` (épico #1, issues #2–#9), commitada e publicada em 3 commits (domínio, serviços/APIs/migration, telas), sem PR aberto (o hook husky exige `pnpm` no PATH; ver comando abaixo). Falta: PR com revisão humana, aplicar a migration `20261201090000_s6_lista_compras_snapshot` no banco de desenvolvimento (`pnpm db:deploy`; só o `pratio_test` a recebeu) e decidir sobre as falhas de E2E fora da S6 (autenticação/pedidos, ver relatório). `astryx doctor --built .` falha só em `theme-module` (astryx-themes.ts, fim de linha CRLF no Windows), sem relação com a S6.
+- Ambiente local: usar `npx -p node@22 -p pnpm@11.3.0 pnpm <cmd>` ou instalar Node 22+. Nova dependência: `decimal.js` 10.6.0 (aritmética decimal do domínio).
 - Avançar para S6 (produção e compras, RF-501–504 e RF-508). Onda 2 de UX mobile continua opcional conforme `docs/superpowers/plans/2026-11-30-ux-mobile-onda-2.md`.
 
 ## Useful commands

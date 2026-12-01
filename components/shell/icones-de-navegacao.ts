@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   ChefHat,
   ClipboardList,
+  CookingPot,
   Package,
   Rocket,
   Settings,
@@ -18,6 +19,7 @@ import type { NomeDoIconeDeNavegacao } from "./navegacao"
 export const ICONES_DE_NAVEGACAO: Record<NomeDoIconeDeNavegacao, LucideIcon> = {
   hoje: CalendarCheck,
   pedidos: ClipboardList,
+  producao: CookingPot,
   cardapios: BookOpen,
   produtos: Package,
   receitas: ChefHat,

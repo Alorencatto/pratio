@@ -54,9 +54,23 @@ export interface PlanoDeProducao {
   necessidades: NecessidadeDeInsumo[]
 }
 
+/** Maior período (inclusive nas duas pontas) aceito para produção e lista de compras. */
+export const PERIODO_MAXIMO_EM_DIAS = 31
+
+const MS_POR_DIA = 86_400_000
+
+function diasDoPeriodo(de: string, ate: string): number {
+  const [a1, m1, d1] = de.split("-").map(Number) as [number, number, number]
+  const [a2, m2, d2] = ate.split("-").map(Number) as [number, number, number]
+  return Math.round((Date.UTC(a2, m2 - 1, d2) - Date.UTC(a1, m1 - 1, d1)) / MS_POR_DIA) + 1
+}
+
 export function validarPeriodo({ de, ate }: Pick<PeriodoDeProducao, "de" | "ate">): void {
   if (!ehDataValida(de) || !ehDataValida(ate)) throw new Error("Informe datas válidas no formato AAAA-MM-DD.")
   if (de > ate) throw new Error("A data inicial não pode ser posterior à data final.")
+  if (diasDoPeriodo(de, ate) > PERIODO_MAXIMO_EM_DIAS) {
+    throw new Error(`O período não pode passar de ${PERIODO_MAXIMO_EM_DIAS} dias.`)
+  }
 }
 
 function deduplicarPorId(pedidos: readonly PedidoParaProducao[]): PedidoParaProducao[] {

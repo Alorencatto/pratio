@@ -1130,6 +1130,10 @@ model ListaCompras {
   periodoAte            DateTime           @db.Date
   status                StatusListaCompras @default(RASCUNHO)
   custoEstimadoCentavos Int                @default(0)
+  // Snapshot da geração (RF-504, D49, ADR 0014/0015): nada abaixo é recalculado na leitura.
+  incluirPendentes      Boolean            @default(false) // critério congelado na geração
+  versao                Int                @default(1) // 1, 2, 3... por tenant, período e critério
+  pedidosSnapshot       Json               @default("[]") // pedidos considerados: id, número, status, data e itens
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
 
@@ -1139,6 +1143,10 @@ model ListaCompras {
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
+  // Várias versões por período são permitidas; o único aqui só impede duas versões com o mesmo número.
+  @@unique([tenantId, periodoDe, periodoAte, incluirPendentes, versao])
+  // Chave composta para o item só poder apontar para uma lista do mesmo tenant.
+  @@unique([id, tenantId])
   @@index([tenantId, periodoDe])
   @@map("listas_compras")
 }
@@ -1150,18 +1158,26 @@ model ListaComprasItem {
   insumoId              String
   unidade               UnidadeMedida // unidade base do insumo
   qtdeNecessaria        Decimal       @db.Decimal(12, 3) // bruta, já com FC
-  qtdeEmEstoque         Decimal       @default(0) @db.Decimal(12, 3)
+  qtdeEmEstoque         Decimal       @default(0) @db.Decimal(12, 3) // S6: sempre 0 (estoque real é F2)
   qtdeComprar           Decimal       @db.Decimal(12, 3)
+  // Snapshot da embalagem na geração (D49): mudar preço ou embalagem depois não altera a lista.
+  embalagemQtdeSnapshot          Decimal @db.Decimal(12, 3)
+  embalagemPrecoCentavosSnapshot Int
   embalagensComprar     Int           @default(0)
   custoEstimadoCentavos Int           @default(0)
-  comprado              Boolean       @default(false)
+  // Textos congelados para a lista, o texto de WhatsApp e o PDF continuarem estáveis (ADR 0015).
+  nomeSnapshot          String
+  categoriaSnapshot     String?
+  fornecedorSnapshot    String?
+  comprado              Boolean       @default(false) // única coluna que muda depois da geração
 
-  lista  ListaCompras @relation(fields: [listaId], references: [id], onDelete: Cascade)
+  lista  ListaCompras @relation(fields: [listaId, tenantId], references: [id, tenantId], onDelete: Cascade)
   insumo Insumo       @relation(fields: [insumoId], references: [id])
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([listaId, insumoId])
+  @@index([tenantId, listaId])
   @@map("lista_compras_itens")
 }
 

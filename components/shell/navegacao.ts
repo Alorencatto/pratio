@@ -1,9 +1,13 @@
+import { podeAcessarProducao } from "@/lib/domain/permissoes"
+import type { PapelMembro } from "@/lib/generated/prisma/enums"
+
 /** Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar na carga. */
 export const COOKIE_MENU_RECOLHIDO = "pratio_menu_recolhido"
 
 export type NomeDoIconeDeNavegacao =
   | "hoje"
   | "pedidos"
+  | "producao"
   | "cardapios"
   | "produtos"
   | "receitas"
@@ -34,6 +38,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
     itens: [
       { label: "Hoje", href: "/hoje", icone: "hoje" },
       { label: "Pedidos", href: "/pedidos", icone: "pedidos" },
+      { label: "Produção", href: "/producao", icone: "producao" },
       { label: "Cardápios", href: "/cardapios", icone: "cardapios" },
     ],
   },
@@ -55,16 +60,24 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
   },
 ]
 
-/** Filtra itens futuros e oculta "Configuração inicial" depois que o onboarding foi concluído (RF-003). */
+/**
+ * Filtra itens futuros, oculta "Configuração inicial" depois que o onboarding foi concluído (RF-003) e
+ * esconde "Produção" de quem não acessa produção e compras (D50). Quem não informa o papel vê tudo.
+ */
 export function navegacaoDoTenant({
   onboardingConcluido,
+  papel,
 }: {
   onboardingConcluido: boolean
+  papel?: PapelMembro
 }): SecaoDeNavegacao[] {
   return NAVEGACAO_DO_TENANT.map((secao) => ({
     ...secao,
     itens: secao.itens.filter(
-      (item) => !item.emBreve && !(onboardingConcluido && item.href === "/onboarding"),
+      (item) =>
+        !item.emBreve &&
+        !(onboardingConcluido && item.href === "/onboarding") &&
+        !(item.href === "/producao" && papel !== undefined && !podeAcessarProducao(papel)),
     ),
   })).filter((secao) => secao.itens.length > 0)
 }

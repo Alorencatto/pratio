@@ -1,0 +1,104 @@
+"use client"
+
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
+import { Heading, Text } from "@astryxdesign/core/Text"
+import { List, ListItem } from "@astryxdesign/core/List"
+import { Table, type TableColumn } from "@astryxdesign/core/Table"
+import { VStack } from "@astryxdesign/core/VStack"
+import { useRef } from "react"
+
+import { agruparPorCategoria, descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
+import { formatarReais } from "@/lib/domain/rotulos"
+import type { ItemDaListaDeCompras } from "./tipos"
+
+type Linha = ItemDaListaDeCompras & Record<string, unknown>
+
+interface Props {
+  itens: ItemDaListaDeCompras[]
+  celular: boolean
+  /** Itens com chamada em andamento: o checkbox espera a resposta da API. */
+  emEnvio: ReadonlySet<string>
+  onMarcar: (id: string, comprado: boolean) => void
+}
+
+const rotuloDaMarcacao = (nome: string) => `Marcar ${nome} como comprado`
+
+function quantidadeDoItem(item: ItemDaListaDeCompras): string {
+  const custo = item.custoEstimadoCentavos === undefined ? "" : ` · ${formatarReais(item.custoEstimadoCentavos)}`
+  return `${formatarQuantidade(item.quantidadeNecessaria, item.unidade)}${custo}`
+}
+
+function LinhaDoCelular({ item, emEnvio, onMarcar }: { item: ItemDaListaDeCompras; emEnvio: boolean; onMarcar: Props["onMarcar"] }) {
+  const controle = useRef<HTMLInputElement>(null)
+  const detalhes = [descreverEmbalagens(item), item.fornecedorPadrao].filter(Boolean).join(" · ")
+  return (
+    <ListItem
+      interactiveRef={controle}
+      startContent={
+        <CheckboxInput
+          ref={controle}
+          label={rotuloDaMarcacao(item.nome)}
+          isLabelHidden
+          value={item.comprado}
+          isDisabled={emEnvio}
+          onChange={(valor) => onMarcar(item.id, valor)}
+        />
+      }
+      label={item.nome}
+      description={detalhes}
+      endContent={<Text weight="semibold">{quantidadeDoItem(item)}</Text>}
+    />
+  )
+}
+
+/** Itens agrupados por categoria: tabela no desktop, lista no celular (sem rolagem horizontal). */
+export function ItensDaLista({ itens, celular, emEnvio, onMarcar }: Props) {
+  const mostraCusto = itens.some((i) => i.custoEstimadoCentavos !== undefined)
+  const colunas: TableColumn<Linha>[] = [
+    {
+      key: "comprado",
+      header: "Comprado",
+      renderCell: (i) => (
+        <CheckboxInput
+          label={rotuloDaMarcacao(i.nome)}
+          isLabelHidden
+          value={i.comprado}
+          isDisabled={emEnvio.has(i.id)}
+          onChange={(valor) => onMarcar(i.id, valor)}
+        />
+      ),
+    },
+    { key: "nome", header: "Insumo" },
+    { key: "necessidade", header: "Necessidade", renderCell: (i) => formatarQuantidade(i.quantidadeNecessaria, i.unidade) },
+    { key: "embalagens", header: "Embalagens", renderCell: (i) => descreverEmbalagens(i) },
+    { key: "fornecedor", header: "Fornecedor", renderCell: (i) => i.fornecedorPadrao ?? "" },
+    ...(mostraCusto
+      ? [
+          {
+            key: "custo",
+            header: "Custo estimado",
+            renderCell: (i: Linha) => (i.custoEstimadoCentavos === undefined ? "" : formatarReais(i.custoEstimadoCentavos)),
+          },
+        ]
+      : []),
+  ]
+
+  return (
+    <VStack gap={5}>
+      {agruparPorCategoria(itens).map((grupo) => (
+        <VStack key={grupo.categoria} gap={2}>
+          <Heading level={3}>{grupo.categoria}</Heading>
+          {celular ? (
+            <List hasDividers>
+              {grupo.itens.map((item) => (
+                <LinhaDoCelular key={item.id} item={item} emEnvio={emEnvio.has(item.id)} onMarcar={onMarcar} />
+              ))}
+            </List>
+          ) : (
+            <Table data={grupo.itens as Linha[]} columns={colunas} idKey="id" />
+          )}
+        </VStack>
+      ))}
+    </VStack>
+  )
+}

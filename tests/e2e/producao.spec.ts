@@ -1,0 +1,166 @@
+import { expect, test, type Page } from "@playwright/test"
+
+import { cadastrarPelaTela } from "./ajudantes"
+import { definirPapel, INSUMO_CAIXA, INSUMO_FARINHA, PRODUTO_DE_PRODUCAO, semearProducao } from "./ajudantes-producao"
+
+async function prepararDono(page: Page) {
+  const usuario = await cadastrarPelaTela(page)
+  await semearProducao(usuario.email)
+  return usuario
+}
+
+async function fotografar(page: Page, nome: string, projeto: string) {
+  for (const esquema of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: esquema })
+    await page.screenshot({ path: `test-results/s6/${nome}-${projeto}-${esquema}.png`, fullPage: true })
+  }
+  await page.emulateMedia({ colorScheme: "light" })
+}
+
+test.describe("RF-501 a RF-504 e RF-508: produção planejada e lista de compras", () => {
+  test("pedido confirmado → Hoje → produção → lista → marcar comprado → compartilhar", async ({ page, context }, info) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined)
+    await prepararDono(page)
+
+    // Hoje: produzir e comprar vêm primeiro.
+    await page.goto("/hoje")
+    await expect(page.getByRole("heading", { name: "Produzir" })).toBeVisible()
+    await expect(page.getByText(PRODUTO_DE_PRODUCAO).first()).toBeVisible()
+    await expect(page.getByText("8 un").first()).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Comprar" })).toBeVisible()
+    await expect(page.getByText(INSUMO_FARINHA).first()).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Pagamentos" })).toBeVisible()
+    await fotografar(page, "hoje", info.project.name)
+
+    // Produção: necessidade planejada por produto e por insumo, com custo para o Dono.
+    await page.getByRole("link", { name: "Ver produção" }).first().click()
+    await expect(page).toHaveURL(/\/producao\?de=/)
+    await expect(page.getByRole("heading", { name: "Produção", level: 1 })).toBeVisible()
+    await expect(page.getByText(/Necessidade planejada/).first()).toBeVisible()
+    await expect(page.getByText(PRODUTO_DE_PRODUCAO).first()).toBeVisible()
+    await expect(page.getByText("2 kg").first()).toBeVisible()
+    await expect(page.getByText("Custo de produção estimado: R$ 22,00").first()).toBeVisible()
+    await expect(page.getByText("Custo estimado das compras: R$ 25,00").first()).toBeVisible()
+    await fotografar(page, "producao", info.project.name)
+
+    // Lista de compras: gera e abre; reabrir o mesmo período devolve a mesma lista.
+    await page.getByRole("button", { name: "Gerar lista de compras" }).click()
+    await expect(page).toHaveURL(/\/listas-compras\/[^/]+$/)
+    const urlDaLista = page.url()
+    await expect(page.getByText("0 de 2 comprados")).toBeVisible()
+    await expect(page.getByText(/Versão 1/).first()).toBeVisible()
+    await expect(page.getByText(INSUMO_CAIXA).first()).toBeVisible()
+    await expect(page.getByText("R$ 25,00").filter({ visible: true }).first()).toBeVisible()
+
+    // Marcar comprado: otimista e persistido.
+    await page.getByRole("checkbox", { name: `Marcar ${INSUMO_FARINHA} como comprado` }).check()
+    await expect(page.getByText("1 de 2 comprados")).toBeVisible()
+    await page.reload()
+    await expect(page.getByText("1 de 2 comprados")).toBeVisible()
+    await expect(page.getByRole("checkbox", { name: `Marcar ${INSUMO_FARINHA} como comprado` })).toBeChecked()
+
+    // Compartilhar: texto sem dados indevidos e PDF.
+    const texto = await page.request.get(`${urlDaLista.replace(/\/listas-compras\//, "/api/v1/listas-compras/")}/texto`)
+    expect(texto.status()).toBe(200)
+    expect(((await texto.json()) as { texto: string }).texto).toContain(INSUMO_FARINHA)
+    const pdf = await page.request.get(`${urlDaLista.replace(/\/listas-compras\//, "/api/v1/listas-compras/")}/pdf`)
+    expect(pdf.headers()["content-type"]).toContain("application/pdf")
+    expect((await pdf.body()).subarray(0, 4).toString()).toBe("%PDF")
+    const popup = page.waitForEvent("popup")
+    await page.getByRole("button", { name: "Enviar no WhatsApp" }).click()
+    await expect(await popup).toHaveURL(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//)
+    await fotografar(page, "lista", info.project.name)
+
+    // Nova versão é explícita e preserva a anterior.
+    await page.getByRole("button", { name: "Gerar nova lista" }).click()
+    await expect(page.getByRole("dialog").getByText(/A versão 1 continua salva/)).toBeVisible()
+    await page.getByRole("dialog").getByRole("button", { name: "Gerar nova versão" }).click()
+    await expect(page.getByText(/Versão 2/).first()).toBeVisible()
+    await expect(page.getByText("0 de 2 comprados")).toBeVisible()
+    await page.goto(urlDaLista)
+    await expect(page.getByText("1 de 2 comprados")).toBeVisible()
+  })
+
+  test("falha ao salvar a marcação desfaz a mudança e explica", async ({ page }) => {
+    await prepararDono(page)
+    await page.goto("/producao")
+    await page.getByRole("button", { name: "Gerar lista de compras" }).click()
+    await expect(page).toHaveURL(/\/listas-compras\/[^/]+$/)
+
+    await page.route("**/api/v1/listas-compras/*", async (rota) => {
+      if (rota.request().method() === "PUT") {
+        await rota.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "Falha simulada.", code: "ERRO_INTERNO" }) })
+      } else await rota.continue()
+    })
+    const caixa = page.getByRole("checkbox", { name: `Marcar ${INSUMO_CAIXA} como comprado` })
+    await caixa.check()
+    await expect(page.getByText("Marcação não salva")).toBeVisible()
+    await expect(caixa).not.toBeChecked()
+    await expect(page.getByText("0 de 2 comprados")).toBeVisible()
+  })
+
+  test("pendentes só entram quando o filtro é ligado e fica marcado", async ({ page }) => {
+    await prepararDono(page)
+    await page.goto("/producao")
+    await expect(page.getByText("Pedidos pendentes incluídos")).toHaveCount(0)
+    await page.getByRole("switch", { name: "Incluir pedidos pendentes" }).click()
+    await expect(page).toHaveURL(/incluirPendentes=true/)
+    await expect(page.getByText("Pedidos pendentes incluídos")).toBeVisible()
+  })
+
+  test("Cozinha vê produção e lista sem nenhum custo (D50)", async ({ page }) => {
+    const usuario = await prepararDono(page)
+    await definirPapel(usuario.email, "COZINHA")
+    await page.goto("/producao")
+    await expect(page.getByText(PRODUTO_DE_PRODUCAO).first()).toBeVisible()
+    await expect(page.getByText(INSUMO_FARINHA).first()).toBeVisible()
+    await expect(page.locator("body")).not.toContainText("R$")
+    await expect(page.locator("body")).not.toContainText("Custo")
+
+    await page.getByRole("button", { name: "Gerar lista de compras" }).click()
+    await expect(page).toHaveURL(/\/listas-compras\/[^/]+$/)
+    await expect(page.getByText(INSUMO_CAIXA).first()).toBeVisible()
+    await expect(page.locator("body")).not.toContainText("R$")
+    await expect(page.locator("body")).not.toContainText("Custo")
+
+    await page.goto("/hoje")
+    await expect(page.getByRole("heading", { name: "Produzir" })).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Pagamentos" })).toHaveCount(0)
+    await expect(page.locator("body")).not.toContainText("R$")
+  })
+
+  test("celular: alvos de toque com 44 px e sem rolagem horizontal em Hoje, produção e lista", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "só no Pixel 7")
+    await prepararDono(page)
+    await page.goto("/producao")
+    await page.getByRole("button", { name: "Gerar lista de compras" }).click()
+    await expect(page).toHaveURL(/\/listas-compras\/[^/]+$/)
+    const lista = new URL(page.url()).pathname
+
+    for (const rota of ["/hoje", "/producao", lista]) {
+      await page.goto(rota)
+      await page.waitForLoadState("networkidle")
+      const pequenos = await page
+        .locator("button:visible, a:visible, [role=checkbox]:visible, [role=switch]:visible, input:visible")
+        .evaluateAll((els) =>
+          els
+            .map((e) => ({ nome: e.getAttribute("aria-label") || e.textContent?.trim().slice(0, 30) || e.tagName, r: e.getBoundingClientRect() }))
+            .filter(({ r }) => r.width > 0 && (r.height < 44 || r.width < 44))
+            .map(({ nome, r }) => `${nome} ${Math.round(r.width)}x${Math.round(r.height)}`),
+        )
+      expect(pequenos, `alvos pequenos em ${rota}`).toEqual([])
+      const transborda = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
+      expect(transborda, `rolagem horizontal em ${rota}`).toBe(false)
+    }
+  })
+
+  test("Atendente não acessa produção nem lista de compras", async ({ page }) => {
+    const usuario = await prepararDono(page)
+    await definirPapel(usuario.email, "ATENDENTE")
+    await page.goto("/producao")
+    await expect(page).toHaveURL(/\/hoje$/)
+    await expect(page.getByRole("heading", { name: "Produzir" })).toHaveCount(0)
+    const api = await page.request.get("/api/v1/producao?de=2026-01-01")
+    expect(api.status()).toBe(403)
+  })
+})

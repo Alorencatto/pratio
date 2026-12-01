@@ -37,8 +37,11 @@ export function SecaoDeProducao({ producao, data }: { producao: PainelDeProducao
   )
 }
 
-/** "O que comprar": insumos e embalagens inteiras da produção do dia; custo só para Dono e Gerente. */
-export function SecaoDeCompras({ producao, data }: { producao: PainelDeProducao; data: ISODateString }) {
+/**
+ * "O que comprar": insumos e embalagens inteiras da produção do dia; custo só para Dono e Gerente.
+ * A geração da lista fica na ação rápida do Hoje, para não repetir o botão em duas seções.
+ */
+export function SecaoDeCompras({ producao }: { producao: PainelDeProducao }) {
   const restantes = producao.totalDeInsumos - producao.compras.length
   return (
     <SecaoDoPainel
@@ -48,7 +51,6 @@ export function SecaoDeCompras({ producao, data }: { producao: PainelDeProducao;
           ? "Insumos para a produção do dia."
           : `Insumos para a produção do dia · custo estimado ${formatarReais(producao.custoEstimadoCentavos)}`
       }
-      acao={<Button label="Gerar lista de compras" href={`/producao?de=${data}`} variant="secondary" size="md" />}
     >
       {producao.compras.length === 0 ? (
         <EmptyState isCompact title="Nada para comprar" description="Sem necessidade de insumos para esta data." />

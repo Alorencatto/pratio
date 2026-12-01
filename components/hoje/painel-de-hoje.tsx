@@ -9,6 +9,7 @@ import type { ISODateString } from "@/lib/domain/datas"
 import { dataAmigavel, ROTULO_STATUS_PEDIDO } from "@/lib/domain/rotulos"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import type { PainelDeHoje } from "@/lib/services/hoje"
+import { AcaoGerarLista } from "@/components/producao/acao-gerar-lista"
 
 import { SecaoFinanceira } from "./secao-financeira"
 import { SecaoDeCompras, SecaoDeProducao } from "./secao-de-producao"
@@ -54,7 +55,12 @@ export function PainelDeHojeTela({ painel, hoje }: { painel: PainelDeHoje; hoje:
           <Button label="Novo pedido" href="/pedidos/novo" variant="primary" size="lg" />
         ) : null}
         {producao ? <Button label="Ver produção" href={`/producao?de=${painel.data}`} variant="secondary" size="lg" /> : null}
-        {producao ? <Button label="Gerar lista" href={`/producao?de=${painel.data}`} variant="secondary" size="lg" /> : null}
+        {producao ? (
+          <AcaoGerarLista
+            periodo={{ de: painel.data, ate: painel.data, incluirPendentes: false }}
+            desabilitado={producao.produtos.length === 0}
+          />
+        ) : null}
         {financeiro ? <Button label="Compartilhar cardápio" href="/cardapios" variant="secondary" size="lg" /> : null}
       </HStack>
 
@@ -65,7 +71,7 @@ export function PainelDeHojeTela({ painel, hoje }: { painel: PainelDeHoje; hoje:
         />
       ) : null}
       {producao ? <SecaoDeProducao producao={producao} data={painel.data} /> : null}
-      {producao ? <SecaoDeCompras producao={producao} data={painel.data} /> : null}
+      {producao ? <SecaoDeCompras producao={producao} /> : null}
       {entregador ? null : <SecaoDeAcoes pedidos={painel.exigemAcao} hoje={hoje} />}
       {vazio && !producao ? null : (
         <SecaoDeEntregas pedidos={painel.entregas} titulo={entregador ? "Entregas" : "Entregas e retiradas"} />

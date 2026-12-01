@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { corDeMarcaAceitavel, melhorTextoSobre, normalizarHex, razaoDeContraste } from "./cor"
+import { corComContraste, corDeMarcaAceitavel, melhorTextoSobre, normalizarHex, razaoDeContraste } from "./cor"
 
 describe("normalizarHex", () => {
   it.each([
@@ -38,5 +38,11 @@ describe("contraste WCAG", () => {
   it("recusa cores claras demais para destacar sobre o fundo branco", () => {
     expect(corDeMarcaAceitavel("#F0F0F0")).toBe(false)
     expect(corDeMarcaAceitavel("#FFEB3B")).toBe(false)
+  })
+  it("deriva tons da marca legíveis em superfícies clara e escura", () => {
+    const noClaro = corComContraste("#16A34A", "#FFFFFF", 4.5, "#000000")
+    const noEscuro = corComContraste("#16A34A", "#171D19", 4.5, "#FFFFFF")
+    expect(razaoDeContraste(noClaro, "#FFFFFF")).toBeGreaterThanOrEqual(4.5)
+    expect(razaoDeContraste(noEscuro, "#171D19")).toBeGreaterThanOrEqual(4.5)
   })
 })

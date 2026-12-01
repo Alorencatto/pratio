@@ -622,6 +622,7 @@ CREATE POLICY tenant_isolation ON pedidos
 | Desconto acima do limite | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 | Ver custo e margem | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 | Produção e lista de compras | ✅ | ✅ | ✅ | ⬜ | ⬜ |
+| Ver custos na lista e exportações de compras | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 | Estoque | ✅ | ✅ | ✅ | ⬜ | ⬜ |
 | Financeiro | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 | Clientes | ✅ | ✅ | ⬜ | ✅ | ⬜ (só endereço do pedido) |
@@ -1818,6 +1819,8 @@ model ListaCompras {
   periodoAte            DateTime           @db.Date
   status                StatusListaCompras @default(RASCUNHO)
   custoEstimadoCentavos Int                @default(0)
+  incluirPendentes       Boolean            @default(false) // critério congelado na geração
+  pedidosSnapshot        Json               // IDs e quantidades considerados
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
 
@@ -1840,6 +1843,8 @@ model ListaComprasItem {
   qtdeNecessaria        Decimal       @db.Decimal(12, 3) // bruta, já com FC
   qtdeEmEstoque         Decimal       @default(0) @db.Decimal(12, 3)
   qtdeComprar           Decimal       @db.Decimal(12, 3)
+  embalagemQtdeSnapshot Decimal       @db.Decimal(12, 3)
+  embalagemPrecoCentavosSnapshot Int
   embalagensComprar     Int           @default(0)
   custoEstimadoCentavos Int           @default(0)
   comprado              Boolean       @default(false)
@@ -2244,8 +2249,8 @@ No MVP o produtor registra o pagamento manualmente. Na Fase 2, o webhook do gate
 2. produção[produto] = Σ quantidade dos PedidoItem
 3. Explosão (recursiva, com 1 nível de sub-receita), sempre em quantidade BRUTA:
      para cada produto, para cada ProdutoItem:
-       insumo     → necessidade[insumo] += quantidade × fatorCorrecao × produção
-                    (ProdutoItem de insumo é sempre em quantidade líquida; embalagem tem FC = 1)
+       insumo     → necessidade[insumo] += quantidade × produção
+                    (ProdutoItem de insumo já é bruto conforme D30: NÃO reaplicar FC)
        receita    → fator = quantidade / rendimentoUtil
                     para cada ReceitaItem: necessidade[insumo] += qtdeBruta × fator × produção
                     (qtdeBruta da seção 10.3 já inclui o FC: NÃO reaplicar)
@@ -2254,7 +2259,9 @@ No MVP o produtor registra o pagamento manualmente. Na Fase 2, o webhook do gate
 6. custoEstimado = embalagens × embalagemPreco
 ```
 
-A lista pode ser compartilhada em texto (WhatsApp) e em PDF, e cada item pode ser marcado como comprado.
+A lista representa necessidade planejada, não quantidade efetivamente produzida. Ao gerar, congelar período, IDs e quantidades dos pedidos considerados, inclusão ou não de pendentes, quantidade bruta necessária, unidade, quantidade e preço da embalagem, embalagens a comprar e custo estimado por item. A lista não muda após alteração de pedido, receita, embalagem ou preço. Para o mesmo período, abrir a lista existente mais recente; **Gerar nova lista** cria outra versão, sem substituir a anterior nem suas marcações. Marcar comprado altera apenas esse estado.
+
+Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantidade informada. Cada sub-receita segue a mesma regra nos próprios itens. Insumo direto de produto já é bruto. Na S6, o saldo descontado é zero; abatimento de estoque fica para F2.
 
 ### 10.12 Assinaturas de cliente (Fase 2)
 
@@ -2340,7 +2347,7 @@ A lista pode ser compartilhada em texto (WhatsApp) e em PDF, e cada item pode se
 - **Mobile first**, com toque confortável (alvos ≥ 44 px), ações principais ao alcance do polegar. Navegação lateral (`SideNav`) no desktop e `MobileNav` no celular, via `AppShell`.
 - Tom **limpo, direto e amigável**. Diferente do Núcleo corporativo (denso), aqui o conteúdo respira: menos colunas, textos curtos, uma ação primária por região.
 - **Cores só por token semântico** do tema ativo (status, destaque, superfícies). Nada de hex fixo. O significado funcional continua: sucesso/pago, informação, atenção, erro/cancelado, neutro (use `StatusDot` e `Token`; `Badge` só para contagens e estados enumerados).
-- A **vitrine pública** usa a marca do tenant (logo e cor de destaque, aplicadas por override de token, ver seção 21.7); o backoffice usa a marca da plataforma.
+- A **vitrine pública e o painel autenticado** usam a marca do tenant (logo e cor de destaque, aplicados por override de tokens, ver seção 21.7). A plataforma administrativa preserva a marca Pratio.
 - Dados densos (pedidos, insumos, clientes) como **linhas** (`Table`, `List`), nunca um `Card` por registro. `Card` só para widgets e itens discretos (ex.: produto na vitrine).
 - Estados obrigatórios em toda tela: carregando (`Skeleton`), vazio (`EmptyState` com ação primária), erro (explicação operacional + recuperação).
 
@@ -2649,6 +2656,9 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D45 | Visibilidade por papel | Dados completos · filtrados por papel | **Custo/margem conforme permissão de custo; pagamento só Dono/Gerente/Atendente; Cozinha sem telefone/endereço; Entregador só entregas elegíveis** (ADR 0010) |
 | D46 | Períodos de cardápios publicados | Sobreposição permitida · um cardápio por data | **Um cardápio publicado por negócio em cada data**; sobreposição recusada dentro de transação (ADR 0011); confirmar |
 | D47 | Idempotência do checkout público | Sem chave · chave por negócio | **Chave obrigatória por negócio, vinculada ao hash do payload**; reenvio idêntico retorna o mesmo pedido (ADR 0011) |
+| D48 | Quantidade bruta na S6 | Reaplicar FC no produto · respeitar D30 | **Insumo direto já é bruto; receita/sub-receita aplicam FC só quando `quantidadeEhBruta = false`** (ADR 0014). |
+| D49 | Lista de compras repetida | Recalcular a existente · versionar | **Snapshot imutável; abrir a versão mais recente ou gerar nova lista explicitamente**, preservando versões e marcações (ADR 0014). |
+| D50 | Custos de compras por papel | Todos veem · limitar | **Dono/Gerente veem custos; Cozinha vê e marca quantidades sem custos; Atendente/Entregador não acessam**. Texto e PDF seguem a mesma regra (ADR 0014). |
 
 ---
 
@@ -2921,7 +2931,7 @@ Observações por componente:
 
 - **Backoffice e plataforma:** tema da plataforma (`neutral` → tema próprio "Pratio"). `<Theme>` na raiz. `mode="system"` por padrão; usuário pode alternar claro/escuro (preferência persistida em cookie para evitar flash).
 - **Vitrine pública:** modo **claro** fixo por padrão (fotos e marca do tenant ficam previsíveis), configurável depois.
-- **Marca do tenant (logo e cor de destaque):** logo, cor, políticas comerciais e termos de vitrine são configurados pelo Dono. A cor é aplicada pelos tokens `--color-accent`, `--color-on-accent` e `--focus-outline-color`, em wrapper escopado do tenant renderizado no servidor e folha carregada com `preinit` (SSR sem flash). Validar contraste; cores legadas inválidas caem na padrão. **Não** criar tema por tenant, sobrescrever `:root` nem usar estilo inline. A vitrine fixa o modo claro; o shell autenticado mantém claro/escuro do usuário.
+- **Marca do tenant (logo e cor de destaque):** logo, cor, políticas comerciais e termos de vitrine são configurados pelo Dono. A cor cria a atmosfera visual da vitrine e do painel: tokens de superfícies, bordas e seleção, além de `--color-accent`, `--color-accent-muted`, `--color-text-accent`, `--color-icon-accent`, `--color-on-accent` e `--focus-outline-color`, em wrapper escopado do tenant renderizado no servidor e folha carregada com `preinit` (SSR sem flash). Tons de texto/ícone/foco são derivados para contraste em claro e escuro; cores legadas inválidas caem na padrão. **Não** criar tema por tenant, sobrescrever `:root` nem usar estilo inline. A vitrine fixa o modo claro; o shell autenticado mantém claro/escuro do usuário.
 - **Dark mode** usa tuplas `[claro, escuro]` nos tokens; nunca valores únicos em CSS próprio.
 - **Tipografia:** a fonte vem do tema. O projeto não adiciona outra família.
 - **Ícones:** nomes semânticos do Astryx (`close`, `check`, `calendar`, `search`, `funnel`, `copy`, `moreHorizontal`, etc.); demais ícones como SVG via `icon={Componente}` (ex.: Lucide), e, se desejado, registrados no tema pelo campo `icons` de `defineTheme()`.
@@ -3172,14 +3182,14 @@ Implementar primeiro funções puras em `lib/domain/`, sem banco:
 - Somar itens dos pedidos por produto e data; considerar por padrão `CONFIRMADO`, `EM_PRODUCAO` e `PRONTO`, permitindo incluir `PENDENTE` explicitamente.
 - Ignorar `CANCELADO` e pedidos fora do período; impedir contagem duplicada do mesmo pedido, preservando pedidos distintos com conteúdo igual.
 - Explodir produto → insumo ou receita → sub-receita → insumos; agregar o mesmo insumo em caminhos e produtos diferentes.
-- Usar aritmética decimal, sem ponto flutuante; calcular quantidade bruta conforme D30, aplicando fator de correção exatamente uma vez.
+- Usar aritmética decimal, sem ponto flutuante; insumo direto do produto já é bruto (D30), e item de receita ou sub-receita aplica FC uma vez somente quando `quantidadeEhBruta = false` (D48).
 - Testar produto com insumo direto, produto com receita, sub-receita de um nível, insumo compartilhado por caminhos diferentes, fator de correção, cancelados, pendentes, duplicados e dois tenants com produtos conceitualmente iguais. Validar conversões, rendimentos e bordas conforme seção 10.
 
 #### S6.2 — Serviços e APIs (RF-502 e RF-503)
 
 - `GET /api/v1/producao?de=&ate=` e `GET /api/v1/producao/necessidades?de=&ate=`.
 - Agregação sempre com `prismaDoTenant(tenantId)`, obtendo tenant da sessão; datas de calendário no fuso do tenant, sem interpretar `YYYY-MM-DD` como instante UTC.
-- Validar período e inclusão explícita de pendentes; autorização por papel conforme seção 8.4. Respostas para papéis sem acesso financeiro não expõem custos, inclusive nas exportações.
+- Validar período e inclusão explícita de pendentes; autorização por papel conforme seção 8.4. Dono e Gerente recebem custos; Cozinha recebe necessidades e embalagens sem campos de custo; Atendente e Entregador não acessam produção/listas. A projeção vale para API, tela, texto e PDF (D50).
 - Não incluir ordem de produção persistente, quantidade produzida, baixa de estoque ou previsão por histórico: RF-505 e RF-507 permanecem fora desta entrega.
 
 #### S6.3 — Lista de compras (RF-504)
@@ -3187,13 +3197,13 @@ Implementar primeiro funções puras em `lib/domain/`, sem banco:
 Fluxo: selecionar período → calcular necessidades → arredondar cada insumo para embalagens inteiras → estimar custo pelo preço atual da embalagem → persistir `ListaCompras` e `ListaComprasItem` → marcar itens comprados.
 
 - `POST /api/v1/listas-compras`, `GET /api/v1/listas-compras/[id]` e `PUT /api/v1/listas-compras/[id]`.
-- Preservar snapshot de quantidades, embalagens e custos mesmo após mudanças de preços ou receitas; alterações no estado comprado não recalculam o snapshot.
+- Preservar snapshot dos pedidos considerados, quantidades brutas, embalagem, preço e custo mesmo após mudanças de pedidos, preços ou receitas; marcar comprado não recalcula o snapshot. Para o mesmo período, abrir a lista mais recente; criar nova versão só por ação explícita, sem apagar a anterior (D49).
 - Agrupar por categoria do insumo e mostrar fornecedor padrão quando já existir (`fornecedorPadraoId`). Gestão completa, agrupamento e filtro real por fornecedor/mercado ficam na F2, junto de fornecedores e compras registradas.
-- Conferir aderência do snapshot ao modelo da seção 9 antes da migration; qualquer ampliação exige documentar a decisão.
+- A migration da S6 deve refletir os campos de snapshot definidos na seção 9 e na ADR 0014.
 
 #### S6.4 — Hoje operacional (RF-501)
 
-Reformular `/hoje` com seletor de data, pedidos por status, produtos e quantidades a produzir, entregas e retiradas do dia, totais recebidos, pendentes e parcialmente pagos, além de pendências operacionais. Explicitar os critérios dos totais para não contar pagamentos parciais duas vezes e respeitar permissões financeiras.
+Reformular `/hoje` com seletor de data, pedidos por status, produtos e necessidades planejadas a produzir, entregas e retiradas do dia, totais recebidos, pendentes e parcialmente pagos, além de pendências operacionais. Explicitar os critérios dos totais para não contar pagamentos parciais duas vezes e respeitar permissões financeiras.
 
 Ações rápidas: Novo pedido, Ver produção, Gerar lista de compras e Compartilhar cardápio. No celular, priorizar: o que produzir → o que comprar → pedidos que exigem ação → entregas e pagamentos. Não transformar a tela em dashboard analítico: RF-901 permanece F2.
 

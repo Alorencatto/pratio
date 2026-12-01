@@ -112,14 +112,33 @@ export function SecaoLinguagem({ control, podeEditar }: SecaoProps) {
   )
 }
 
-export function SecaoPagamento({ control }: SecaoProps) {
+export function SecaoPagamento({ control, podeEditar }: SecaoProps) {
   return (
     <VStack gap={5}>
       <CampoTexto
         control={control}
         name="chavePix"
         label="Chave Pix"
-        description="Mostrada ao cliente na confirmação do pedido. Pode ser CPF, CNPJ, e-mail, telefone ou chave aleatória."
+        description="Mostrada ao cliente na confirmação do pedido. Pode ser CPF, CNPJ, e-mail, telefone com DDD ou chave aleatória."
+        isDisabled={!podeEditar}
+      />
+      <Text type="supporting" color="secondary">
+        Para o cliente pagar pelo QR code ou pelo Pix copia e cola, sem digitar a chave nem o valor, informe também o
+        nome e a cidade do recebedor. O pagamento continua sendo confirmado por você.
+      </Text>
+      <CampoTexto
+        control={control}
+        name="pixNomeRecebedor"
+        label="Nome do recebedor"
+        description="Aparece no app do banco do cliente ao pagar. Até 25 letras e números, sem acentos."
+        isDisabled={!podeEditar}
+      />
+      <CampoTexto
+        control={control}
+        name="pixCidadeRecebedor"
+        label="Cidade do recebedor"
+        description="Até 15 letras e números, sem acentos."
+        isDisabled={!podeEditar}
       />
     </VStack>
   )

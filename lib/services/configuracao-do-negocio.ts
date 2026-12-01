@@ -1,5 +1,6 @@
 import { normalizarHex } from "@/lib/domain/cor"
 import { MODULOS_OPCIONAIS } from "@/lib/domain/modulos"
+import { normalizarChavePix } from "@/lib/domain/pix"
 import { normalizarTelefoneBR } from "@/lib/domain/telefone"
 import type { DadosConfiguracaoDoNegocio, DadosModulos } from "@/lib/schemas/negocio"
 import { registrarAuditoria } from "@/lib/services/auditoria"
@@ -25,6 +26,8 @@ const CAMPOS_DE_CONFIGURACAO = {
   termosPersonalizados: true,
   politicasComerciais: true,
   chavePix: true,
+  pixNomeRecebedor: true,
+  pixCidadeRecebedor: true,
   horarioCorte: true,
   antecedenciaMinimaHoras: true,
   aceitaRetirada: true,
@@ -64,7 +67,11 @@ function paraGravacao(dados: DadosConfiguracaoDoNegocio) {
     corPrimaria: normalizarHex(dados.corPrimaria) ?? dados.corPrimaria,
     termosPersonalizados: dados.termos,
     politicasComerciais: textoOuNulo(dados.politicasComerciais),
-    chavePix: textoOuNulo(dados.chavePix),
+    // Grava a chave já normalizada (CPF/CNPJ sem máscara, telefone em E.164, e-mail em minúsculas); texto fora do
+    // padrão (dado legado) fica como veio e só deixa de gerar QR.
+    chavePix: dados.chavePix === "" ? null : (normalizarChavePix(dados.chavePix)?.valor ?? dados.chavePix),
+    pixNomeRecebedor: textoOuNulo(dados.pixNomeRecebedor),
+    pixCidadeRecebedor: textoOuNulo(dados.pixCidadeRecebedor),
     horarioCorte: textoOuNulo(dados.horarioCorte),
     antecedenciaMinimaHoras: dados.antecedenciaMinimaHoras,
     aceitaRetirada: dados.aceitaRetirada,

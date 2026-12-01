@@ -27,7 +27,7 @@ const SECOES: { id: Secao; titulo: string; campos: string[] }[] = [
   { id: "negocio", titulo: "Negócio", campos: ["descricao", "email", "telefone", "whatsapp"] },
   { id: "marca", titulo: "Marca", campos: ["corPrimaria", "politicasComerciais"] },
   { id: "linguagem", titulo: "Linguagem", campos: ["termos"] },
-  { id: "pagamento", titulo: "Pagamento", campos: ["chavePix"] },
+  { id: "pagamento", titulo: "Pagamento", campos: ["chavePix", "pixNomeRecebedor", "pixCidadeRecebedor"] },
   {
     id: "entrega",
     titulo: "Entrega e pedidos",

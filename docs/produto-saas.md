@@ -198,6 +198,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-308 | Cupons de desconto | F3 |
 | RF-309 | Subdomínio e domínio próprio por tenant | F3 |
 | RF-310 | Cardápio recorrente: copiar cardápio da semana anterior em um clique | MVP |
+| RF-311 | Pix estático: QR code e "copia e cola" com o saldo exato do pedido, chave validada e recebedor configurável; não confirma pagamento (ADR 0018) | MVP |
 
 ### 5.5 M4 — Pedidos
 
@@ -942,6 +943,8 @@ model Tenant {
   telefone                  String?
   whatsapp                  String?
   chavePix                  String?
+  pixNomeRecebedor          String? // RF-311: nome no BR Code (até 25)
+  pixCidadeRecebedor        String? // RF-311: cidade no BR Code (até 15)
   descricao                 String?
   logoUrl                   String?
   logoChave                 String?
@@ -2326,7 +2329,7 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 | `GET /api/public/:slug` | Dados do negócio e cardápio publicado (sem custo, sem margem) |
 | `GET /api/public/:slug/disponibilidade?data=` | Capacidade restante por item na data |
 | `POST /api/public/:slug/pedidos` | Cria pedido (Idempotency-Key, rate limit, validação de corte/capacidade) |
-| `GET /api/public/pedidos/:token` | Acompanhamento do pedido |
+| `GET /api/public/pedidos/:token` | Acompanhamento do pedido; inclui `pix` (copia e cola do saldo, RF-311) quando o negócio configurou chave, nome e cidade |
 | `POST /api/public/pedidos/:token/pagamento` | (F2) Gera cobrança Pix |
 
 ### 11.4 Webhooks e cron
@@ -2663,6 +2666,9 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D48 | Quantidade bruta na S6 | Reaplicar FC no produto · respeitar D30 | **Insumo direto já é bruto; receita/sub-receita aplicam FC só quando `quantidadeEhBruta = false`** (ADR 0014). |
 | D49 | Lista de compras repetida | Recalcular a existente · versionar | **Snapshot imutável; abrir a versão mais recente ou gerar nova lista explicitamente**, preservando versões e marcações (ADR 0014). |
 | D50 | Custos de compras por papel | Todos veem · limitar | **Dono/Gerente veem custos; Cozinha vê e marca quantidades sem custos; Atendente/Entregador não acessam**. Texto e PDF seguem a mesma regra (ADR 0014). |
+| D51 | E2E na entrega de funcionalidades | Exigir · dispensar | **E2E fora do gate de entrega; o dono do produto valida manualmente**. Unidade, integração, isolamento, `lint`, `typecheck` e `build` seguem obrigatórios (ADR 0017). |
+| D52 | Cobrança SaaS (S8) | Agora · depois | **Adiada**: RF-006, RF-007 e as issues #21 a #26 saem do escopo atual; piloto em `CORTESIA`; D3 e D4 deixam de bloquear (ADR 0017). |
+| D53 | Pix estático (RF-311) | Só chave em texto · BR Code com QR | **BR Code estático com saldo exato, txid `PED` + número, chave validada (inclui CNPJ alfanumérico) e recebedor configurável; pagamento segue manual** (ADR 0018). Negócio sem nome e cidade do recebedor continua só com a chave em texto. |
 
 ---
 
@@ -3228,9 +3234,9 @@ Entregar texto preparado para WhatsApp e PDF monocromático para impressão, seg
 
 ### 22.5.2 Complementos após S6 e antes da expansão
 
-#### S5.1 — Pix estático com QR (proposta RF-311)
+#### S5.1 — Pix estático com QR (RF-311)
 
-Prioridade logo após S6. **RF-311 é identificador provisório**, a cadastrar na seção 5 antes da implementação. Não é RF-306: não há cobrança dinâmica nem webhook.
+**Implementado em 01/12/2026 (ADR 0018, issue #13):** RF-311 cadastrado na seção 5.4. O texto abaixo é o planejamento original. Não é RF-306: não há cobrança dinâmica nem webhook.
 
 Gerar BR Code Pix estático como função pura, com valor exato do saldo do pedido e txid derivado de identificador estável aceito pelo padrão. Validar tipo/formato da chave; permitir configurar nome e cidade do recebedor. Exibir QR Code e copia e cola na confirmação e no acompanhamento, com botão “Copiar código Pix”. Gerar QR não confirma pagamento: estado financeiro permanece pendente até confirmação manual. Testar payload, valor em centavos, txid e validações conforme padrão vigente.
 
@@ -3287,7 +3293,7 @@ Um `RF-xxx` só está pronto quando **todos** os itens abaixo são verdadeiros:
 - [ ] Ações sensíveis com `AuditLog` (desconto, cancelamento, preço, status de pagamento).
 - [ ] UI feita com Astryx a partir de um template; sem anti-padrões da seção 21.4; estados de carregando, vazio e erro.
 - [ ] **Mobile** (320–430 px) e desktop verificados; alvos de toque ≥ 44 px.
-- [ ] Testes: unidade nos cálculos, integração na API, E2E quando for fluxo crítico (cadastro, publicar cardápio, checkout, status do pedido).
+- [ ] Testes: unidade nos cálculos e integração na API. E2E não é gate de entrega (D51, ADR 0017); o dono do produto valida os fluxos críticos (cadastro, publicar cardápio, checkout, status do pedido).
 - [ ] `lint`, `typecheck`, testes e `build` verdes no CI.
 - [ ] Sem segredos, sem `console.log` de dados pessoais; erros inesperados vão ao Sentry.
 - [ ] `docs/rastreabilidade.md` atualizado; ADR criado se houve decisão.

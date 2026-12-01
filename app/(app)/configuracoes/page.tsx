@@ -37,6 +37,8 @@ async function ConteudoDasConfiguracoes() {
     termos: negocio.termos,
     politicasComerciais: negocio.politicasComerciais ?? "",
     chavePix: negocio.chavePix ?? "",
+    pixNomeRecebedor: negocio.pixNomeRecebedor ?? "",
+    pixCidadeRecebedor: negocio.pixCidadeRecebedor ?? "",
     horarioCorte: negocio.horarioCorte ?? "",
     antecedenciaMinimaHoras: negocio.antecedenciaMinimaHoras,
     aceitaRetirada: negocio.aceitaRetirada,

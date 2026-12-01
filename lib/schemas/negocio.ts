@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import { corDeMarcaAceitavel, normalizarHex } from "@/lib/domain/cor"
 import { slugEhValido } from "@/lib/domain/slug"
+import { normalizarChavePix } from "@/lib/domain/pix"
 import { normalizarTelefoneBR } from "@/lib/domain/telefone"
 import { esquemaTermosDaMarca } from "@/lib/domain/termos-de-marca"
 
@@ -53,7 +54,16 @@ export const esquemaConfiguracaoDoNegocio = z
       ),
     termos: esquemaTermosDaMarca,
     politicasComerciais: z.string().trim().max(2_000, "As políticas comerciais podem ter no máximo 2.000 caracteres."),
-    chavePix: z.string().trim().max(77, "A chave Pix pode ter no máximo 77 caracteres."),
+    chavePix: z
+      .string()
+      .trim()
+      .max(77, "A chave Pix pode ter no máximo 77 caracteres.")
+      .refine(
+        (v) => v === "" || normalizarChavePix(v) !== null,
+        "Informe uma chave Pix válida: CPF, CNPJ, e-mail, telefone com DDD ou chave aleatória.",
+      ),
+    pixNomeRecebedor: z.string().trim().max(25, "O nome do recebedor pode ter no máximo 25 caracteres (limite do Pix)."),
+    pixCidadeRecebedor: z.string().trim().max(15, "A cidade pode ter no máximo 15 caracteres (limite do Pix)."),
     horarioCorte: z
       .string()
       .trim()

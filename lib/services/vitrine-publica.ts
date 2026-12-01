@@ -1,5 +1,7 @@
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import { prazoLimite } from "@/lib/domain/cardapio"
+import { saldoDoPedido } from "@/lib/domain/pagamento"
+import { montarPixDoPedido } from "@/lib/domain/pix"
 import { termosDaMarca } from "@/lib/domain/termos-de-marca"
 import { naoEncontrado } from "@/lib/http/erros"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -102,18 +104,30 @@ export async function obterPedidoAcompanhado(token: string, slugEsperado?: strin
       descontoCentavos: true, taxaEntregaCentavos: true, totalCentavos: true,
       itens: { orderBy: { id: "asc" }, select: { nomeSnapshot: true, quantidade: true, precoUnitarioCentavos: true, totalCentavos: true } },
       eventos: { where: { tipo: "STATUS" }, orderBy: { createdAt: "asc" }, select: { statusNovo: true, createdAt: true } },
+      pagamentos: { select: { valorCentavos: true, status: true } },
     },
   }), db.tenant.findUnique({
     where: { id: tenant.id },
     select: {
-      chavePix: true, slug: true, timezone: true, nome: true, logoUrl: true, corPrimaria: true,
-      tipoOperacao: true, termosPersonalizados: true, politicasComerciais: true,
+      chavePix: true, pixNomeRecebedor: true, pixCidadeRecebedor: true, slug: true, timezone: true, nome: true,
+      logoUrl: true, corPrimaria: true, tipoOperacao: true, termosPersonalizados: true, politicasComerciais: true,
     },
   })])
   if (!pedido || (slugEsperado && negocio?.slug !== slugEsperado)) return null
+  const { pagamentos, ...dadosDoPedido } = pedido
+  // RF-311: Pix copia e cola do saldo exato. Só leitura: gerar o código não altera nenhum status (RF-305).
+  const saldoCentavos = saldoDoPedido(pedido.totalCentavos, pagamentos)
+  const copiaECola = pedido.status === "CANCELADO" ? null : montarPixDoPedido({
+    chavePix: negocio?.chavePix,
+    nomeRecebedor: negocio?.pixNomeRecebedor,
+    cidadeRecebedor: negocio?.pixCidadeRecebedor,
+    saldoCentavos,
+    numeroPedido: pedido.numero,
+  })
   return {
-    ...pedido,
+    ...dadosDoPedido,
     chavePix: negocio?.chavePix ?? null,
+    pix: copiaECola ? { copiaECola, valorCentavos: saldoCentavos } : null,
     timezone: negocio?.timezone ?? "America/Sao_Paulo",
     negocio: negocio ? {
       nome: negocio.nome,

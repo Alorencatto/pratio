@@ -35,3 +35,6 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0013](0013-marca-por-tenant.md) | Marca por tenant antes da S6 (RF-005) | aceita |
 | [0014](0014-s6-producao-lista-compras.md) | Contratos de produção e compras da S6 (RF-501–504, RF-508) | aceita |
 | [0015](0015-s6-versao-e-snapshot-da-lista.md) | Versão, chave e snapshot da lista de compras (S6.3) | aceita |
+| [0016](0016-s7-clientes-lgpd-entregas.md) | S7: clientes completos, LGPD/marketing e agenda de entregas (RF-701 a RF-703, RF-601, RF-603) | aceita |
+| [0017](0017-e2e-fora-do-gate-e-cobranca-adiada.md) | E2E fora do gate de entrega e cobrança (S8) adiada | aceita |
+| [0018](0018-s5-pix-estatico-rf-311.md) | Pix estático com QR e copia e cola (RF-311) | aceita |

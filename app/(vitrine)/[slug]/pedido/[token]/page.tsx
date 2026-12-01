@@ -6,6 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
+import { PixDoPedido } from "@/components/pedidos/pix-do-pedido"
 import { Carregando } from "@/components/shell/carregando"
 import { hojeNoFuso } from "@/lib/domain/datas"
 import {
@@ -45,7 +46,9 @@ async function Conteudo({ params }: { params: Promise<{ slug: string; token: str
               Pagamento: {rotuloPagamento}
               {pedido.statusPagamento === "PENDENTE" ? " · Pix manual pendente de confirmação" : ""}
             </Text>
-            {pedido.statusPagamento === "PENDENTE" && pedido.chavePix ? (
+            {pedido.pix ? (
+              <PixDoPedido copiaECola={pedido.pix.copiaECola} valorCentavos={pedido.pix.valorCentavos} />
+            ) : pedido.statusPagamento === "PENDENTE" && pedido.status !== "CANCELADO" && pedido.chavePix ? (
               <Text>Chave Pix: {pedido.chavePix}. O pagamento será confirmado pelo negócio.</Text>
             ) : null}
             <Text>Entrega/retirada: {dataAmigavel(pedido.dataEntrega, hoje)}</Text>

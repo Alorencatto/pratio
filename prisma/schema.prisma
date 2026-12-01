@@ -250,6 +250,8 @@ model Tenant {
   telefone                  String?
   whatsapp                  String?
   chavePix                  String?
+  pixNomeRecebedor          String? // nome do recebedor no BR Code (RF-311, até 25 caracteres)
+  pixCidadeRecebedor        String? // cidade do recebedor no BR Code (RF-311, até 15 caracteres)
   descricao                 String?
   logoUrl                   String?
   logoChave                 String?

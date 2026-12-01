@@ -3,9 +3,31 @@ import { expect, test, type Page } from "@playwright/test"
 import { cadastrarPelaTela } from "./ajudantes"
 import { definirPapel, INSUMO_CAIXA, INSUMO_FARINHA, PRODUTO_DE_PRODUCAO, semearProducao } from "./ajudantes-producao"
 
+/** Cria um pedido de 8 unidades pela tela de pedidos e o confirma, como o produtor faria (RF-401 a RF-406). */
+async function criarEConfirmarPedido(page: Page, idUsuario: string) {
+  await page.goto("/pedidos/novo")
+  const nomeCliente = `Cliente ${idUsuario}`
+  await page.getByLabel("Nome do novo cliente").fill(nomeCliente)
+  await page.getByLabel("Telefone com DDD").fill(`(11) 9${Date.now().toString().slice(-8)}`)
+  await page.getByRole("button", { name: "Cadastrar cliente" }).click()
+  await expect(page.getByText(new RegExp(`Selecionado: ${nomeCliente}`))).toBeVisible()
+  await page.getByRole("button", { name: "Adicionar" }).click()
+  await page.getByLabel(`Quantidade de ${PRODUTO_DE_PRODUCAO}`).fill("8")
+  await page.getByLabel(`Quantidade de ${PRODUTO_DE_PRODUCAO}`).press("Tab")
+  await expect(page.getByText(`8 × ${PRODUTO_DE_PRODUCAO}`)).toBeVisible()
+  await page.getByRole("button", { name: "Criar pedido" }).last().click()
+  await expect(page).toHaveURL(/\/pedidos$/)
+  await page.getByRole("link", { name: /#1/ }).click()
+  await expect(page).toHaveURL(/\/pedidos\/[^/]+$/)
+  await page.getByRole("button", { name: "Confirmar pedido" }).click()
+  await expect(page.getByRole("button", { name: "Confirmar pedido" })).toHaveCount(0)
+}
+
+/** Dono com catálogo semeado e um pedido confirmado criado pela UI. */
 async function prepararDono(page: Page) {
   const usuario = await cadastrarPelaTela(page)
   await semearProducao(usuario.email)
+  await criarEConfirmarPedido(page, usuario.id)
   return usuario
 }
 
@@ -18,7 +40,7 @@ async function fotografar(page: Page, nome: string, projeto: string) {
 }
 
 test.describe("RF-501 a RF-504 e RF-508: produção planejada e lista de compras", () => {
-  test("pedido confirmado → Hoje → produção → lista → marcar comprado → compartilhar", async ({ page, context }, info) => {
+  test("pedido criado e confirmado na UI → Hoje → produção → lista gerada pelo Hoje → marcar comprado → compartilhar", async ({ page, context }, info) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined)
     await prepararDono(page)
 
@@ -43,7 +65,8 @@ test.describe("RF-501 a RF-504 e RF-508: produção planejada e lista de compras
     await expect(page.getByText("Custo estimado das compras: R$ 25,00").first()).toBeVisible()
     await fotografar(page, "producao", info.project.name)
 
-    // Lista de compras: gera e abre; reabrir o mesmo período devolve a mesma lista.
+    // Ação rápida do Hoje gera a lista de compras do dia.
+    await page.goto("/hoje")
     await page.getByRole("button", { name: "Gerar lista de compras" }).click()
     await expect(page).toHaveURL(/\/listas-compras\/[^/]+$/)
     const urlDaLista = page.url()

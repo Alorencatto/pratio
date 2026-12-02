@@ -7,6 +7,7 @@ import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import type { DadosInsumo, DadosPrecosEmLote, FiltrosInsumos } from "@/lib/schemas/insumo"
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { recalcularCascata } from "@/lib/services/cascata"
+import { marcarCalculosNutricionaisDesatualizadosPorInsumos } from "@/lib/services/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 /** Campos de exibição e de custo. Custo fica fora da visão de quem não edita o catálogo (seção 8.4). */
@@ -165,7 +166,7 @@ export async function atualizarInsumo(tenantId: string, userId: string, id: stri
   const db = prismaDoTenant(tenantId)
   const antes = await db.insumo.findFirst({
     where: { id },
-    select: { nome: true, unidadeBase: true, embalagemQtde: true, embalagemPrecoCentavos: true, custoPorUnidadeBaseCentavos: true },
+    select: { nome: true, unidadeBase: true, embalagemQtde: true, embalagemPrecoCentavos: true, custoPorUnidadeBaseCentavos: true, fatorCorrecao: true, fatorCoccao: true },
   })
   if (!antes) throw naoEncontrado("Insumo")
   await garantirNomeLivre(tenantId, dados.nome, id)
@@ -174,6 +175,7 @@ export async function atualizarInsumo(tenantId: string, userId: string, id: stri
 
   const precoMudou =
     antes.unidadeBase !== unidadeBase || antes.embalagemPrecoCentavos !== dados.embalagemPrecoCentavos || antes.embalagemQtde.toNumber() !== qtdeBase
+  const nutricaoMudou = antes.unidadeBase !== unidadeBase || antes.fatorCorrecao.toNumber() !== dados.fatorCorrecao || antes.fatorCoccao.toNumber() !== dados.fatorCoccao
 
   const produtosImpactados = await db.$transaction(async (tx) => {
     if (antes.unidadeBase !== unidadeBase && await tx.estoqueInsumo.findFirst({ where: { insumoId: id }, select: { id: true } })) {
@@ -207,8 +209,11 @@ export async function atualizarInsumo(tenantId: string, userId: string, id: stri
           origem: "MANUAL",
         },
       })
-      return recalcularCascata(tx as unknown as Prisma.TransactionClient, tenantId, [id])
+      const impacto = await recalcularCascata(tx as unknown as Prisma.TransactionClient, tenantId, [id])
+      if (nutricaoMudou) await marcarCalculosNutricionaisDesatualizadosPorInsumos(tx as unknown as Prisma.TransactionClient, tenantId, [id])
+      return impacto
     }
+    if (nutricaoMudou) await marcarCalculosNutricionaisDesatualizadosPorInsumos(tx as unknown as Prisma.TransactionClient, tenantId, [id])
     return []
   }, antes.unidadeBase !== unidadeBase ? { isolationLevel: "Serializable" } : undefined)
 

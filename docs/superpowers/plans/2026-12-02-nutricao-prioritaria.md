@@ -158,11 +158,11 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 5: Insumo UI and PR gate
 
-- [ ] Update the existing insumo form/detail to show reference, source/version, nutrient states and override controls in Brazilian Portuguese; unknown must be visible as “desconhecido”, not `0`.
-- [ ] Read Astryx props for every new component and run the existing-page workflow; do not scaffold a new page unnecessarily.
-- [ ] Add component/API coverage for disabled module, forbidden role, empty reference result and explicit unknown/trace presentation.
-- [ ] Run `pnpm exec astryx doctor --built app`, `pnpm lint`, `pnpm typecheck`, targeted unit/integration tests and `pnpm test:isolamento`.
-- [ ] Update `docs/rastreabilidade.md` with `RF-105 → arquivos → testes`; review that this PR contains no real TACO data unless the license ADR has positive evidence.
+- [x] Update the existing insumo form/detail to show reference, source/version, nutrient states and override controls in Brazilian Portuguese; unknown must be visible as “desconhecido”, not `0`.
+- [x] Read Astryx props for every new component and run the existing-page workflow; do not scaffold a new page unnecessarily.
+- [x] Add component/API coverage for disabled module, forbidden role, empty reference result and explicit unknown/trace presentation.
+- [x] Run `pnpm exec astryx doctor --built app`, `pnpm lint`, `pnpm typecheck`, targeted unit/integration tests and `pnpm test:isolamento`.
+- [x] Update `docs/rastreabilidade.md` with `RF-105 → arquivos → testes`; review that this PR contains no real TACO data unless the license ADR has positive evidence.
 - Commit: `test(nutricao): RF-105 cobre permissoes e isolamento do vinculo`.
 - PR title: `feat(nutricao): #67 RF-105 TACO e vínculo de insumos`.
 
@@ -170,29 +170,29 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 6: Pure macro calculation contract
 
-- [ ] Write failing unit tests in `lib/domain/nutricao.test.ts` for one ingredient, multiple ingredients, subrecipe, correction factor, cooking factor, final yield, per portion, per 100 g/ml, zero-known value, unknown value, trace value, unit incompatibility and repeated recalculation.
-- [ ] Define `EntradaNutriente`, `ComponenteNutricional`, `ResultadoNutricao` and the explicit coverage/missingness types in `lib/domain/nutricao.ts`.
-- [ ] Implement the pure calculator using Decimal.js: convert only compatible units, apply correction/cooking exactly once according to `BaseNutricional`, sum known values, retain unknowns, calculate final weight only when sufficient, and return `INCOMPLETO` with stable missing keys when not sufficient.
-- [ ] Assert that a missing nutrient in one component cannot become zero in the aggregate and that `0` remains zero.
-- [ ] Run the domain test file before touching Prisma; expected initial RED tests become GREEN without database access.
+- [x] Write failing unit tests in `lib/domain/nutricao.test.ts` for one ingredient, multiple ingredients, subrecipe, correction factor, cooking factor, final yield, per portion, per 100 g/ml, zero-known value, unknown value, trace value, unit incompatibility and repeated recalculation.
+- [x] Define `EntradaNutriente`, `ComponenteNutricional`, `ResultadoNutricao` and the explicit coverage/missingness types in `lib/domain/nutricao.ts`.
+- [x] Implement the pure calculator using Decimal.js: convert only compatible units, apply correction/cooking exactly once according to `BaseNutricional`, sum known values, retain unknowns, calculate final weight only when sufficient, and return `INCOMPLETO` with stable missing keys when not sufficient.
+- [x] Assert that a missing nutrient in one component cannot become zero in the aggregate and that `0` remains zero.
+- [x] Run the domain test file before touching Prisma; expected initial RED tests become GREEN without database access.
 - Commit: `feat(nutricao): RF-209 implementa calculo puro de macros`.
 
 #### Task 7: Persisted calculation and product portion configuration
 
-- [ ] Write failing integration tests for persisted calculation state, input hash, freshness, product portion fields and migration of existing nullable macros.
-- [ ] Add `CalculoNutricional`/nutrient result models and explicit product portion fields; keep legacy product columns as projections during the migration window.
-- [ ] Add the nutrition result serializer that includes per portion, per 100 g/ml, state, missing list, source summary and calculated timestamp.
-- [ ] Ensure the Prisma transaction stores a complete result only when the pure calculator says complete; otherwise persist incomplete state and nullable affected values.
-- [ ] Run migration tests with a product whose legacy macros are partially null; expected result is partial/unknown, never zero-filled.
+- [x] Write failing integration tests for persisted calculation state, input hash, freshness, product portion fields and migration of existing nullable macros.
+- [x] Add `CalculoNutricional`/nutrient result models and explicit product portion fields; keep legacy product columns as projections during the migration window.
+- [x] Add the nutrition result serializer that includes per portion, per 100 g/ml, state, missing list, source summary and calculated timestamp.
+- [x] Ensure the Prisma transaction stores a complete result only when the pure calculator says complete; otherwise persist incomplete state and nullable affected values.
+- [x] Run migration tests with a product whose legacy macros are partially null; expected result is partial/unknown, never zero-filled.
 - Commit: `feat(produtos): RF-209 persiste resultado nutricional e porcao`.
 
 #### Task 8: Recalculation service and cascade
 
-- [ ] Write failing integration tests that change an ingredient quantity, reference value, override, correction/cooking factor, yield and final weight; each must update the calculation hash/result synchronously.
-- [ ] Implement `lib/services/nutricao.ts` to resolve tenant data, expand recipe/subrecipe composition through existing domain expansion, call the pure calculator and persist the result in one transaction.
-- [ ] Add a nutrition-specific cascade path rather than mixing nutrition assumptions into cost-only `recalcularCascata`; price-only changes must leave nutrition hash/result unchanged.
-- [ ] Mark product/vitrine/label projections stale after a source change; stale data cannot be reported as current or label-ready.
-- [ ] Run recalc tests for recipe and product, including a second identical recalculation that is deterministic and does not duplicate rows.
+- [x] Write failing integration tests that change an ingredient quantity, reference value, override, correction/cooking factor, yield and final weight; each must update the calculation hash/result synchronously.
+- [x] Implement `lib/services/nutricao.ts` to resolve tenant data, expand recipe/subrecipe composition through existing domain expansion, call the pure calculator and persist the result in one transaction.
+- [x] Add a nutrition-specific cascade path rather than mixing nutrition assumptions into cost-only `recalcularCascata`; price-only changes must leave nutrition hash/result unchanged.
+- [x] Mark product/vitrine/label projections stale after a source change; stale data cannot be reported as current or label-ready.
+- [x] Run recalc tests for recipe and product, including a second identical recalculation that is deterministic and does not duplicate rows.
 - Commit: `feat(nutricao): RF-209 adiciona recalc e cascata nutricional`.
 
 #### Task 9: API, permissions and product/recipe UI

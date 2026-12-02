@@ -8,6 +8,7 @@ import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import type { DadosProduto, DadosSimulacao, FiltrosProdutos } from "@/lib/schemas/produto"
 import { obterConfigFinanceira, validarCategoriaProduto } from "@/lib/services/config-financeira"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { marcarCalculosNutricionaisDesatualizados } from "@/lib/services/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 const n = (value: Prisma.Decimal | number | null | undefined): number => value === null || value === undefined ? 0 : typeof value === "number" ? value : value.toNumber()
@@ -84,6 +85,7 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
     const p = id ? await tx.produto.update({ where: { id }, data: input, select: { id: true } }) : await tx.produto.create({ data: { ...input, tenantId }, select: { id: true } })
     if (id) await tx.produtoItem.deleteMany({ where: { produtoId: id } })
     await tx.produtoItem.createMany({ data: dados.itens.map((item) => ({ tenantId, produtoId: p.id, insumoId: "insumoId" in item ? item.insumoId ?? null : null, receitaId: "receitaId" in item ? item.receitaId ?? null : null, quantidade: item.quantidade.toFixed(3), unidade: item.unidade, ordem: item.ordem })) })
+    if (id) await marcarCalculosNutricionaisDesatualizados(tx as unknown as Prisma.TransactionClient, tenantId, [p.id])
     return p.id
   })
   await registrarAuditoria({ tenantId, userId, entidade: "Produto", entidadeId: novoId, acao: id ? "ATUALIZAR" : "CRIAR", depois: id ? undefined : { eventoProduto: "produto_criado", canal: "PAINEL" } })

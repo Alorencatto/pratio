@@ -4,6 +4,7 @@ import { conflito, naoEncontrado } from "@/lib/http/erros"
 import { prisma } from "@/lib/prisma"
 import { prepararImportacaoNutricional, type ImportacaoNutricional } from "@/lib/schemas/importacao-nutricional"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { marcarCalculosNutricionaisDesatualizadosPorInsumos } from "@/lib/services/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 type NutrienteImportado = ImportacaoNutricional["alimentos"][number]["nutrientes"][number]
@@ -253,7 +254,10 @@ export async function vincularAlimentoReferenciaAoInsumo(
   if (!referencia) throw naoEncontrado("Alimento de referência")
   const insumo = await db.insumo.findFirst({ where: { id: insumoId }, select: { id: true, alimentoReferenciaId: true } })
   if (!insumo) throw naoEncontrado("Insumo")
-  await db.insumo.update({ where: { id: insumo.id }, data: { alimentoReferenciaId: referencia.id } })
+  await db.$transaction(async (tx) => {
+    await tx.insumo.update({ where: { id: insumo.id }, data: { alimentoReferenciaId: referencia.id } })
+    await marcarCalculosNutricionaisDesatualizadosPorInsumos(tx as unknown as Prisma.TransactionClient, tenantId, [insumo.id])
+  })
   if (userId) {
     await registrarAuditoria({
       tenantId,

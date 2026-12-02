@@ -2,6 +2,7 @@ import type { Prisma } from "@/lib/generated/prisma/client"
 import { conflito, naoEncontrado } from "@/lib/http/erros"
 import type { DadosSobrescritaNutricional } from "@/lib/schemas/nutricao"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { marcarCalculosNutricionaisDesatualizadosPorInsumos } from "@/lib/services/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 export async function sobrescreverNutrientesDoInsumo(
@@ -48,6 +49,7 @@ export async function sobrescreverNutrientesDoInsumo(
         },
       })
     }
+    await marcarCalculosNutricionaisDesatualizadosPorInsumos(tx as unknown as Prisma.TransactionClient, tenantId, [insumoId])
   })
 
   await registrarAuditoria({

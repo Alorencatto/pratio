@@ -37,7 +37,7 @@ describe("verificarRateLimit", () => {
     const quarta = await verificarRateLimit(config)
     expect(quarta.permitido).toBe(false)
     expect(quarta.tentativas).toBe(3)
-    expect(quarta.resetaEm).toBeGreaterThan(Date.now())
+    expect(quarta.resetaEm?.getTime()).toBeGreaterThan(Date.now())
   })
 
   it("reseta após a janela expirar", async () => {

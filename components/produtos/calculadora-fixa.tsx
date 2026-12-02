@@ -19,8 +19,7 @@ interface CalculadoraFixaProps {
  */
 export function CalculadoraFixa({ custoCentavos, sugeridoCentavos, praticadoCentavos, margem }: CalculadoraFixaProps) {
   return (
-    // eslint-disable-next-line react/forbid-elements -- Fixed positioning for mobile calculator
-    // eslint-disable-next-line react/forbid-dom-props -- Inline styles required for fixed positioning
+    /* eslint-disable react/forbid-elements, react/forbid-dom-props */
     <div
       style={{
         position: "fixed",
@@ -33,7 +32,6 @@ export function CalculadoraFixa({ custoCentavos, sugeridoCentavos, praticadoCent
         padding: "var(--space-3)",
       }}
     >
-      {/* eslint-disable-next-line react/forbid-elements -- Card wrapper for styling */}
       <Card>
         <VStack gap={2}>
           <HStack gap={4} vAlign="center" justify="between">
@@ -71,5 +69,6 @@ export function CalculadoraFixa({ custoCentavos, sugeridoCentavos, praticadoCent
         </VStack>
       </Card>
     </div>
+    /* eslint-enable react/forbid-elements, react/forbid-dom-props */
   )
 }

@@ -20,7 +20,18 @@ export function NavegacaoInferior({ caminho }: { caminho: string }) {
   const ocultarFab =
     caminho.startsWith("/pedidos/novo") ||
     caminho.startsWith("/produtos/novo") ||
+    caminho.startsWith("/produtos/") ||
     caminho.startsWith("/receitas/nova") ||
+    caminho.startsWith("/receitas/") ||
+    caminho.startsWith("/insumos/novo") ||
+    caminho.startsWith("/insumos/") ||
+    caminho.startsWith("/cardapios/") ||
+    caminho.startsWith("/configuracoes") ||
+    caminho.startsWith("/equipe") ||
+    caminho.startsWith("/assinatura") ||
+    caminho.startsWith("/financeiro") ||
+    caminho.startsWith("/estoque") ||
+    caminho.startsWith("/clientes") ||
     /^\/pedidos\/[^/]+/.test(caminho)
 
   return (

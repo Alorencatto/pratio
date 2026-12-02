@@ -7,11 +7,11 @@ import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { DateInput } from "@astryxdesign/core/DateInput"
 import { HStack } from "@astryxdesign/core/HStack"
-import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { LogoDoNegocio } from "@/components/marca/logo-do-negocio"
+import { VitrineSeletorQuantidade } from "./vitrine-seletor-quantidade"
 
 type Produto = {
   cardapioItemId: string
@@ -96,7 +96,9 @@ export function VitrineCardapio({ slug, negocio, cardapio }: { slug: string; neg
                 <>
                   <Heading level={2}>{cardapio.titulo}</Heading>
                   {cardapio.mensagemTopo ? <Text>{cardapio.mensagemTopo}</Text> : null}
-                  <Text type="supporting">Pedidos para {cardapio.dataInicio} a {cardapio.dataFim}</Text>
+                  <Text type="supporting">
+                    Pedidos para {cardapio.dataInicio} a {cardapio.dataFim}
+                  </Text>
                 </>
               ) : <Text>Este negócio ainda não publicou um {negocio.termos.cardapio.singular.toLowerCase()}.</Text>}
             </VStack>
@@ -119,15 +121,16 @@ export function VitrineCardapio({ slug, negocio, cardapio }: { slug: string; neg
                   {produto.descricao ? <Text>{produto.descricao}</Text> : null}
                   <Text>{dinheiro(produto.precoCentavos)} / {produto.unidade}</Text>
                   {produto.esgotado ? <Text>Produto esgotado para esta data.</Text> : (
-                    <NumberInput
-                      label={`Quantidade de ${produto.nome}`}
-                      min={0}
-                      max={produto.restantes ?? 999}
-                      isDisabled={produto.esgotado}
-                      isIntegerOnly
-                      value={quantidades[produto.cardapioItemId] ?? 0}
-                      onChange={(valor) => setQuantidades({ ...quantidades, [produto.cardapioItemId]: Math.max(0, valor ?? 0) })}
-                    />
+                    <VStack gap={1}>
+                      <Text size="sm" weight="semibold">
+                        Quantidade de {produto.nome}
+                      </Text>
+                      <VitrineSeletorQuantidade
+                        quantidade={quantidades[produto.cardapioItemId] ?? 0}
+                        onChange={(valor) => setQuantidades({ ...quantidades, [produto.cardapioItemId]: valor })}
+                        max={produto.restantes ?? 999}
+                      />
+                    </VStack>
                   )}
                 </VStack>
               </Card>

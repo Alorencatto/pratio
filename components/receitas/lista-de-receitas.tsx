@@ -13,6 +13,8 @@ import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useEffect, useRef, useState } from "react"
 import { consultar, postar } from "@/lib/http/cliente"
+import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
+import { useMediaQuery } from "@astryxdesign/core/hooks"
 
 interface Linha { id: string; nome: string; rendimentoQtde: number; rendimentoUnidade: string; quantidadeItens: number; custoPorRendimentoCentavos: number | null; ativo: boolean }
 interface Pagina { itens: Linha[]; proximoCursor: string | null }
@@ -26,6 +28,7 @@ export function ListaDeReceitas({ inicial, podeEditar, verCusto }: Props) {
   const [erro, setErro] = useState(false)
   const [tentativa, setTentativa] = useState(0)
   const primeira = useRef(true)
+  const isMobile = useMediaQuery("(max-width: 768px)", false)
   useEffect(() => {
     if (primeira.current) { primeira.current = false; return }
     const timer = setTimeout(async () => {
@@ -46,9 +49,31 @@ export function ListaDeReceitas({ inicial, podeEditar, verCusto }: Props) {
     { key: "situacao", header: "Situação", renderCell: (item) => item.ativo ? "Ativa" : "Inativa" },
     ...(podeEditar ? [{ key: "duplicar", header: "Ações", renderCell: (item: LinhaTabela) => <Button label="Duplicar" variant="secondary" size="sm" onClick={async () => { try { await postar(`/api/v1/receitas/${item.id}/duplicar`); setTentativa((v) => v + 1) } catch { setErro(true) } }} /> }] : []),
   ]
+  const formatarDinheiro = (centavos: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(centavos / 100)
+
   return <Layout contentWidth={1120} header={<LayoutHeader hasDivider><HStack gap={3} vAlign="center"><Heading level={1}>Receitas</Heading><HStack gap={2} hAlign="end">{podeEditar ? <Button label="Nova receita" variant="primary" href="/receitas/nova" /> : null}</HStack></HStack></LayoutHeader>} content={<LayoutContent role="main"><VStack gap={5}>
     <HStack gap={3} wrap="wrap" vAlign="end"><TextInput label="Buscar receita" isLabelHidden placeholder="Buscar pelo nome" startIcon="search" value={busca} onChange={setBusca} /><Selector label="Situação" value={ativo} onChange={(v) => setAtivo(v ?? "true")} options={[{ value: "true", label: "Ativas" }, { value: "false", label: "Inativas" }, { value: "todos", label: "Todas" }]} /></HStack>
     {erro ? <Banner status="error" title="Não foi possível carregar as receitas" description="Verifique a conexão e tente novamente." collapsible={false} endContent={<Button label="Tentar de novo" variant="secondary" onClick={() => setTentativa((v) => v + 1)} />} /> : null}
-    {linhas.length === 0 ? <EmptyState title="Nenhuma receita cadastrada" description="Adicione receitas para compor seus produtos e calcular custos." actions={podeEditar ? <Button label="Cadastrar receita" variant="primary" href="/receitas/nova" /> : undefined} /> : <Table data={linhas as LinhaTabela[]} columns={colunas} idKey="id" hasHover emptyState={<Text>Carregando…</Text>} />}
+    {linhas.length > 0 ? (
+      isMobile ? (
+        <VStack gap={2}>
+          {linhas.map((r) => (
+            <CartaoDeLista
+              key={r.id}
+              titulo={r.nome}
+              subtitulo={`Rende ${r.rendimentoQtde} ${r.rendimentoUnidade.toLowerCase()} · ${r.quantidadeItens} ${r.quantidadeItens === 1 ? "item" : "itens"}`}
+              descricao={verCusto && r.custoPorRendimentoCentavos ? `Custo: ${formatarDinheiro(r.custoPorRendimentoCentavos)} por ${r.rendimentoUnidade.toLowerCase()}` : undefined}
+              status={r.ativo ? undefined : { variant: "neutral", label: "Inativa" }}
+              href={podeEditar ? `/receitas/${r.id}` : undefined}
+              acoes={podeEditar ? [{ id: "duplicar", label: "Duplicar", onClick: async () => { try { await postar(`/api/v1/receitas/${r.id}/duplicar`); setTentativa((v) => v + 1) } catch { setErro(true) } } }] : undefined}
+            />
+          ))}
+        </VStack>
+      ) : (
+        <Table data={linhas as LinhaTabela[]} columns={colunas} idKey="id" hasHover emptyState={<Text>Carregando…</Text>} />
+      )
+    ) : (
+      <EmptyState title="Nenhuma receita cadastrada" description="Adicione receitas para compor seus produtos e calcular custos." actions={podeEditar ? <Button label="Cadastrar receita" variant="primary" href="/receitas/nova" /> : undefined} />
+    )}
   </VStack></LayoutContent>} />
 }

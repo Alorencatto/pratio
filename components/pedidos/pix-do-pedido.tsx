@@ -1,32 +1,67 @@
+"use client"
+
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
 import { Heading, Text } from "@astryxdesign/core/Text"
-import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
-import Image from "next/image"
-import QRCode from "qrcode"
+import { useState } from "react"
 
-import { formatarReais } from "@/lib/domain/rotulos"
-
-import { BotaoCopiarPix } from "./botao-copiar-pix"
-
-interface Props {
-  titulo?: string
-  copiaECola: string
-  valorCentavos: number
+interface PixDoPedidoProps {
+  brCode: string
+  valor: string
+  recebedor: string
+  qrCodeDataUrl?: string
 }
 
-/** RF-311: QR e "copia e cola" do saldo do pedido, na confirmação e no acompanhamento. */
-export async function PixDoPedido({ copiaECola, valorCentavos, titulo = "Pague com Pix" }: Props) {
-  const qrCode = await QRCode.toDataURL(copiaECola, { width: 240, margin: 2, errorCorrectionLevel: "M" })
+/**
+ * Exibe Pix com QR Code e botão de copiar (Fase 2.6, RF-311).
+ */
+export function PixDoPedido({ brCode, valor, recebedor, qrCodeDataUrl }: PixDoPedidoProps) {
+  const [copiado, setCopiado] = useState(false)
+
+  async function copiar() {
+    await navigator.clipboard.writeText(brCode)
+    setCopiado(true)
+    setTimeout(() => setCopiado(false), 3000)
+  }
+
   return (
-    <VStack gap={3}>
-      <Heading level={3}>{titulo}</Heading>
-      <Text>
-        Escaneie o QR code ou use o Pix copia e cola no app do seu banco. O valor de {formatarReais(valorCentavos)} já
-        vem preenchido. O pagamento será confirmado pelo negócio.
-      </Text>
-      <Image src={qrCode} alt={`QR code do Pix de ${formatarReais(valorCentavos)}`} width={240} height={240} unoptimized />
-      <TextInput label="Pix copia e cola" value={copiaECola} isReadOnly />
-      <BotaoCopiarPix codigo={copiaECola} />
-    </VStack>
+    <Card>
+      <VStack gap={4} hAlign="center">
+        <Heading level={3}>Pagar com Pix</Heading>
+        <Text size="lg" weight="semibold">{valor}</Text>
+        <Text color="secondary">Recebedor: {recebedor}</Text>
+        
+        {qrCodeDataUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- QR code gerado pelo servidor
+          <img src={qrCodeDataUrl} alt="QR Code Pix" width={200} height={200} />
+        ) : null}
+
+        <VStack gap={2} width="100%">
+          <Text size="sm" color="secondary">Código Pix copia e cola:</Text>
+          <Text
+            size="sm"
+            style={{
+              fontFamily: "monospace",
+              wordBreak: "break-all",
+              padding: "0.5rem",
+              background: "var(--color-background-body)",
+              borderRadius: "0.25rem",
+            }}
+          >
+            {brCode}
+          </Text>
+        </VStack>
+
+        <Button label="Copiar código Pix" variant="primary" size="lg" onClick={copiar} width="100%" />
+
+        {copiado ? (
+          <Card>
+            <Text weight="semibold">✓ Código copiado</Text>
+            <Text size="sm">Cole no app do seu banco para pagar</Text>
+          </Card>
+        ) : null}
+      </VStack>
+    </Card>
   )
 }

@@ -13,6 +13,8 @@ import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useEffect, useRef, useState } from "react"
 import { consultar, postar } from "@/lib/http/cliente"
+import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
+import { useMediaQuery } from "@astryxdesign/core/hooks"
 
 interface Produto { id: string; nome: string; categoria: { nome: string } | null; precoVendaCentavos: number; custoTotalCentavos: number | null; margemAlvoPercent: number | null; margemRealPercent: number | null; ativo: boolean }
 type Linha = Produto & Record<string, unknown>
@@ -23,6 +25,7 @@ export function ListaDeProdutos({ itens, podeEditar, verCusto }: { itens: Produt
   const [erro, setErro] = useState(false)
   const [tentativa, setTentativa] = useState(0)
   const primeira = useRef(true)
+  const isMobile = useMediaQuery("(max-width: 768px)", false)
   useEffect(() => {
     if (primeira.current) { primeira.current = false; return }
     const timer = setTimeout(async () => {
@@ -42,9 +45,31 @@ export function ListaDeProdutos({ itens, podeEditar, verCusto }: { itens: Produt
     { key: "situacao", header: "Situação", renderCell: (p) => p.ativo ? "Ativo" : "Inativo" },
     ...(podeEditar ? [{ key: "duplicar", header: "Ações", renderCell: (p: Linha) => <Button label="Duplicar" variant="secondary" size="sm" onClick={async () => { try { await postar(`/api/v1/produtos/${p.id}/duplicar`); setTentativa((v) => v + 1) } catch { setErro(true) } }} /> }] : []),
   ]
+  const formatarDinheiro = (centavos: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(centavos / 100)
+
   return <Layout contentWidth={1120} header={<LayoutHeader hasDivider><HStack gap={3} vAlign="center"><Heading level={1}>Produtos</Heading><HStack gap={2} hAlign="end">{podeEditar ? <Button label="Novo produto" variant="primary" href="/produtos/novo" /> : null}</HStack></HStack></LayoutHeader>} content={<LayoutContent role="main"><VStack gap={5}>
     <HStack gap={3} wrap="wrap" vAlign="end"><TextInput label="Buscar produto" isLabelHidden placeholder="Buscar pelo nome" startIcon="search" value={busca} onChange={setBusca} /><Selector label="Situação" value={ativo} onChange={(v) => setAtivo(v ?? "true")} options={[{ value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }, { value: "todos", label: "Todos" }]} /></HStack>
     {erro ? <Banner status="error" title="Não foi possível carregar os produtos" description="Verifique a conexão e tente novamente." collapsible={false} endContent={<Button label="Tentar de novo" variant="secondary" onClick={() => setTentativa((v) => v + 1)} />} /> : null}
-    {linhas.length ? <Table data={linhas as Linha[]} columns={colunas} idKey="id" hasHover /> : <EmptyState title="Nenhum produto cadastrado" description="Cadastre um produto para simular o preço de venda." actions={podeEditar ? <Button label="Cadastrar produto" variant="primary" href="/produtos/novo" /> : undefined} />}
+    {linhas.length ? (
+      isMobile ? (
+        <VStack gap={2}>
+          {linhas.map((p) => (
+            <CartaoDeLista
+              key={p.id}
+              titulo={p.nome}
+              subtitulo={p.categoria?.nome}
+              valor={formatarDinheiro(p.precoVendaCentavos)}
+              status={p.ativo ? undefined : { variant: "neutral", label: "Inativo" }}
+              href={podeEditar ? `/produtos/${p.id}` : undefined}
+              acoes={podeEditar ? [
+                { id: "duplicar", label: "Duplicar", onClick: async () => { try { await postar(`/api/v1/produtos/${p.id}/duplicar`); setTentativa((v) => v + 1) } catch { setErro(true) } } }
+              ] : undefined}
+            />
+          ))}
+        </VStack>
+      ) : (
+        <Table data={linhas as Linha[]} columns={colunas} idKey="id" hasHover />
+      )
+    ) : <EmptyState title="Nenhum produto cadastrado" description="Cadastre um produto para simular o preço de venda." actions={podeEditar ? <Button label="Cadastrar produto" variant="primary" href="/produtos/novo" /> : undefined} />}
   </VStack></LayoutContent>} />
 }

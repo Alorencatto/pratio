@@ -20,7 +20,7 @@ import { destinosPossiveis } from "@/lib/domain/status-pedido"
 import type { PapelMembro, StatusPedido, TipoEntrega } from "@/lib/generated/prisma/enums"
 import { postar } from "@/lib/http/cliente"
 
-import { REAIS, rotuloDaMudanca, rotuloDoStatus, type PedidoLinha } from "./pedido-linha"
+import { REAIS, rotuloDaMudanca, type PedidoLinha } from "./pedido-linha"
 
 const COLUNAS: StatusPedido[] = [
   "PENDENTE",
@@ -57,20 +57,52 @@ export function KanbanEmAbas({ pedidos, papel, hoje, onAtualizar }: KanbanEmAbas
       setCancelando(pedido)
       return
     }
-    try {
-      await postar(`/api/v1/pedidos/${pedido.id}/status`, { para })
-      await onAtualizar()
-      avisar({
-        body: `Pedido #${pedido.numero} movido para ${rotuloDoStatus(para).toLocaleLowerCase("pt-BR")}.`,
-        uniqueID: `kanban-mobile-movido-${pedido.id}`,
-      })
-    } catch (e) {
-      avisar({
-        body: e instanceof Error ? e.message : "Não foi possível mover o pedido.",
-        type: "error",
-        uniqueID: `kanban-mobile-erro-${pedido.id}`,
-      })
-    }
+
+    const statusAnterior = pedido.status
+    let cancelado = false
+
+    // Atualiza otimisticamente
+    await onAtualizar()
+
+    // Toast com ação manual de desfazer (5s)
+    const timeoutId = setTimeout(() => {
+      if (!cancelado) {
+        void postar(`/api/v1/pedidos/${pedido.id}/status`, { para }).catch((e) => {
+          avisar({
+            body: e instanceof Error ? e.message : "Não foi possível mover o pedido.",
+            type: "error",
+            uniqueID: `kanban-mobile-erro-${pedido.id}`,
+          })
+          void onAtualizar()
+        })
+      }
+    }, 5000)
+
+    avisar({
+      body: `Pedido #${pedido.numero} movido para ${ROTULO_STATUS_PEDIDO[para]}.`,
+      uniqueID: `kanban-mobile-movido-${pedido.id}`,
+      endContent: (
+        <Button
+          label="Desfazer"
+          variant="ghost"
+          size="sm"
+          onClick={async () => {
+            cancelado = true
+            clearTimeout(timeoutId)
+            try {
+              await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: statusAnterior })
+              await onAtualizar()
+            } catch {
+              avisar({
+                body: "Não foi possível desfazer",
+                type: "error",
+                uniqueID: `kanban-erro-desfazer-${pedido.id}`,
+              })
+            }
+          }}
+        />
+      ),
+    })
   }
 
   async function confirmarCancelamento() {

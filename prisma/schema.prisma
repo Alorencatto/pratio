@@ -311,6 +311,7 @@ model Tenant {
   modelosMensagem        ModeloMensagem[]
   notificacaoLogs        NotificacaoLog[]
   auditLogs              AuditLog[]
+  eventosProduto         EventoProduto[]
 
   @@map("tenants")
 }
@@ -1373,4 +1374,27 @@ model AuditLog {
   @@index([tenantId, entidade, entidadeId])
   @@index([tenantId, createdAt])
   @@map("audit_logs")
+}
+
+model EventoProduto {
+  id           String   @id @default(cuid())
+  tenantId     String
+  nome         String
+  propriedades Json     @default("{}")
+  createdAt    DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, nome])
+  @@index([tenantId, createdAt])
+  @@map("EventoProduto")
+}
+
+model RateLimitJanela {
+  id        String   @id @default(cuid())
+  chave     String
+  createdAt DateTime @default(now())
+
+  @@index([chave, createdAt])
+  @@map("RateLimitJanela")
 }

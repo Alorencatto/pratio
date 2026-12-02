@@ -19,6 +19,24 @@
     color: var(--color-text-primary);
     font-family: var(--font-family-body);
   }
+
+  /* Skip link com contraste AA (Fase 0.4) */
+  .pratio-skip-link {
+    position: absolute;
+    left: -9999px;
+    z-index: 999;
+    padding: 0.75rem 1.5rem;
+    background-color: #1e6e4d;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 0.25rem;
+  }
+
+  .pratio-skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+  }
 }
 
 @layer utilities {
@@ -50,7 +68,11 @@
   }
 
   .pratio-conteudo-com-nav {
-    padding-bottom: 10rem;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  .pratio-conteudo-com-nav-e-resumo {
+    padding-bottom: calc(10rem + env(safe-area-inset-bottom));
   }
 
   /* Seção 21 + plano UX mobile: alvo mínimo de 44 px e corpo de 16 px no celular. */
@@ -61,6 +83,12 @@
       bottom: calc(3.25rem + env(safe-area-inset-bottom));
       z-index: 19;
       padding-bottom: 0.75rem;
+    }
+
+    /* WCAG 2.4.11: scroll-padding para evitar que o foco fique encoberto pelo chrome fixo */
+    main {
+      scroll-padding-top: 4rem;
+      scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom));
     }
 
     :root,

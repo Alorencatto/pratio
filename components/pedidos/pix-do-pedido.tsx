@@ -58,13 +58,12 @@ export function PixDoPedido({ brCode, valor, recebedor, qrCodeDataUrl }: PixDoPe
         <Button label="Copiar código Pix" variant="primary" size="lg" onClick={copiar} width="100%" />
 
         {copiado ? (
-          <Toast
-            status="success"
-            title="Código copiado"
-            description="Cole no app do seu banco para pagar"
-            isDismissable
-            onDismiss={() => setCopiado(false)}
-          />
+          <div style={{ position: "fixed", top: "1rem", right: "1rem", zIndex: 999 }}>
+            <Card>
+              <Text weight="semibold">✓ Código copiado</Text>
+              <Text size="sm">Cole no app do seu banco para pagar</Text>
+            </Card>
+          </div>
         ) : null}
       </VStack>
     </Card>

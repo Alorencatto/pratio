@@ -79,22 +79,29 @@ export function KanbanEmAbas({ pedidos, papel, hoje, onAtualizar }: KanbanEmAbas
     }, 5000)
 
     avisar({
-      body: `Pedido #${pedido.numero} movido para ${ROTULO_STATUS_PEDIDO[para]}. Clique aqui para desfazer.`,
+      body: `Pedido #${pedido.numero} movido para ${ROTULO_STATUS_PEDIDO[para]}.`,
       uniqueID: `kanban-mobile-movido-${pedido.id}`,
-      onClick: async () => {
-        cancelado = true
-        clearTimeout(timeoutId)
-        try {
-          await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: statusAnterior })
-          await onAtualizar()
-        } catch (_e) {
-          avisar({
-            body: "Não foi possível desfazer",
-            type: "error",
-            uniqueID: `kanban-erro-desfazer-${pedido.id}`,
-          })
-        }
-      },
+      endContent: (
+        <Button
+          label="Desfazer"
+          variant="ghost"
+          size="sm"
+          onClick={async () => {
+            cancelado = true
+            clearTimeout(timeoutId)
+            try {
+              await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: statusAnterior })
+              await onAtualizar()
+            } catch (_e) {
+              avisar({
+                body: "Não foi possível desfazer",
+                type: "error",
+                uniqueID: `kanban-erro-desfazer-${pedido.id}`,
+              })
+            }
+          }}
+        />
+      ),
     })
   }
 

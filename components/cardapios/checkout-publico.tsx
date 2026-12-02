@@ -166,14 +166,23 @@ export function CheckoutPublico({
     <VStack gap={4}>
       <Text>Data de entrega/retirada: {carrinho.dataEntrega}</Text>
 
-      <TextInput label="Nome" value={nome} onChange={setNome} isRequired autoComplete="name" />
+      <TextInput 
+        label="Seu nome completo" 
+        value={nome} 
+        onChange={setNome} 
+        isRequired 
+        autoComplete="name"
+        description="Como você gostaria de ser chamado"
+      />
       <TextInput
-        label="Telefone com DDD"
+        label="WhatsApp (com DDD)"
         type="tel"
+        inputMode="tel"
         value={telefone}
         onChange={setTelefone}
         isRequired
         autoComplete="tel"
+        description="Exemplo: (11) 99999-9999"
       />
       <Selector
         label="Recebimento"
@@ -198,13 +207,55 @@ export function CheckoutPublico({
       {tipoEntrega === "ENTREGA" ? (
         <VStack gap={3}>
           <Heading level={2}>Endereço de entrega</Heading>
-          <TextInput label="Rua" value={logradouro} onChange={setLogradouro} isRequired />
-          <TextInput label="Número" value={numero} onChange={setNumero} />
-          <TextInput label="Complemento" value={complemento} onChange={setComplemento} />
-          <TextInput label="Bairro" value={bairro} onChange={setBairro} isRequired />
-          <TextInput label="Cidade" value={cidade} onChange={setCidade} isRequired />
-          <TextInput label="UF" value={uf} onChange={setUf} isRequired />
-          <TextInput label="CEP" value={cep} onChange={setCep} />
+          <TextInput 
+            label="Rua/Avenida" 
+            value={logradouro} 
+            onChange={setLogradouro} 
+            isRequired 
+            autoComplete="address-line1"
+          />
+          <TextInput 
+            label="Número" 
+            value={numero} 
+            onChange={setNumero}
+            inputMode="numeric"
+          />
+          <TextInput 
+            label="Complemento (opcional)" 
+            value={complemento} 
+            onChange={setComplemento}
+            autoComplete="address-line2"
+            description="Apto, bloco, casa, etc"
+          />
+          <TextInput 
+            label="Bairro" 
+            value={bairro} 
+            onChange={setBairro} 
+            isRequired
+          />
+          <TextInput 
+            label="Cidade" 
+            value={cidade} 
+            onChange={setCidade} 
+            isRequired
+            autoComplete="address-level2"
+          />
+          <TextInput 
+            label="UF" 
+            value={uf} 
+            onChange={setUf} 
+            isRequired
+            autoComplete="address-level1"
+            description="Sigla do estado (SP, RJ, etc)"
+          />
+          <TextInput 
+            label="CEP" 
+            value={cep} 
+            onChange={setCep}
+            inputMode="numeric"
+            autoComplete="postal-code"
+            description="Somente números"
+          />
         </VStack>
       ) : null}
 

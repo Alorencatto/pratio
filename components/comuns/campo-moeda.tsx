@@ -10,13 +10,17 @@ interface CampoMoedaProps {
   value: number
   onChange: (centavos: number) => void
   status?: { type: "error"; message: string }
+  id?: string
+  description?: string
 }
 
 /** Exibe "R$ 12,34" e grava centavos (inteiro) no estado do formulário (seção 21.8). */
-export function CampoMoeda({ label, value, onChange, status }: CampoMoedaProps) {
+export function CampoMoeda({ label, value, onChange, status, id, description }: CampoMoedaProps) {
   return (
     <TextInput
+      id={id}
       label={label}
+      description={description}
       inputMode="numeric"
       value={formatadorBRL.format(value / 100)}
       onChange={(texto) => {

@@ -1,4 +1,4 @@
-# ADR 0038 — Selos comerciais de nutrição na vitrine
+# ADR 0039 — Selos comerciais de nutrição na vitrine
 
 - **Status:** aceito
 - **Data:** 2026-12-02

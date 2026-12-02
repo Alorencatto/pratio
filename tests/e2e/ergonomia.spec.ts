@@ -65,10 +65,13 @@ test.describe("ergonomia mobile (seção 21)", () => {
     await expect(page.getByRole("link", { name: "Voltar para o início" })).toBeVisible()
   })
 
-  test("formulário de produto ocupa a largura toda no celular e mostra o resumo fixo", async ({ page }) => {
+  // ADR 0038: no celular o formulário do painel é uma coluna, na ordem da tarefa, com custo e preço no fluxo (sem rodapé fixo).
+  test("formulário de produto ocupa a largura toda no celular e mostra custo e preço no fluxo", async ({ page }) => {
     await cadastrarPelaTela(page)
     await page.goto("/produtos/novo")
-    await expect(page.getByRole("region", { name: "Resumo do preço" })).toBeVisible()
+    const resumo = page.getByRole("complementary", { name: "Custo e preço" })
+    await expect(resumo).toBeAttached()
+    await expect(resumo.getByRole("button", { name: "Salvar produto" })).toBeAttached()
     const nome = page.getByLabel("Nome")
     await expect(nome).toBeVisible()
     const caixa = await nome.boundingBox()

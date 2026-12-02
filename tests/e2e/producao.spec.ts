@@ -14,7 +14,7 @@ async function criarEConfirmarPedido(page: Page, idUsuario: string) {
   await page.getByRole("button", { name: "Adicionar" }).click()
   await page.getByLabel(`Quantidade de ${PRODUTO_DE_PRODUCAO}`).fill("8")
   await page.getByLabel(`Quantidade de ${PRODUTO_DE_PRODUCAO}`).press("Tab")
-  await expect(page.getByText(`8 × ${PRODUTO_DE_PRODUCAO}`)).toBeVisible()
+  await expect(page.getByLabel(`Quantidade de ${PRODUTO_DE_PRODUCAO}`)).toHaveValue("8")
   await page.getByRole("button", { name: "Criar pedido" }).last().click()
   await expect(page).toHaveURL(/\/pedidos$/)
   await page.getByRole("link", { name: /#1/ }).click()

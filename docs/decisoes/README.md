@@ -46,3 +46,5 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0024](0024-compras-registradas.md) | Compras registradas (RF-804) | aceita |
 | [0034](0034-cobranca-fase-1b-asaas.md) | Cobrança da Fase 1b com Asaas sandbox (RF-006, RF-007, RF-010) | aceita para implementação; homologação externa pendente |
 | [0035](0035-deploy-vercel-hobby-neon.md) | Deploy do piloto na Vercel Hobby com Neon Free | aceita para o piloto; uso comercial exige Vercel Pro |
+| [0038](0038-painel-desktop-formularios.md) | Formulários de produto, receita e pedido densos para desktop (RF-201, RF-203–205, RF-401) | aceita; revoga §12.1, §21.5 e a meta mobile da repaginação só nessas telas |
+| [0039](0039-selos-comerciais-nutricionais.md) | Selos comerciais de nutrição na vitrine (RF-1002, RF-212) | aceita |

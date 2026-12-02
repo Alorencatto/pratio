@@ -63,7 +63,14 @@ test.describe("RF-401 a RF-406, RF-408 a RF-412 pedidos", () => {
     await page.getByRole("button", { name: "Duplicar pedido" }).first().click()
     await page.getByRole("button", { name: "Abrir calendário" }).click()
     await page.getByRole("button", { name: "Próximo mês" }).click()
-    await page.getByRole("grid", { name: "dezembro de 2026" }).getByRole("button", { name: /quarta-feira, 2 de dezembro de 2026/ }).click()
+    // Dia 15 do mês seguinte (a grade pode mostrar meses vizinhos no celular).
+    const proximo = new Date()
+    proximo.setDate(1)
+    proximo.setMonth(proximo.getMonth() + 1)
+    const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"]
+    const mes = meses[proximo.getMonth()]
+    const ano = proximo.getFullYear()
+    await page.getByRole("grid", { name: `${mes} de ${ano}` }).getByRole("button", { name: new RegExp(`\\b15 de ${mes}`) }).click()
     await page.keyboard.press("Escape")
     await page.getByRole("button", { name: "Duplicar pedido" }).last().click()
     await expect(page).toHaveURL(/\/pedidos\/[^/]+$/)
@@ -121,7 +128,7 @@ test.describe("RF-401 a RF-406, RF-408 a RF-412 pedidos", () => {
     await page.getByRole("button", { name: "Visão kanban" }).click()
     await expect(page.getByRole("tab", { name: /Pendente\s*1/ })).toHaveAttribute("aria-selected", "true")
     await page.getByRole("tab", { name: /Confirmado/ }).click()
-    await expect(page.getByText("Nenhum pedido confirmado")).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Nenhum pedido confirmado" })).toBeVisible()
   })
 
   test("kanban: arrasta o card para a coluna seguinte com o mouse (RF-403)", async ({ page, isMobile }) => {

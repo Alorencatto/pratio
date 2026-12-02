@@ -54,12 +54,14 @@ export async function listarReceitas(tenantId: string, filtros: FiltrosReceitas,
 }
 
 /** RF-202: opções de sub-receita válidas para inclusão no editor. */
-export async function listarSubReceitas(tenantId: string, receitaId?: string) {
-  return prismaDoTenant(tenantId).receita.findMany({
+/** Sub-receitas elegíveis. Com `verCusto`, traz o custo por unidade base do rendimento para o resumo ao vivo (ADR 0038). */
+export async function listarSubReceitas(tenantId: string, receitaId?: string, verCusto = false) {
+  const linhas = await prismaDoTenant(tenantId).receita.findMany({
     where: { ativo: true, ...(receitaId ? { id: { not: receitaId } } : {}), itens: { none: { subReceitaId: { not: null } } } },
-    select: { id: true, nome: true, rendimentoUnidade: true },
+    select: { id: true, nome: true, rendimentoUnidade: true, custoPorRendimentoCentavos: true },
     orderBy: { nome: "asc" },
   })
+  return linhas.map(({ custoPorRendimentoCentavos, ...r }) => ({ ...r, custoPorRendimentoCentavos: verCusto ? n(custoPorRendimentoCentavos) : null }))
 }
 
 export async function obterReceita(tenantId: string, id: string, verCusto: boolean) {

@@ -1,0 +1,76 @@
+import { HStack } from "@astryxdesign/core/HStack"
+import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
+import { Heading } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
+import type { ReactNode } from "react"
+
+interface PainelDeFormularioProps {
+  titulo: string
+  /** Ações secundárias do cabeçalho (ex.: Voltar). */
+  acoes?: ReactNode
+  /** Resumo de erros do envio (GOV.UK): ocupa a largura toda, acima do trabalho. */
+  erros?: ReactNode
+  /** 1. Identidade: nome, unidade, categoria. */
+  identidade: ReactNode
+  /** 2. Trabalho: composição ou itens, com a lista rolando na própria região. */
+  trabalho: ReactNode
+  rotuloDoTrabalho: string
+  /** 3. Resumo de custo e preço, com Salvar: fica ao lado do trabalho, sempre visível no desktop. */
+  resumo: ReactNode
+  rotuloDoResumo: string
+  /** 4. O que o cliente vê (descrição, foto, rotulagem): abaixo. */
+  cliente?: ReactNode
+  rotuloDoCliente?: string
+}
+
+/**
+ * Esqueleto dos formulários do painel do produtor no desktop (ADR 0038).
+ * A ordem no DOM é a ordem da tarefa e a do Tab; a grade em `globals.css` só posiciona.
+ * Abaixo de 1024 px vira uma coluna na mesma ordem, com o resumo no fluxo (nada fixo cobrindo campo).
+ */
+export function PainelDeFormulario({
+  titulo,
+  acoes,
+  erros,
+  identidade,
+  trabalho,
+  rotuloDoTrabalho,
+  resumo,
+  rotuloDoResumo,
+  cliente,
+  rotuloDoCliente = "O que o cliente vê",
+}: PainelDeFormularioProps) {
+  return (
+    <Layout
+      header={
+        <LayoutHeader hasDivider>
+          <HStack gap={3} vAlign="center" justify="between" wrap="wrap">
+            <Heading level={1}>{titulo}</Heading>
+            {acoes}
+          </HStack>
+        </LayoutHeader>
+      }
+      content={
+        <LayoutContent>
+          <section className="pratio-painel-form">
+            {erros ? <section className="pratio-painel-form__erros">{erros}</section> : null}
+            <section aria-label="Identificação" className="pratio-painel-form__identidade">
+              <VStack gap={3}>{identidade}</VStack>
+            </section>
+            <section aria-label={rotuloDoTrabalho} className="pratio-painel-form__trabalho">
+              <VStack gap={3}>{trabalho}</VStack>
+            </section>
+            <aside aria-label={rotuloDoResumo} className="pratio-painel-form__resumo">
+              <VStack gap={3}>{resumo}</VStack>
+            </aside>
+            {cliente ? (
+              <section aria-label={rotuloDoCliente} className="pratio-painel-form__cliente">
+                <VStack gap={3}>{cliente}</VStack>
+              </section>
+            ) : null}
+          </section>
+        </LayoutContent>
+      }
+    />
+  )
+}

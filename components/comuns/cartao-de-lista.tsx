@@ -26,7 +26,7 @@ interface CartaoDeListaProps {
 export function CartaoDeLista({ titulo, subtitulo, descricao, valor, status, acoes, href, onClick }: CartaoDeListaProps) {
   const conteudo = (
     <HStack gap={3} vAlign="center">
-      <VStack gap={0} style={{ flex: 1 }}>
+      <VStack gap={0}>
         <HStack gap={2} vAlign="center" wrap="wrap">
           <Text weight="semibold">{titulo}</Text>
           {status ? <StatusDot variant={status.variant} label={status.label} /> : null}
@@ -38,15 +38,18 @@ export function CartaoDeLista({ titulo, subtitulo, descricao, valor, status, aco
     </HStack>
   )
 
+  const menuAcoes =
+    acoes && acoes.length > 0 ? (
+      <HStack gap={0} hAlign="end">
+        <MoreMenu items={acoes.map((a) => ({ id: a.id, label: a.label, onClick: a.onClick, isDestructive: a.isDestructive }))} />
+      </HStack>
+    ) : null
+
   if (href) {
     return (
       <ClickableCard href={href} label={titulo}>
         {conteudo}
-        {acoes && acoes.length > 0 ? (
-          <HStack gap={0} hAlign="end">
-            <MoreMenu items={acoes.map((a) => ({ id: a.id, label: a.label, onClick: a.onClick, isDestructive: a.isDestructive }))} />
-          </HStack>
-        ) : null}
+        {menuAcoes}
       </ClickableCard>
     )
   }
@@ -55,11 +58,7 @@ export function CartaoDeLista({ titulo, subtitulo, descricao, valor, status, aco
     return (
       <ClickableCard onClick={onClick} label={titulo}>
         {conteudo}
-        {acoes && acoes.length > 0 ? (
-          <HStack gap={0} hAlign="end">
-            <MoreMenu items={acoes.map((a) => ({ id: a.id, label: a.label, onClick: a.onClick, isDestructive: a.isDestructive }))} />
-          </HStack>
-        ) : null}
+        {menuAcoes}
       </ClickableCard>
     )
   }
@@ -68,11 +67,7 @@ export function CartaoDeLista({ titulo, subtitulo, descricao, valor, status, aco
     <Card>
       <VStack gap={2}>
         {conteudo}
-        {acoes && acoes.length > 0 ? (
-          <HStack gap={0} hAlign="end">
-            <MoreMenu items={acoes.map((a) => ({ id: a.id, label: a.label, onClick: a.onClick, isDestructive: a.isDestructive }))} />
-          </HStack>
-        ) : null}
+        {menuAcoes}
       </VStack>
     </Card>
   )

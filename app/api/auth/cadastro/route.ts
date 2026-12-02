@@ -6,6 +6,7 @@ import { criarSessao } from "@/lib/auth/sessao"
 import { rota } from "@/lib/http/rota"
 import { esquemaCadastro } from "@/lib/schemas/auth"
 import { cadastrar } from "@/lib/services/plataforma/cadastro"
+import { registrarEvento } from "@/lib/services/eventos"
 
 /** RF-001: cadastro self-service. Cria usuário + tenant em trial e já abre a sessão. */
 export const POST = rota(
@@ -14,6 +15,9 @@ export const POST = rota(
     const { user } = await cadastrar(dados, { agendarEnvio: (tarefa) => after(tarefa) })
     const tokens = await criarSessao(user, { userAgent: request.headers.get("user-agent"), ip })
     await gravarCookiesDeSessao(tokens.acesso, tokens.refresh)
+    
+    after(() => registrarEvento(user.tenantId, "cadastro"))
+    
     return NextResponse.json({ ok: true, destino: "/hoje" }, { status: 201 })
   },
   { limite: { nome: "cadastro", regra: LIMITES.cadastro } },

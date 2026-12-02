@@ -53,7 +53,7 @@ export function CalculadoraFixa({ custoCentavos, sugeridoCentavos, praticadoCent
             <Text size="sm" color="secondary">
               Margem
             </Text>
-            <Text size="sm" weight="semibold" color={margem >= 30 ? "success" : margem >= 15 ? "primary" : "error"}>
+            <Text size="sm" weight="semibold">
               {margem.toFixed(1)}%
             </Text>
           </HStack>

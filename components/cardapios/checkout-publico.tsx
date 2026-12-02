@@ -177,7 +177,6 @@ export function CheckoutPublico({
       <TextInput
         label="WhatsApp (com DDD)"
         type="tel"
-        inputMode="tel"
         value={telefone}
         onChange={setTelefone}
         isRequired
@@ -218,7 +217,6 @@ export function CheckoutPublico({
             label="Número" 
             value={numero} 
             onChange={setNumero}
-            inputMode="numeric"
           />
           <TextInput 
             label="Complemento (opcional)" 
@@ -252,7 +250,6 @@ export function CheckoutPublico({
             label="CEP" 
             value={cep} 
             onChange={setCep}
-            inputMode="numeric"
             autoComplete="postal-code"
             description="Somente números"
           />

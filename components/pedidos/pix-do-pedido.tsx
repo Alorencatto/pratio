@@ -33,7 +33,7 @@ export function PixDoPedido({ brCode, valor, recebedor, qrCodeDataUrl }: PixDoPe
         <Text color="secondary">Recebedor: {recebedor}</Text>
         
         {qrCodeDataUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element, react/forbid-elements -- QR code gerado pelo servidor
+          // eslint-disable-next-line @next/next/no-img-element -- QR code gerado pelo servidor
           <img src={qrCodeDataUrl} alt="QR Code Pix" width={200} height={200} />
         ) : null}
 

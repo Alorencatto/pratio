@@ -19,7 +19,8 @@ interface CalculadoraFixaProps {
  */
 export function CalculadoraFixa({ custoCentavos, sugeridoCentavos, praticadoCentavos, margem }: CalculadoraFixaProps) {
   return (
-    // eslint-disable-next-line react/forbid-elements, react/forbid-dom-props -- Fixed positioning for mobile calculator
+    // eslint-disable-next-line react/forbid-elements -- Fixed positioning for mobile calculator
+    // eslint-disable-next-line react/forbid-dom-props -- Inline styles required for fixed positioning
     <div
       style={{
         position: "fixed",

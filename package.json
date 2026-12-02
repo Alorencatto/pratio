@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build",
+    "vercel-build": "prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
@@ -72,6 +73,9 @@
     "vitest": "5.1.2"
   },
   "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": "22.x"
+  },
   "lint-staged": {
     "*.{ts,tsx,mjs}": [
       "eslint --max-warnings=0 --fix --no-warn-ignored"

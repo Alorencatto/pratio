@@ -16,7 +16,14 @@ function criarClient(): PrismaClient {
   if (!connectionString) {
     throw new Error("DATABASE_URL não está definida. Copie .env.example para .env.")
   }
-  const adapter = new PrismaPg({ connectionString })
+  // Cada instância na Vercel é efêmera. O pool padrão do `pg` (10) abre conexões demais
+  // quando a URL ainda é a direta; com o host "-pooler" do Neon, uma conexão por instância basta.
+  const adapter = new PrismaPg({
+    connectionString,
+    max: process.env.NODE_ENV === "production" ? 1 : 10,
+    connectionTimeoutMillis: 20_000,
+    idleTimeoutMillis: 10_000,
+  })
   return new PrismaClient({ adapter })
 }
 

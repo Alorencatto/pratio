@@ -45,3 +45,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0023](0023-estoque-manual-de-insumos.md) | Estoque manual de insumos | aceita |
 | [0024](0024-compras-registradas.md) | Compras registradas (RF-804) | aceita |
 | [0034](0034-cobranca-fase-1b-asaas.md) | Cobrança da Fase 1b com Asaas sandbox (RF-006, RF-007, RF-010) | aceita para implementação; homologação externa pendente |
+| [0035](0035-deploy-vercel-hobby-neon.md) | Deploy do piloto na Vercel Hobby com Neon Free | aceita para o piloto; uso comercial exige Vercel Pro |

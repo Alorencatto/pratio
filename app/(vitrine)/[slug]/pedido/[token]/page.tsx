@@ -50,8 +50,7 @@ async function Conteudo({ params }: { params: Promise<{ slug: string; token: str
               <PixDoPedido 
                 brCode={pedido.pix.copiaECola} 
                 valor={formatarReais(pedido.pix.valorCentavos)}
-                recebedor={cardapio.negocio?.nome ?? "Pratio"}
-                qrCodeDataUrl={pedido.pix.qrCodeDataUrl}
+                recebedor="Pratio"
               />
             ) : pedido.cobranca.valorCentavos > 0 && pedido.status !== "CANCELADO" && pedido.chavePix ? (
               <Text>Chave Pix: {pedido.chavePix} · Valor da etapa: {formatarReais(pedido.cobranca.valorCentavos)}. O pagamento será confirmado pelo negócio.</Text>

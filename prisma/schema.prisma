@@ -311,6 +311,7 @@ model Tenant {
   modelosMensagem        ModeloMensagem[]
   notificacaoLogs        NotificacaoLog[]
   auditLogs              AuditLog[]
+  eventosProduto         EventoProduto[]
 
   @@map("tenants")
 }

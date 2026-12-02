@@ -122,11 +122,11 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 1: License gate and import contract
 
-- [ ] Re-read the RF-105, TACO-related sections in `docs/produto-saas.md`, the official NEPA/UNICAMP TACO publication, and the current `AlimentoReferencia` schema.
-- [ ] Create `docs/decisoes/0036-taco-licenca-e-redistribuicao.md` with the source URL, edition/version, access date, contact, exact written permission or the blocking reason, allowed use, attribution text, redistribution restriction and checksum policy.
-- [ ] Add a test fixture containing synthetic reference rows only; never commit a TACO dump before the written commercial-SaaS permission is recorded.
-- [ ] Define the importer input contract (source version, source code, name, base, nutrient values, units, missingness and trace markers) in a Zod schema and make an unauthorized/unverified source fail before any database write.
-- [ ] Run the fixture validation and a dry-run import test; expected result is deterministic validation with no production write.
+- [x] Re-read the RF-105, TACO-related sections in `docs/produto-saas.md`, the official NEPA/UNICAMP TACO publication, and the current `AlimentoReferencia` schema.
+- [x] Create `docs/decisoes/0036-taco-licenca-e-redistribuicao.md` with the source URL, edition/version, access date, contact, exact written permission or the blocking reason, allowed use, attribution text, redistribution restriction and checksum policy.
+- [x] Add a test fixture containing synthetic reference rows only; never commit a TACO dump before the written commercial-SaaS permission is recorded.
+- [x] Define the importer input contract (source version, source code, name, base, nutrient values, units, missingness and trace markers) in a Zod schema and make an unauthorized/unverified source fail before any database write.
+- [x] Run the fixture validation and a dry-run import test; expected result is deterministic validation with no production write.
 - Commit: `docs(nutricao): RF-105 documenta gate de licenca da TACO`.
 
 #### Task 2: Reference schema and migration

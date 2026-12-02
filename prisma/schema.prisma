@@ -62,6 +62,25 @@ enum BaseNutricional {
   PRONTO
 }
 
+enum UnidadeNutriente {
+  KCAL
+  G
+  MG
+  UG
+}
+
+enum EstadoValorNutricional {
+  CONHECIDO
+  TRACO
+  DESCONHECIDO
+}
+
+enum OrigemValorNutricional {
+  REFERENCIA
+  OVERRIDE
+  LEGADO
+}
+
 enum TipoProduto {
   MARMITA
   DOCE
@@ -239,7 +258,7 @@ enum StatusAssinaturaSaas {
 // ============================================================
 
 model Tenant {
-  sinalPadraoPercentual Int @default(0)
+  sinalPadraoPercentual     Int          @default(0)
   id                        String       @id @default(cuid())
   nome                      String
   slug                      String       @unique
@@ -278,6 +297,7 @@ model Tenant {
   categorias             Categoria[]
   fornecedores           Fornecedor[]
   insumos                Insumo[]
+  insumosNutrientes      InsumoNutriente[]
   precosHistoricoInsumo  InsumoPrecoHistorico[]
   receitas               Receita[]
   receitaItens           ReceitaItem[]
@@ -472,26 +492,80 @@ model EventoWebhook {
 // REFERÊNCIA GLOBAL (somente leitura): BASE NUTRICIONAL
 // ============================================================
 
-model AlimentoReferencia {
-  id              String          @id @default(cuid())
-  fonte           String // "TACO", "USDA", "MANUAL"
-  codigoFonte     String
-  nome            String
-  categoria       String?
-  baseNutricional BaseNutricional @default(CRU)
-  calorias        Decimal         @db.Decimal(10, 3) // por 100 g
-  proteinas       Decimal         @db.Decimal(10, 3)
-  carboidratos    Decimal         @db.Decimal(10, 3)
-  gorduras        Decimal         @db.Decimal(10, 3)
-  fibras          Decimal         @db.Decimal(10, 3)
-  sodioMg         Decimal?        @db.Decimal(10, 3)
-  createdAt       DateTime        @default(now())
+model FonteNutricional {
+  id                  String    @id @default(cuid())
+  codigo              String
+  nome                String
+  versao              String
+  url                 String
+  checksum            String
+  termosVerificados   Boolean   @default(false)
+  termosVerificadosEm DateTime?
+  atribuicao          String
+  importadoEm         DateTime?
+  createdAt           DateTime  @default(now())
 
-  insumos Insumo[]
+  alimentosReferencia AlimentoReferencia[]
+
+  @@unique([codigo, versao])
+  @@map("fontes_nutricionais")
+}
+
+model Nutriente {
+  id                String                        @id @default(cuid())
+  chave             String                        @unique
+  nome              String
+  unidade           UnidadeNutriente
+  grupo             String?
+  ordem             Int                           @default(0)
+  obrigatorioRotulo Boolean                       @default(false)
+  referencias       AlimentoReferenciaNutriente[]
+  insumos           InsumoNutriente[]
+
+  @@map("nutrientes")
+}
+
+model AlimentoReferencia {
+  id                 String          @id @default(cuid())
+  fonte              String // compatibilidade; a origem versionada é fonteNutricional
+  fonteNutricionalId String?
+  codigoFonte        String
+  nome               String
+  categoria          String?
+  baseNutricional    BaseNutricional @default(CRU)
+  calorias           Decimal         @db.Decimal(10, 3) // projeção compatível por 100 g
+  proteinas          Decimal         @db.Decimal(10, 3)
+  carboidratos       Decimal         @db.Decimal(10, 3)
+  gorduras           Decimal         @db.Decimal(10, 3)
+  fibras             Decimal         @db.Decimal(10, 3)
+  sodioMg            Decimal?        @db.Decimal(10, 3)
+  createdAt          DateTime        @default(now())
+
+  fonteNutricional FonteNutricional?             @relation(fields: [fonteNutricionalId], references: [id], onDelete: SetNull)
+  nutrientes       AlimentoReferenciaNutriente[]
+  insumos          Insumo[]
 
   @@unique([fonte, codigoFonte])
+  @@index([fonteNutricionalId])
   @@index([nome])
   @@map("alimentos_referencia")
+}
+
+model AlimentoReferenciaNutriente {
+  id                   String                 @id @default(cuid())
+  alimentoReferenciaId String
+  nutrienteId          String
+  valor                Decimal?               @db.Decimal(14, 6)
+  estado               EstadoValorNutricional
+  unidade              UnidadeNutriente
+  origem               OrigemValorNutricional @default(REFERENCIA)
+  marcadorFonte        String?
+
+  alimentoReferencia AlimentoReferencia @relation(fields: [alimentoReferenciaId], references: [id], onDelete: Cascade)
+  nutriente          Nutriente          @relation(fields: [nutrienteId], references: [id])
+
+  @@unique([alimentoReferenciaId, nutrienteId])
+  @@map("alimentos_referencia_nutrientes")
 }
 
 // ============================================================
@@ -533,8 +607,8 @@ model Fornecedor {
 }
 
 model Insumo {
-  xicaraNaBase Decimal? @db.Decimal(12, 3)
-  colherNaBase Decimal? @db.Decimal(12, 3)
+  xicaraNaBase                Decimal?        @db.Decimal(12, 3)
+  colherNaBase                Decimal?        @db.Decimal(12, 3)
   id                          String          @id @default(cuid())
   tenantId                    String
   nome                        String
@@ -569,6 +643,7 @@ model Insumo {
   fornecedorPadrao   Fornecedor?            @relation(fields: [fornecedorPadraoId], references: [id], onDelete: SetNull)
   alimentoReferencia AlimentoReferencia?    @relation(fields: [alimentoReferenciaId], references: [id], onDelete: SetNull)
   precosHistorico    InsumoPrecoHistorico[]
+  nutrientes         InsumoNutriente[]
   receitaItens       ReceitaItem[]
   produtoItens       ProdutoItem[]
   estoque            EstoqueInsumo?
@@ -583,16 +658,38 @@ model Insumo {
   @@map("insumos")
 }
 
+model InsumoNutriente {
+  id          String                 @id @default(cuid())
+  tenantId    String
+  insumoId    String
+  nutrienteId String
+  valor       Decimal?               @db.Decimal(14, 6)
+  estado      EstadoValorNutricional
+  unidade     UnidadeNutriente
+  origem      OrigemValorNutricional
+  observacao  String?
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  insumo    Insumo    @relation(fields: [insumoId], references: [id], onDelete: Cascade)
+  nutriente Nutriente @relation(fields: [nutrienteId], references: [id])
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, insumoId, nutrienteId])
+  @@index([tenantId, insumoId])
+  @@map("insumos_nutrientes")
+}
+
 model InsumoPrecoHistorico {
-  unidadeBase UnidadeMedida?
-  id                          String      @id @default(cuid())
+  unidadeBase                 UnidadeMedida?
+  id                          String         @id @default(cuid())
   tenantId                    String
   insumoId                    String
-  embalagemQtde               Decimal     @db.Decimal(12, 3)
+  embalagemQtde               Decimal        @db.Decimal(12, 3)
   embalagemPrecoCentavos      Int
-  custoPorUnidadeBaseCentavos Decimal     @db.Decimal(14, 6)
-  origem                      OrigemPreco @default(MANUAL)
-  registradoEm                DateTime    @default(now())
+  custoPorUnidadeBaseCentavos Decimal        @db.Decimal(14, 6)
+  origem                      OrigemPreco    @default(MANUAL)
+  registradoEm                DateTime       @default(now())
 
   insumo Insumo @relation(fields: [insumoId], references: [id], onDelete: Cascade)
 
@@ -754,18 +851,18 @@ model CustoIndireto {
 
 model Cardapio {
   sinalPercentual Int?
-  id           String       @id @default(cuid())
-  tenantId     String
-  titulo       String
-  tipo         TipoCardapio @default(SEMANA)
-  dataInicio   DateTime     @db.Date
-  dataFim      DateTime     @db.Date
-  publicado    Boolean      @default(false)
-  publicadoEm  DateTime?
-  corteEm      DateTime? // limite para novos pedidos (instante UTC)
-  mensagemTopo String?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  id              String       @id @default(cuid())
+  tenantId        String
+  titulo          String
+  tipo            TipoCardapio @default(SEMANA)
+  dataInicio      DateTime     @db.Date
+  dataFim         DateTime     @db.Date
+  publicado       Boolean      @default(false)
+  publicadoEm     DateTime?
+  corteEm         DateTime? // limite para novos pedidos (instante UTC)
+  mensagemTopo    String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   itens   CardapioItem[]
   pedidos Pedido[]
@@ -883,8 +980,8 @@ model ClientePerfilNutricional {
 // ============================================================
 
 model Pedido {
-  sinalPercentual Int @default(0)
-  sinalCentavos Int @default(0)
+  sinalPercentual     Int                   @default(0)
+  sinalCentavos       Int                   @default(0)
   id                  String                @id @default(cuid())
   tenantId            String
   numero              Int // sequencial por tenant
@@ -1166,24 +1263,24 @@ model ListaCompras {
 }
 
 model ListaComprasItem {
-  id                    String        @id @default(cuid())
-  tenantId              String
-  listaId               String
-  insumoId              String
-  unidade               UnidadeMedida // unidade base do insumo
-  qtdeNecessaria        Decimal       @db.Decimal(12, 3) // bruta, já com FC
-  qtdeEmEstoque         Decimal       @default(0) @db.Decimal(12, 3) // S6: sempre 0 (estoque real é F2)
-  qtdeComprar           Decimal       @db.Decimal(12, 3)
+  id                             String        @id @default(cuid())
+  tenantId                       String
+  listaId                        String
+  insumoId                       String
+  unidade                        UnidadeMedida // unidade base do insumo
+  qtdeNecessaria                 Decimal       @db.Decimal(12, 3) // bruta, já com FC
+  qtdeEmEstoque                  Decimal       @default(0) @db.Decimal(12, 3) // S6: sempre 0 (estoque real é F2)
+  qtdeComprar                    Decimal       @db.Decimal(12, 3)
   // Snapshot da embalagem na geração (D49): mudar preço ou embalagem depois não altera a lista.
-  embalagemQtdeSnapshot          Decimal @db.Decimal(12, 3)
+  embalagemQtdeSnapshot          Decimal       @db.Decimal(12, 3)
   embalagemPrecoCentavosSnapshot Int
-  embalagensComprar     Int           @default(0)
-  custoEstimadoCentavos Int           @default(0)
+  embalagensComprar              Int           @default(0)
+  custoEstimadoCentavos          Int           @default(0)
   // Textos congelados para a lista, o texto de WhatsApp e o PDF continuarem estáveis (ADR 0015).
-  nomeSnapshot          String
-  categoriaSnapshot     String?
-  fornecedorSnapshot    String?
-  comprado              Boolean       @default(false) // única coluna que muda depois da geração
+  nomeSnapshot                   String
+  categoriaSnapshot              String?
+  fornecedorSnapshot             String?
+  comprado                       Boolean       @default(false) // única coluna que muda depois da geração
 
   lista  ListaCompras @relation(fields: [listaId, tenantId], references: [id, tenantId], onDelete: Cascade)
   insumo Insumo       @relation(fields: [insumoId], references: [id])

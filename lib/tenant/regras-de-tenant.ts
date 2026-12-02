@@ -25,6 +25,7 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "EstoqueProduto",
   "Fornecedor",
   "Insumo",
+  "InsumoNutriente",
   "InsumoPrecoHistorico",
   "LancamentoFinanceiro",
   "ListaCompras",
@@ -48,7 +49,13 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
 ])
 
 /** Dados de referência globais (sem dono): leitura liberada, escrita proibida pelo client do tenant. */
-const MODELOS_GLOBAIS_SOMENTE_LEITURA: ReadonlySet<string> = new Set(["PlanoSaas", "AlimentoReferencia"])
+const MODELOS_GLOBAIS_SOMENTE_LEITURA: ReadonlySet<string> = new Set([
+  "PlanoSaas",
+  "FonteNutricional",
+  "Nutriente",
+  "AlimentoReferencia",
+  "AlimentoReferenciaNutriente",
+])
 
 const OPERACOES_DE_LEITURA_E_ALTERACAO = new Set([
   "findMany",

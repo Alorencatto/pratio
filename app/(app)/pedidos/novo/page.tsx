@@ -6,6 +6,7 @@ import { esquemaFiltrosProdutos } from "@/lib/schemas/produto"
 import { obterCliente } from "@/lib/services/clientes"
 import { listarProdutos } from "@/lib/services/produtos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { podeVerCusto } from "@/lib/domain/permissoes"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
 export const metadata: Metadata = { title: "Novo pedido" }
@@ -26,7 +27,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<{ clienteId?: 
   const c = await exigirContextoDoTenantNaPagina()
   const { clienteId } = await searchParams
   const [pagina, tenant, clienteInicial] = await Promise.all([
-    listarProdutos(c.tenantId, esquemaFiltrosProdutos.parse({ ativo: "true", limite: 200 }), false),
+    listarProdutos(c.tenantId, esquemaFiltrosProdutos.parse({ ativo: "true", limite: 200 }), podeVerCusto(c.papel)),
     prismaDoTenant(c.tenantId).tenant.findUniqueOrThrow({
       where: { id: c.tenantId },
       select: { taxaEntregaPadraoCentavos: true },

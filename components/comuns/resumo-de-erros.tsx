@@ -2,54 +2,58 @@
 
 import { Banner } from "@astryxdesign/core/Banner"
 import { Link } from "@astryxdesign/core/Link"
-import { VStack } from "@astryxdesign/core/VStack"
 import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import { useEffect, useRef } from "react"
 
-interface ErroComCampo {
-  campo: string
-  mensagem: string
-}
+import { idDoCampo, type ErroDeCampo } from "./erros-de-campo"
 
 interface ResumoDeErrosProps {
-  erros: ErroComCampo[]
+  erros: ErroDeCampo[]
+  /** Falha sem campo (rede, regra de negócio). Aparece no mesmo resumo, sem link. */
+  geral?: string
   titulo?: string
 }
 
+const FOCAVEL = "input, textarea, select, button, [role='combobox'], [tabindex]:not([tabindex='-1'])"
+
+function focarCampo(campo: string) {
+  const alvo = document.getElementById(idDoCampo(campo))
+  if (!alvo) return
+  const focavel = alvo.matches(FOCAVEL) ? alvo : alvo.querySelector<HTMLElement>(FOCAVEL)
+  ;(focavel ?? alvo).focus()
+  alvo.scrollIntoView({ block: "center" })
+}
+
 /**
- * Resumo de erros no topo do formulário (padrão GOV.UK, seção 21.9).
- * Exibe lista de erros com links para os campos, foca no resumo ao aparecer.
+ * Resumo de erros no topo do formulário (validação do GOV.UK, ADR 0038): aparece ao enviar,
+ * recebe o foco e cada item leva ao campo, que mostra a própria mensagem e mantém o valor digitado.
  */
-export function ResumoDeErros({ erros, titulo = "Há erros no formulário" }: ResumoDeErrosProps) {
-  const ref = useRef<HTMLDivElement>(null)
+export function ResumoDeErros({ erros, geral = "", titulo = "Corrija estes pontos para salvar" }: ResumoDeErrosProps) {
+  const ref = useRef<HTMLElement>(null)
+  const total = erros.length + (geral ? 1 : 0)
 
   useEffect(() => {
-    if (erros.length > 0 && ref.current) {
-      ref.current.scrollIntoView({ behavior: "smooth", block: "start" })
+    if (total > 0 && ref.current) {
+      ref.current.scrollIntoView({ block: "nearest" })
       ref.current.focus()
     }
-  }, [erros.length])
+  }, [erros, geral, total])
 
-  if (erros.length === 0) {
-    return null
-  }
+  if (total === 0) return null
 
   return (
-    // eslint-disable-next-line react/forbid-elements -- Div needed for ref and scrollIntoView
-    <div ref={ref} tabIndex={-1}>
-      <Banner status="error" title={titulo}>
-        <VStack gap={2}>
+    <section ref={ref} tabIndex={-1} aria-label={titulo}>
+      <Banner status="error" title={titulo} collapsible={false}>
+        <VStack gap={1}>
+          {geral ? <Text size="sm">{geral}</Text> : null}
           {erros.map((erro) => (
             <Text key={erro.campo} size="sm">
               <Link
-                href={`#${erro.campo}`}
+                href={`#${idDoCampo(erro.campo)}`}
                 onClick={(e) => {
                   e.preventDefault()
-                  const element = document.getElementById(erro.campo)
-                  if (element) {
-                    element.focus()
-                    element.scrollIntoView({ behavior: "smooth", block: "center" })
-                  }
+                  focarCampo(erro.campo)
                 }}
               >
                 {erro.mensagem}
@@ -58,6 +62,6 @@ export function ResumoDeErros({ erros, titulo = "Há erros no formulário" }: Re
           ))}
         </VStack>
       </Banner>
-    </div>
+    </section>
   )
 }

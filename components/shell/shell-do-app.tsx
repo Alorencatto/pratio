@@ -34,11 +34,20 @@ function salvarPreferenciaDoMenu(recolhido: boolean) {
   document.cookie = `${COOKIE_MENU_RECOLHIDO}=${recolhido ? "1" : "0"}; path=/; max-age=${UM_ANO_EM_SEGUNDOS}; samesite=lax`
 }
 
+const COOKIE_BANNER_EMAIL_DISPENSADO = "pratio_banner_email_dispensado"
+const SETE_DIAS_EM_SEGUNDOS = 60 * 60 * 24 * 7
+
 export function ShellDoApp({ nomeDoNegocio, logoUrl, usuario, navegacao, menuRecolhido = false, children }: ShellDoAppProps) {
   const router = useRouter()
   const caminho = usePathname()
   const celular = useMediaQuery("(max-width: 768px)", false)
   const [reenviado, setReenviado] = useState(false)
+  const [bannerDispensado, setBannerDispensado] = useState(() => {
+    if (typeof document !== "undefined") {
+      return document.cookie.includes(`${COOKIE_BANNER_EMAIL_DISPENSADO}=1`)
+    }
+    return false
+  })
 
   async function sair() {
     await postar("/api/auth/logout").catch(() => undefined)
@@ -49,6 +58,11 @@ export function ShellDoApp({ nomeDoNegocio, logoUrl, usuario, navegacao, menuRec
   async function reenviarVerificacao() {
     await postar("/api/auth/reenviar-verificacao").catch(() => undefined)
     setReenviado(true)
+  }
+
+  function dispensarBanner() {
+    document.cookie = `${COOKIE_BANNER_EMAIL_DISPENSADO}=1; path=/; max-age=${SETE_DIAS_EM_SEGUNDOS}; samesite=lax`
+    setBannerDispensado(true)
   }
 
   const itensDoMenu = [
@@ -63,13 +77,15 @@ export function ShellDoApp({ nomeDoNegocio, logoUrl, usuario, navegacao, menuRec
       <AppShell
       contentPadding={4}
       banner={
-        usuario.emailVerificado ? undefined : (
+        usuario.emailVerificado || bannerDispensado ? undefined : (
           <Banner
             status="warning"
             title={reenviado ? "Enviamos um novo e-mail de confirmação" : "Confirme seu e-mail"}
             description="Abra o link que enviamos para ativar todos os recursos da conta."
-            collapsible={false}
-            endContent={reenviado ? undefined : <Button label="Reenviar e-mail" variant="secondary" size="sm" onClick={reenviarVerificacao} />}
+            isDismissable={true}
+            onDismiss={dispensarBanner}
+            dismissLabel="Dispensar aviso"
+            endContent={reenviado ? undefined : <Button label="Reenviar" variant="secondary" size={celular ? "md" : "sm"} onClick={reenviarVerificacao} />}
           />
         )
       }

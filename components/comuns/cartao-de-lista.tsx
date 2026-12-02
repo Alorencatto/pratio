@@ -71,5 +71,4 @@ export function CartaoDeLista({ titulo, subtitulo, descricao, valor, status, aco
       </VStack>
     </Card>
   )
-} human: 
-Continue
+}

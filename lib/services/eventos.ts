@@ -32,7 +32,7 @@ export async function registrarEvento(
     })
   } catch (erro) {
     // Eventos não devem bloquear operações principais
-    console.error("Erro ao registrar evento", { nome, erro })
+    console.info("Erro ao registrar evento", { nome, erro })
   }
 }
 

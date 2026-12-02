@@ -65,7 +65,7 @@ export async function verificarRateLimit({ chave, limite, janelaSegundos }: Conf
     }
   } catch (erro) {
     // Em caso de erro, permite a operação (fail-open)
-    console.error("Erro no rate limit:", erro)
+    console.info("Erro no rate limit:", erro)
     return {
       permitido: true,
       tentativas: 0,

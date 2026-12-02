@@ -19,6 +19,9 @@ import { VStack } from "@astryxdesign/core/VStack"
 
 import { formatarReais } from "@/lib/domain/rotulos"
 
+import { AvisoAlergenicosCheckout } from "./aviso-alergenicos-checkout"
+import { EnderecoDoCheckout } from "./endereco-do-checkout"
+
 type Carrinho = {
   cardapioId: string
   dataEntrega: string
@@ -29,6 +32,7 @@ interface ItemCardapioPreco {
   cardapioItemId: string
   nome: string
   precoCentavos: number
+  alergenicos?: { revisado: boolean; contem: string[]; podeConter: string[] }
 }
 
 interface CheckoutPublicoProps {
@@ -204,56 +208,7 @@ export function CheckoutPublico({
       />
 
       {tipoEntrega === "ENTREGA" ? (
-        <VStack gap={3}>
-          <Heading level={2}>Endereço de entrega</Heading>
-          <TextInput 
-            label="Rua/Avenida" 
-            value={logradouro} 
-            onChange={setLogradouro} 
-            isRequired 
-            autoComplete="address-line1"
-          />
-          <TextInput 
-            label="Número" 
-            value={numero} 
-            onChange={setNumero}
-          />
-          <TextInput 
-            label="Complemento (opcional)" 
-            value={complemento} 
-            onChange={setComplemento}
-            autoComplete="address-line2"
-            description="Apto, bloco, casa, etc"
-          />
-          <TextInput 
-            label="Bairro" 
-            value={bairro} 
-            onChange={setBairro} 
-            isRequired
-          />
-          <TextInput 
-            label="Cidade" 
-            value={cidade} 
-            onChange={setCidade} 
-            isRequired
-            autoComplete="address-level2"
-          />
-          <TextInput 
-            label="UF" 
-            value={uf} 
-            onChange={setUf} 
-            isRequired
-            autoComplete="address-level1"
-            description="Sigla do estado (SP, RJ, etc)"
-          />
-          <TextInput 
-            label="CEP" 
-            value={cep} 
-            onChange={setCep}
-            autoComplete="postal-code"
-            description="Somente números"
-          />
-        </VStack>
+        <EnderecoDoCheckout logradouro={logradouro} setLogradouro={setLogradouro} numero={numero} setNumero={setNumero} complemento={complemento} setComplemento={setComplemento} bairro={bairro} setBairro={setBairro} cidade={cidade} setCidade={setCidade} uf={uf} setUf={setUf} cep={cep} setCep={setCep} />
       ) : null}
 
       <TextArea label="Observações" value={observacoes} onChange={setObservacoes} maxLength={500} />
@@ -322,6 +277,8 @@ export function CheckoutPublico({
           onChange={setAceitaMarketing}
         />
       </VStack>
+
+      <AvisoAlergenicosCheckout linhas={carrinho.itens} itens={mapaItens} />
 
       {erro ? (
         <Banner

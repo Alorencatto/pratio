@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T12:23:28.096Z",
-    "fileCount": 46,
+    "lastScanned": "2026-12-02T21:56:39.865Z",
+    "fileCount": 98,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "f2f983b8f6084dbf2c1ffe5eceecddcff90ebe5d5e5fbaddf40a481f6129c59a",
-    "storeUpdatedAt": "2026-11-30T12:23:28.107Z",
-    "rootHash": "7270718f3aa19cc3"
+    "renderedHash": "b92dfcf5a08c0ae2a5a3124e4ff60aaa4ec22954cde3cb1d115bb462c997e2f0",
+    "storeUpdatedAt": "2026-12-02T21:56:39.874Z",
+    "rootHash": "62c37fb711785898"
   },
   "files": {
     "AGENTS.md": {
@@ -318,11 +318,11 @@
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 61,
-      "hash": "ff9d98f11bf9fc8a",
-      "size": 250,
-      "mtimeMs": 1796033522701.1196,
-      "updatedAt": "2026-11-30T10:12:02.758Z",
+      "tokens": 6631,
+      "hash": "e06bcfbd45a03a9d",
+      "size": 26768,
+      "mtimeMs": 1796246282663.5818,
+      "updatedAt": "2026-12-02T21:18:02.721Z",
       "source": "hook"
     },
     "README.md": {
@@ -568,6 +568,1582 @@
           "tokens": 2848
         }
       ]
+    },
+    "lib/domain/nutricao.ts": {
+      "description": "Calcula nutrientes sem banco ou efeitos colaterais. RF-209/RF-1001.",
+      "tokens": 2394,
+      "hash": "cd98fa450fb1e22f",
+      "size": 8402,
+      "mtimeMs": 1796245390082.8916,
+      "updatedAt": "2026-12-02T21:03:10.143Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "EntradaNutriente",
+          "kind": "section",
+          "startLine": 9,
+          "endLine": 15,
+          "tokens": 43
+        },
+        {
+          "name": "ComponenteNutricional",
+          "kind": "section",
+          "startLine": 16,
+          "endLine": 28,
+          "tokens": 101
+        },
+        {
+          "name": "EntradaCalculoNutricional",
+          "kind": "section",
+          "startLine": 29,
+          "endLine": 35,
+          "tokens": 53
+        },
+        {
+          "name": "ResultadoNutriente",
+          "kind": "section",
+          "startLine": 36,
+          "endLine": 41,
+          "tokens": 37
+        },
+        {
+          "name": "PreparoNutricional",
+          "kind": "section",
+          "startLine": 42,
+          "endLine": 54,
+          "tokens": 78
+        },
+        {
+          "name": "ResultadoNutricao",
+          "kind": "section",
+          "startLine": 55,
+          "endLine": 64,
+          "tokens": 86
+        },
+        {
+          "name": "ComponenteNormalizado",
+          "kind": "section",
+          "startLine": 65,
+          "endLine": 80,
+          "tokens": 106
+        },
+        {
+          "name": "Acumulado",
+          "kind": "section",
+          "startLine": 81,
+          "endLine": 87,
+          "tokens": 36
+        },
+        {
+          "name": "quantidadeDoComponente",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 139,
+          "tokens": 610
+        },
+        {
+          "name": "resultado",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 144,
+          "tokens": 69
+        },
+        {
+          "name": "calcularNutricao",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 222,
+          "tokens": 1054
+        }
+      ]
+    },
+    "lib/domain/catalogo-nutrientes.ts": {
+      "description": "Exports CATALOGO_NUTRIENTES, ChaveDeNutriente, UnidadeDeCatalogo, metadadosDoNutriente",
+      "tokens": 987,
+      "hash": "cf1facdfbcdd77c2",
+      "size": 3461,
+      "mtimeMs": 1796245402481.6755,
+      "updatedAt": "2026-12-02T21:03:22.540Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "metadadosDoNutriente",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 33
+        }
+      ]
+    },
+    "lib/domain/selos-nutricionais.ts": {
+      "description": "20% do VD de proteína da IN 75 (50 g). Selo comercial, não impresso no rótulo.",
+      "tokens": 385,
+      "hash": "9d0d2350e4a1196b",
+      "size": 1351,
+      "mtimeMs": 1796245405952.476,
+      "updatedAt": "2026-12-02T21:03:26.026Z",
+      "source": "hook"
+    },
+    "lib/domain/previa-nutricional.ts": {
+      "description": "Exports MACROS_DA_PREVIA, ValorDePrevia, LinhaDePrevia, compararMacros",
+      "tokens": 192,
+      "hash": "2e2ed66e60d1b4b5",
+      "size": 672,
+      "mtimeMs": 1796245407975.8538,
+      "updatedAt": "2026-12-02T21:03:28.039Z",
+      "source": "hook"
+    },
+    "lib/domain/pendencias-nutricionais.ts": {
+      "description": "Exports PendenciaOrdenavel, intervaloDaSemana, cardapioCobreSemana, ordenarPendencias",
+      "tokens": 294,
+      "hash": "4bbfab95505a53a7",
+      "size": 1029,
+      "mtimeMs": 1796245410863.3213,
+      "updatedAt": "2026-12-02T21:03:30.921Z",
+      "source": "hook"
+    },
+    "lib/domain/selos-nutricionais.test.ts": {
+      "description": "Declares base",
+      "tokens": 369,
+      "hash": "19972e1b76c8694c",
+      "size": 1297,
+      "mtimeMs": 1796245414500.8232,
+      "updatedAt": "2026-12-02T21:03:34.556Z",
+      "source": "hook"
+    },
+    "lib/domain/pendencias-nutricionais.test.ts": {
+      "description": "Declares ordenadas",
+      "tokens": 355,
+      "hash": "6a930f8d6ce04005",
+      "size": 1244,
+      "mtimeMs": 1796245418024.2014,
+      "updatedAt": "2026-12-02T21:03:38.086Z",
+      "source": "hook"
+    },
+    "lib/domain/nutricao.test.ts": {
+      "description": "API routes: GET (13 endpoints)",
+      "tokens": 1384,
+      "hash": "f78b2b35b04b9a5c",
+      "size": 4861,
+      "mtimeMs": 1796245422436.2632,
+      "updatedAt": "2026-12-02T21:03:42.505Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "nutriente",
+          "kind": "fn",
+          "startLine": 5,
+          "endLine": 8,
+          "tokens": 77
+        },
+        {
+          "name": "componente",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 122,
+          "tokens": 1265
+        }
+      ]
+    },
+    "lib/services/plataforma/importacao-nutricional.ts": {
+      "description": "Importa uma fonte global somente depois do gate de termos e checksum. RF-105.",
+      "tokens": 3299,
+      "hash": "bab671d00fdeaf92",
+      "size": 11552,
+      "mtimeMs": 1796245453679.5813,
+      "updatedAt": "2026-12-02T21:04:13.736Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "metadadosImportados",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 90
+        },
+        {
+          "name": "ResultadoImportacaoNutricional",
+          "kind": "section",
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 27
+        },
+        {
+          "name": "ReferenciaNutricional",
+          "kind": "section",
+          "startLine": 34,
+          "endLine": 50,
+          "tokens": 145
+        },
+        {
+          "name": "valorCompatibilidade",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 54,
+          "tokens": 57
+        },
+        {
+          "name": "garantirNutriente",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 65,
+          "tokens": 210
+        },
+        {
+          "name": "importarLoteNutricional",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 167,
+          "tokens": 1220
+        },
+        {
+          "name": "buscarReferenciasNutricionais",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 203,
+          "tokens": 413
+        },
+        {
+          "name": "obterNutricionalDoInsumo",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 246,
+          "tokens": 520
+        },
+        {
+          "name": "vincularAlimentoReferenciaAoInsumo",
+          "kind": "fn",
+          "startLine": 247,
+          "endLine": 275,
+          "tokens": 347
+        }
+      ]
+    },
+    "lib/services/plataforma/catalogo-nutricional.ts": {
+      "description": "Garante o catálogo global usado pelo cadastro manual. Não grava valor de alimento.",
+      "tokens": 265,
+      "hash": "758f406e7298812b",
+      "size": 929,
+      "mtimeMs": 1796245436640.2974,
+      "updatedAt": "2026-12-02T21:03:56.697Z",
+      "source": "hook"
+    },
+    "lib/services/nutricao.ts": {
+      "description": "Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209",
+      "tokens": 4736,
+      "hash": "71cd0c4ef3e3ff1a",
+      "size": 16597,
+      "mtimeMs": 1796248597303.3562,
+      "updatedAt": "2026-12-02T21:56:37.363Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "montarNutrientes",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 50,
+          "tokens": 293
+        },
+        {
+          "name": "unidadeNutricional",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 83
+        },
+        {
+          "name": "componenteDoInsumo",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 71,
+          "tokens": 196
+        },
+        {
+          "name": "quantidadeEscalada",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 75,
+          "tokens": 51
+        },
+        {
+          "name": "carregarInsumo",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 85,
+          "tokens": 94
+        },
+        {
+          "name": "expandirReceita",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 115,
+          "tokens": 467
+        },
+        {
+          "name": "estadoPersistido",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 120,
+          "tokens": 55
+        },
+        {
+          "name": "marcarCalculosNutricionaisDesatualizados",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 133,
+          "tokens": 132
+        },
+        {
+          "name": "marcarCalculosNutricionaisDesatualizadosPorInsumos",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 159,
+          "tokens": 251
+        },
+        {
+          "name": "receitasAtingidas",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 177,
+          "tokens": 202
+        },
+        {
+          "name": "recalcularDependentesDoInsumo",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 197,
+          "tokens": 234
+        },
+        {
+          "name": "obterCalculoNutricional",
+          "kind": "fn",
+          "startLine": 198,
+          "endLine": 206,
+          "tokens": 157
+        },
+        {
+          "name": "recalcularReceitaNutricional",
+          "kind": "fn",
+          "startLine": 207,
+          "endLine": 236,
+          "tokens": 951
+        },
+        {
+          "name": "recalcularProdutoNutricional",
+          "kind": "fn",
+          "startLine": 237,
+          "endLine": 322,
+          "tokens": 1227
+        }
+      ]
+    },
+    "lib/services/insumos-nutricao.ts": {
+      "description": "Exports LinhaNutricionalDoInsumo, obterCadastroNutricional, sobrescreverNutrientesDoInsumo",
+      "tokens": 1904,
+      "hash": "1a5224ca2cd14e8c",
+      "size": 6665,
+      "mtimeMs": 1796245474468.1982,
+      "updatedAt": "2026-12-02T21:04:34.528Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "LinhaNutricionalDoInsumo",
+          "kind": "section",
+          "startLine": 9,
+          "endLine": 21,
+          "tokens": 98
+        },
+        {
+          "name": "obterCadastroNutricional",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 93,
+          "tokens": 942
+        },
+        {
+          "name": "sobrescreverNutrientesDoInsumo",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 157,
+          "tokens": 712
+        }
+      ]
+    },
+    "components/insumos/formulario-nutricional.tsx": {
+      "description": "ORIGEM",
+      "tokens": 1749,
+      "hash": "638a888f3380a471",
+      "size": 6138,
+      "mtimeMs": 1796245882762.8374,
+      "updatedAt": "2026-12-02T21:11:22.822Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ReferenciaBusca",
+          "kind": "section",
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 60
+        },
+        {
+          "name": "FormularioNutricionalInsumo",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 126,
+          "tokens": 1499
+        }
+      ]
+    },
+    "app/(app)/insumos/[id]/page.tsx": {
+      "description": "RF-101 e RF-103: edição. A embalagem volta na unidade base (g, ml ou un), que é o que o banco guarda",
+      "tokens": 970,
+      "hash": "25a156cf5df82976",
+      "size": 3400,
+      "mtimeMs": 1796245519925.4983,
+      "updatedAt": "2026-12-02T21:05:19.983Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PaginaDeEdicaoDeInsumo",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 29,
+          "tokens": 64
+        },
+        {
+          "name": "ConteudoDaEdicaoDeInsumo",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 69,
+          "tokens": 567
+        }
+      ]
+    },
+    "components/produtos/resumo-nutricional-produto.tsx": {
+      "description": "UNIDADE",
+      "tokens": 1004,
+      "hash": "39f1abeddcf8e287",
+      "size": 3520,
+      "mtimeMs": 1796245546429.9507,
+      "updatedAt": "2026-12-02T21:05:46.499Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CalculoNutricionalProduto",
+          "kind": "section",
+          "startLine": 7,
+          "endLine": 14,
+          "tokens": 137
+        },
+        {
+          "name": "ExplicacaoNutricional",
+          "kind": "section",
+          "startLine": 15,
+          "endLine": 22,
+          "tokens": 140
+        },
+        {
+          "name": "textoValor",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 28,
+          "tokens": 80
+        },
+        {
+          "name": "ResumoNutricionalProduto",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 65,
+          "tokens": 574
+        }
+      ]
+    },
+    "components/receitas/formulario-receita.tsx": {
+      "description": "UNIDADES",
+      "tokens": 3455,
+      "hash": "fbbaaae6e3370dc9",
+      "size": 12105,
+      "mtimeMs": 1796245552030.6199,
+      "updatedAt": "2026-12-02T21:05:52.087Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Insumo",
+          "kind": "section",
+          "startLine": 29,
+          "endLine": 36,
+          "tokens": 46
+        },
+        {
+          "name": "Item",
+          "kind": "section",
+          "startLine": 37,
+          "endLine": 44,
+          "tokens": 46
+        },
+        {
+          "name": "Receita",
+          "kind": "section",
+          "startLine": 45,
+          "endLine": 59,
+          "tokens": 90
+        },
+        {
+          "name": "FormularioReceita",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 312,
+          "tokens": 2868
+        }
+      ]
+    },
+    "app/(app)/receitas/[id]/page.tsx": {
+      "description": "metadata — renders form",
+      "tokens": 755,
+      "hash": "dc361da1edd9a5bc",
+      "size": 2640,
+      "mtimeMs": 1796248542014.7915,
+      "updatedAt": "2026-12-02T21:55:42.075Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PaginaReceita",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 15,
+          "tokens": 49
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 26,
+          "tokens": 456
+        }
+      ]
+    },
+    "lib/schemas/nutricao.ts": {
+      "description": "Zod schemas: valorNutricional, itemDePrevia, esquemaPreviaNutricional",
+      "tokens": 621,
+      "hash": "5e5c9c53efa83bc3",
+      "size": 2175,
+      "mtimeMs": 1796245590907.4768,
+      "updatedAt": "2026-12-02T21:06:30.964Z",
+      "source": "hook"
+    },
+    "lib/schemas/produto.ts": {
+      "description": "Zod schemas: item, itens, esquemaProduto, esquemaFiltrosProdutos + 1 more",
+      "tokens": 634,
+      "hash": "c7d58dd5cc6d4a1c",
+      "size": 2218,
+      "mtimeMs": 1796245619756.6921,
+      "updatedAt": "2026-12-02T21:06:59.819Z",
+      "source": "hook"
+    },
+    "lib/services/produtos.ts": {
+      "description": "Exports simularPreco, listarProdutos, obterProduto, criarProduto + 3 more",
+      "tokens": 4124,
+      "hash": "b1c7d458a511ec54",
+      "size": 14441,
+      "mtimeMs": 1796245628302.9067,
+      "updatedAt": "2026-12-02T21:07:08.356Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "calcularProduto",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 50,
+          "tokens": 1074
+        },
+        {
+          "name": "simularPreco",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 52,
+          "tokens": 35
+        },
+        {
+          "name": "listarProdutos",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 63,
+          "tokens": 413
+        },
+        {
+          "name": "obterProduto",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 69,
+          "tokens": 288
+        },
+        {
+          "name": "criarProduto",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 70,
+          "tokens": 42
+        },
+        {
+          "name": "atualizarProduto",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 71,
+          "tokens": 46
+        },
+        {
+          "name": "gravarProduto",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 99,
+          "tokens": 1005
+        },
+        {
+          "name": "desativarProduto",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 100,
+          "tokens": 81
+        },
+        {
+          "name": "duplicarProduto",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 105,
+          "tokens": 328
+        },
+        {
+          "name": "recalcularProduto",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 117,
+          "tokens": 473
+        }
+      ]
+    },
+    "components/nutricao/previa-nutricional.tsx": {
+      "description": "NOMES",
+      "tokens": 711,
+      "hash": "2aa3944e21942fed",
+      "size": 2496,
+      "mtimeMs": 1796246446291.9614,
+      "updatedAt": "2026-12-02T21:20:46.348Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Valor",
+          "kind": "section",
+          "startLine": 18,
+          "endLine": 18,
+          "tokens": 30
+        },
+        {
+          "name": "Linha",
+          "kind": "section",
+          "startLine": 19,
+          "endLine": 20,
+          "tokens": 23
+        },
+        {
+          "name": "texto",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 26,
+          "tokens": 69
+        },
+        {
+          "name": "PreviaNutricional",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 68,
+          "tokens": 476
+        }
+      ]
+    },
+    "app/api/v1/nutricao/previa/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 477,
+      "hash": "0af5212c16b0a718",
+      "size": 1667,
+      "mtimeMs": 1796248541300.464,
+      "updatedAt": "2026-12-02T21:55:41.361Z",
+      "source": "hook"
+    },
+    "components/produtos/formulario-produto.tsx": {
+      "description": "UNIDADES — renders form",
+      "tokens": 3234,
+      "hash": "c5382b48bdd46914",
+      "size": 11338,
+      "mtimeMs": 1796246470710.6226,
+      "updatedAt": "2026-12-02T21:21:10.770Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Opcao",
+          "kind": "section",
+          "startLine": 31,
+          "endLine": 36,
+          "tokens": 24
+        },
+        {
+          "name": "Item",
+          "kind": "section",
+          "startLine": 37,
+          "endLine": 43,
+          "tokens": 37
+        },
+        {
+          "name": "Form",
+          "kind": "section",
+          "startLine": 44,
+          "endLine": 66,
+          "tokens": 186
+        },
+        {
+          "name": "FormularioProduto",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 305,
+          "tokens": 2540
+        }
+      ]
+    },
+    "components/nutricao/painel-do-rotulo.tsx": {
+      "description": "PainelDoRotulo",
+      "tokens": 326,
+      "hash": "df019e9f2052257b",
+      "size": 1146,
+      "mtimeMs": 1796245664185.321,
+      "updatedAt": "2026-12-02T21:07:44.266Z",
+      "source": "hook"
+    },
+    "app/(app)/produtos/[id]/page.tsx": {
+      "description": "metadata — renders form",
+      "tokens": 1129,
+      "hash": "a0d70b61a7d68e60",
+      "size": 3950,
+      "mtimeMs": 1796248542697.3386,
+      "updatedAt": "2026-12-02T21:55:42.800Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PaginaProduto",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 20,
+          "tokens": 48
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 33,
+          "tokens": 728
+        }
+      ]
+    },
+    "lib/services/rotulagem.ts": {
+      "description": "Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 3 more",
+      "tokens": 3513,
+      "hash": "b2c9ac001a22d0a8",
+      "size": 12347,
+      "mtimeMs": 1796248531705.0884,
+      "updatedAt": "2026-12-02T21:55:31.784Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "decimalParaNumero",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 40,
+          "tokens": 37
+        },
+        {
+          "name": "unidadeRotulagem",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 44,
+          "tokens": 47
+        },
+        {
+          "name": "ingredientesDoTexto",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 48,
+          "tokens": 38
+        },
+        {
+          "name": "carregarDados",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 121,
+          "tokens": 747
+        },
+        {
+          "name": "obterProntidaoRotulo",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 125,
+          "tokens": 53
+        },
+        {
+          "name": "obterFichaTecnica",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 150,
+          "tokens": 272
+        },
+        {
+          "name": "textoUnidade",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 154,
+          "tokens": 36
+        },
+        {
+          "name": "textoValor",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 160,
+          "tokens": 99
+        },
+        {
+          "name": "linhasNutricao",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 170,
+          "tokens": 196
+        },
+        {
+          "name": "alertasFrontais",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 179,
+          "tokens": 170
+        },
+        {
+          "name": "textoAlergenicos",
+          "kind": "fn",
+          "startLine": 180,
+          "endLine": 185,
+          "tokens": 109
+        },
+        {
+          "name": "criarCabecalho",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 198,
+          "tokens": 134
+        },
+        {
+          "name": "gerarFichaTecnicaPdf",
+          "kind": "fn",
+          "startLine": 199,
+          "endLine": 236,
+          "tokens": 505
+        },
+        {
+          "name": "desenharEtiqueta",
+          "kind": "fn",
+          "startLine": 237,
+          "endLine": 278,
+          "tokens": 595
+        },
+        {
+          "name": "gerarEtiquetaPdf",
+          "kind": "fn",
+          "startLine": 279,
+          "endLine": 288,
+          "tokens": 156
+        }
+      ]
+    },
+    "app/api/v1/cardapios/[id]/etiquetas/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 164,
+      "hash": "a111518cf0605666",
+      "size": 572,
+      "mtimeMs": 1796248545131.115,
+      "updatedAt": "2026-12-02T21:55:45.188Z",
+      "source": "hook"
+    },
+    "app/api/v1/cardapios/[id]/etiquetas-pdf/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 212,
+      "hash": "3949fbe286d3718b",
+      "size": 741,
+      "mtimeMs": 1796248545970.633,
+      "updatedAt": "2026-12-02T21:55:46.030Z",
+      "source": "hook"
+    },
+    "app/api/v1/cardapios/[id]/ficha-semana-pdf/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 209,
+      "hash": "af59ed0518775ea7",
+      "size": 729,
+      "mtimeMs": 1796248546396.8486,
+      "updatedAt": "2026-12-02T21:55:46.452Z",
+      "source": "hook"
+    },
+    "app/api/v1/nutricao/ficha-semana-pdf/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 182,
+      "hash": "a1b5b681ea3ed835",
+      "size": 635,
+      "mtimeMs": 1796248546729.6184,
+      "updatedAt": "2026-12-02T21:55:46.783Z",
+      "source": "hook"
+    },
+    "lib/services/vitrine-publica.ts": {
+      "description": "Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine.",
+      "tokens": 3479,
+      "hash": "6e9a96e09a7d146c",
+      "size": 12181,
+      "mtimeMs": 1796248464467.6206,
+      "updatedAt": "2026-12-02T21:54:24.537Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "nutricaoPublica",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 43,
+          "tokens": 314
+        },
+        {
+          "name": "alergenicosPublicos",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 53,
+          "tokens": 157
+        },
+        {
+          "name": "obterMarcaPublica",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 63,
+          "tokens": 120
+        },
+        {
+          "name": "obterLogoPublico",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 69,
+          "tokens": 74
+        },
+        {
+          "name": "obterVitrinePublica",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 100,
+          "tokens": 751
+        },
+        {
+          "name": "obterDisponibilidadePublica",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 139,
+          "tokens": 735
+        },
+        {
+          "name": "obterPedidoAcompanhado",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 187,
+          "tokens": 682
+        },
+        {
+          "name": "buscarCardapioPublico",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 195,
+          "tokens": 102
+        },
+        {
+          "name": "exigirMenuPublico",
+          "kind": "fn",
+          "startLine": 196,
+          "endLine": 201,
+          "tokens": 56
+        }
+      ]
+    },
+    "lib/services/pendencias-nutricionais.ts": {
+      "description": "Exports PendenciaNutricional, listarPendenciasNutricionais, listarPendenciasDeHoje",
+      "tokens": 743,
+      "hash": "3c98cd06f5063fd7",
+      "size": 2600,
+      "mtimeMs": 1796248540848.2988,
+      "updatedAt": "2026-12-02T21:55:40.909Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PendenciaNutricional",
+          "kind": "section",
+          "startLine": 6,
+          "endLine": 14,
+          "tokens": 55
+        },
+        {
+          "name": "listarPendenciasNutricionais",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 44,
+          "tokens": 450
+        },
+        {
+          "name": "listarPendenciasDeHoje",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 51,
+          "tokens": 139
+        }
+      ]
+    },
+    "lib/services/hoje.ts": {
+      "description": "Painel \"Hoje\" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio.",
+      "tokens": 2313,
+      "hash": "2bcd13cc009b690b",
+      "size": 8112,
+      "mtimeMs": 1796246539347.0027,
+      "updatedAt": "2026-12-02T21:22:19.414Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PedidoDoDia",
+          "kind": "section",
+          "startLine": 22,
+          "endLine": 30,
+          "tokens": 48
+        },
+        {
+          "name": "PedidoQueExigeAcao",
+          "kind": "section",
+          "startLine": 31,
+          "endLine": 38,
+          "tokens": 39
+        },
+        {
+          "name": "PainelDeProducao",
+          "kind": "section",
+          "startLine": 39,
+          "endLine": 47,
+          "tokens": 105
+        },
+        {
+          "name": "PainelFinanceiro",
+          "kind": "section",
+          "startLine": 48,
+          "endLine": 56,
+          "tokens": 48
+        },
+        {
+          "name": "PainelDeHoje",
+          "kind": "section",
+          "startLine": 57,
+          "endLine": 71,
+          "tokens": 131
+        },
+        {
+          "name": "janelaDoPedido",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 76,
+          "tokens": 48
+        },
+        {
+          "name": "montarProducao",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 104,
+          "tokens": 394
+        },
+        {
+          "name": "totalizarFinanceiro",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 132,
+          "tokens": 253
+        },
+        {
+          "name": "sobreOPedido",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 137,
+          "tokens": 66
+        },
+        {
+          "name": "obterPainelDeHoje",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 213,
+          "tokens": 863
+        }
+      ]
+    },
+    "components/hoje/painel-de-hoje.tsx": {
+      "description": "Painel \"Hoje\" (RF-501). Hierarquia no celular: produzir, comprar, exigem ação, entregas e pagamentos",
+      "tokens": 1399,
+      "hash": "ec5e780401456b31",
+      "size": 4909,
+      "mtimeMs": 1796245764624.0315,
+      "updatedAt": "2026-12-02T21:09:24.692Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "resumoDosPedidos",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 36,
+          "tokens": 212
+        },
+        {
+          "name": "PainelDeHojeTela",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 99,
+          "tokens": 854
+        }
+      ]
+    },
+    "components/cardapios/vitrine-cardapio.tsx": {
+      "description": "hoje",
+      "tokens": 2118,
+      "hash": "3d438236d0b47dd1",
+      "size": 7418,
+      "mtimeMs": 1796245882703.9785,
+      "updatedAt": "2026-12-02T21:11:22.772Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "hoje",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 58,
+          "tokens": 49
+        },
+        {
+          "name": "dinheiro",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 62,
+          "tokens": 41
+        },
+        {
+          "name": "VitrineCardapio",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 167,
+          "tokens": 1541
+        }
+      ]
+    },
+    "lib/services/cardapios.ts": {
+      "description": "Exports listarCardapios, listarProdutosParaCardapio, obterCardapio, criarCardapio + 5 more",
+      "tokens": 2780,
+      "hash": "b824fa91a2508534",
+      "size": 9744,
+      "mtimeMs": 1796245788980.6633,
+      "updatedAt": "2026-12-02T21:09:49.052Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "dadosItens",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 20,
+          "tokens": 106
+        },
+        {
+          "name": "validarProdutos",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 27,
+          "tokens": 120
+        },
+        {
+          "name": "listarCardapios",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 34,
+          "tokens": 75
+        },
+        {
+          "name": "listarProdutosParaCardapio",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 56,
+          "tokens": 360
+        },
+        {
+          "name": "obterCardapio",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 60,
+          "tokens": 48
+        },
+        {
+          "name": "criarCardapio",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 78,
+          "tokens": 257
+        },
+        {
+          "name": "atualizarCardapio",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 99,
+          "tokens": 386
+        },
+        {
+          "name": "publicarCardapio",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 119,
+          "tokens": 445
+        },
+        {
+          "name": "despublicarCardapio",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 128,
+          "tokens": 140
+        },
+        {
+          "name": "copiarCardapio",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 147,
+          "tokens": 494
+        },
+        {
+          "name": "excluirCardapio",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 156,
+          "tokens": 157
+        }
+      ]
+    },
+    "components/cardapios/formulario-cardapio.tsx": {
+      "description": "horaLocal",
+      "tokens": 3058,
+      "hash": "186d037005f9fdf8",
+      "size": 10732,
+      "mtimeMs": 1796245795366.6875,
+      "updatedAt": "2026-12-02T21:09:55.430Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Produto",
+          "kind": "section",
+          "startLine": 24,
+          "endLine": 24,
+          "tokens": 54
+        },
+        {
+          "name": "Item",
+          "kind": "section",
+          "startLine": 25,
+          "endLine": 25,
+          "tokens": 35
+        },
+        {
+          "name": "Inicial",
+          "kind": "section",
+          "startLine": 26,
+          "endLine": 27,
+          "tokens": 56
+        },
+        {
+          "name": "horaLocal",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 34,
+          "tokens": 100
+        },
+        {
+          "name": "FormularioCardapio",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 130,
+          "tokens": 2481
+        }
+      ]
+    },
+    "components/cardapios/checkout-publico.tsx": {
+      "description": "CheckoutPublico",
+      "tokens": 2882,
+      "hash": "76fa63272ba7874e",
+      "size": 10111,
+      "mtimeMs": 1796246444283.784,
+      "updatedAt": "2026-12-02T21:20:44.340Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ItemCardapioPreco",
+          "kind": "section",
+          "startLine": 31,
+          "endLine": 37,
+          "tokens": 50
+        },
+        {
+          "name": "CheckoutPublicoProps",
+          "kind": "section",
+          "startLine": 38,
+          "endLine": 49,
+          "tokens": 81
+        },
+        {
+          "name": "CheckoutPublico",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 307,
+          "tokens": 2444
+        }
+      ]
+    },
+    "app/(vitrine)/[slug]/checkout/page.tsx": {
+      "description": "PaginaCheckout",
+      "tokens": 481,
+      "hash": "c9d966c0bc1cccf7",
+      "size": 1682,
+      "mtimeMs": 1796245799509.0706,
+      "updatedAt": "2026-12-02T21:09:59.569Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0038-selos-comerciais-nutricionais.md": {
+      "description": "ADR 0038 — Selos comerciais de nutrição na vitrine",
+      "tokens": 255,
+      "hash": "2a9c9f8ae11c2c3f",
+      "size": 1058,
+      "mtimeMs": 1796245816520.1182,
+      "updatedAt": "2026-12-02T21:10:16.588Z",
+      "source": "hook"
+    },
+    "lib/domain/previa-nutricional.test.ts": {
+      "description": "Declares linhas",
+      "tokens": 271,
+      "hash": "baffee2d74b1a48a",
+      "size": 949,
+      "mtimeMs": 1796246012492.0247,
+      "updatedAt": "2026-12-02T21:13:32.549Z",
+      "source": "hook"
+    },
+    "tests/integracao/nutricao-usavel.test.ts": {
+      "description": "sessao: requisicao",
+      "tokens": 3241,
+      "hash": "595f2dc3b9609d09",
+      "size": 11361,
+      "mtimeMs": 1796248544383.9888,
+      "updatedAt": "2026-12-02T21:55:44.443Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "requisicao",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 150,
+          "tokens": 2736
+        }
+      ]
+    },
+    "tests/integracao/vitrine-nutricao.test.ts": {
+      "description": "Declares loteCompleto",
+      "tokens": 976,
+      "hash": "b9c11b2d3c113bf3",
+      "size": 3425,
+      "mtimeMs": 1796246034270.3567,
+      "updatedAt": "2026-12-02T21:13:54.345Z",
+      "source": "hook"
+    },
+    "prisma/migrations/20261202220000_alimento_referencia_unico/migration.sql": {
+      "description": "O índice único por fonte versionada foi acrescentado à migration já aplicada.",
+      "tokens": 136,
+      "hash": "31329187e94bdde4",
+      "size": 511,
+      "mtimeMs": 1796246136458.0723,
+      "updatedAt": "2026-12-02T21:15:36.522Z",
+      "source": "hook"
+    },
+    "lib/http/rota.ts": {
+      "description": "Corpo JSON já lido (ou `undefined` quando não há corpo).",
+      "tokens": 1220,
+      "hash": "bd2c030fb2dfc3ac",
+      "size": 4290,
+      "mtimeMs": 1796246263723.3623,
+      "updatedAt": "2026-12-02T21:17:43.786Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ContextoDaRota",
+          "kind": "section",
+          "startLine": 12,
+          "endLine": 20,
+          "tokens": 94
+        },
+        {
+          "name": "OpcoesDaRota",
+          "kind": "section",
+          "startLine": 21,
+          "endLine": 26,
+          "tokens": 70
+        },
+        {
+          "name": "ipDaRequisicao",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 31,
+          "tokens": 61
+        },
+        {
+          "name": "respostaDeErro",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 42,
+          "tokens": 131
+        },
+        {
+          "name": "rota",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 103,
+          "tokens": 756
+        }
+      ]
+    },
+    "prisma/migrations/20261202220100_alimentos_referencia_nulos/migration.sql": {
+      "description": "A migration de nutrição passou a permitir macro ausente na projeção compatível.",
+      "tokens": 110,
+      "hash": "8e7cc9a7cce7dcf5",
+      "size": 417,
+      "mtimeMs": 1796246250226.561,
+      "updatedAt": "2026-12-02T21:17:30.282Z",
+      "source": "hook"
+    },
+    "components/cardapios/aviso-alergenicos-checkout.tsx": {
+      "description": "AvisoAlergenicosCheckout",
+      "tokens": 323,
+      "hash": "ad7eac1047e4abdf",
+      "size": 1135,
+      "mtimeMs": 1796246393655.3298,
+      "updatedAt": "2026-12-02T21:19:53.713Z",
+      "source": "hook"
+    },
+    "components/cardapios/endereco-do-checkout.tsx": {
+      "description": "EnderecoDoCheckout",
+      "tokens": 472,
+      "hash": "1c59cd1adedf284b",
+      "size": 1652,
+      "mtimeMs": 1796246397138.5312,
+      "updatedAt": "2026-12-02T21:19:57.196Z",
+      "source": "hook"
+    },
+    "components/produtos/secao-nutricional-produto.tsx": {
+      "description": "SecaoNutricionalProduto",
+      "tokens": 919,
+      "hash": "5f2f3d6baf4fe792",
+      "size": 3226,
+      "mtimeMs": 1796246455692.2017,
+      "updatedAt": "2026-12-02T21:20:55.749Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SecaoNutricionalProduto",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 59,
+          "tokens": 717
+        }
+      ]
+    },
+    "lib/services/explicacao-nutricional.ts": {
+      "description": "Exports explicarNutricao, simularComposicao",
+      "tokens": 1688,
+      "hash": "404065a9c686f39e",
+      "size": 5918,
+      "mtimeMs": 1796248500763.511,
+      "updatedAt": "2026-12-02T21:55:00.827Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "numeroPreparo",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 17,
+          "tokens": 42
+        },
+        {
+          "name": "textoDoPreparo",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 23,
+          "tokens": 174
+        },
+        {
+          "name": "explicarNutricao",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 73,
+          "tokens": 870
+        },
+        {
+          "name": "simularComposicao",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 110,
+          "tokens": 508
+        }
+      ]
+    },
+    "lib/services/rotulagem-do-cardapio.ts": {
+      "description": "Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana",
+      "tokens": 1457,
+      "hash": "0615cd186d66b4e7",
+      "size": 5111,
+      "mtimeMs": 1796248519921.4868,
+      "updatedAt": "2026-12-02T21:55:19.980Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "produtosDoCardapio",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 26,
+          "tokens": 167
+        },
+        {
+          "name": "resumirEtiquetasDoCardapio",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 38,
+          "tokens": 196
+        },
+        {
+          "name": "gerarEtiquetasDoCardapio",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 51,
+          "tokens": 207
+        },
+        {
+          "name": "gerarFichaDaSemana",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 108,
+          "tokens": 755
+        }
+      ]
+    },
+    "lib/services/hash-entrada-nutricional.ts": {
+      "description": "Exports hashEntradaNutricional",
+      "tokens": 399,
+      "hash": "f8d5e3d26467e181",
+      "size": 1394,
+      "mtimeMs": 1796248599808.41,
+      "updatedAt": "2026-12-02T21:56:39.864Z",
+      "source": "hook"
     }
   },
   "preamble": [

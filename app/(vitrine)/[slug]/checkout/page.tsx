@@ -35,6 +35,7 @@ async function Conteudo({ params }: { params: Promise<{ slug: string }> }) {
             cardapioItemId: item.cardapioItemId,
             nome: item.nome,
             precoCentavos: item.precoCentavos,
+            alergenicos: item.alergenicos,
           }))}
           termoPedido={dados.negocio.termos.pedido.singular}
           politicasComerciais={dados.negocio.politicasComerciais}

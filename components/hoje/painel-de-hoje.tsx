@@ -1,4 +1,5 @@
 import { Button } from "@astryxdesign/core/Button"
+import { Link } from "@astryxdesign/core/Link"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { StackItem } from "@astryxdesign/core/Stack"
@@ -62,6 +63,8 @@ export function PainelDeHojeTela({ painel, hoje }: { painel: PainelDeHoje; hoje:
           />
         ) : null}
         {financeiro ? <Button label="Compartilhar cardápio" href="/cardapios" variant="secondary" size="lg" /> : null}
+        {painel.pendenciasNutricionais ? <Button label="Ficha da semana" href="/api/v1/nutricao/ficha-semana-pdf" variant="secondary" size="lg" /> : null}
+        {producao ? <Button label="Etiquetas do cardápio" href="/cardapios" variant="secondary" size="lg" /> : null}
       </HStack>
 
       {vazio && !producao ? (
@@ -76,6 +79,19 @@ export function PainelDeHojeTela({ painel, hoje }: { painel: PainelDeHoje; hoje:
       {vazio && !producao ? null : (
         <SecaoDeEntregas pedidos={painel.entregas} titulo={entregador ? "Entregas" : "Entregas e retiradas"} />
       )}
+      {painel.pendenciasNutricionais?.length ? (
+        <VStack gap={2}>
+          <Heading level={2}>Nutrição pendente</Heading>
+          {painel.pendenciasNutricionais.map((item) => (
+            <Text key={item.produtoId}>
+              <Link href={`/produtos/${item.produtoId}`}>{item.nome}</Link>
+              {item.estado === "DESATUALIZADO" ? " desatualizado" : " incompleto"}
+              {item.naSemana ? " · no cardápio da semana" : ""}
+              {item.insumoId ? <> · falta em <Link href={`/insumos/${item.insumoId}`}>{item.insumoNome}</Link></> : null}
+            </Text>
+          ))}
+        </VStack>
+      ) : null}
       {financeiro ? <SecaoFinanceira financeiro={financeiro} /> : null}
     </VStack>
   )

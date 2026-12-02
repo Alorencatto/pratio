@@ -35,7 +35,8 @@ describe("nutrição na vitrine pública (RF-1001)", () => {
     await prisma.cardapioItem.create({ data: { tenantId: tenant.id, cardapioId: menu.id, produtoId: produto.id } })
 
     const atual = await obterVitrinePublica(tenant.slug)
-    expect(atual?.cardapio?.itens[0]?.nutricao).toMatchObject({ porcaoUnidade: "G" })
+    expect(atual?.cardapio?.itens[0]?.nutricao).toMatchObject({ porcaoUnidade: "G", selos: ["ALTO_EM_PROTEINA"] })
+    expect(atual?.cardapio?.itens[0]?.alergenicos).toEqual({ revisado: false, contem: [], podeConter: [] })
 
     await prisma.calculoNutricional.update({ where: { produtoId: produto.id }, data: { estado: "DESATUALIZADO" } })
     const desatualizada = await obterVitrinePublica(tenant.slug)

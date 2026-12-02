@@ -17,11 +17,11 @@ import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import type { TipoCardapio } from "@/lib/generated/prisma/enums"
 import { datasDoPeriodo, horaLocalParaInstante } from "@/lib/domain/cardapio"
-import { atualizar, ErroApi, postar } from "@/lib/http/cliente"
+import { atualizar, consultar, ErroApi, postar } from "@/lib/http/cliente"
 import { CampoMoeda } from "@/components/comuns/campo-moeda"
 
 type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
-interface Produto { id: string; nome: string; precoVendaCentavos: number; capacidadeDiaria: number | null; rotuloUnidadeVenda: string }
+interface Produto { id: string; nome: string; precoVendaCentavos: number; capacidadeDiaria: number | null; rotuloUnidadeVenda: string; nutricao?: { estado: string; resumo: string } | null }
 interface Item { produtoId: string; data: string | null; precoCentavos: number | null; limiteQuantidade: number | null }
 interface Inicial { sinalPercentual?: number | null; titulo: string; tipo: TipoCardapio; dataInicio: string; dataFim: string; corteEm: string | null; mensagemTopo: string | null; itens: Item[] }
 
@@ -43,6 +43,7 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
   const [mensagemTopo, setMensagemTopo] = useState(inicial?.mensagemTopo ?? "")
   const [itens, setItens] = useState<Item[]>(inicial?.itens ?? [])
   const [erro, setErro] = useState("")
+  const [puladas, setPuladas] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false)
   const datas = datasDoPeriodo(dataInicio, dataFim)
   const opcoesData = [{ value: "*", label: "Todo o período" }, ...datas.map((data) => ({ value: data, label: new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(`${data}T00:00:00Z`)) }))]
@@ -112,10 +113,17 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
             <Button label="Remover" variant="ghost" onClick={() => setItens((atuais) => atuais.filter((_, i) => i !== indice))} />
           </HStack>
           {produto?.capacidadeDiaria !== null && produto?.capacidadeDiaria !== undefined ? <Text type="supporting">Capacidade de produção cadastrada: {produto.capacidadeDiaria} por dia.</Text> : null}
+          <Text type="supporting">{produto?.nutricao ? `${produto.nutricao.estado === "COMPLETO" ? "Completo" : produto.nutricao.estado === "DESATUALIZADO" ? "Desatualizado" : "Incompleto"} · ${produto.nutricao.resumo}` : "Sem cálculo nutricional."}</Text>
         </VStack></Card>
       })}
       {itens.length === 0 ? <Text type="supporting">Um rascunho pode ficar sem itens. Para publicar, adicione ao menos um produto.</Text> : null}
     </VStack></Card>
-    <HStack gap={3} wrap="wrap"><Button label="Salvar rascunho" variant="primary" isLoading={salvando} onClick={salvar} /><Button label="Cancelar" variant="ghost" onClick={() => router.push("/cardapios")} /></HStack>
+    <HStack gap={3} wrap="wrap">
+      <Button label="Salvar rascunho" variant="primary" isLoading={salvando} onClick={salvar} />
+      <Button label="Cancelar" variant="ghost" onClick={() => router.push("/cardapios")} />
+      {id ? <Button label="Baixar etiquetas" variant="secondary" onClick={() => void consultar<{ prontas: unknown[]; puladas: Array<{ nome: string }> }>(`/api/v1/cardapios/${id}/etiquetas`).then((resumo) => { setPuladas(resumo.puladas.map((item) => item.nome)); if (resumo.prontas.length) window.open(`/api/v1/cardapios/${id}/etiquetas-pdf`, "_blank", "noopener") }).catch((falha: unknown) => setErro(falha instanceof Error ? falha.message : "Não foi possível baixar as etiquetas."))} /> : null}
+      {id ? <Button label="Ficha da semana" variant="secondary" onClick={() => window.open(`/api/v1/cardapios/${id}/ficha-semana-pdf`, "_blank", "noopener")} /> : null}
+    </HStack>
+    {puladas.length ? <Text>Etiquetas puladas, ainda não prontas: {puladas.join(", ")}.</Text> : null}
   </VStack>
 }

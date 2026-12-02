@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto"
 import Decimal from "decimal.js"
 
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { calcularNutricao, type ComponenteNutricional, type EntradaNutriente } from "@/lib/domain/nutricao"
 import { naoEncontrado } from "@/lib/http/erros"
+import { hashEntradaNutricional } from "@/lib/services/hash-entrada-nutricional"
 import { serializarCalculoNutricional } from "@/lib/services/calculos-nutricionais"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -23,16 +23,14 @@ type InsumoNutricional = Prisma.InsumoGetPayload<{
   }
 }>
 
-type ItemNutricional = Prisma.ProdutoItemGetPayload<{
+export type ItemNutricional = Prisma.ProdutoItemGetPayload<{
   include: {
     insumo: { include: { alimentoReferencia: { include: { nutrientes: { include: { nutriente: true } } } }, nutrientes: { include: { nutriente: true } } } }
     receita: true
   }
 }>
 
-type NutrienteCatalogo = { id: string; chave: string; unidade: "KCAL" | "G" | "MG" | "UG" }
-
-const textoDecimal = (valor: { toString(): string } | null | undefined) => valor?.toString() ?? null
+export type NutrienteCatalogo = { id: string; chave: string; unidade: "KCAL" | "G" | "MG" | "UG" }
 
 function montarNutrientes(insumo: InsumoNutricional, catalogo: readonly NutrienteCatalogo[]): EntradaNutriente[] {
   const referencia = new Map(insumo.alimentoReferencia?.nutrientes.map((item) => [item.nutrienteId, item]) ?? [])
@@ -50,13 +48,13 @@ function montarNutrientes(insumo: InsumoNutricional, catalogo: readonly Nutrient
   return nutrientes.sort((a, b) => a.chave.localeCompare(b.chave))
 }
 
-function unidadeNutricional(unidade: "G" | "KG" | "ML" | "L" | "UN") {
+export function unidadeNutricional(unidade: "G" | "KG" | "ML" | "L" | "UN") {
   if (unidade === "KG") return { unidade: "G" as const, fator: new Decimal(1000) }
   if (unidade === "L") return { unidade: "ML" as const, fator: new Decimal(1000) }
   return { unidade, fator: new Decimal(1) }
 }
 
-function componenteDoInsumo(insumo: InsumoNutricional, catalogo: readonly NutrienteCatalogo[], quantidade: { toString(): string }, unidade: "G" | "KG" | "ML" | "L" | "UN"): ComponenteNutricional {
+export function componenteDoInsumo(insumo: InsumoNutricional, catalogo: readonly NutrienteCatalogo[], quantidade: { toString(): string }, unidade: "G" | "KG" | "ML" | "L" | "UN"): ComponenteNutricional {
   const normalizada = unidadeNutricional(unidade)
   return {
     id: insumo.id,
@@ -75,40 +73,7 @@ function quantidadeEscalada(quantidade: { toString(): string }, fator: { toStrin
   return new Decimal(quantidade.toString()).mul(fator.toString()).toString()
 }
 
-function hashEntrada(entrada: {
-  produtoId: string
-  porcoes: { toString(): string } | null
-  quantidadeFinal: { toString(): string } | null
-  itens: Array<{
-    id: string
-    quantidade: { toString(): string }
-    unidade: string
-    componente: ComponenteNutricional
-  }>
-}) {
-  const estavel = {
-    produtoId: entrada.produtoId,
-    porcoes: textoDecimal(entrada.porcoes),
-    quantidadeFinal: textoDecimal(entrada.quantidadeFinal),
-    itens: entrada.itens.map((item) => ({
-      id: item.id,
-      quantidade: textoDecimal(item.quantidade),
-      unidade: item.unidade,
-      fatorCorrecao: textoDecimal(item.componente.fatorCorrecao as { toString(): string }),
-      fatorCoccao: textoDecimal(item.componente.fatorCoccao as { toString(): string }),
-      baseNutricional: item.componente.baseNutricional,
-      nutrientes: item.componente.nutrientes.map((nutriente) => ({
-        chave: nutriente.chave,
-        valor: textoDecimal(nutriente.valor as { toString(): string } | null),
-        estado: nutriente.estado,
-        unidade: nutriente.unidade,
-      })),
-    })),
-  }
-  return createHash("sha256").update(JSON.stringify(estavel)).digest("hex")
-}
-
-async function carregarInsumo(db: ReturnType<typeof prismaDoTenant>, insumoId: string) {
+export async function carregarInsumo(db: ReturnType<typeof prismaDoTenant>, insumoId: string) {
   return db.insumo.findFirst({
     where: { id: insumoId },
     include: {
@@ -118,7 +83,7 @@ async function carregarInsumo(db: ReturnType<typeof prismaDoTenant>, insumoId: s
   })
 }
 
-async function expandirReceita(
+export async function expandirReceita(
   db: ReturnType<typeof prismaDoTenant>,
   receitaId: string,
   catalogo: readonly NutrienteCatalogo[],
@@ -183,6 +148,51 @@ export async function marcarCalculosNutricionaisDesatualizadosPorInsumos(
     select: { id: true },
   })
   await marcarCalculosNutricionaisDesatualizados(tx, tenantId, produtos.map((produto) => produto.id))
+  const receitas = await receitasAtingidas(tx, tenantId, insumoIds)
+  if (receitas.length) {
+    await tx.calculoNutricional.updateMany({
+      where: { tenantId, receitaId: { in: receitas }, estado: { in: ["COMPLETO", "INCOMPLETO"] } },
+      data: { estado: "DESATUALIZADO" },
+    })
+  }
+}
+
+async function receitasAtingidas(db: Prisma.TransactionClient, tenantId: string, insumoIds: string[]) {
+  const diretas = await db.receitaItem.findMany({
+    where: { tenantId, insumoId: { in: insumoIds } },
+    select: { receitaId: true },
+  })
+  const ids = new Set(diretas.map((item) => item.receitaId))
+  let fronteira = [...ids]
+  for (let nivel = 0; nivel < 5 && fronteira.length > 0; nivel += 1) {
+    const pais = await db.receitaItem.findMany({
+      where: { tenantId, subReceitaId: { in: fronteira } },
+      select: { receitaId: true },
+    })
+    fronteira = pais.map((item) => item.receitaId).filter((id) => !ids.has(id))
+    for (const id of fronteira) ids.add(id)
+  }
+  return [...ids]
+}
+
+export async function recalcularDependentesDoInsumo(tenantId: string, insumoIds: string[]) {
+  const db = prismaDoTenant(tenantId) as unknown as Prisma.TransactionClient
+  const receitas = await receitasAtingidas(db, tenantId, insumoIds)
+  const produtos = await db.produto.findMany({
+    where: {
+      OR: [
+        { itens: { some: { insumoId: { in: insumoIds } } } },
+        { itens: { some: { receita: { itens: { some: { insumoId: { in: insumoIds } } } } } } },
+      ],
+    },
+    select: { id: true },
+  })
+  for (const receitaId of receitas) {
+    try { await recalcularReceitaNutricional(tenantId, receitaId) } catch { /* permanece desatualizado */ }
+  }
+  for (const produto of produtos) {
+    try { await recalcularProdutoNutricional(tenantId, produto.id) } catch { /* permanece desatualizado */ }
+  }
 }
 
 export async function obterCalculoNutricional(tenantId: string, produtoId: string, tipo: "produto" | "receita" = "produto") {
@@ -207,7 +217,7 @@ export async function recalcularReceitaNutricional(tenantId: string, receitaId: 
   const resultado = calcularNutricao({ componentes: itens.map((item) => item.componente), porcoes: 1, quantidadeFinal: new Decimal(receita.rendimentoQtde.toString()).mul(unidadeFinal.fator).toString(), unidadeFinal: unidadeFinal.unidade })
   const quantidadeFinal = resultado.quantidadeFinal
   if (!quantidadeFinal) throw new Error("O cálculo nutricional não determinou a quantidade final.")
-  const hash = hashEntrada({ produtoId: receita.id, porcoes: new Decimal(1), quantidadeFinal, itens })
+  const hash = hashEntradaNutricional({ produtoId: receita.id, porcoes: new Decimal(1), quantidadeFinal, itens })
   const porChave = new Map(nutrientes.map((nutriente) => [nutriente.chave, nutriente]))
   const linhas = [...resultado.porPorcao.entries()].map(([chave, valor]) => ({ chave, valor, nutriente: porChave.get(chave) })).filter((item) => item.nutriente)
   const calculo = await db.$transaction(async (tx) => {
@@ -255,7 +265,7 @@ export async function recalcularProdutoNutricional(tenantId: string, produtoId: 
   const resultado = calcularNutricao(entrada)
   const quantidadeFinal = resultado.quantidadeFinal
   if (!quantidadeFinal) throw new Error("O cálculo nutricional não determinou a quantidade final.")
-  const hash = hashEntrada({ produtoId, porcoes: produto.porcoesPorEmbalagem, quantidadeFinal: produto.pesoLiquidoG, itens })
+  const hash = hashEntradaNutricional({ produtoId, porcoes: produto.porcoesPorEmbalagem, quantidadeFinal: produto.pesoLiquidoG, itens })
   const porChave = new Map(nutrientes.map((nutriente) => [nutriente.chave, nutriente]))
   const linhas = [...resultado.porPorcao.entries()].map(([chave, valor]) => ({ chave, valor, nutriente: porChave.get(chave) })).filter((item) => item.nutriente)
 
@@ -308,3 +318,4 @@ export async function recalcularProdutoNutricional(tenantId: string, produtoId: 
 
   return { ...serializarCalculoNutricional(calculo), quantidadeFinal: quantidadeFinal.toFixed(3), unidadeFinal: resultado.unidadeFinal, porcoes: produto.porcoesPorEmbalagem?.toFixed(3) ?? "1.000" }
 }
+

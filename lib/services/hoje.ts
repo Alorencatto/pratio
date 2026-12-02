@@ -4,6 +4,7 @@ import { podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
+import { listarPendenciasDeHoje, type PendenciaNutricional } from "./pendencias-nutricionais"
 import { calcularPlanoDoPeriodo, projetarNecessidades, projetarProducao } from "./producao"
 
 /**
@@ -64,6 +65,8 @@ export interface PainelDeHoje {
   entregas: PedidoDoDia[]
   /** Dono, Gerente e Atendente. */
   financeiro?: PainelFinanceiro
+  /** Dono e Gerente, com o módulo Nutrição ativo. */
+  pendenciasNutricionais?: PendenciaNutricional[] | null
 }
 
 function janelaDoPedido(inicio: string | null, fim: string | null): string | null {
@@ -204,5 +207,6 @@ export async function obterPainelDeHoje(tenantId: string, papel: PapelMembro, da
   }
   if (podeAcessarProducao(papel)) painel.producao = await montarProducao(tenantId, papel, data)
   if (verFinanceiro) painel.financeiro = totalizarFinanceiro(doDia)
+  if (papel === "DONO" || papel === "GERENTE") painel.pendenciasNutricionais = await listarPendenciasDeHoje(tenantId)
   return painel
 }

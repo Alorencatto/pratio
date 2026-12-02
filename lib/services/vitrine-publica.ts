@@ -1,4 +1,5 @@
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
+import { selosComerciais, type SeloComercial } from "@/lib/domain/selos-nutricionais"
 import { prazoLimite } from "@/lib/domain/cardapio"
 import { cobrancaDoPedido, percentualDeSinal } from "@/lib/domain/sinal-do-pedido"
 import { montarPixDoPedido } from "@/lib/domain/pix"
@@ -10,13 +11,43 @@ import { resolverTenantDoPedidoPublico, resolverTenantPublico } from "@/lib/tena
 const PRODUTO_PUBLICO = {
   id: true, nome: true, descricao: true, precoVendaCentavos: true, rotuloUnidadeVenda: true,
   exibirNutricional: true, porcaoQuantidade: true, porcaoUnidade: true, medidaCaseira: true,
+  estadoAlergenico: true,
+  alergenicosDetalhados: { select: { chave: true, estado: true } },
   calculoNutricional: { include: { nutrientes: { include: { nutriente: { select: { chave: true, nome: true } } }, orderBy: { nutriente: { ordem: "asc" } } } } },
 } as const
 
-function nutricaoPublica(produto: { exibirNutricional: boolean; porcaoQuantidade: { toFixed(casas: number): string } | null; porcaoUnidade: string | null; medidaCaseira: string | null; calculoNutricional: { estado: string; nutrientes: Array<{ valorPorPorcao: { toFixed(casas: number): string } | null; unidade: string; estado: string; nutriente: { chave: string; nome: string } }> } | null }) {
+type ProdutoPublico = {
+  exibirNutricional: boolean
+  porcaoQuantidade: { toString(): string } | null
+  porcaoUnidade: string | null
+  medidaCaseira: string | null
+  estadoAlergenico: "PENDENTE" | "REVISADO"
+  alergenicosDetalhados: Array<{ chave: string; estado: "CONTEM" | "PODE_CONTER" | "DESCONHECIDO" | "NAO_CONTEM" }>
+  calculoNutricional: { estado: "COMPLETO" | "INCOMPLETO" | "DESATUALIZADO"; nutrientes: Array<{ valorPorPorcao: { toString(): string } | null; unidade: string; estado: "CONHECIDO" | "TRACO" | "DESCONHECIDO"; nutriente: { chave: string; nome: string } }> } | null
+}
+
+function nutricaoPublica(produto: ProdutoPublico) {
   const calculo = produto.exibirNutricional && produto.calculoNutricional?.estado === "COMPLETO" ? produto.calculoNutricional : null
   if (!calculo) return null
-  return { porcaoQuantidade: produto.porcaoQuantidade?.toFixed(3) ?? null, porcaoUnidade: produto.porcaoUnidade, medidaCaseira: produto.medidaCaseira, nutrientes: calculo.nutrientes.map((item) => ({ chave: item.nutriente.chave, nome: item.nutriente.nome, valor: item.valorPorPorcao?.toFixed(3) ?? null, unidade: item.unidade, estado: item.estado })) }
+  const proteina = calculo.nutrientes.find((item) => item.nutriente.chave === "proteinas")
+  const selos: SeloComercial[] = selosComerciais({
+    estadoCalculo: "COMPLETO",
+    proteinaPorPorcao: proteina?.valorPorPorcao ? Number(proteina.valorPorPorcao.toString()) : null,
+    estadoProteina: proteina?.estado ?? "DESCONHECIDO",
+    estadoAlergenico: produto.estadoAlergenico,
+    alergenicos: produto.alergenicosDetalhados,
+  })
+  const casas = (valor: { toString(): string } | null) => valor === null ? null : Number(valor.toString()).toFixed(3)
+  return { porcaoQuantidade: casas(produto.porcaoQuantidade), porcaoUnidade: produto.porcaoUnidade, medidaCaseira: produto.medidaCaseira, selos, nutrientes: calculo.nutrientes.map((item) => ({ chave: item.nutriente.chave, nome: item.nutriente.nome, valor: casas(item.valorPorPorcao), unidade: item.unidade, estado: item.estado })) }
+}
+
+function alergenicosPublicos(produto: ProdutoPublico) {
+  if (produto.estadoAlergenico !== "REVISADO") return { revisado: false, contem: [] as string[], podeConter: [] as string[] }
+  return {
+    revisado: true,
+    contem: produto.alergenicosDetalhados.filter((item) => item.estado === "CONTEM").map((item) => item.chave),
+    podeConter: produto.alergenicosDetalhados.filter((item) => item.estado === "PODE_CONTER").map((item) => item.chave),
+  }
 }
 
 /** Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. */
@@ -62,7 +93,7 @@ export async function obterVitrinePublica(slug: string) {
       id: menu.id, titulo: menu.titulo, tipo: menu.tipo, dataInicio: daDataDoBanco(menu.dataInicio), dataFim: daDataDoBanco(menu.dataFim), dataInicial,
       sinalPercentual: percentualDeSinal(menu.tipo, menu.sinalPercentual, negocio.sinalPadraoPercentual),
       corteEm: menu.corteEm?.toISOString() ?? null, mensagemTopo: menu.mensagemTopo,
-      itens: menu.itens.filter((item) => !item.data || daDataDoBanco(item.data) === dataInicial).map((item) => ({ id: item.id, cardapioItemId: item.id, data: item.data ? daDataDoBanco(item.data) : null, produtoId: item.produto.id, nome: item.produto.nome, descricao: item.produto.descricao, unidade: item.produto.rotuloUnidadeVenda, precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos, limiteQuantidade: item.limiteQuantidade, restantes: disponiveisPorItem.get(item.id)?.restantes ?? null, esgotado: disponiveisPorItem.get(item.id)?.esgotado ?? true, nutricao: nutricaoPublica(item.produto) })),
+      itens: menu.itens.filter((item) => !item.data || daDataDoBanco(item.data) === dataInicial).map((item) => ({ id: item.id, cardapioItemId: item.id, data: item.data ? daDataDoBanco(item.data) : null, produtoId: item.produto.id, nome: item.produto.nome, descricao: item.produto.descricao, unidade: item.produto.rotuloUnidadeVenda, precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos, limiteQuantidade: item.limiteQuantidade, restantes: disponiveisPorItem.get(item.id)?.restantes ?? null, esgotado: disponiveisPorItem.get(item.id)?.esgotado ?? true, nutricao: nutricaoPublica(item.produto), alergenicos: alergenicosPublicos(item.produto) })),
     },
   }
 }
@@ -99,7 +130,7 @@ export async function obterDisponibilidadePublica(slug: string, data: string) {
     const restantes = limites.length ? Math.min(...limites) : null
     return {
       cardapioItemId: item.id, produtoId: item.produtoId, nome: item.produto.nome, unidade: item.produto.rotuloUnidadeVenda,
-      precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos, restantes: encerrado ? 0 : restantes, nutricao: nutricaoPublica(item.produto),
+      precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos, restantes: encerrado ? 0 : restantes, nutricao: nutricaoPublica(item.produto), alergenicos: alergenicosPublicos(item.produto),
       esgotado: encerrado || restantes === 0,
     }
   }))

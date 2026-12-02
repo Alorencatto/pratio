@@ -20,8 +20,9 @@ import { useState } from "react"
 
 import { ResumoFixo } from "@/components/comuns/resumo-fixo"
 import { atualizar, postar } from "@/lib/http/cliente"
-import type { CalculoNutricionalProduto } from "@/components/produtos/resumo-nutricional-produto"
+import type { CalculoNutricionalProduto, ExplicacaoNutricional } from "@/components/produtos/resumo-nutricional-produto"
 import { ResumoNutricionalProduto } from "@/components/produtos/resumo-nutricional-produto"
+import { PreviaNutricional } from "@/components/nutricao/previa-nutricional"
 
 type Unidade = "G" | "KG" | "ML" | "L" | "UN"
 type UnidadeDigitada = Unidade | "XICARA" | "COLHER"
@@ -61,12 +62,14 @@ export function FormularioReceita({
   inicial,
   id,
   calculoNutricional,
+  explicacao,
 }: {
   insumos: Insumo[]
   subReceitas: { id: string; nome: string; rendimentoUnidade: Unidade }[]
   inicial?: Receita
   id?: string
   calculoNutricional?: CalculoNutricionalProduto | null
+  explicacao?: ExplicacaoNutricional | null
 }) {
   const router = useRouter()
   const celular = useMediaQuery("(max-width: 768px)", false)
@@ -160,7 +163,8 @@ export function FormularioReceita({
       content={
         <LayoutContent role="main">
           <VStack gap={5}>
-            {id ? <ResumoNutricionalProduto calculo={calculoNutricional ?? null} /> : null}
+            {id ? <ResumoNutricionalProduto calculo={calculoNutricional ?? null} explicacao={explicacao} /> : null}
+            {id ? <PreviaNutricional tipo="receita" id={id} itens={form.itens} rendimentoQtde={form.rendimentoQtde} rendimentoUnidade={form.rendimentoUnidade} /> : null}
             {erro ? (
               <Banner status="error" title="Não foi possível salvar" description={erro} collapsible={false} />
             ) : null}

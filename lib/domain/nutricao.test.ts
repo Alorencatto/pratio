@@ -52,6 +52,13 @@ describe("calcularNutricao (RF-209/RF-1001)", () => {
     expect(resultado.quantidadeFinal?.toString()).toBe("40")
     expect(resultado.porPorcao.get("calorias")?.valor?.toString()).toBe("50")
     expect(resultado.por100.get("calorias")?.valor?.toString()).toBe("125")
+    expect(resultado.preparo[0]).toMatchObject({
+      quantidadeBruta: expect.anything(),
+      aplicouCoccao: true,
+    })
+    expect(resultado.preparo[0]?.quantidadeBruta.toString()).toBe("100")
+    expect(resultado.preparo[0]?.quantidadeLiquida.toString()).toBe("50")
+    expect(resultado.preparo[0]?.quantidadePreparada.toString()).toBe("40")
   })
 
   it("não reaplica cocção quando a referência já é cozida/pronta", () => {

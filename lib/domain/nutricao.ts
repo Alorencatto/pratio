@@ -39,6 +39,19 @@ export interface ResultadoNutriente {
   unidade: UnidadeNutrienteCalculavel
 }
 
+export interface PreparoNutricional {
+  id: string
+  nome: string
+  quantidadeBruta: Decimal
+  quantidadeLiquida: Decimal
+  quantidadePreparada: Decimal
+  unidade: "G" | "ML"
+  fatorCorrecao: Decimal
+  fatorCoccao: Decimal
+  aplicouCoccao: boolean
+  faltantes: string[]
+}
+
 export interface ResultadoNutricao {
   estado: "COMPLETO" | "INCOMPLETO"
   quantidadeFinal: Decimal | null
@@ -46,13 +59,23 @@ export interface ResultadoNutricao {
   porPorcao: ReadonlyMap<string, ResultadoNutriente>
   por100: ReadonlyMap<string, ResultadoNutriente>
   faltantes: string[]
+  preparo: PreparoNutricional[]
 }
 
 interface ComponenteNormalizado {
+  id: string
+  nome: string
+  quantidadeBruta: Decimal
+  quantidadeLiquida: Decimal
+  quantidadePreparada: Decimal
+  fatorCorrecao: Decimal
+  fatorCoccao: Decimal
+  aplicouCoccao: boolean
   quantidadeNutrientes: Decimal
   quantidadeFinal: Decimal
   unidade: "G" | "ML"
   nutrientes: readonly EntradaNutriente[]
+  faltantes: string[]
 }
 
 interface Acumulado {
@@ -73,7 +96,18 @@ function quantidadeDoComponente(componente: ComponenteNutricional): ComponenteNo
   if (fatorCoccao.lte(0)) throw new Error("O fator de cocção precisa ser maior que zero.")
 
   const quantidadeLiquida = componente.quantidadeEhBruta ? quantidade.div(fatorCorrecao) : quantidade
-  const quantidadePreparada = componente.baseNutricional === "CRU" ? quantidadeLiquida.mul(fatorCoccao) : quantidadeLiquida
+  const aplicouCoccao = componente.baseNutricional === "CRU"
+  const quantidadePreparada = aplicouCoccao ? quantidadeLiquida.mul(fatorCoccao) : quantidadeLiquida
+  const faltantes = componente.nutrientes.filter((nutriente) => nutriente.estado === "DESCONHECIDO").map((nutriente) => nutriente.chave)
+  const comum = {
+    id: componente.id,
+    nome: componente.nome ?? componente.id,
+    fatorCorrecao,
+    fatorCoccao,
+    aplicouCoccao,
+    nutrientes: componente.nutrientes,
+    faltantes,
+  }
 
   if (componente.unidade === "UN") {
     if (!componente.pesoPorUnidadeG) {
@@ -82,18 +116,24 @@ function quantidadeDoComponente(componente: ComponenteNutricional): ComponenteNo
     const peso = paraDecimal(componente.pesoPorUnidadeG, "O peso por unidade")
     if (peso.lte(0)) throw new Error("O peso por unidade precisa ser maior que zero.")
     return {
+      ...comum,
+      quantidadeBruta: quantidade.mul(peso),
+      quantidadeLiquida: quantidadeLiquida.mul(peso),
+      quantidadePreparada: quantidadePreparada.mul(peso),
       quantidadeNutrientes: quantidadeLiquida.mul(peso),
       quantidadeFinal: quantidadePreparada.mul(peso),
-      unidade: "G",
-      nutrientes: componente.nutrientes,
+      unidade: "G" as const,
     }
   }
 
   return {
+    ...comum,
+    quantidadeBruta: quantidade,
+    quantidadeLiquida,
+    quantidadePreparada,
     quantidadeNutrientes: quantidadeLiquida,
     quantidadeFinal: quantidadePreparada,
     unidade: componente.unidade,
-    nutrientes: componente.nutrientes,
   }
 }
 
@@ -165,5 +205,17 @@ export function calcularNutricao(entrada: EntradaCalculoNutricional): ResultadoN
     porPorcao,
     por100,
     faltantes,
+    preparo: componentes.map((componente) => ({
+      id: componente.id,
+      nome: componente.nome,
+      quantidadeBruta: componente.quantidadeBruta,
+      quantidadeLiquida: componente.quantidadeLiquida,
+      quantidadePreparada: componente.quantidadePreparada,
+      unidade: componente.unidade,
+      fatorCorrecao: componente.fatorCorrecao,
+      fatorCoccao: componente.fatorCoccao,
+      aplicouCoccao: componente.aplicouCoccao,
+      faltantes: componente.faltantes,
+    })),
   }
 }

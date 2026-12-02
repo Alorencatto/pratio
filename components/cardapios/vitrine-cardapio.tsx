@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 
+import { Badge } from "@astryxdesign/core/Badge"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { DateInput } from "@astryxdesign/core/DateInput"
@@ -10,6 +11,7 @@ import { HStack } from "@astryxdesign/core/HStack"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { ROTULO_SELO, type SeloComercial } from "@/lib/domain/selos-nutricionais"
 import { LogoDoNegocio } from "@/components/marca/logo-do-negocio"
 import { VitrineSeletorQuantidade } from "./vitrine-seletor-quantidade"
 
@@ -23,6 +25,7 @@ type Produto = {
   limiteQuantidade?: number | null
   restantes?: number | null
   esgotado?: boolean
+  nutricao?: { selos: SeloComercial[]; nutrientes: Array<{ chave: string; nome: string; valor: string | null; unidade: string; estado: string }> } | null
 }
 type Cardapio = {
   id: string
@@ -120,6 +123,8 @@ export function VitrineCardapio({ slug, negocio, cardapio }: { slug: string; neg
                   <Heading level={3}>{produto.nome}</Heading>
                   {produto.descricao ? <Text>{produto.descricao}</Text> : null}
                   <Text>{dinheiro(produto.precoCentavos)} / {produto.unidade}</Text>
+                  {produto.nutricao?.selos.map((selo) => <Badge key={selo} label={ROTULO_SELO[selo]} variant="info" />)}
+                  {produto.nutricao ? <Text type="supporting">{produto.nutricao.nutrientes.filter((item) => ["calorias", "proteinas", "carboidratos", "gorduras"].includes(item.chave) && item.estado === "CONHECIDO").map((item) => `${item.nome} ${item.valor} ${item.unidade.toLowerCase()}`).join(" · ")}</Text> : null}
                   {produto.esgotado ? <Text>Produto esgotado para esta data.</Text> : (
                     <VStack gap={1}>
                       <Text size="sm" weight="semibold">

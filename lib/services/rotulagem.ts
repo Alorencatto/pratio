@@ -46,7 +46,7 @@ function ingredientesDoTexto(texto: string | null) {
   return texto?.split(",").map((item) => item.trim()).filter(Boolean) ?? []
 }
 
-async function carregarDados(tenantId: string, produtoId: string) {
+export async function carregarDados(tenantId: string, produtoId: string) {
   const produto = await prismaDoTenant(tenantId).produto.findFirst({
     where: { id: produtoId },
     select: {
@@ -158,7 +158,7 @@ function textoValor(valor: number | null, estado: "CONHECIDO" | "TRACO" | "DESCO
   return `${valor.toLocaleString("pt-BR", { maximumFractionDigits: 3 })} ${textoUnidade(unidade)}`
 }
 
-function linhasNutricao(calculo: CalculoRotulagem | null) {
+export function linhasNutricao(calculo: CalculoRotulagem | null) {
   const porChave = new Map(calculo?.nutrientes.map((item) => [item.chave, item]) ?? [])
   return Object.entries(ROTULOS_NUTRIENTES).map(([chave, nome]) => {
     const item = porChave.get(chave)
@@ -234,12 +234,7 @@ export async function gerarFichaTecnicaPdf(tenantId: string, produtoId: string) 
   return { nomeDoArquivo: `ficha-tecnica-${ficha.produto.id}.pdf`, pdf: new Uint8Array(doc.output("arraybuffer")) }
 }
 
-export async function gerarEtiquetaPdf(tenantId: string, produtoId: string) {
-  const dados = await carregarDados(tenantId, produtoId)
-  if (!dados.prontidao.pronta) {
-    throw new ErroDeNegocio(422, "ETIQUETA_NAO_PRONTA", "A etiqueta não pode ser gerada enquanto houver requisitos pendentes.", { details: dados.prontidao.bloqueios })
-  }
-  const doc = new jsPDF({ unit: "mm", format: [80, 180] })
+export function desenharEtiqueta(doc: jsPDF, dados: Awaited<ReturnType<typeof carregarDados>>) {
   doc.setTextColor(0)
   doc.setFontSize(11)
   doc.text(dados.produto.nome, 5, 9, { maxWidth: 70 })
@@ -279,5 +274,14 @@ export async function gerarEtiquetaPdf(tenantId: string, produtoId: string) {
   const fim = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y + 60
   doc.setFontSize(8)
   doc.text(`Valores estimados. O produtor é responsável pela revisão do rótulo. * Percentual de valores diários fornecidos pela porção. Validade: ${dados.entrada.produto.validadeDias} dias. Checklist ${VERSAO_CHECKLIST}`, 5, fim + 8, { maxWidth: 70 })
+}
+
+export async function gerarEtiquetaPdf(tenantId: string, produtoId: string) {
+  const dados = await carregarDados(tenantId, produtoId)
+  if (!dados.prontidao.pronta) {
+    throw new ErroDeNegocio(422, "ETIQUETA_NAO_PRONTA", "A etiqueta não pode ser gerada enquanto houver requisitos pendentes.", { details: dados.prontidao.bloqueios })
+  }
+  const doc = new jsPDF({ unit: "mm", format: [80, 180] })
+  desenharEtiqueta(doc, dados)
   return { nomeDoArquivo: `etiqueta-${dados.produto.id}.pdf`, pdf: new Uint8Array(doc.output("arraybuffer")) }
 }

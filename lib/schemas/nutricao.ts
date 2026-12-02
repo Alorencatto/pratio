@@ -37,3 +37,23 @@ export const esquemaSobrescritaNutricional = z
 
 export type DadosVinculoNutricional = z.infer<typeof esquemaVinculoNutricional>
 export type DadosSobrescritaNutricional = z.infer<typeof esquemaSobrescritaNutricional>
+
+const itemDePrevia = z.object({
+  insumoId: z.string().min(1).nullable().optional(),
+  receitaId: z.string().min(1).nullable().optional(),
+  subReceitaId: z.string().min(1).nullable().optional(),
+  quantidade: z.number().positive(),
+  unidade: z.enum(["G", "KG", "ML", "L", "UN"]),
+}).strict()
+
+export const esquemaPreviaNutricional = z.object({
+  tipo: z.enum(["receita", "produto"]),
+  id: z.string().min(1).optional(),
+  itens: z.array(itemDePrevia).max(40),
+  rendimentoQtde: z.number().positive().optional(),
+  rendimentoUnidade: z.enum(["G", "KG", "ML", "L", "UN"]).optional(),
+  porcoes: z.number().positive().optional(),
+  pesoLiquidoG: z.number().positive().nullable().optional(),
+}).strict()
+
+export type DadosPreviaNutricional = z.infer<typeof esquemaPreviaNutricional>

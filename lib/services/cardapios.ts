@@ -33,10 +33,25 @@ export async function listarCardapios(tenantId: string) {
 }
 
 export async function listarProdutosParaCardapio(tenantId: string) {
-  return prismaDoTenant(tenantId).produto.findMany({
+  const produtos = await prismaDoTenant(tenantId).produto.findMany({
     where: { ativo: true }, orderBy: { nome: "asc" },
-    select: { id: true, nome: true, descricao: true, precoVendaCentavos: true, capacidadeDiaria: true, rotuloUnidadeVenda: true },
+    select: {
+      id: true, nome: true, descricao: true, precoVendaCentavos: true, capacidadeDiaria: true, rotuloUnidadeVenda: true,
+      calculoNutricional: { select: { estado: true, nutrientes: { where: { nutriente: { chave: { in: ["calorias", "proteinas", "carboidratos", "gorduras"] } } }, select: { valorPorPorcao: true, estado: true, unidade: true, nutriente: { select: { nome: true } } } } } },
+    },
   })
+  return produtos.map((produto) => ({
+    id: produto.id,
+    nome: produto.nome,
+    descricao: produto.descricao,
+    precoVendaCentavos: produto.precoVendaCentavos,
+    capacidadeDiaria: produto.capacidadeDiaria,
+    rotuloUnidadeVenda: produto.rotuloUnidadeVenda,
+    nutricao: produto.calculoNutricional ? {
+      estado: produto.calculoNutricional.estado,
+      resumo: produto.calculoNutricional.nutrientes.filter((item) => item.estado === "CONHECIDO" && item.valorPorPorcao).map((item) => `${item.nutriente.nome} ${item.valorPorPorcao?.toFixed(1)} ${item.unidade.toLowerCase()}`).join(" · ") || "sem macros conhecidos",
+    } : null,
+  }))
 }
 
 export async function obterCardapio(tenantId: string, id: string) {

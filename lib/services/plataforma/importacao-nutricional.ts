@@ -4,7 +4,8 @@ import { conflito, naoEncontrado } from "@/lib/http/erros"
 import { prisma } from "@/lib/prisma"
 import { prepararImportacaoNutricional, type ImportacaoNutricional } from "@/lib/schemas/importacao-nutricional"
 import { registrarAuditoria } from "@/lib/services/auditoria"
-import { marcarCalculosNutricionaisDesatualizadosPorInsumos } from "@/lib/services/nutricao"
+import { metadadosDoNutriente } from "@/lib/domain/catalogo-nutrientes"
+import { marcarCalculosNutricionaisDesatualizadosPorInsumos, recalcularDependentesDoInsumo } from "@/lib/services/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 type NutrienteImportado = ImportacaoNutricional["alimentos"][number]["nutrientes"][number]
@@ -18,28 +19,11 @@ const CAMPOS_COMPATIVEIS = {
   sodio: "sodioMg",
 } as const
 
-const METADADOS_NUTRIENTES: Record<string, { nome: string; grupo: string; ordem: number; obrigatorioRotulo: boolean }> = {
-  calorias: { nome: "Calorias", grupo: "Macronutrientes", ordem: 10, obrigatorioRotulo: true },
-  proteinas: { nome: "Proteínas", grupo: "Macronutrientes", ordem: 20, obrigatorioRotulo: true },
-  carboidratos: { nome: "Carboidratos", grupo: "Macronutrientes", ordem: 30, obrigatorioRotulo: true },
-  gorduras: { nome: "Gorduras totais", grupo: "Macronutrientes", ordem: 40, obrigatorioRotulo: true },
-  fibras: { nome: "Fibras alimentares", grupo: "Macronutrientes", ordem: 50, obrigatorioRotulo: true },
-  sodio: { nome: "Sódio", grupo: "Minerais", ordem: 60, obrigatorioRotulo: true },
-  vitamina_a: { nome: "Vitamina A", grupo: "Vitaminas", ordem: 100, obrigatorioRotulo: false },
-  vitamina_c: { nome: "Vitamina C", grupo: "Vitaminas", ordem: 110, obrigatorioRotulo: false },
-  vitamina_d: { nome: "Vitamina D", grupo: "Vitaminas", ordem: 120, obrigatorioRotulo: false },
-  vitamina_e: { nome: "Vitamina E", grupo: "Vitaminas", ordem: 130, obrigatorioRotulo: false },
-  vitamina_b1: { nome: "Vitamina B1", grupo: "Vitaminas", ordem: 140, obrigatorioRotulo: false },
-  vitamina_b2: { nome: "Vitamina B2", grupo: "Vitaminas", ordem: 150, obrigatorioRotulo: false },
-  vitamina_b3: { nome: "Vitamina B3", grupo: "Vitaminas", ordem: 160, obrigatorioRotulo: false },
-  vitamina_b6: { nome: "Vitamina B6", grupo: "Vitaminas", ordem: 170, obrigatorioRotulo: false },
-  vitamina_b9: { nome: "Vitamina B9", grupo: "Vitaminas", ordem: 180, obrigatorioRotulo: false },
-  vitamina_b12: { nome: "Vitamina B12", grupo: "Vitaminas", ordem: 190, obrigatorioRotulo: false },
-  calcio: { nome: "Cálcio", grupo: "Minerais", ordem: 200, obrigatorioRotulo: false },
-  ferro: { nome: "Ferro", grupo: "Minerais", ordem: 210, obrigatorioRotulo: false },
-  magnesio: { nome: "Magnésio", grupo: "Minerais", ordem: 220, obrigatorioRotulo: false },
-  zinco: { nome: "Zinco", grupo: "Minerais", ordem: 230, obrigatorioRotulo: false },
-  potassio: { nome: "Potássio", grupo: "Minerais", ordem: 240, obrigatorioRotulo: false },
+function metadadosImportados(chave: string) {
+  const catalogo = metadadosDoNutriente(chave)
+  return catalogo
+    ? { nome: catalogo.nome, grupo: catalogo.grupo, ordem: catalogo.ordem, obrigatorioRotulo: catalogo.obrigatorioRotulo }
+    : { nome: chave, grupo: "Outros", ordem: 1000, obrigatorioRotulo: false }
 }
 
 export interface ResultadoImportacaoNutricional {
@@ -69,7 +53,7 @@ function valorCompatibilidade(alimentos: ImportacaoNutricional["alimentos"][numb
 }
 
 async function garantirNutriente(tx: Prisma.TransactionClient, nutriente: NutrienteImportado) {
-  const metadados = METADADOS_NUTRIENTES[nutriente.chave] ?? { nome: nutriente.chave, grupo: "Outros", ordem: 1000, obrigatorioRotulo: false }
+  const metadados = metadadosImportados(nutriente.chave)
   const existente = await tx.nutriente.findUnique({ where: { chave: nutriente.chave } })
   if (existente && existente.unidade !== nutriente.unidade) {
     throw conflito("UNIDADE_NUTRIENTE_INCOMPATIVEL", "O nutriente " + nutriente.chave + " já está cadastrado com unidade incompatível.")
@@ -275,6 +259,7 @@ export async function vincularAlimentoReferenciaAoInsumo(
     await tx.insumo.update({ where: { id: insumo.id }, data: { alimentoReferenciaId: referencia.id } })
     await marcarCalculosNutricionaisDesatualizadosPorInsumos(tx as unknown as Prisma.TransactionClient, tenantId, [insumo.id])
   })
+  await recalcularDependentesDoInsumo(tenantId, [insumo.id])
   if (userId) {
     await registrarAuditoria({
       tenantId,

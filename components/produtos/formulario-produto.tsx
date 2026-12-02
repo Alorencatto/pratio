@@ -23,7 +23,8 @@ import type { TipoProduto } from "@/lib/generated/prisma/enums"
 import { atualizar, postar } from "@/lib/http/cliente"
 
 import { CalculadoraDePreco, type SimulacaoDePreco } from "./calculadora-de-preco"
-import { ResumoNutricionalProduto, type CalculoNutricionalProduto } from "./resumo-nutricional-produto"
+import { type CalculoNutricionalProduto, type ExplicacaoNutricional } from "./resumo-nutricional-produto"
+import { SecaoNutricionalProduto } from "./secao-nutricional-produto"
 import { ResumoAlergenicos, type ResumoAlergenicosProdutoData } from "./resumo-alergenicos"
 
 type Unidade = "G" | "KG" | "ML" | "L" | "UN"
@@ -51,6 +52,12 @@ interface Form {
   margemAlvoPercent?: number
   precoVendaCentavos?: number
   ativo: boolean
+  pesoLiquidoG?: number | null
+  porcaoQuantidade?: number | null
+  porcaoUnidade?: "G" | "ML" | "UN" | null
+  porcoesPorEmbalagem?: number | null
+  medidaCaseira?: string | null
+  exibirNutricional?: boolean
   itens: Item[]
 }
 
@@ -63,14 +70,18 @@ export function FormularioProduto({
   inicial,
   id,
   calculoNutricional,
+  explicacao,
   resumoAlergenicos,
+  bloqueiosDoRotulo,
 }: {
   opcoes: Opcao[]
   categorias: { id: string; nome: string }[]
   inicial?: Form
   id?: string
   calculoNutricional?: CalculoNutricionalProduto | null
+  explicacao?: ExplicacaoNutricional | null
   resumoAlergenicos?: ResumoAlergenicosProdutoData | null
+  bloqueiosDoRotulo?: { pronta: boolean; bloqueios: Array<{ codigo: string; mensagem: string }> } | null
 }) {
   const router = useRouter()
   const celular = useMediaQuery("(max-width: 768px)", false)
@@ -187,7 +198,6 @@ export function FormularioProduto({
         <LayoutContent role="main">
           <VStack gap={5}>
             {erro ? <Banner status="error" title="Atenção" description={erro} collapsible={false} /> : null}
-            {id ? <ResumoNutricionalProduto calculo={calculoNutricional ?? null} /> : null}
             {id ? <ResumoAlergenicos dados={resumoAlergenicos ?? null} /> : null}
             <TextInput label="Nome" value={form.nome} onChange={(nome) => set({ nome })} />
             <TextArea
@@ -228,6 +238,7 @@ export function FormularioProduto({
               value={form.validadeDias ?? 0}
               onChange={(validadeDias) => set({ validadeDias })}
             />
+            <SecaoNutricionalProduto id={id} celular={celular} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} porcoes={form.porcoesPorEmbalagem} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />
             <NumberInput
               label="Margem alvo (%)"
               min={0}
@@ -260,21 +271,8 @@ export function FormularioProduto({
             </Linha>
             {form.itens.map((item, index) => (
               <HStack key={`${item.insumoId}-${item.receitaId}-${index}`} gap={2} vAlign="center">
-                <Text>
-                  {opcoes.find((o) => o.id === (item.insumoId ?? item.receitaId))?.nome} · {item.quantidade}{" "}
-                  {item.unidade}
-                </Text>
-                <Button
-                  label="Remover"
-                  variant="ghost"
-                  onClick={() =>
-                    set({
-                      itens: form.itens
-                        .filter((_, n) => n !== index)
-                        .map((atual, ordem) => ({ ...atual, ordem })),
-                    })
-                  }
-                />
+                <Text>{opcoes.find((o) => o.id === (item.insumoId ?? item.receitaId))?.nome} · {item.quantidade} {item.unidade}</Text>
+                <Button label="Remover" variant="ghost" onClick={() => set({ itens: form.itens.filter((_, n) => n !== index).map((atual, ordem) => ({ ...atual, ordem })) })} />
               </HStack>
             ))}
             {simulacao ? (

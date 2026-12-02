@@ -122,9 +122,8 @@
     },
     "agents": [
       "claude",
-      "codex",
       "opencode",
-      "gemini",
+      "codex",
       "cursor"
     ]
   }

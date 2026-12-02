@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T12:23:28.096Z
-> Files: 46 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T21:56:39.865Z
+> Files: 98 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -41,30 +41,98 @@
 
 - `page.tsx` — RF-004 e RF-005: configuração do negócio e módulos. Só o Dono edita; os demais veem os campos bloque (~545 tok)
 
+## app/(app)/insumos/[id]/
+
+- `page.tsx` — RF-101 e RF-103: edição. A embalagem volta na unidade base (g, ml ou un), que é o que o banco guarda (~970 tok)
+
 ## app/(app)/onboarding/
 
 - `page.tsx` — RF-003: onboarding do negócio. Os dados vêm da sessão; o layout do app já mostra o shell. (~317 tok)
+
+## app/(app)/produtos/[id]/
+
+- `page.tsx` — metadata — renders form (~1129 tok)
+
+## app/(app)/receitas/[id]/
+
+- `page.tsx` — metadata — renders form (~755 tok)
 
 ## app/(plataforma)/admin/
 
 - `layout.tsx` — A autorização lê a sessão e pode redirecionar (não superAdmin -> /hoje). Essa rota não tem (~206 tok)
 
+## app/(vitrine)/[slug]/checkout/
+
+- `page.tsx` — PaginaCheckout (~481 tok)
+
 ## app/api/health/
 
 - `route.ts` — Next.js API route: GET (~116 tok)
+
+## app/api/v1/cardapios/[id]/etiquetas-pdf/
+
+- `route.ts` — Next.js API route (~212 tok)
+
+## app/api/v1/cardapios/[id]/etiquetas/
+
+- `route.ts` — Next.js API route (~164 tok)
+
+## app/api/v1/cardapios/[id]/ficha-semana-pdf/
+
+- `route.ts` — Next.js API route (~209 tok)
+
+## app/api/v1/nutricao/ficha-semana-pdf/
+
+- `route.ts` — Next.js API route (~182 tok)
+
+## app/api/v1/nutricao/previa/
+
+- `route.ts` — Next.js API route (~477 tok)
+
+## components/cardapios/
+
+- `aviso-alergenicos-checkout.tsx` — AvisoAlergenicosCheckout (~323 tok)
+- `checkout-publico.tsx` — CheckoutPublico (~2882 tok)
+- `endereco-do-checkout.tsx` — EnderecoDoCheckout (~472 tok)
+- `formulario-cardapio.tsx` — horaLocal (~3058 tok)
+- `vitrine-cardapio.tsx` — hoje (~2118 tok)
 
 ## components/configuracoes/
 
 - `secoes.tsx` — Dados do negócio: nome, endereço e tipo são somente leitura aqui (mudam só no onboarding). (~2026 tok)
 
+## components/hoje/
+
+- `painel-de-hoje.tsx` — Painel "Hoje" (RF-501). Hierarquia no celular: produzir, comprar, exigem ação, entregas e pagamentos (~1399 tok)
+
+## components/insumos/
+
+- `formulario-nutricional.tsx` — ORIGEM (~1749 tok)
+
+## components/nutricao/
+
+- `painel-do-rotulo.tsx` — PainelDoRotulo (~326 tok)
+- `previa-nutricional.tsx` — NOMES (~711 tok)
+
+## components/produtos/
+
+- `formulario-produto.tsx` — UNIDADES — renders form (~3234 tok)
+- `resumo-nutricional-produto.tsx` — UNIDADE (~1004 tok)
+- `secao-nutricional-produto.tsx` — SecaoNutricionalProduto (~919 tok)
+
+## components/receitas/
+
+- `formulario-receita.tsx` — UNIDADES (~3455 tok)
+
 ## docs/
 
 - `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~39599 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~61 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~6631 tok)
 
 ## docs/decisoes/
 
 - `0006-s1-onboarding-configuracoes.md` — 0006 — S1: onboarding, configurações e módulos (RF-003 a RF-005) (~862 tok)
+- `0038-selos-comerciais-nutricionais.md` — ADR 0038 — Selos comerciais de nutrição na vitrine (~255 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1931 tok)
 - `README.md` — Project documentation (~343 tok)
 
@@ -80,20 +148,62 @@
 
 ## lib/domain/
 
+- `catalogo-nutrientes.ts` — Exports CATALOGO_NUTRIENTES, ChaveDeNutriente, UnidadeDeCatalogo, metadadosDoNutriente (~987 tok)
+- `nutricao.test.ts` — API routes: GET (13 endpoints) (~1384 tok)
+- `nutricao.ts` — Calcula nutrientes sem banco ou efeitos colaterais. RF-209/RF-1001. (~2394 tok)
+- `pendencias-nutricionais.test.ts` — Declares ordenadas (~355 tok)
+- `pendencias-nutricionais.ts` — Exports PendenciaOrdenavel, intervaloDaSemana, cardapioCobreSemana, ordenarPendencias (~294 tok)
+- `previa-nutricional.test.ts` — Declares linhas (~271 tok)
+- `previa-nutricional.ts` — Exports MACROS_DA_PREVIA, ValorDePrevia, LinhaDePrevia, compararMacros (~192 tok)
+- `selos-nutricionais.test.ts` — Declares base (~369 tok)
+- `selos-nutricionais.ts` — 20% do VD de proteína da IN 75 (50 g). Selo comercial, não impresso no rótulo. (~385 tok)
 - `slug.ts` — Rotas e nomes que não podem virar slug de tenant (seção 7.4). (~498 tok)
+
+## lib/http/
+
+- `rota.ts` — Corpo JSON já lido (ou `undefined` quando não há corpo). (~1220 tok)
 
 ## lib/observabilidade/
 
 - `sentry-opcoes.ts` — Opções comuns do Sentry (cliente, servidor e edge). (~149 tok)
 
+## lib/schemas/
+
+- `nutricao.ts` — Zod schemas: valorNutricional, itemDePrevia, esquemaPreviaNutricional (~621 tok)
+- `produto.ts` — Zod schemas: item, itens, esquemaProduto, esquemaFiltrosProdutos + 1 more (~634 tok)
+
+## lib/services/
+
+- `cardapios.ts` — Exports listarCardapios, listarProdutosParaCardapio, obterCardapio, criarCardapio + 5 more (~2780 tok)
+- `explicacao-nutricional.ts` — Exports explicarNutricao, simularComposicao (~1688 tok)
+- `hash-entrada-nutricional.ts` — Exports hashEntradaNutricional (~399 tok)
+- `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~2313 tok)
+- `insumos-nutricao.ts` — Exports LinhaNutricionalDoInsumo, obterCadastroNutricional, sobrescreverNutrientesDoInsumo (~1904 tok)
+- `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4736 tok)
+- `pendencias-nutricionais.ts` — Exports PendenciaNutricional, listarPendenciasNutricionais, listarPendenciasDeHoje (~743 tok)
+- `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto + 3 more (~4124 tok)
+- `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1457 tok)
+- `rotulagem.ts` — Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 3 more (~3513 tok)
+- `vitrine-publica.ts` — Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. (~3479 tok)
+
 ## lib/services/plataforma/
 
 - `autenticacao.ts` — RF-002: login. Mesma resposta e mesmo custo de tempo para e-mail inexistente, senha errada ou conta  (~1178 tok)
+- `catalogo-nutricional.ts` — Garante o catálogo global usado pelo cadastro manual. Não grava valor de alimento. (~265 tok)
+- `importacao-nutricional.ts` — Importa uma fonte global somente depois do gate de termos e checksum. RF-105. (~3299 tok)
 - `saude.ts` — Verifica as dependências críticas. Usado por `GET /api/health` (healthcheck do deploy). (~157 tok)
 
 ## prisma/
 
 - `seed.ts` — Planos (seção 13). Idempotente: pode ser executado várias vezes. (~310 tok)
+
+## prisma/migrations/20261202220000_alimento_referencia_unico/
+
+- `migration.sql` — O índice único por fonte versionada foi acrescentado à migration já aplicada. (~136 tok)
+
+## prisma/migrations/20261202220100_alimentos_referencia_nulos/
+
+- `migration.sql` — A migration de nutrição passou a permitir macro ausente na projeção compatível. (~110 tok)
 
 ## tests/
 
@@ -109,3 +219,5 @@
 - `global-setup.ts` — Roda uma vez antes de toda a suíte de integração (DATABASE_URL já aponta para o banco de testes). (~110 tok)
 - `insumos.test.ts` — RF-101 a RF-104 e RF-110: insumos, categorias e preço em lote, com isolamento de tenant. (~3061 tok)
 - `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~2427 tok)
+- `nutricao-usavel.test.ts` — sessao: requisicao (~3241 tok)
+- `vitrine-nutricao.test.ts` — Declares loteCompleto (~976 tok)

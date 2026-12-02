@@ -8,6 +8,7 @@ import { Carregando } from "@/components/shell/carregando"
 import { podeEditarCatalogo, podeVerCusto } from "@/lib/domain/permissoes"
 import { listarInsumos } from "@/lib/services/insumos"
 import { obterReceita } from "@/lib/services/receitas"
+import { explicarNutricao } from "@/lib/services/explicacao-nutricional"
 import { obterCalculoNutricional } from "@/lib/services/nutricao"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 export const metadata: Metadata = { title: "Editar receita" }
@@ -16,8 +17,9 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const c = await exigirContextoDoTenantNaPagina()
   if (!podeEditarCatalogo(c.papel)) redirect("/receitas")
   const { id } = await params
-  const [receita, pagina, subReceitas, calculo] = await Promise.all([obterReceita(c.tenantId, id, podeVerCusto(c.papel)), listarInsumos(c.tenantId, { ativo: "true", limite: 200 }, podeVerCusto(c.papel)), listarSubReceitas(c.tenantId, id), c.modulos.includes("NUTRICAO") ? obterCalculoNutricional(c.tenantId, id, "receita") : Promise.resolve(null)])
+  const nutricao = c.modulos.includes("NUTRICAO")
+  const [receita, pagina, subReceitas, calculo, explicacao] = await Promise.all([obterReceita(c.tenantId, id, podeVerCusto(c.papel)), listarInsumos(c.tenantId, { ativo: "true", limite: 200 }, podeVerCusto(c.papel)), listarSubReceitas(c.tenantId, id), nutricao ? obterCalculoNutricional(c.tenantId, id, "receita") : Promise.resolve(null), nutricao ? explicarNutricao(c.tenantId, "receita", id) : Promise.resolve(null)])
   if (!receita) notFound()
   const inicial = { nome: receita.nome, descricao: receita.descricao ?? undefined, modoPreparo: receita.modoPreparo ?? undefined, rendimentoQtde: receita.rendimentoQtde, rendimentoUnidade: receita.rendimentoUnidade, perdaPercent: receita.perdaPercent, tempoPreparoMin: receita.tempoPreparoMin, validadeDias: receita.validadeDias, ativo: receita.ativo, itens: receita.itens.map((i) => ({ insumoId: i.insumoId, subReceitaId: i.subReceitaId, quantidade: i.quantidade, unidade: i.unidade, quantidadeEhBruta: i.quantidadeEhBruta, ordem: i.ordem })) }
-  return <FormularioReceita subReceitas={subReceitas} id={id} inicial={inicial} calculoNutricional={calculo as CalculoNutricionalProduto | null} insumos={pagina.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidadeBase: i.unidadeBase, xicaraNaBase: i.xicaraNaBase, colherNaBase: i.colherNaBase }))} />
+  return <FormularioReceita subReceitas={subReceitas} id={id} inicial={inicial} calculoNutricional={calculo as CalculoNutricionalProduto | null} explicacao={explicacao} insumos={pagina.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidadeBase: i.unidadeBase, xicaraNaBase: i.xicaraNaBase, colherNaBase: i.colherNaBase }))} />
 }

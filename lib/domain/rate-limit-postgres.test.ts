@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest"
 import { verificarRateLimit } from "./rate-limit-postgres"
-import { prisma } from "@/lib/generated/prisma"
+import { prisma } from "@/lib/prisma"
 
 describe("verificarRateLimit", () => {
   beforeEach(async () => {

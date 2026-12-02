@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/generated/prisma"
+import { prisma } from "@/lib/prisma"
 
 /**
  * Rate limit com janela deslizante em Postgres (Onda 4).

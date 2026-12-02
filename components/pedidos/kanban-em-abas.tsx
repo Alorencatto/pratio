@@ -20,7 +20,7 @@ import { destinosPossiveis } from "@/lib/domain/status-pedido"
 import type { PapelMembro, StatusPedido, TipoEntrega } from "@/lib/generated/prisma/enums"
 import { postar } from "@/lib/http/cliente"
 
-import { REAIS, rotuloDaMudanca, rotuloDoStatus, type PedidoLinha } from "./pedido-linha"
+import { REAIS, rotuloDaMudanca, type PedidoLinha } from "./pedido-linha"
 
 const COLUNAS: StatusPedido[] = [
   "PENDENTE",
@@ -92,7 +92,7 @@ export function KanbanEmAbas({ pedidos, papel, hoje, onAtualizar }: KanbanEmAbas
             try {
               await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: statusAnterior })
               await onAtualizar()
-            } catch (_e) {
+            } catch {
               avisar({
                 body: "Não foi possível desfazer",
                 type: "error",

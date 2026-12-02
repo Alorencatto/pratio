@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import sharp from 'sharp';
 
 const svgContent = readFileSync('public/icon-512.svg');

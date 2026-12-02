@@ -199,6 +199,49 @@ export async function buscarReferenciasNutricionais(tenantId: string, busca?: st
   })
 }
 
+export async function obterNutricionalDoInsumo(tenantId: string, insumoId: string): Promise<ReferenciaNutricional | null> {
+  const insumo = await prismaDoTenant(tenantId).insumo.findFirst({
+    where: { id: insumoId },
+    select: {
+      alimentoReferencia: {
+        include: {
+          fonteNutricional: { select: { codigo: true, versao: true, url: true, atribuicao: true } },
+          nutrientes: {
+            include: { nutriente: { select: { id: true, chave: true, nome: true, ordem: true } } },
+            orderBy: { nutriente: { ordem: "asc" } },
+          },
+        },
+      },
+      nutrientes: { select: { nutrienteId: true, valor: true, estado: true, unidade: true, origem: true } },
+    },
+  })
+  if (!insumo?.alimentoReferencia) return null
+
+  const overrides = new Map(insumo.nutrientes.map((item) => [item.nutrienteId, item]))
+  const nutrientes = insumo.alimentoReferencia.nutrientes.map((item) => {
+    const override = overrides.get(item.nutrienteId)
+    return {
+      chave: item.nutriente.chave,
+      nome: item.nutriente.nome,
+      unidade: override?.unidade ?? item.unidade,
+      valor: override?.valor?.toFixed(3) ?? item.valor?.toFixed(3) ?? null,
+      estado: override?.estado ?? item.estado,
+      origem: override?.origem ?? item.origem,
+    }
+  })
+  return {
+    id: insumo.alimentoReferencia.id,
+    nome: insumo.alimentoReferencia.nome,
+    categoria: insumo.alimentoReferencia.categoria,
+    baseNutricional: insumo.alimentoReferencia.baseNutricional,
+    fonte: insumo.alimentoReferencia.fonteNutricional
+      ? insumo.alimentoReferencia.fonteNutricional
+      : { codigo: insumo.alimentoReferencia.fonte, versao: null, url: null, atribuicao: null },
+    nutrientes,
+    faltantes: nutrientes.filter((item) => item.estado === "DESCONHECIDO").map((item) => item.chave),
+  }
+}
+
 export async function vincularAlimentoReferenciaAoInsumo(
   tenantId: string,
   insumoId: string,

@@ -149,11 +149,11 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 4: Link, override, permissions and API
 
-- [ ] Write failing API tests for `NUTRICAO` module access, `DONO`/`GERENTE` mutation, forbidden catalog edits, tenant A/B isolation and rejection of a client-supplied tenant ID.
-- [ ] Add `lib/tenant/guard-nutricao.ts` and Zod schemas for link/override payloads; preserve existing catalog read behavior only where the session has the nutrition module.
-- [ ] Implement link/reference and manual override services with audit metadata. A manual override must retain the reference value and state so a later recalculation remains explainable.
-- [ ] Add or extend v1 routes under `app/api/v1/insumos/` for reference search, link and nutrient override; use the repository error format and no-store responses for sensitive tenant data.
-- [ ] Run route integration tests with two tenants and all relevant roles; expected result is no unauthorized read/write or cross-tenant response.
+- [x] Write failing API tests for `NUTRICAO` module access, `DONO`/`GERENTE` mutation, forbidden catalog edits, tenant A/B isolation and rejection of a client-supplied tenant ID.
+- [x] Add `lib/tenant/guard-nutricao.ts` and Zod schemas for link/override payloads; preserve existing catalog read behavior only where the session has the nutrition module.
+- [x] Implement link/reference and manual override services with audit metadata. A manual override must retain the reference value and state so a later recalculation remains explainable.
+- [x] Add or extend v1 routes under `app/api/v1/insumos/` for reference search, link and nutrient override; use the repository error format and no-store responses for sensitive tenant data.
+- [x] Run route integration tests with two tenants and all relevant roles; expected result is no unauthorized read/write or cross-tenant response.
 - Commit: `feat(insumos): RF-105 permite vinculo e sobrescrita nutricional`.
 
 #### Task 5: Insumo UI and PR gate

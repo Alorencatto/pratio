@@ -1,4 +1,4 @@
-import { verificarRateLimit } from "@/lib/domain/rate-limit-postgres"
+import { verificarRateLimit } from "@/lib/services/plataforma/rate-limit"
 import { ErroDeNegocio } from "./erros"
 
 export interface ConfigRateLimitRota {

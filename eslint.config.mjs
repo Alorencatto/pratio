@@ -6,7 +6,6 @@ import nextTs from "eslint-config-next/typescript"
 const ARQUIVOS_COM_PRISMA_BRUTO = [
   "lib/tenant/**",
   "lib/auth/**",
-  "lib/domain/**",
   "lib/services/plataforma/**",
   "prisma/**",
   "tests/**",

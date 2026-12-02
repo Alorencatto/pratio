@@ -50,7 +50,11 @@
   }
 
   .pratio-conteudo-com-nav {
-    padding-bottom: 10rem;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  .pratio-conteudo-com-nav-e-resumo {
+    padding-bottom: calc(10rem + env(safe-area-inset-bottom));
   }
 
   /* Seção 21 + plano UX mobile: alvo mínimo de 44 px e corpo de 16 px no celular. */

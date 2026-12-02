@@ -60,52 +60,42 @@ export function KanbanEmAbas({ pedidos, papel, hoje, onAtualizar }: KanbanEmAbas
 
     const statusAnterior = pedido.status
     let cancelado = false
-    let timeoutId: NodeJS.Timeout
 
     // Atualiza otimisticamente
     await onAtualizar()
 
-    // Toast com desfazer (5 segundos)
+    // Toast com ação manual de desfazer (5s)
+    const timeoutId = setTimeout(() => {
+      if (!cancelado) {
+        void postar(`/api/v1/pedidos/${pedido.id}/status`, { para }).catch((e) => {
+          avisar({
+            body: e instanceof Error ? e.message : "Não foi possível mover o pedido.",
+            type: "error",
+            uniqueID: `kanban-mobile-erro-${pedido.id}`,
+          })
+          void onAtualizar()
+        })
+      }
+    }, 5000)
+
     avisar({
-      body: `Pedido #${pedido.numero} movido para ${ROTULO_STATUS_PEDIDO[para]}.`,
+      body: `Pedido #${pedido.numero} movido para ${ROTULO_STATUS_PEDIDO[para]}. Clique aqui para desfazer.`,
       uniqueID: `kanban-mobile-movido-${pedido.id}`,
-      undoableAction: {
-        undoLabel: "Desfazer",
-        onUndo: async () => {
-          cancelado = true
-          clearTimeout(timeoutId)
-          try {
-            await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: statusAnterior })
-            await onAtualizar()
-          } catch (e) {
-            avisar({
-              body: "Não foi possível desfazer",
-              type: "error",
-              uniqueID: `kanban-erro-desfazer-${pedido.id}`,
-            })
-          }
-        },
+      onClick: async () => {
+        cancelado = true
+        clearTimeout(timeoutId)
+        try {
+          await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: statusAnterior })
+          await onAtualizar()
+        } catch (_e) {
+          avisar({
+            body: "Não foi possível desfazer",
+            type: "error",
+            uniqueID: `kanban-erro-desfazer-${pedido.id}`,
+          })
+        }
       },
     })
-
-    // Aguarda 5s antes de confirmar
-    await new Promise((resolve) => {
-      timeoutId = setTimeout(resolve, 5000)
-    })
-
-    if (!cancelado) {
-      try {
-        await postar(`/api/v1/pedidos/${pedido.id}/status`, { para })
-      } catch (e) {
-        avisar({
-          body: e instanceof Error ? e.message : "Não foi possível mover o pedido.",
-          type: "error",
-          uniqueID: `kanban-mobile-erro-${pedido.id}`,
-        })
-        // Reverte otimista
-        await onAtualizar()
-      }
-    }
   }
 
   async function confirmarCancelamento() {

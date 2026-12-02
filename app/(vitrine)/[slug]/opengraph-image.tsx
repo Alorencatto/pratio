@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og"
-import type { NextRequest } from "next/server"
 
-import { obterCardapioPublico } from "@/lib/services/cardapios"
+import { obterVitrinePublica } from "@/lib/services/vitrine-publica"
 
 export const runtime = "edge"
 export const alt = "Cardápio"
@@ -12,9 +11,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params
   
   try {
-    const cardapio = await obterCardapioPublico(slug)
+    const dados = await obterVitrinePublica(slug)
     
-    if (!cardapio) {
+    if (!dados) {
       return new ImageResponse(
         (
           <div
@@ -34,7 +33,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       )
     }
 
-    const produtosDisponiveis = cardapio.produtos.filter((p) => !p.esgotado)
+    const produtosDisponiveis = dados.cardapio.produtos.filter((p) => !p.esgotado)
     const totalProdutos = produtosDisponiveis.length
     const primeiros3 = produtosDisponiveis.slice(0, 3)
 
@@ -73,7 +72,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                 textAlign: "center",
               }}
             >
-              {cardapio.negocio.nome}
+              {dados.negocio.nome}
             </div>
             
             <div
@@ -84,7 +83,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                 textAlign: "center",
               }}
             >
-              {cardapio.titulo}
+              {dados.cardapio.titulo}
             </div>
 
             {totalProdutos > 0 ? (

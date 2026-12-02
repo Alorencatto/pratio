@@ -24,6 +24,7 @@ import { atualizar, postar } from "@/lib/http/cliente"
 
 import { CalculadoraDePreco, type SimulacaoDePreco } from "./calculadora-de-preco"
 import { ResumoNutricionalProduto, type CalculoNutricionalProduto } from "./resumo-nutricional-produto"
+import { ResumoAlergenicos, type ResumoAlergenicosProdutoData } from "./resumo-alergenicos"
 
 type Unidade = "G" | "KG" | "ML" | "L" | "UN"
 interface Opcao {
@@ -62,12 +63,14 @@ export function FormularioProduto({
   inicial,
   id,
   calculoNutricional,
+  resumoAlergenicos,
 }: {
   opcoes: Opcao[]
   categorias: { id: string; nome: string }[]
   inicial?: Form
   id?: string
   calculoNutricional?: CalculoNutricionalProduto | null
+  resumoAlergenicos?: ResumoAlergenicosProdutoData | null
 }) {
   const router = useRouter()
   const celular = useMediaQuery("(max-width: 768px)", false)
@@ -185,6 +188,7 @@ export function FormularioProduto({
           <VStack gap={5}>
             {erro ? <Banner status="error" title="Atenção" description={erro} collapsible={false} /> : null}
             {id ? <ResumoNutricionalProduto calculo={calculoNutricional ?? null} /> : null}
+            {id ? <ResumoAlergenicos dados={resumoAlergenicos ?? null} /> : null}
             <TextInput label="Nome" value={form.nome} onChange={(nome) => set({ nome })} />
             <TextArea
               label="Descrição"

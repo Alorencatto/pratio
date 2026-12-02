@@ -235,28 +235,28 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 13: Allergen vocabulary and pure derivation
 
-- [ ] Write failing unit tests for ordered ingredients, nested recipe expansion, allergen union, `CONTEM`, `PODE_CONTER`, `DESCONHECIDO`, duplicate collapse, empty input and manual override precedence.
-- [ ] Define controlled allergen keys and `EstadoAlergenico`/origin types in `lib/domain/alergenicos.ts`; unknown and no-record are distinct from “does not contain”.
-- [ ] Implement pure derivation over the ordered ingredient tree, retaining the strongest relevant state and a source trace for each allergen.
-- [ ] Add tests proving a missing child review propagates `DESCONHECIDO` and that a manual product review is not silently replaced by later ingredient derivation.
-- [ ] Run the domain tests before service integration.
+- [x] Write failing unit tests for ordered ingredients, nested recipe expansion, allergen union, `CONTEM`, `PODE_CONTER`, `DESCONHECIDO`, duplicate collapse, empty input and manual override precedence.
+- [x] Define controlled allergen keys and `EstadoAlergenico`/origin types in `lib/domain/alergenicos.ts`; unknown and no-record are distinct from “does not contain”.
+- [x] Implement pure derivation over the ordered ingredient tree, retaining the strongest relevant state and a source trace for each allergen.
+- [x] Add tests proving a missing child review propagates `DESCONHECIDO` and that a manual product review is not silently replaced by later ingredient derivation.
+- [x] Run the domain tests before service integration.
 - Commit: `feat(alergenicos): RF-212 deriva ingredientes e alergênicos`.
 
 #### Task 14: Schema, review state, API and audit
 
-- [ ] Write failing integration tests for ingredient/product allergen records, manual review, pending review after composition change, audit metadata, permission and tenant isolation.
-- [ ] Add tenant-scoped allergen records, ingredient derivation hash/timestamp and product review state; retain existing text only as a compatibility projection until the new source is populated.
-- [ ] Implement service methods to derive, review, revise and invalidate allergen data in the same transaction as composition changes.
-- [ ] Add Zod schemas and v1 routes for allergen review; enforce `NUTRICAO` and `DONO`/`GERENTE` for mutations and never accept tenant identity from input.
-- [ ] Run integration tests with two tenants and a role without catalog edit permission.
+- [x] Write failing integration tests for ingredient/product allergen records, manual review, pending review after composition change, audit metadata, permission and tenant isolation.
+- [x] Add tenant-scoped allergen records, ingredient derivation hash/timestamp and product review state; retain existing text only as a compatibility projection until the new source is populated.
+- [x] Implement service methods to derive, review, revise and invalidate allergen data in the same transaction as composition changes.
+- [x] Add Zod schemas and v1 routes for allergen review; enforce `NUTRICAO` and `DONO`/`GERENTE` for mutations and never accept tenant identity from input.
+- [x] Run integration tests with two tenants and a role without catalog edit permission.
 - Commit: `feat(alergenicos): RF-212 adiciona revisao auditavel por tenant`.
 
 #### Task 15: UI and PR gate
 
-- [ ] Update insumo and product screens to show ordered ingredients, source trace, allergen state and “revisão pendente” in pt-BR.
-- [ ] Add UI/API tests for explicit unknown, manual review, stale derivation, disabled module and forbidden role.
-- [ ] Run Astryx doctor, lint, typecheck, unit tests and `pnpm test:isolamento`.
-- [ ] Update `docs/rastreabilidade.md`; do not expose “não contém” for an empty or unreviewed allergen set.
+- [x] Update insumo and product screens to show ordered ingredients, source trace, allergen state and “revisão pendente” in pt-BR.
+- [x] Add UI/API tests for explicit unknown, manual review, stale derivation, disabled module and forbidden role.
+- [x] Run Astryx doctor, lint, typecheck, unit tests and `pnpm test:isolamento`.
+- [x] Update `docs/rastreabilidade.md`; do not expose “não contém” for an empty or unreviewed allergen set.
 - Commit: `test(alergenicos): RF-212 cobre propagacao e isolamento`.
 - PR title: `feat(alergenicos): #69 RF-212 ingredientes e alergênicos`.
 

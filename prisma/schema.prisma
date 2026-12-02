@@ -87,6 +87,24 @@ enum EstadoCalculoNutricional {
   DESATUALIZADO
 }
 
+enum EstadoAlergenico {
+  CONTEM
+  PODE_CONTER
+  DESCONHECIDO
+  NAO_CONTEM
+}
+
+enum OrigemAlergenico {
+  DECLARACAO
+  DERIVADO
+  MANUAL
+}
+
+enum EstadoRevisaoAlergenica {
+  PENDENTE
+  REVISADO
+}
+
 enum TipoProduto {
   MARMITA
   DOCE
@@ -304,6 +322,7 @@ model Tenant {
   fornecedores           Fornecedor[]
   insumos                Insumo[]
   insumosNutrientes      InsumoNutriente[]
+  insumosAlergenicos     InsumoAlergenico[]
   calculosNutricionais   CalculoNutricional[]
   resultadosNutricionais CalculoNutricionalNutriente[]
   precosHistoricoInsumo  InsumoPrecoHistorico[]
@@ -311,6 +330,7 @@ model Tenant {
   receitaItens           ReceitaItem[]
   produtos               Produto[]
   produtoItens           ProdutoItem[]
+  produtosAlergenicos    ProdutoAlergenico[]
   custosIndiretos        CustoIndireto[]
   cardapios              Cardapio[]
   cardapioItens          CardapioItem[]
@@ -654,6 +674,7 @@ model Insumo {
   alimentoReferencia AlimentoReferencia?    @relation(fields: [alimentoReferenciaId], references: [id], onDelete: SetNull)
   precosHistorico    InsumoPrecoHistorico[]
   nutrientes         InsumoNutriente[]
+  alergenicosDetalhados InsumoAlergenico[]
   receitaItens       ReceitaItem[]
   produtoItens       ProdutoItem[]
   estoque            EstoqueInsumo?
@@ -854,6 +875,9 @@ model Produto {
   sodioMg                   Decimal?       @db.Decimal(10, 3)
   ingredientesTexto         String? // lista para rótulo (gerada, editável)
   alergenicos               String[]       @default([])
+  estadoAlergenico          EstadoRevisaoAlergenica @default(PENDENTE)
+  hashAlergenicos           String?
+  alergenicosRevisadoEm     DateTime?
   createdAt                 DateTime       @default(now())
   updatedAt                 DateTime       @updatedAt
 
@@ -866,12 +890,51 @@ model Produto {
   estoque            EstoqueProduto?
   movimentacoes      MovimentacaoEstoque[]
   calculoNutricional CalculoNutricional?
+  alergenicosDetalhados ProdutoAlergenico[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, nome])
   @@index([tenantId, ativo])
   @@map("produtos")
+}
+
+model InsumoAlergenico {
+  id         String           @id @default(cuid())
+  tenantId   String
+  insumoId   String
+  chave      String
+  estado     EstadoAlergenico
+  origem     OrigemAlergenico
+  observacao String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  insumo Insumo @relation(fields: [insumoId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, insumoId, chave])
+  @@index([tenantId, insumoId])
+  @@map("insumos_alergenicos")
+}
+
+model ProdutoAlergenico {
+  id        String           @id @default(cuid())
+  tenantId  String
+  produtoId String
+  chave     String
+  estado    EstadoAlergenico
+  origem    OrigemAlergenico
+  fonte     String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  produto Produto @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, produtoId, chave])
+  @@index([tenantId, produtoId])
+  @@map("produtos_alergenicos")
 }
 
 model ProdutoItem {

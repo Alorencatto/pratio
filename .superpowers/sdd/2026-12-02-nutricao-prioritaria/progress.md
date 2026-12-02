@@ -50,6 +50,10 @@ Task 9: complete (commit c22b161, tests: nutrition product/recipe API and UI typ
 Task 10: complete (commit c22b161, traceability updated; this PR does not claim vitamin/mineral, allergen or label readiness).
 Ruling: Store micronutrient metadata in the existing global `Nutriente` catalog and normalize only explicitly compatible mass units; no density or energy/mass inference is introduced.
 Ruling: Keep macro calculation semantics unchanged while allowing a nutrient key to aggregate compatible `G`, `MG` and `UG` values into the first-seen unit; incompatible units still fail loudly.
-Task 11: complete (commit pending, tests: conversion and calculator unit tests passed; import metadata integration passed; typecheck passed).
-Task 12: complete (commit pending, existing product/recipe nutrition APIs and grouped nutrient UI expose micronutrients with explicit states; tenant override isolation remains covered by #67 tests).
-Task 13: complete (commit pending, traceability updated with exact synthetic source/version; micronutrient presence does not imply label readiness).
+Task 11: complete (commit 476fa45, tests: conversion and calculator unit tests passed; import metadata integration passed; typecheck passed).
+Task 12: complete (commit 476fa45, existing product/recipe nutrition APIs and grouped nutrient UI expose micronutrients with explicit states; tenant override isolation remains covered by #67 tests).
+Task 13: complete (commit pending, domain tests cover ordered ingredients, allergen precedence, unknown and manual review).
+Ruling: Model allergen absence as a review state, not as an empty list: an ingredient without records keeps the product `PENDENTE`, while explicit `NAO_CONTEM` is only emitted by a manual review.
+Ruling: Preserve the legacy `Produto.alergenicos` and `ingredientesTexto` as projections, while detailed tenant rows carry state, origin and review invalidation; this avoids breaking existing consumers without making them the source of truth.
+Task 14: complete (commit pending, migration and tenant-isolated routes cover source declaration, derivation, manual review and audit).
+Task 15: complete (commit pending, product UI shows ordered ingredients and pending/reviewed state without claiming absence before review).

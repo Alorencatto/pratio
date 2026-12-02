@@ -1,3 +1,4 @@
+/* eslint-disable react/forbid-elements, react/forbid-dom-props */
 import { ImageResponse } from "next/og"
 
 import { obterVitrinePublica } from "@/lib/services/vitrine-publica"
@@ -139,7 +140,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       ),
       { ...size },
     )
-  } catch (erro) {
+  } catch {
     return new ImageResponse(
       (
         <div

@@ -12,11 +12,11 @@ import { registrarEvento } from "@/lib/services/eventos"
 export const POST = rota(
   async ({ corpo, request, ip }) => {
     const dados = esquemaCadastro.parse(corpo)
-    const { user } = await cadastrar(dados, { agendarEnvio: (tarefa) => after(tarefa) })
+    const { user, tenant } = await cadastrar(dados, { agendarEnvio: (tarefa) => after(tarefa) })
     const tokens = await criarSessao(user, { userAgent: request.headers.get("user-agent"), ip })
     await gravarCookiesDeSessao(tokens.acesso, tokens.refresh)
     
-    after(() => registrarEvento(user.tenantId, "cadastro"))
+    after(() => registrarEvento(tenant.id, "cadastro"))
     
     return NextResponse.json({ ok: true, destino: "/hoje" }, { status: 201 })
   },

@@ -23,6 +23,7 @@ import type { TipoProduto } from "@/lib/generated/prisma/enums"
 import { atualizar, postar } from "@/lib/http/cliente"
 
 import { CalculadoraDePreco, type SimulacaoDePreco } from "./calculadora-de-preco"
+import { ResumoNutricionalProduto, type CalculoNutricionalProduto } from "./resumo-nutricional-produto"
 
 type Unidade = "G" | "KG" | "ML" | "L" | "UN"
 interface Opcao {
@@ -60,11 +61,13 @@ export function FormularioProduto({
   categorias,
   inicial,
   id,
+  calculoNutricional,
 }: {
   opcoes: Opcao[]
   categorias: { id: string; nome: string }[]
   inicial?: Form
   id?: string
+  calculoNutricional?: CalculoNutricionalProduto | null
 }) {
   const router = useRouter()
   const celular = useMediaQuery("(max-width: 768px)", false)
@@ -181,6 +184,7 @@ export function FormularioProduto({
         <LayoutContent role="main">
           <VStack gap={5}>
             {erro ? <Banner status="error" title="Atenção" description={erro} collapsible={false} /> : null}
+            {id ? <ResumoNutricionalProduto calculo={calculoNutricional ?? null} /> : null}
             <TextInput label="Nome" value={form.nome} onChange={(nome) => set({ nome })} />
             <TextArea
               label="Descrição"

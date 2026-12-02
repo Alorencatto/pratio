@@ -197,17 +197,17 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 9: API, permissions and product/recipe UI
 
-- [ ] Write failing route tests for calculation read, manual recalculation, module guard, `DONO`/`GERENTE` mutation, read-only role, tenant A/B and forbidden cost leakage.
-- [ ] Implement v1 endpoints for nutritional calculation/result and recalculation, preserving the existing cost permission boundary and adding `NUTRICAO` authorization.
-- [ ] Update product and recipe forms/details to configure portion and show macros with state, unit and missing nutrients; do not allow editing derived values as if they were source values.
-- [ ] Update public serialization only to expose nutritional data when `exibirNutricional` is true, result is complete and not stale; incomplete results remain hidden or explicitly marked incomplete according to the existing public contract.
-- [ ] Run `pnpm test:unit`, targeted integration tests, `pnpm test:isolamento`, `pnpm lint` and `pnpm typecheck`.
+- [x] Write failing route tests for calculation read, manual recalculation, module guard, `DONO`/`GERENTE` mutation, read-only role, tenant A/B and forbidden cost leakage.
+- [x] Implement v1 endpoints for nutritional calculation/result and recalculation, preserving the existing cost permission boundary and adding `NUTRICAO` authorization.
+- [x] Update product and recipe forms/details to configure portion and show macros with state, unit and missing nutrients; do not allow editing derived values as if they were source values.
+- [x] Update public serialization only to expose nutritional data when `exibirNutricional` is true, result is complete and not stale; incomplete results remain hidden or explicitly marked incomplete according to the existing public contract.
+- [x] Run `pnpm test:unit`, targeted integration tests, `pnpm test:isolamento`, `pnpm lint` and `pnpm typecheck`.
 - Commit: `feat(nutricao): RF-1001 exibe macros por porcao e por cem`.
 
 #### Task 10: PR gate
 
-- [ ] Update `docs/rastreabilidade.md` for RF-209/RF-1001 with calculation, recalc, permission and isolation tests.
-- [ ] Verify the PR does not claim vitamin/mineral, allergen or label readiness, which remain in later PRs.
+- [x] Update `docs/rastreabilidade.md` for RF-209/RF-1001 with calculation, recalc, permission and isolation tests.
+- [x] Verify the PR does not claim vitamin/mineral, allergen or label readiness, which remain in later PRs.
 - PR title: `feat(nutricao): #68 RF-209 e RF-1001 calorias e macros`.
 
 ### PR 3 — #72 / RF-1005 — vitaminas e minerais

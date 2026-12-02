@@ -185,6 +185,44 @@ export async function marcarCalculosNutricionaisDesatualizadosPorInsumos(
   await marcarCalculosNutricionaisDesatualizados(tx, tenantId, produtos.map((produto) => produto.id))
 }
 
+export async function obterCalculoNutricional(tenantId: string, produtoId: string, tipo: "produto" | "receita" = "produto") {
+  const calculo = await prismaDoTenant(tenantId).calculoNutricional.findFirst({
+    where: tipo === "produto" ? { produtoId } : { receitaId: produtoId },
+    include: { nutrientes: { include: { nutriente: true }, orderBy: { nutriente: { ordem: "asc" } } } },
+  })
+  return calculo ? serializarCalculoNutricional(calculo) : null
+}
+
+/** Recalcula o cache nutricional de uma receita pelo rendimento total. RF-209/RF-1001. */
+export async function recalcularReceitaNutricional(tenantId: string, receitaId: string) {
+  const db = prismaDoTenant(tenantId)
+  const receita = await db.receita.findFirst({ where: { id: receitaId }, select: { id: true, rendimentoQtde: true, rendimentoUnidade: true } })
+  if (!receita) throw naoEncontrado("Receita")
+  if (receita.rendimentoUnidade === "UN") throw new Error("Receitas em unidade precisam de peso por unidade para calcular nutrição.")
+  const nutrientes = await db.nutriente.findMany({ orderBy: { ordem: "asc" }, select: { id: true, chave: true, unidade: true } })
+  const unidadeFinal = unidadeNutricional(receita.rendimentoUnidade)
+  if (unidadeFinal.unidade === "UN") throw new Error("Receitas em unidade precisam de peso por unidade para calcular nutrição.")
+  const itens = await expandirReceita(db, receita.id, nutrientes, receita.rendimentoQtde, new Set())
+  if (itens.length === 0) throw new Error("A receita precisa ter ao menos um ingrediente ou subreceita para calcular nutrição.")
+  const resultado = calcularNutricao({ componentes: itens.map((item) => item.componente), porcoes: 1, quantidadeFinal: new Decimal(receita.rendimentoQtde.toString()).mul(unidadeFinal.fator).toString(), unidadeFinal: unidadeFinal.unidade })
+  const quantidadeFinal = resultado.quantidadeFinal
+  if (!quantidadeFinal) throw new Error("O cálculo nutricional não determinou a quantidade final.")
+  const hash = hashEntrada({ produtoId: receita.id, porcoes: new Decimal(1), quantidadeFinal, itens })
+  const porChave = new Map(nutrientes.map((nutriente) => [nutriente.chave, nutriente]))
+  const linhas = [...resultado.porPorcao.entries()].map(([chave, valor]) => ({ chave, valor, nutriente: porChave.get(chave) })).filter((item) => item.nutriente)
+  const calculo = await db.$transaction(async (tx) => {
+    const salvo = await tx.calculoNutricional.upsert({
+      where: { receitaId: receita.id },
+      update: { estado: estadoPersistido(resultado.estado), quantidadeFinal: quantidadeFinal.toString(), unidadeFinal: resultado.unidadeFinal, porcoes: "1", hashEntrada: hash, faltantes: resultado.faltantes, calculadoEm: new Date() },
+      create: { tenantId, receitaId: receita.id, estado: estadoPersistido(resultado.estado), quantidadeFinal: quantidadeFinal.toString(), unidadeFinal: resultado.unidadeFinal, porcoes: "1", hashEntrada: hash, faltantes: resultado.faltantes, calculadoEm: new Date() },
+    })
+    await tx.calculoNutricionalNutriente.deleteMany({ where: { calculoId: salvo.id } })
+    if (linhas.length) await tx.calculoNutricionalNutriente.createMany({ data: linhas.map((linha) => ({ tenantId, calculoId: salvo.id, nutrienteId: linha.nutriente?.id as string, valorPorPorcao: linha.valor.valor?.toString() ?? null, valorPor100: resultado.por100.get(linha.chave)?.valor?.toString() ?? null, estado: linha.valor.estado, unidade: linha.valor.unidade })) })
+    return tx.calculoNutricional.findUniqueOrThrow({ where: { id: salvo.id }, include: { nutrientes: { include: { nutriente: true }, orderBy: { nutriente: { ordem: "asc" } } } } })
+  })
+  return { ...serializarCalculoNutricional(calculo), quantidadeFinal: quantidadeFinal.toFixed(3), unidadeFinal: resultado.unidadeFinal, porcoes: "1.000" }
+}
+
 /** Recalcula o cache nutricional de um produto sem misturar custo ou preço. RF-209/RF-1001. */
 export async function recalcularProdutoNutricional(tenantId: string, produtoId: string) {
   const db = prismaDoTenant(tenantId)

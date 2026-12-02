@@ -33,7 +33,16 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       )
     }
 
-    const produtosDisponiveis = dados.cardapio?.itens.filter((p: any) => !p.esgotado) || []
+    type ItemVitrine = {
+      cardapioItemId: string
+      produtoId: string
+      nome: string
+      precoCentavos: number
+      esgotado: boolean
+    }
+    
+    const itens = (dados.cardapio?.itens || []) as ItemVitrine[]
+    const produtosDisponiveis = itens.filter((p) => !p.esgotado)
     const totalProdutos = produtosDisponiveis.length
     const primeiros3 = produtosDisponiveis.slice(0, 3)
 
@@ -95,7 +104,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                   width: "100%",
                 }}
               >
-                {primeiros3.map((produto: any) => (
+                {primeiros3.map((produto) => (
                   <div
                     key={produto.produtoId}
                     style={{

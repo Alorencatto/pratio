@@ -32,6 +32,7 @@ export function CalculadoraFixa({ custoCentavos, sugeridoCentavos, praticadoCent
         padding: "var(--space-3)",
       }}
     >
+      {/* eslint-disable-next-line react/forbid-elements -- Card wrapper for styling */}
       <Card>
         <VStack gap={2}>
           <HStack gap={4} vAlign="center" justify="between">

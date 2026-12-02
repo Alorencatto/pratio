@@ -35,6 +35,7 @@ export function ResumoDeErros({ erros, titulo = "Há erros no formulário" }: Re
   }
 
   return (
+    // eslint-disable-next-line react/forbid-elements -- Div needed for ref and scrollIntoView
     <div ref={ref} tabIndex={-1}>
       <Banner status="error" title={titulo}>
         <VStack gap={2}>

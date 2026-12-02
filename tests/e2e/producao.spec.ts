@@ -213,7 +213,7 @@ test("RF-505/803: conclui ordem do dia e exibe a baixa no estoque", async ({ pag
   await expect(page.getByText("Concluída", { exact: true })).toBeVisible()
 
   await page.reload()
-  await expect(page.getByText("2 produzida(s)", { exact: true })).toBeVisible()
+  await expect(page.locator("#astryx-app-shell-main").getByText("2 produzida(s)", { exact: true })).toBeVisible()
   await page.goto("/estoque")
   await page.getByRole("button", { name: `Gerenciar ${INSUMO_FARINHA}` }).click()
   await expect(page.getByText("Saldo: 2.000 g", { exact: true })).toBeVisible()

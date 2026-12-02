@@ -128,10 +128,10 @@ export function ShellDoApp({ nomeDoNegocio, logoUrl, usuario, navegacao, menuRec
           ))}
         </SideNav>
       }
-    >
-      <section className={celular ? "pratio-conteudo-com-nav" : undefined}>
+      >
+      <main id="main-content" className={celular ? "pratio-conteudo-com-nav" : undefined}>
         {children}
-      </section>
+      </main>
       <NavegacaoInferior caminho={caminho} />
       </AppShell>
     </VStack>

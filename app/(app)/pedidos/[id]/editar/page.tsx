@@ -8,6 +8,7 @@ import { esquemaFiltrosProdutos } from "@/lib/schemas/produto"
 import { listarProdutos } from "@/lib/services/produtos"
 import { obterPedido } from "@/lib/services/pedidos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { podeVerCusto } from "@/lib/domain/permissoes"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 export const metadata: Metadata = { title: "Editar pedido" }
 export default function PaginaEditarPedido({ params }: { params: Promise<{ id: string }> }) { return <Suspense fallback={<Carregando />}><Conteudo params={params} /></Suspense> }
@@ -18,7 +19,7 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   if (!pedido) notFound()
   if (!podeEditarItens(pedido.status)) redirect(`/pedidos/${id}`)
   const [produtos, tenant] = await Promise.all([
-    listarProdutos(c.tenantId, esquemaFiltrosProdutos.parse({ ativo: "true", limite: 200 }), false),
+    listarProdutos(c.tenantId, esquemaFiltrosProdutos.parse({ ativo: "true", limite: 200 }), podeVerCusto(c.papel)),
     prismaDoTenant(c.tenantId).tenant.findUniqueOrThrow({ where: { id: c.tenantId }, select: { taxaEntregaPadraoCentavos: true } }),
   ])
   const endereco = pedido.enderecoEntrega as { logradouro: string; numero?: string; bairro: string; cidade: string; uf: string } | null

@@ -2,44 +2,30 @@
 
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
-import { Collapsible } from "@astryxdesign/core/Collapsible"
-import { HStack } from "@astryxdesign/core/HStack"
-import { useMediaQuery } from "@astryxdesign/core/hooks"
-import { Layout, LayoutContent, LayoutHeader, LayoutPanel } from "@astryxdesign/core/Layout"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Selector } from "@astryxdesign/core/Selector"
 import { Switch } from "@astryxdesign/core/Switch"
-import { Heading, Text } from "@astryxdesign/core/Text"
+import { Heading } from "@astryxdesign/core/Text"
 import { TextArea } from "@astryxdesign/core/TextArea"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 
-import { CampoMoeda } from "@/components/comuns/campo-moeda"
-import { ResumoFixo } from "@/components/comuns/resumo-fixo"
-import { formatarReais, ROTULO_TIPO_PRODUTO } from "@/lib/domain/rotulos"
+import { errosDaApi, idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
+import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
+import { ROTULO_TIPO_PRODUTO } from "@/lib/domain/rotulos"
 import type { TipoProduto } from "@/lib/generated/prisma/enums"
 import { atualizar, postar } from "@/lib/http/cliente"
 
-import { CalculadoraDePreco, type SimulacaoDePreco } from "./calculadora-de-preco"
-import { ResumoNutricionalProduto, type CalculoNutricionalProduto } from "./resumo-nutricional-produto"
+import type { ItemDeComposicao, OpcaoDeComposicao } from "./composicao"
+import { ComposicaoDoProduto } from "./composicao-do-produto"
 import { ResumoAlergenicos, type ResumoAlergenicosProdutoData } from "./resumo-alergenicos"
+import { ResumoDoPreco, type SimulacaoDePreco } from "./resumo-do-preco"
+import { ResumoNutricionalProduto, type CalculoNutricionalProduto } from "./resumo-nutricional-produto"
+import { traduzirCampoDoProduto, validarProduto } from "./validacao-produto"
 
-type Unidade = "G" | "KG" | "ML" | "L" | "UN"
-interface Opcao {
-  id: string
-  nome: string
-  tipo: string
-  unidade: Unidade
-}
-interface Item {
-  insumoId: string | null
-  receitaId: string | null
-  quantidade: number
-  unidade: Unidade
-  ordem: number
-}
 interface Form {
   nome: string
   descricao?: string
@@ -51,12 +37,15 @@ interface Form {
   margemAlvoPercent?: number
   precoVendaCentavos?: number
   ativo: boolean
-  itens: Item[]
+  itens: ItemDeComposicao[]
 }
 
-const UNIDADES: Unidade[] = ["G", "KG", "ML", "L", "UN"]
 const TIPOS_PRODUTO: TipoProduto[] = ["MARMITA", "DOCE", "SALGADO", "BEBIDA", "KIT", "OUTRO"]
 
+/**
+ * Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038:
+ * 1 identidade, 2 composição, 3 custo e preço ao lado com Salvar, 4 o que o cliente vê abaixo.
+ */
 export function FormularioProduto({
   opcoes,
   categorias,
@@ -65,7 +54,7 @@ export function FormularioProduto({
   calculoNutricional,
   resumoAlergenicos,
 }: {
-  opcoes: Opcao[]
+  opcoes: OpcaoDeComposicao[]
   categorias: { id: string; nome: string }[]
   inicial?: Form
   id?: string
@@ -73,57 +62,48 @@ export function FormularioProduto({
   resumoAlergenicos?: ResumoAlergenicosProdutoData | null
 }) {
   const router = useRouter()
-  const celular = useMediaQuery("(max-width: 768px)", false)
   const [form, setForm] = useState<Form>(
     inicial ?? { nome: "", tipo: "OUTRO", categoriaId: null, rotuloUnidadeVenda: "un", ativo: true, itens: [] },
   )
-  const [novoId, setNovoId] = useState("")
-  const [quantidade, setQuantidade] = useState(1)
-  const [unidade, setUnidade] = useState<Unidade>("UN")
   const [simulacao, setSimulacao] = useState<SimulacaoDePreco | null>(null)
-  const [erro, setErro] = useState("")
+  const [erros, setErros] = useState<ErroDeCampo[]>([])
+  const [geral, setGeral] = useState("")
+  const [avisoSimulacao, setAvisoSimulacao] = useState("")
   const [salvando, setSalvando] = useState(false)
 
   const set = (v: Partial<Form>) => setForm((f) => ({ ...f, ...v }))
+  const nomeDoItem = (item: ItemDeComposicao) =>
+    opcoes.find((o) => o.id === (item.insumoId ?? item.receitaId))?.nome ?? "este item"
 
   useEffect(() => {
+    const validos = form.itens.filter((i) => i.quantidade > 0)
+    if (!validos.length) return
     const timer = setTimeout(async () => {
-      if (!form.itens.length) return
       try {
         setSimulacao(
           await postar<SimulacaoDePreco>("/api/v1/produtos/simular-preco", {
-            itens: form.itens,
+            itens: validos,
             tempoPreparoMin: form.tempoPreparoMin,
             margemAlvoPercent: form.margemAlvoPercent,
             precoVendaCentavos: form.precoVendaCentavos,
           }),
         )
+        setAvisoSimulacao("")
       } catch (e) {
-        setErro(e instanceof Error ? e.message : "Não foi possível simular o preço.")
+        setAvisoSimulacao(e instanceof Error ? e.message : "Não foi possível calcular o preço agora.")
       }
-    }, 400)
+    }, 350)
     return () => clearTimeout(timer)
   }, [form.itens, form.tempoPreparoMin, form.margemAlvoPercent, form.precoVendaCentavos])
 
-  function adicionar() {
-    const opcao = opcoes.find((o) => o.id === novoId)
-    if (!opcao) return
-    set({
-      itens: [
-        ...form.itens,
-        {
-          insumoId: opcao.tipo === "RECEITA" ? null : opcao.id,
-          receitaId: opcao.tipo === "RECEITA" ? opcao.id : null,
-          quantidade,
-          unidade: opcao.unidade,
-          ordem: form.itens.length,
-        },
-      ],
-    })
-  }
+  const temItens = form.itens.some((i) => i.quantidade > 0)
+  const simulacaoAtual = temItens ? simulacao : null
 
   async function salvar() {
-    setErro("")
+    const locais = validarProduto(form, nomeDoItem)
+    setGeral("")
+    setErros(locais)
+    if (locais.length) return
     setSalvando(true)
     try {
       if (id) await atualizar(`/api/v1/produtos/${id}`, form)
@@ -131,175 +111,121 @@ export function FormularioProduto({
       router.push("/produtos")
       router.refresh()
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não foi possível salvar o produto.")
+      const r = errosDaApi(e, traduzirCampoDoProduto, { NOME_EM_USO: "nome", PRODUTO_DUPLICADO: "nome" })
+      setErros(r.erros)
+      setGeral(r.geral)
     } finally {
       setSalvando(false)
     }
   }
 
-  const calculadora = (
-    <CalculadoraDePreco
-      simulacao={simulacao}
-      onAplicarSugerido={(precoVendaCentavos) => set({ precoVendaCentavos })}
-    />
+  const acoes = (
+    <VStack gap={2}>
+      <Button label={id ? "Salvar alterações" : "Salvar produto"} variant="primary" width="100%" isLoading={salvando} onClick={salvar} />
+      <Button label="Cancelar" variant="ghost" width="100%" href="/produtos" />
+    </VStack>
   )
-
-  const Linha = celular ? VStack : HStack
-  const botaoSalvar = (
-    <Button
-      label={id ? "Salvar alterações" : "Salvar produto"}
-      variant="primary"
-      size="lg"
-      isLoading={salvando}
-      onClick={salvar}
-    />
-  )
-
-  const itensResumo = simulacao
-    ? [
-        { rotulo: "Custo", valor: formatarReais(simulacao.custoTotal) },
-        { rotulo: "Preço", valor: formatarReais(form.precoVendaCentavos ?? simulacao.precoSugeridoCentavos) },
-        { rotulo: "Margem", valor: `${simulacao.margemRealPercent.toFixed(1)}%` },
-      ]
-    : [{ rotulo: "Itens na composição", valor: String(form.itens.length) }]
 
   return (
-    <Layout
-      contentWidth={1060}
-      end={
-        celular ? undefined : (
-          <LayoutPanel hasDivider>
-            <VStack gap={3}>
-              <Heading level={2}>Calculadora de preço</Heading>
-              {calculadora}
-            </VStack>
-          </LayoutPanel>
-        )
-      }
-      header={
-        <LayoutHeader hasDivider>
-          <HStack gap={3}>
-            <Heading level={1}>{id ? "Editar produto" : "Novo produto"}</Heading>
-          </HStack>
-        </LayoutHeader>
-      }
-      content={
-        <LayoutContent role="main">
-          <VStack gap={5}>
-            {erro ? <Banner status="error" title="Atenção" description={erro} collapsible={false} /> : null}
-            {id ? <ResumoNutricionalProduto calculo={calculoNutricional ?? null} /> : null}
-            {id ? <ResumoAlergenicos dados={resumoAlergenicos ?? null} /> : null}
-            <TextInput label="Nome" value={form.nome} onChange={(nome) => set({ nome })} />
-            <TextArea
-              label="Descrição"
-              value={form.descricao ?? ""}
-              onChange={(descricao) => set({ descricao })}
+    <PainelDeFormulario
+      titulo={id ? "Editar produto" : "Novo produto"}
+      erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
+      identidade={
+        <>
+          <Heading level={2}>1. Identificação</Heading>
+          <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-4">
+            <TextInput
+              id={idDoCampo("nome")}
+              label="Nome"
+              isRequired
+              autoComplete="off"
+              value={form.nome}
+              onChange={(nome) => set({ nome })}
+              status={statusDoCampo(erros, "nome")}
             />
-            <Linha gap={3} wrap={celular ? undefined : "wrap"}>
-              <Selector
-                label="Tipo"
-                value={form.tipo}
-                onChange={(tipo) => tipo && set({ tipo: tipo as TipoProduto })}
-                options={TIPOS_PRODUTO.map((v) => ({ value: v, label: ROTULO_TIPO_PRODUTO[v] }))}
-              />
-              <Selector
-                label="Categoria"
-                value={form.categoriaId}
-                onChange={(categoriaId) => set({ categoriaId })}
-                options={categorias.map((c) => ({ value: c.id, label: c.nome }))}
-                hasClear
-              />
-              <TextInput
-                label="Unidade vendida"
-                value={form.rotuloUnidadeVenda}
-                onChange={(rotuloUnidadeVenda) => set({ rotuloUnidadeVenda })}
-              />
-            </Linha>
-            <NumberInput
-              label="Tempo de preparo por unidade (minutos)"
-              min={0}
-              value={form.tempoPreparoMin ?? 0}
-              onChange={(tempoPreparoMin) => set({ tempoPreparoMin })}
+            <Selector
+              label="Tipo"
+              value={form.tipo}
+              onChange={(tipo) => tipo && set({ tipo: tipo as TipoProduto })}
+              options={TIPOS_PRODUTO.map((v) => ({ value: v, label: ROTULO_TIPO_PRODUTO[v] }))}
             />
+            <Selector
+              label="Categoria"
+              isOptional
+              value={form.categoriaId}
+              onChange={(categoriaId) => set({ categoriaId })}
+              options={categorias.map((c) => ({ value: c.id, label: c.nome }))}
+              emptyText="Nenhuma categoria cadastrada."
+              status={statusDoCampo(erros, "categoriaId")}
+              hasClear
+            />
+            <TextInput
+              id={idDoCampo("rotuloUnidadeVenda")}
+              label="Unidade vendida"
+              description="Ex.: un, fatia, pote"
+              value={form.rotuloUnidadeVenda}
+              onChange={(rotuloUnidadeVenda) => set({ rotuloUnidadeVenda })}
+              status={statusDoCampo(erros, "rotuloUnidadeVenda")}
+            />
+          </section>
+          <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-3">
             <NumberInput
+              id={idDoCampo("validadeDias")}
               label="Validade (dias)"
+              isOptional
               min={0}
               isIntegerOnly
-              value={form.validadeDias ?? 0}
+              value={form.validadeDias ?? null}
               onChange={(validadeDias) => set({ validadeDias })}
+              status={statusDoCampo(erros, "validadeDias")}
             />
-            <NumberInput
-              label="Margem alvo (%)"
-              min={0}
-              max={99.99}
-              step={0.01}
-              value={form.margemAlvoPercent ?? 40}
-              onChange={(margemAlvoPercent) => set({ margemAlvoPercent })}
-            />
-            <Heading level={2}>Composição</Heading>
-            <Linha gap={3} wrap={celular ? undefined : "wrap"}>
-              <Selector
-                label="Insumo ou receita"
-                value={novoId}
-                onChange={(v) => setNovoId(v ?? "")}
-                options={opcoes.map((o) => ({ value: o.id, label: `${o.nome} · ${o.tipo}` }))}
-              />
-              <NumberInput
-                label="Quantidade"
-                min={0.001}
-                value={quantidade}
-                onChange={(v) => setQuantidade(v ?? 1)}
-              />
-              <Selector
-                label="Unidade"
-                value={unidade}
-                onChange={(v) => v && setUnidade(v as Unidade)}
-                options={UNIDADES.map((v) => ({ value: v, label: v }))}
-              />
-              <Button label="Adicionar item" variant="secondary" size="lg" onClick={adicionar} />
-            </Linha>
-            {form.itens.map((item, index) => (
-              <HStack key={`${item.insumoId}-${item.receitaId}-${index}`} gap={2} vAlign="center">
-                <Text>
-                  {opcoes.find((o) => o.id === (item.insumoId ?? item.receitaId))?.nome} · {item.quantidade}{" "}
-                  {item.unidade}
-                </Text>
-                <Button
-                  label="Remover"
-                  variant="ghost"
-                  onClick={() =>
-                    set({
-                      itens: form.itens
-                        .filter((_, n) => n !== index)
-                        .map((atual, ordem) => ({ ...atual, ordem })),
-                    })
-                  }
-                />
-              </HStack>
-            ))}
-            {simulacao ? (
-              <CampoMoeda
-                label="Preço praticado"
-                value={form.precoVendaCentavos ?? simulacao.precoSugeridoCentavos}
-                onChange={(precoVendaCentavos) => set({ precoVendaCentavos })}
-              />
-            ) : null}
             <Switch label="Produto ativo" value={form.ativo} onChange={(ativo) => set({ ativo })} />
-            {celular ? (
-              <>
-                <Collapsible
-                  defaultIsOpen={false}
-                  trigger={<Heading level={2}>Calculadora de preço</Heading>}
-                >
-                  {calculadora}
-                </Collapsible>
-                <ResumoFixo titulo="Resumo do preço" itens={itensResumo} acao={botaoSalvar} />
-              </>
-            ) : (
-              botaoSalvar
-            )}
-          </VStack>
-        </LayoutContent>
+          </section>
+        </>
+      }
+      rotuloDoTrabalho="Composição"
+      trabalho={
+        <ComposicaoDoProduto
+          opcoes={opcoes}
+          itens={form.itens}
+          onChange={(itens) => set({ itens })}
+          tempoPreparoMin={form.tempoPreparoMin ?? 0}
+          onTempoPreparo={(tempoPreparoMin) => set({ tempoPreparoMin })}
+          erros={erros}
+        />
+      }
+      rotuloDoResumo="Custo e preço"
+      resumo={
+        <>
+          {avisoSimulacao ? <Banner status="warning" title="Cálculo indisponível" description={avisoSimulacao} collapsible={false} /> : null}
+          <ResumoDoPreco
+            simulacao={simulacaoAtual}
+            calculando={temItens && !simulacao && !avisoSimulacao}
+            margemAlvoPercent={form.margemAlvoPercent ?? 40}
+            onMargemAlvo={(margemAlvoPercent) => set({ margemAlvoPercent })}
+            precoVendaCentavos={form.precoVendaCentavos}
+            onPrecoVenda={(precoVendaCentavos) => set({ precoVendaCentavos })}
+            erros={erros}
+            acoes={acoes}
+          />
+        </>
+      }
+      cliente={
+        <>
+          <Heading level={2}>4. O que o cliente vê</Heading>
+          <TextArea
+            id={idDoCampo("descricao")}
+            label="Descrição"
+            isOptional
+            description="Aparece na vitrine e no cardápio. Até 500 caracteres."
+            value={form.descricao ?? ""}
+            onChange={(descricao) => set({ descricao })}
+            status={statusDoCampo(erros, "descricao")}
+          />
+          <Banner status="info" title="Foto do produto" description="O envio de foto chega com a vitrine com fotos (#102)." collapsible={false} />
+          {id ? <ResumoNutricionalProduto calculo={calculoNutricional ?? null} /> : null}
+          {id ? <ResumoAlergenicos dados={resumoAlergenicos ?? null} /> : null}
+        </>
       }
     />
   )

@@ -126,3 +126,138 @@
     }
   }
 }
+
+/*
+ * Painel do produtor em desktop (ADR 0038): produto, receita e pedido.
+ * A ordem do DOM é a ordem da tarefa; a grade só posiciona. Abaixo de 1024 px vira uma
+ * coluna na mesma ordem, sem nada fixo cobrindo campo.
+ */
+@layer utilities {
+  .pratio-painel-form {
+    display: grid;
+    gap: 1.25rem 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "erros" "identidade" "trabalho" "resumo" "cliente";
+  }
+
+  .pratio-painel-form__erros { grid-area: erros; }
+  .pratio-painel-form__identidade { grid-area: identidade; min-width: 0; }
+  .pratio-painel-form__trabalho { grid-area: trabalho; min-width: 0; }
+  .pratio-painel-form__resumo { grid-area: resumo; min-width: 0; }
+  .pratio-painel-form__cliente { grid-area: cliente; min-width: 0; }
+
+  .pratio-painel-form > section,
+  .pratio-painel-form > aside {
+    min-width: 0;
+  }
+
+  /* Lista de itens (composição, itens do pedido): uma linha por item, colunas alinhadas ao cabeçalho. */
+  .pratio-lista-de-itens {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .pratio-linha-item {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: minmax(0, 2.4fr) minmax(4.5rem, 1fr) minmax(4.5rem, 1fr) auto;
+    align-items: center;
+  }
+
+  .pratio-linha-item--cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: 0.25rem;
+    background-color: var(--color-background-surface);
+  }
+
+  /*
+   * No celular a barra inferior é fixa: a área que rola (o conteúdo do shell) reserva espaço para
+   * que o campo focado pare acima dela (WCAG 2.4.11). Só nas telas com estes formulários.
+   */
+  @media (pointer: coarse), (max-width: 768px) {
+    .astryx-layout-content:has(.pratio-painel-form) {
+      scroll-padding-block-end: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* Resultado de busca (ex.: clientes): curto em qualquer largura. */
+  .pratio-lista-rolavel--curta {
+    max-height: 9.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Abaixo de 1024 px cada item ocupa duas linhas: o nome em cima, quantidade, unidade e ações embaixo. */
+  @media (max-width: 1023px) {
+    .pratio-linha-item {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      padding-block: 0.25rem;
+    }
+
+    .pratio-linha-item > :first-child {
+      grid-column: 1 / -1;
+    }
+
+    .pratio-linha-item--cabecalho {
+      display: none;
+    }
+  }
+
+  /* Linhas de campos curtos e relacionados (IBM Carbon): quebram sozinhas quando falta largura. */
+  .pratio-linha-de-campos {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    align-items: end;
+  }
+
+  /* Abaixo de 1024 px o campo largo (nome, insumo, produto) ocupa a linha inteira. */
+  @media (max-width: 1023px) {
+    .pratio-linha-de-campos--nome-4 > :first-child,
+    .pratio-linha-de-campos--nome-3 > :first-child,
+    .pratio-linha-de-campos--adicionar > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Primeira coluna larga (nome, insumo, produto) e as demais curtas, só em tela larga. */
+  @media (min-width: 1024px) {
+    .pratio-linha-de-campos--nome-4 { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+    .pratio-linha-de-campos--nome-3 { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+    .pratio-linha-de-campos--adicionar { grid-template-columns: minmax(0, 2.4fr) minmax(4.5rem, 1fr) minmax(4.5rem, 1fr) auto; }
+  }
+
+  @media (min-width: 1024px) {
+    .pratio-painel-form {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      grid-template-areas:
+        "erros erros"
+        "identidade resumo"
+        "trabalho resumo"
+        "cliente resumo";
+      grid-template-rows: auto auto auto 1fr;
+      align-items: start;
+    }
+
+    .pratio-painel-form__resumo {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      padding-inline-start: 1.5rem;
+      border-inline-start: 1px solid var(--color-border);
+    }
+
+    /* Lista longa (composição, itens do pedido) rola dentro da própria região. */
+    .pratio-lista-rolavel {
+      max-height: 15.5rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-padding-block: 0.5rem;
+    }
+  }
+}

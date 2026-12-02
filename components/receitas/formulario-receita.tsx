@@ -20,6 +20,8 @@ import { useState } from "react"
 
 import { ResumoFixo } from "@/components/comuns/resumo-fixo"
 import { atualizar, postar } from "@/lib/http/cliente"
+import type { CalculoNutricionalProduto } from "@/components/produtos/resumo-nutricional-produto"
+import { ResumoNutricionalProduto } from "@/components/produtos/resumo-nutricional-produto"
 
 type Unidade = "G" | "KG" | "ML" | "L" | "UN"
 type UnidadeDigitada = Unidade | "XICARA" | "COLHER"
@@ -58,11 +60,13 @@ export function FormularioReceita({
   insumos, subReceitas,
   inicial,
   id,
+  calculoNutricional,
 }: {
   insumos: Insumo[]
   subReceitas: { id: string; nome: string; rendimentoUnidade: Unidade }[]
   inicial?: Receita
   id?: string
+  calculoNutricional?: CalculoNutricionalProduto | null
 }) {
   const router = useRouter()
   const celular = useMediaQuery("(max-width: 768px)", false)
@@ -133,15 +137,7 @@ export function FormularioReceita({
       <Text>{form.itens.length} itens</Text>
     </VStack>
   )
-  const botaoSalvar = (
-    <Button
-      label={id ? "Salvar alterações" : "Salvar receita"}
-      variant="primary"
-      size="lg"
-      isLoading={salvando}
-      onClick={salvar}
-    />
-  )
+  const botaoSalvar = <Button label={id ? "Salvar alterações" : "Salvar receita"} variant="primary" size="lg" isLoading={salvando} onClick={salvar} />
 
   return (
     <Layout
@@ -158,14 +154,13 @@ export function FormularioReceita({
       }
       header={
         <LayoutHeader hasDivider>
-          <HStack gap={3}>
-            <Heading level={1}>{id ? "Editar receita" : "Nova receita"}</Heading>
-          </HStack>
+          <HStack gap={3}><Heading level={1}>{id ? "Editar receita" : "Nova receita"}</Heading></HStack>
         </LayoutHeader>
       }
       content={
         <LayoutContent role="main">
           <VStack gap={5}>
+            {id ? <ResumoNutricionalProduto calculo={calculoNutricional ?? null} /> : null}
             {erro ? (
               <Banner status="error" title="Não foi possível salvar" description={erro} collapsible={false} />
             ) : null}

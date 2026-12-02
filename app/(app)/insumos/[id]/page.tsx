@@ -12,7 +12,9 @@ import { Carregando } from "@/components/shell/carregando"
 import { podeEditarCatalogo } from "@/lib/domain/permissoes"
 import { listarCategoriasDeInsumo } from "@/lib/services/categorias-de-insumo"
 import { obterInsumo } from "@/lib/services/insumos"
+import { obterNutricionalDoInsumo } from "@/lib/services/plataforma/importacao-nutricional"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
+import { ResumoNutricionalInsumo } from "@/components/insumos/resumo-nutricional"
 
 export const metadata: Metadata = { title: "Editar insumo" }
 
@@ -35,9 +37,10 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
   ])
   if (!insumo) notFound()
   const db = prismaDoTenant(contexto.tenantId)
-  const [ajustes, fornecedores] = await Promise.all([
+  const [ajustes, fornecedores, referenciaNutricional] = await Promise.all([
     db.insumo.findFirstOrThrow({ where: { id }, select: { fornecedorPadraoId: true, xicaraNaBase: true, colherNaBase: true } }),
     db.fornecedor.findMany({ orderBy: { nome: "asc" }, select: { id: true, nome: true, telefone: true, observacoes: true, ativo: true } }),
+    obterNutricionalDoInsumo(contexto.tenantId, id),
   ])
   return (
     <>
@@ -57,6 +60,7 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
       }}
     />
     <Text>ID para importação: {insumo.id}</Text>
+    <ResumoNutricionalInsumo referencia={referenciaNutricional} />
     <AjustesDoInsumo id={id} unidadeBase={insumo.unidadeBase} fornecedoresIniciais={fornecedores} fornecedorInicial={ajustes.fornecedorPadraoId} xicaraInicial={ajustes.xicaraNaBase?.toString() ?? ""} colherInicial={ajustes.colherNaBase?.toString() ?? ""} />
     <HistoricoDePreco id={id} inicial={await listarHistoricoDeInsumo(contexto.tenantId, id)} />
     </>

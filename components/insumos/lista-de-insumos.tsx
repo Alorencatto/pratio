@@ -60,7 +60,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
   const [cursor, setCursor] = useState<string | null>(inicial.proximoCursor)
   const [estado, setEstado] = useState<"ocioso" | "carregando" | "erro">("ocioso")
   const [carregandoMais, setCarregandoMais] = useState(false)
-  const isMobile = useMediaQuery("(max-width: 768px)", false)
+  const _isMobile = useMediaQuery("(max-width: 768px)", false)
   const [tentativa, setTentativa] = useState(0)
   const [importando, setImportando] = useState(false)
   const primeiraVez = useRef(true)

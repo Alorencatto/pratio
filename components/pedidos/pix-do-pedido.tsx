@@ -2,9 +2,7 @@
 
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
-import { HStack } from "@astryxdesign/core/HStack"
 import { Heading, Text } from "@astryxdesign/core/Text"
-import { Toast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useState } from "react"
 
@@ -58,12 +56,10 @@ export function PixDoPedido({ brCode, valor, recebedor, qrCodeDataUrl }: PixDoPe
         <Button label="Copiar código Pix" variant="primary" size="lg" onClick={copiar} width="100%" />
 
         {copiado ? (
-          <div style={{ position: "fixed", top: "1rem", right: "1rem", zIndex: 999 }}>
-            <Card>
-              <Text weight="semibold">✓ Código copiado</Text>
-              <Text size="sm">Cole no app do seu banco para pagar</Text>
-            </Card>
-          </div>
+          <Card>
+            <Text weight="semibold">✓ Código copiado</Text>
+            <Text size="sm">Cole no app do seu banco para pagar</Text>
+          </Card>
         ) : null}
       </VStack>
     </Card>

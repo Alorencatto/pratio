@@ -33,7 +33,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       )
     }
 
-    const produtosDisponiveis = dados.cardapio.produtos.filter((p) => !p.esgotado)
+    const produtosDisponiveis = dados.cardapio?.itens.filter((p: any) => !p.esgotado) || []
     const totalProdutos = produtosDisponiveis.length
     const primeiros3 = produtosDisponiveis.slice(0, 3)
 
@@ -83,7 +83,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                 textAlign: "center",
               }}
             >
-              {dados.cardapio.titulo}
+              {dados.cardapio?.titulo || "Cardápio"}
             </div>
 
             {totalProdutos > 0 ? (
@@ -95,7 +95,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                   width: "100%",
                 }}
               >
-                {primeiros3.map((produto) => (
+                {primeiros3.map((produto: any) => (
                   <div
                     key={produto.produtoId}
                     style={{

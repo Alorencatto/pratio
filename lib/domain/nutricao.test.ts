@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import { calcularNutricao, type ComponenteNutricional, type EntradaNutriente } from "./nutricao"
 
-function nutriente(chave: string, valor: string | number | null, estado: EntradaNutriente["estado"] = "CONHECIDO"): EntradaNutriente {
-  return { chave, valor, estado, unidade: chave === "calorias" ? "KCAL" : "G" }
+function nutriente(chave: string, valor: string | number | null, estado: EntradaNutriente["estado"] = "CONHECIDO", unidade?: EntradaNutriente["unidade"]): EntradaNutriente {
+  return { chave, valor, estado, unidade: unidade ?? (chave === "calorias" ? "KCAL" : "G") }
 }
 
 function componente(sobrescrever: Partial<ComponenteNutricional> = {}): ComponenteNutricional {
@@ -90,6 +90,18 @@ describe("calcularNutricao (RF-209/RF-1001)", () => {
         porcoes: 1,
       }),
     ).toThrow("unidades incompatíveis")
+  })
+
+  it("converte unidades de massa de micronutrientes antes de agregar", () => {
+    const resultado = calcularNutricao({
+      componentes: [
+        componente({ nutrientes: [nutriente("vitamina_c", 1, "CONHECIDO", "MG")] }),
+        componente({ nutrientes: [nutriente("vitamina_c", 1000, "CONHECIDO", "UG")] }),
+      ],
+      porcoes: 1,
+    })
+    expect(resultado.porPorcao.get("vitamina_c")?.unidade).toBe("MG")
+    expect(resultado.porPorcao.get("vitamina_c")?.valor?.toFixed(3)).toBe("2.000")
   })
 
   it("é determinístico quando recalculado com a mesma entrada", () => {

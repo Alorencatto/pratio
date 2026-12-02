@@ -214,20 +214,20 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 11: Extend the nutrient model without changing macro semantics
 
-- [ ] Write failing tests for at least one vitamin in `MG`/`UG`, one mineral, explicit unit conversion, trace, zero-known and missing values; include per portion and per 100 g/ml projections.
-- [ ] Extend nutrient seed/catalog metadata for vitamins and minerals with Portuguese labels, unit, group, order and regulatory relevance; use the already-approved source/version from #67 or stop at the same license gate.
-- [ ] Implement `lib/domain/conversoes-nutricionais.ts` with explicit supported conversions and rejection of incompatible conversions; no implicit density or mass/volume conversion.
-- [ ] Extend the pure calculator/result serializer to handle micronutrients without changing existing macro results or null semantics.
-- [ ] Run unit tests against the same calculation input and assert macros are byte-for-byte/Decimal-equivalent before and after micronutrient support.
+- [x] Write failing tests for at least one vitamin in `MG`/`UG`, one mineral, explicit unit conversion, trace, zero-known and missing values; include per portion and per 100 g/ml projections.
+- [x] Extend nutrient seed/catalog metadata for vitamins and minerals with Portuguese labels, unit, group, order and regulatory relevance; use the already-approved source/version from #67 or stop at the same license gate.
+- [x] Implement `lib/domain/conversoes-nutricionais.ts` with explicit supported conversions and rejection of incompatible conversions; no implicit density or mass/volume conversion.
+- [x] Extend the pure calculator/result serializer to handle micronutrients without changing existing macro results or null semantics.
+- [x] Run unit tests against the same calculation input and assert macros are byte-for-byte/Decimal-equivalent before and after micronutrient support.
 - Commit: `feat(nutricao): RF-1005 adiciona vitaminas e minerais ao catalogo`.
 
 #### Task 12: Coverage, API and UI
 
-- [ ] Write failing tests for per-nutrient coverage, missing list, source/version display, recalculation after micronutrient override, permission and tenant isolation.
-- [ ] Implement the coverage service/API and update the nutrition projection so consumers can distinguish complete macros from incomplete micronutrients.
-- [ ] Update insumo, recipe and product views with a grouped vitamins/minerals section and explicit coverage status; do not generate health claims or recommendations.
-- [ ] Run unit/integration/isolamento tests, `pnpm lint`, `pnpm typecheck`, and Astryx doctor for the changed app build.
-- [ ] Update `docs/rastreabilidade.md`; confirm that label readiness still blocks on required nutrients and that unknown micronutrients are not zero.
+- [x] Write failing tests for per-nutrient coverage, missing list, source/version display, recalculation after micronutrient override, permission and tenant isolation.
+- [x] Implement the coverage service/API and update the nutrition projection so consumers can distinguish complete macros from incomplete micronutrients.
+- [x] Update insumo, recipe and product views with a grouped vitamins/minerals section and explicit coverage status; do not generate health claims or recommendations.
+- [x] Run unit/integration/isolamento tests, `pnpm lint`, `pnpm typecheck`, and Astryx doctor for the changed app build.
+- [x] Update `docs/rastreabilidade.md`; confirm that label readiness still blocks on required nutrients and that unknown micronutrients are not zero.
 - Commit: `feat(nutricao): RF-1005 exibe cobertura de micronutrientes`.
 - PR title: `feat(nutricao): #72 RF-1005 vitaminas e minerais`.
 

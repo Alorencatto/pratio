@@ -1,4 +1,5 @@
 import { paraDecimal, type Decimal, type EntradaDecimal, zero } from "@/lib/domain/decimal"
+import { converterValorNutricional } from "@/lib/domain/conversoes-nutricionais"
 
 export type EstadoNutriente = "CONHECIDO" | "TRACO" | "DESCONHECIDO"
 export type UnidadeNutrienteCalculavel = "KCAL" | "G" | "MG" | "UG"
@@ -125,12 +126,11 @@ export function calcularNutricao(entrada: EntradaCalculoNutricional): ResultadoN
   for (const componente of componentes) {
     for (const nutriente of componente.nutrientes) {
       const atual = acumulado.get(nutriente.chave)
-      if (atual && atual.unidade !== nutriente.unidade) {
-        throw new Error("O nutriente " + nutriente.chave + " tem unidades incompatíveis.")
-      }
+      const unidade = atual?.unidade ?? nutriente.unidade
+      const valorConvertido = nutriente.valor === null || unidade === nutriente.unidade ? nutriente.valor : converterValorNutricional(nutriente.valor, nutriente.unidade, unidade)
       const item: Acumulado = atual ?? {
         valor: zero(),
-        unidade: nutriente.unidade,
+        unidade,
         temTraco: false,
         desconhecido: false,
       }
@@ -139,8 +139,8 @@ export function calcularNutricao(entrada: EntradaCalculoNutricional): ResultadoN
       } else if (nutriente.estado === "TRACO") {
         item.temTraco = true
       } else {
-        if (nutriente.valor === null) throw new Error("O nutriente " + nutriente.chave + " conhecido precisa ter valor.")
-        item.valor = item.valor.plus(paraDecimal(nutriente.valor, "O valor do nutriente " + nutriente.chave).mul(componente.quantidadeNutrientes).div(100))
+        if (valorConvertido === null) throw new Error("O nutriente " + nutriente.chave + " conhecido precisa ter valor.")
+        item.valor = item.valor.plus(paraDecimal(valorConvertido, "O valor do nutriente " + nutriente.chave).mul(componente.quantidadeNutrientes).div(100))
       }
       acumulado.set(nutriente.chave, item)
     }

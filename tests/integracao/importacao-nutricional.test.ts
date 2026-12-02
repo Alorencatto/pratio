@@ -75,4 +75,18 @@ describe("importação e busca de referências nutricionais", () => {
     await vincularAlimentoReferenciaAoInsumo(tenantId, insumoId, importado.alimentoIds[0] as string)
     expect((await prisma.insumo.findUnique({ where: { id: insumoId } }))?.alimentoReferenciaId).toBe(importado.alimentoIds[0])
   })
+
+  it("classifica vitamina e mineral no catálogo sem alterar unidade da fonte", async () => {
+    const lote = {
+      ...loteNutricionalSintetico,
+      fonte: { ...loteNutricionalSintetico.fonte, codigo: "SINTETICA_MICROS" },
+      alimentos: [{ ...loteNutricionalSintetico.alimentos[0], nutrientes: [
+        { chave: "vitamina_b12", valor: "2", estado: "CONHECIDO" as const, unidade: "UG" as const },
+        { chave: "calcio", valor: "30", estado: "CONHECIDO" as const, unidade: "MG" as const },
+      ] }],
+    }
+    await importarLoteNutricional(lote, { checksumCalculado: lote.fonte.checksum })
+    expect(await prisma.nutriente.findUnique({ where: { chave: "vitamina_b12" } })).toMatchObject({ nome: "Vitamina B12", grupo: "Vitaminas", unidade: "UG" })
+    expect(await prisma.nutriente.findUnique({ where: { chave: "calcio" } })).toMatchObject({ nome: "Cálcio", grupo: "Minerais", unidade: "MG" })
+  })
 })

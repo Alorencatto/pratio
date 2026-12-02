@@ -46,6 +46,10 @@ describe("API nutricional do produto (RF-1001)", () => {
     expect(leitura.status).toBe(200)
     const corpo = await leitura.json()
     expect(corpo.estado).toBe("INCOMPLETO")
+    expect(corpo.nutrientes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ chave: "vitamina_b12", estado: "TRACO", valorPorPorcao: "0.000" }),
+      expect.objectContaining({ chave: "sodio", estado: "DESCONHECIDO", valorPorPorcao: null }),
+    ]))
     expect(corpo.nutrientes[0]).not.toHaveProperty("precoVendaCentavos")
     expect(leitura.headers.get("Cache-Control")).toBe("private, no-store")
 

@@ -3,6 +3,7 @@ import type { OrigemValorNutricional } from "@/lib/generated/prisma/enums"
 import { conflito, naoEncontrado } from "@/lib/http/erros"
 import { prisma } from "@/lib/prisma"
 import { prepararImportacaoNutricional, type ImportacaoNutricional } from "@/lib/schemas/importacao-nutricional"
+import { registrarAuditoria } from "@/lib/services/auditoria"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 type NutrienteImportado = ImportacaoNutricional["alimentos"][number]["nutrientes"][number]
@@ -202,11 +203,23 @@ export async function vincularAlimentoReferenciaAoInsumo(
   tenantId: string,
   insumoId: string,
   alimentoReferenciaId: string,
+  userId?: string,
 ): Promise<void> {
   const db = prismaDoTenant(tenantId)
   const referencia = await db.alimentoReferencia.findUnique({ where: { id: alimentoReferenciaId }, select: { id: true } })
   if (!referencia) throw naoEncontrado("Alimento de referência")
-  const insumo = await db.insumo.findFirst({ where: { id: insumoId }, select: { id: true } })
+  const insumo = await db.insumo.findFirst({ where: { id: insumoId }, select: { id: true, alimentoReferenciaId: true } })
   if (!insumo) throw naoEncontrado("Insumo")
   await db.insumo.update({ where: { id: insumo.id }, data: { alimentoReferenciaId: referencia.id } })
+  if (userId) {
+    await registrarAuditoria({
+      tenantId,
+      userId,
+      entidade: "Insumo",
+      entidadeId: insumo.id,
+      acao: "VINCULAR_REFERENCIA_NUTRICIONAL",
+      antes: { alimentoReferenciaId: insumo.alimentoReferenciaId },
+      depois: { alimentoReferenciaId: referencia.id },
+    })
+  }
 }

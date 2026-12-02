@@ -140,11 +140,11 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 3: Importer and lookup service
 
-- [ ] Write failing tests for checksum mismatch, duplicate source code, idempotent re-import, explicit zero, unknown value, trace marker and source/version provenance.
-- [ ] Implement the pure parsing/normalization layer and a transaction-scoped importer; the second import of the same source/checksum must create no duplicate references or nutrient rows.
-- [ ] Implement tenant-safe lookup by name/source code and link an `Insumo` to a global `AlimentoReferencia` only through a session-resolved tenant.
-- [ ] Expose source version, base, supported units and missing nutrients in the service result; never collapse absent values into zero.
-- [ ] Run unit tests for parsing and integration tests for idempotence/provenance.
+- [x] Write failing tests for checksum mismatch, duplicate source code, idempotent re-import, explicit zero, unknown value, trace marker and source/version provenance.
+- [x] Implement the pure parsing/normalization layer and a transaction-scoped importer; the second import of the same source/checksum must create no duplicate references or nutrient rows.
+- [x] Implement tenant-safe lookup by name/source code and link an `Insumo` to a global `AlimentoReferencia` only through a session-resolved tenant.
+- [x] Expose source version, base, supported units and missing nutrients in the service result; never collapse absent values into zero.
+- [x] Run unit tests for parsing and integration tests for idempotence/provenance.
 - Commit: `feat(nutricao): RF-105 implementa importacao e busca de referencias`.
 
 #### Task 4: Link, override, permissions and API

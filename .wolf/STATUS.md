@@ -4,9 +4,43 @@ budget_tokens: 1000
 ---
 # STATUS — pratio
 
-> Last updated: 2026-11-30
+> Last updated: 2026-12-02
 
 ## Done
+
+- #24 (RF-007, parcial): resumo de uso, avisos e limite transacional de pedidos, produtos ativos e convites; vitrine e acompanhamento em suspensão. ADR 0033.
+
+- #22 (RF-006): cadastro em trial, consulta/expiração para Grátis e contratação/cancelamento do Essencial. A validação #21 foi considerada concluída; preço/gateway estão aprovados na ADR 0034.
+
+- Fase 1b #22–#26 (RF-006/RF-007/RF-010): Essencial aprovado a R$39,90/mês, Asaas sandbox via adapter, troca/cancelamento, webhook idempotente, carência/suspensão de inadimplência, limites transacionais, backoffice filtrável e APIs de operação. Migration `20261202130000_cobranca_asaas_fase_1b` aplicada localmente. ADR 0034.
+
+- Fase 1a: #37 métricas de produto no backoffice e #30 fluxo técnico de anonimização de cliente. ADRs 0030 e 0031.
+
+- #27 (RF-010): convite em cortesia, modo cadastro por convite, status, Pix manual e consulta de histórico auditados, suporte temporário de leitura. ADR 0029.
+
+- #45 (RF-901/902): painel Financeiro por data de entrega e margem por pedido e produto pelo custo gravado no pedido. ADR 0028.
+
+- #44, RF-504/801: saldo considerado na lista de compras, Produção e Hoje com Estoque ativo. O saldo fica congelado por versão (ADR 0027).
+
+- RF-805/408: estoque de produtos prontos com controle por produto, entrada da produção, baixa no pedido pronto e reversão. Modelos existentes e ADR 0026.
+
+- RF-505/803: ordem diária, ficha congelada e baixa atômica pela quantidade produzida. Migração aplicada no banco local. ADR 0025 e manual atualizados.
+
+- RF-804: compra em lote mantém tamanho da embalagem de reposição e atualiza o preço equivalente e custo unitário.
+
+- RF-804: compras registradas com entrada em estoque, custo opcional por item e proteção contra reenvio (ADR 0024).
+
+- RF-801/802: saldo, mínimo e movimentações manuais de insumos (primeira fatia #44, ADR 0023).
+
+- Manual operacional M0–M12 em `docs/manual-de-modulos.md`, com links para plano, rastreabilidade e PRs em revisão.
+
+- #42: RF-109, RF-207 e D12 implementados (ADR 0022). Migração de medidas aplicada localmente. Lint, build, 35 testes focados e Astryx Doctor sem falhas.
+
+- Banco local atualizado com as migrações RF-413 e unidade do histórico RF-106. RF-008 preserva o negócio selecionado na renovação da sessão.
+
+- RF-413 (#14): sinal e saldo para encomendas, snapshot e Pix por etapa. ADR 0021 e migration `20261201150000_sinal_encomenda`.
+
+- RF-106/RF-107 (#42): histórico de insumo, alerta de alta e importação CSV com prévia e confirmação integral. ADR 0020.
 
 - S0-S3 implementadas. Base da S4: branch `feat/s4-pedidos`, oito commits iniciais da S4 já registrados.
 - S4 (RF-401–406, RF-408–410, RF-412 e RF-701 parcial): domínio, migração de integridade, cliente mínimo, APIs isoladas por tenant, permissões D44/D45, lista/kanban, formulários, detalhe, pagamentos/estornos, descontos, recibo PDF e WhatsApp assistido. E9 registrada; ADR 0010, seção 19 e rastreabilidade atualizados.
@@ -24,8 +58,13 @@ budget_tokens: 1000
 - Validação completa após Ondas 0 e 1: `pnpm lint` (0 erros/avisos), `pnpm typecheck`, 586 testes unitários (32 arquivos), 52 testes de integração/isolamento (8 arquivos), `pnpm build`, `astryx doctor --built .` (26 pass, 0 fail) e suíte E2E completa 59/59 aprovados (9 ignorados por recorte desktop/mobile, 0 falhas). `docs/rastreabilidade.md` atualizado.
 
 - Plano enriquecido nas seções 22.5.1–22.5.3 de `docs/produto-saas.md`: S6 detalhada, Pix estático/sinal propostos, assinaturas, PWA, validação comercial e nutrição futura. Novos RFs e mudanças de fase/preço continuam propostas sujeitas a formalização.
+- RF-008 implementado: convites por link com token hash, expiração de 7 dias, aceite por cadastro ou login, troca do tenant ativo na sessão, tela de equipe, alteração/remoção de membros, limite do plano, auditoria, slugs reservados e testes de isolamento/permissão. ADR 0019 e rastreabilidade atualizados. Validação: 793 testes, lint, typecheck, build e doctor Astryx (26 pass, 1 aviso preexistente).
 
 ## Next
+
+- Fase 1b: homologar externamente o fluxo Asaas sandbox com credencial e URL pública de webhook; depois separar PRs por issue #22–#26 e fechar aceite com o piloto.
+
+- Revisar a entrega completa da #44 antes de publicar.
 
 - Migration `20261130160000_marca_por_tenant` aplicada no banco de desenvolvimento em 01/12/2026; configurar variáveis `S3_*` antes de liberar upload de logo em produção.
 - S6 implementada na branch `feat/s6-producao-dominio` (épico #1, issues #2–#9), commitada e publicada em 3 commits (domínio, serviços/APIs/migration, telas), sem PR aberto (o hook husky exige `pnpm` no PATH; ver comando abaixo). Falta: PR com revisão humana, aplicar a migration `20261201090000_s6_lista_compras_snapshot` no banco de desenvolvimento (`pnpm db:deploy`; só o `pratio_test` a recebeu) e decidir sobre as falhas de E2E fora da S6 (autenticação/pedidos, ver relatório). `astryx doctor --built .` falha só em `theme-module` (astryx-themes.ts, fim de linha CRLF no Windows), sem relação com a S6.

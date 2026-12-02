@@ -1,9 +1,11 @@
 import type { Modulo } from "@/lib/generated/prisma/enums"
 
+export const DIAS_DE_TRIAL = 14
+
 export interface PlanoSaasSeed {
   codigo: string
   nome: string
-  /** Valor em centavos. HIPÓTESE (seção 13, D3): validar com produtores reais na Fase 0. */
+  /** Valor em centavos. Preço aprovado para a Fase 1b (seção 13, D3). */
   precoMensalCentavos: number
   /** `null` = ilimitado. */
   limitePedidosMes: number | null
@@ -12,7 +14,7 @@ export interface PlanoSaasSeed {
   modulosIncluidos: Modulo[]
 }
 
-/** Planos da seção 13. Valores de preço são hipóteses (limite superior da faixa). */
+/** Planos da seção 13. O Pro permanece não comercializado até os módulos F2 estarem completos. */
 export const PLANOS_SAAS: readonly PlanoSaasSeed[] = [
   {
     codigo: "gratis",
@@ -26,7 +28,7 @@ export const PLANOS_SAAS: readonly PlanoSaasSeed[] = [
   {
     codigo: "essencial",
     nome: "Essencial",
-    precoMensalCentavos: 4900,
+    precoMensalCentavos: 3990,
     limitePedidosMes: 300,
     limiteProdutos: null,
     limiteMembros: 1,

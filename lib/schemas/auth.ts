@@ -20,6 +20,7 @@ export const esquemaCadastro = z.object({
   email,
   senha: senhaNova,
   aceiteTermos: z.literal(true, { error: "É preciso aceitar os termos para continuar." }),
+  conviteToken: z.string().min(20, "Link de convite inválido.").optional(),
 })
 
 export const esquemaLogin = z.object({

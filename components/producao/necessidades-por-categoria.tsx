@@ -6,7 +6,7 @@ import { List, ListItem } from "@astryxdesign/core/List"
 import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { agruparPorCategoria, descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
+import { agruparPorCategoria, descreverAbatimento, descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 
 import type { NecessidadePlanejada } from "./tipos"
@@ -17,7 +17,7 @@ function colunas(mostraCusto: boolean): TableColumn<Linha>[] {
   return [
     { key: "nome", header: "Insumo" },
     { key: "necessidade", header: "Necessidade", renderCell: (n) => formatarQuantidade(n.quantidadeNecessaria, n.unidade) },
-    { key: "embalagens", header: "Embalagens", renderCell: (n) => descreverEmbalagens(n) },
+    { key: "embalagens", header: "Embalagens", renderCell: (n) => [descreverEmbalagens(n), descreverAbatimento(n)].filter(Boolean).join(" · ") },
     { key: "fornecedor", header: "Fornecedor", renderCell: (n) => n.fornecedorPadrao ?? "" },
     ...(mostraCusto
       ? [
@@ -55,7 +55,7 @@ export function NecessidadesPorCategoria({ necessidades, celular }: { necessidad
                 <ListItem
                   key={n.insumoId}
                   label={n.nome}
-                  description={descreverEmbalagens(n)}
+                  description={[descreverEmbalagens(n), descreverAbatimento(n)].filter(Boolean).join(" · ")}
                   endContent={
                     <Text weight="semibold">
                       {formatarQuantidade(n.quantidadeNecessaria, n.unidade)}

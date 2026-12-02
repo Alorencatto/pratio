@@ -115,6 +115,7 @@ export function SecaoLinguagem({ control, podeEditar }: SecaoProps) {
 export function SecaoPagamento({ control, podeEditar }: SecaoProps) {
   return (
     <VStack gap={5}>
+      <CampoTexto control={control} name="sinalPadraoPercentual" label="Sinal padrão para encomendas (%)" description="Informe de 0 a 100. Use 0 para dispensar sinal." isDisabled={!podeEditar} />
       <CampoTexto
         control={control}
         name="chavePix"
@@ -224,7 +225,7 @@ const MODULOS_ROTULOS: { chave: keyof DadosModulos; rotulo: string; descricao: s
   { chave: "NUTRICAO", rotulo: "Nutrição", descricao: "Macros, etiqueta nutricional e metas do cliente." },
   { chave: "ENTREGAS", rotulo: "Entregas", descricao: "Zonas, taxas, agenda e entregador." },
   { chave: "ASSINATURAS", rotulo: "Assinaturas", descricao: "Pedidos recorrentes, como plano semanal." },
-  { chave: "ESTOQUE", rotulo: "Estoque", descricao: "Saldo de insumos e produtos, e compras." },
+  { chave: "ESTOQUE", rotulo: "Estoque", descricao: "Saldo, estoque mínimo e movimentações de insumos." },
   { chave: "FINANCEIRO", rotulo: "Financeiro", descricao: "Lançamentos, margem e relatórios." },
 ]
 

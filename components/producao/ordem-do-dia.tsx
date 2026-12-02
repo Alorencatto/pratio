@@ -1,0 +1,110 @@
+"use client"
+
+import { useState } from "react"
+import { Banner } from "@astryxdesign/core/Banner"
+import { Button } from "@astryxdesign/core/Button"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Heading, Text } from "@astryxdesign/core/Text"
+import { TextInput } from "@astryxdesign/core/TextInput"
+import { VStack } from "@astryxdesign/core/VStack"
+import { aplicarParcial, postar } from "@/lib/http/cliente"
+import type { PeriodoDaRequisicao } from "@/lib/schemas/producao"
+import type { OrdemDeProducaoData } from "@/lib/services/ordens-producao"
+
+const ROTA = "/api/v1/producao/ordens"
+const ROTULOS = { ABERTA: "Aberta", EM_ANDAMENTO: "Em andamento", CONCLUIDA: "Concluída" }
+
+export function OrdemDoDia({ inicial, periodo, podeGerar }: {
+  inicial: OrdemDeProducaoData | null
+  periodo: PeriodoDaRequisicao
+  podeGerar: boolean
+}) {
+  const [ordem, setOrdem] = useState(inicial)
+  const [edicoes, setEdicoes] = useState<Record<string, string>>({})
+  const [ocupado, setOcupado] = useState(false)
+  const [confirmando, setConfirmando] = useState(false)
+  const [erro, setErro] = useState("")
+  const encerrada = ordem?.status === "CONCLUIDA"
+  const quantidade = (item: OrdemDeProducaoData["itens"][number]) => edicoes[item.id] ?? String(item.qtdeProduzida)
+  const valido = ordem?.itens.every((item) => /^\d+$/.test(quantidade(item)) && Number(quantidade(item)) <= 2147483647)
+
+  async function executar(acao: () => Promise<OrdemDeProducaoData>) {
+    setOcupado(true)
+    setErro("")
+    try {
+      setOrdem(await acao())
+      setEdicoes({})
+      setConfirmando(false)
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : "Não foi possível atualizar a ordem.")
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  function salvar(concluir: boolean) {
+    if (!ordem || !valido || ocupado) return
+    return executar(() => aplicarParcial(`${ROTA}/${ordem.id}/itens`, {
+      concluir, itens: ordem.itens.map((item) => ({ id: item.id, quantidade: Number(quantidade(item)) })),
+    }))
+  }
+
+  return (
+    <VStack gap={3}>
+      <Heading level={2}>Ordem de produção do dia</Heading>
+      {erro ? <Banner title={erro} status="error" collapsible={false} /> : null}
+      {!ordem ? (
+        <VStack gap={2}>
+          <Text color="secondary">A ordem registra os produtos e suas fichas técnicas no momento da geração.</Text>
+          <HStack>
+            <Button label="Gerar ordem de produção" isDisabled={!podeGerar} isLoading={ocupado} onClick={() => {
+              void executar(() => postar(ROTA, { data: periodo.de, incluirPendentes: periodo.incluirPendentes }))
+            }} />
+          </HStack>
+        </VStack>
+      ) : (
+        <VStack gap={3}>
+          <Text color="secondary">{ROTULOS[ordem.status]}</Text>
+          {ordem.itens.map((item) => (
+            <HStack key={item.id} gap={3} wrap="wrap" vAlign="center">
+              <Text>{item.nome} · {item.qtdePlanejada} planejada(s)</Text>
+              {encerrada ? <Text>{item.qtdeProduzida} produzida(s)</Text> : (
+                <TextInput
+                  label={`Quantidade produzida de ${item.nome}`}
+                  inputMode="numeric"
+                  value={quantidade(item)}
+                  isDisabled={ocupado || confirmando}
+                  onChange={(valor) => setEdicoes((atuais) => ({ ...atuais, [item.id]: valor }))}
+                />
+              )}
+            </HStack>
+          ))}
+          {confirmando ? (
+            <Banner
+              status="warning"
+              title="Confirmar conclusão"
+              description="A conclusão encerra a edição e desconta os insumos e embalagens das quantidades produzidas."
+              collapsible={false}
+            />
+          ) : null}
+          {!encerrada ? (
+            <HStack gap={2} wrap="wrap">
+              <Button
+                label={confirmando ? "Cancelar" : "Salvar produção"}
+                variant="secondary"
+                isDisabled={ocupado || (!confirmando && !valido)}
+                onClick={() => { if (confirmando) setConfirmando(false); else void salvar(false) }}
+              />
+              <Button
+                label={confirmando ? "Confirmar baixa e concluir" : "Concluir produção"}
+                isDisabled={!valido}
+                isLoading={ocupado}
+                onClick={() => { if (confirmando) void salvar(true); else setConfirmando(true) }}
+              />
+            </HStack>
+          ) : null}
+        </VStack>
+      )}
+    </VStack>
+  )
+}

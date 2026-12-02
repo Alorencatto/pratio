@@ -24,7 +24,7 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   if (menu.publicado) redirect("/cardapios")
   const inicial = {
     titulo: menu.titulo, tipo: menu.tipo, dataInicio: daDataDoBanco(menu.dataInicio), dataFim: daDataDoBanco(menu.dataFim),
-    corteEm: menu.corteEm?.toISOString() ?? null, mensagemTopo: menu.mensagemTopo,
+    corteEm: menu.corteEm?.toISOString() ?? null, mensagemTopo: menu.mensagemTopo, sinalPercentual: menu.sinalPercentual,
     itens: menu.itens.map((item) => ({ produtoId: item.produtoId, data: item.data ? daDataDoBanco(item.data) : null, precoCentavos: item.precoCentavos, limiteQuantidade: item.limiteQuantidade })),
   }
   return <FormularioCardapio id={id} inicial={inicial} produtos={produtos} timezone={negocio.timezone} hoje={hojeNoFuso(negocio.timezone)} />

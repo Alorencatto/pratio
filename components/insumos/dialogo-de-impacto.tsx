@@ -13,7 +13,7 @@ import { postar } from "@/lib/http/cliente"
 export interface ProdutoImpactado { id: string; nome: string; custoAntesCentavos: number; custoDepoisCentavos: number; margemAntesPercent: number; margemDepoisPercent: number; precoAtualCentavos: number; precoSugeridoCentavos: number; precoManual: boolean }
 type Linha = ProdutoImpactado & Record<string, unknown>
 const reais = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v / 100)
-export function DialogoDeImpacto({ itens, onClose }: { itens: ProdutoImpactado[]; onClose: () => void }) {
+export function DialogoDeImpacto({ itens, alertas = [], onClose }: { itens: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[]; onClose: () => void }) {
   const [selecionados, setSelecionados] = useState(() => new Set(itens.filter((i) => !i.precoManual).map((i) => i.id)))
   const [aplicando, setAplicando] = useState(false)
   const [erro, setErro] = useState("")
@@ -31,5 +31,5 @@ export function DialogoDeImpacto({ itens, onClose }: { itens: ProdutoImpactado[]
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível aplicar todos os preços.") }
     finally { setAplicando(false) }
   }
-  return <Dialog isOpen={itens.length > 0} onOpenChange={(open) => { if (!open) onClose() }} width="min(90vw, 70rem)" purpose="form"><VStack gap={4}><Heading level={2}>Produtos impactados</Heading><Text>O custo e o preço sugerido foram recalculados. O preço praticado não muda sem sua confirmação.</Text>{erro ? <Text>{erro}</Text> : null}<Table data={itens as Linha[]} columns={colunas} idKey="id" />{selecionados.size ? <Text>{selecionados.size} produto(s) selecionado(s)</Text> : null}<HStack gap={2} hAlign="end"><Button label="Agora não" variant="secondary" onClick={onClose} /><Button label="Aplicar preços sugeridos" variant="primary" isLoading={aplicando} isDisabled={!selecionados.size} onClick={aplicar} /></HStack></VStack></Dialog>
+  return <Dialog isOpen={itens.length > 0 || alertas.length > 0} onOpenChange={(open) => { if (!open) onClose() }} width="min(90vw, 70rem)" purpose="form"><VStack gap={4}><Heading level={2}>Impacto da alteração</Heading>{alertas.map((alerta) => <Text key={alerta.nome}>{alerta.nome} subiu {alerta.percentual.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%.</Text>)}<Text>Produtos que perderam margem: {itens.filter((item) => item.margemDepoisPercent < item.margemAntesPercent).length}</Text>{itens.length ? <Text>Revise o custo, a margem e o preço sugerido antes de aplicar o reajuste.</Text> : null}{erro ? <Text>{erro}</Text> : null}{itens.length ? <Table data={itens as Linha[]} columns={colunas} idKey="id" /> : null}{selecionados.size ? <Text>{selecionados.size} produto(s) selecionado(s)</Text> : null}<HStack gap={2} hAlign="end"><Button label="Agora não" variant="secondary" onClick={onClose} /><Button label="Aplicar preços sugeridos" variant="primary" isLoading={aplicando} isDisabled={!selecionados.size} onClick={aplicar} /></HStack></VStack></Dialog>
 }

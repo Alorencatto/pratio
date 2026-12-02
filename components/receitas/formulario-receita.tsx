@@ -1,5 +1,7 @@
 "use client"
 
+import { converterMedidaCaseira } from "@/lib/domain/insumos-avancados"
+
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Collapsible } from "@astryxdesign/core/Collapsible"
@@ -20,7 +22,10 @@ import { ResumoFixo } from "@/components/comuns/resumo-fixo"
 import { atualizar, postar } from "@/lib/http/cliente"
 
 type Unidade = "G" | "KG" | "ML" | "L" | "UN"
+type UnidadeDigitada = Unidade | "XICARA" | "COLHER"
 interface Insumo {
+  xicaraNaBase?: number | null
+  colherNaBase?: number | null
   id: string
   nome: string
   tipo: string
@@ -50,11 +55,12 @@ interface Receita {
 const UNIDADES: Unidade[] = ["G", "KG", "ML", "L", "UN"]
 
 export function FormularioReceita({
-  insumos,
+  insumos, subReceitas,
   inicial,
   id,
 }: {
   insumos: Insumo[]
+  subReceitas: { id: string; nome: string; rendimentoUnidade: Unidade }[]
   inicial?: Receita
   id?: string
 }) {
@@ -67,23 +73,34 @@ export function FormularioReceita({
   const [salvando, setSalvando] = useState(false)
   const [novoId, setNovoId] = useState("")
   const [quantidade, setQuantidade] = useState(1)
-  const [unidade, setUnidade] = useState<Unidade>("G")
+  const [unidade, setUnidade] = useState<UnidadeDigitada>("G")
   const [bruta, setBruta] = useState(true)
 
   const formatar = (v: Partial<Receita>) => setForm((f) => ({ ...f, ...v }))
 
+  const sub = subReceitas.find((r) => `receita:${r.id}` === novoId)
+  const insumoSelecionado = insumos.find((i) => i.id === novoId)
+  const medidas = [
+    ...(insumoSelecionado?.xicaraNaBase ? [{ value: "XICARA", label: "Xícara" }] : []),
+    ...(insumoSelecionado?.colherNaBase ? [{ value: "COLHER", label: "Colher" }] : []),
+  ]
+
   function adicionar() {
-    if (!novoId) return
+    if (!insumoSelecionado && !sub) return
+    const fator = unidade === "XICARA" ? insumoSelecionado?.xicaraNaBase : insumoSelecionado?.colherNaBase
+    const caseira = unidade === "XICARA" || unidade === "COLHER"
+    if (caseira && !fator) return
+    const quantidadeBase = caseira ? converterMedidaCaseira(quantidade, fator!) : quantidade
+    if (quantidadeBase <= 0) return setErro("Informe uma quantidade acima de zero.")
     setForm((f) => ({
       ...f,
       itens: [
         ...f.itens,
         {
-          insumoId: novoId,
-          subReceitaId: null,
-          quantidade,
-          unidade,
-          quantidadeEhBruta: bruta,
+          insumoId: sub ? null : novoId, subReceitaId: sub?.id ?? null,
+          quantidade: quantidadeBase,
+          unidade: unidade === "XICARA" || unidade === "COLHER" ? insumoSelecionado!.unidadeBase : unidade,
+          quantidadeEhBruta: !sub && bruta,
           ordem: f.itens.length,
         },
       ],
@@ -169,7 +186,7 @@ export function FormularioReceita({
                 label="Unidade do rendimento"
                 value={form.rendimentoUnidade}
                 onChange={(v) => v && formatar({ rendimentoUnidade: v as Unidade })}
-                options={UNIDADES.map((v) => ({ value: v, label: v }))}
+                options={[...UNIDADES.map((v) => ({ value: v, label: v }))]}
               />
               <NumberInput
                 label="Perda (%)"
@@ -202,10 +219,13 @@ export function FormularioReceita({
             <Heading level={2}>Itens da receita</Heading>
             <Linha gap={3} wrap={celular ? undefined : "wrap"}>
               <Selector
-                label="Insumo"
+                label="Insumo ou sub-receita"
                 value={novoId}
-                onChange={(v) => setNovoId(v ?? "")}
-                options={insumos.map((i) => ({ value: i.id, label: `${i.nome} · ${i.tipo}` }))}
+                onChange={(v) => {
+                  setNovoId(v ?? "")
+                  setUnidade(insumos.find((i) => i.id === v)?.unidadeBase ?? subReceitas.find((r) => `receita:${r.id}` === v)?.rendimentoUnidade ?? "G")
+                }}
+                options={[...insumos.map((i) => ({ value: i.id, label: `${i.nome} · ${i.tipo}` })), ...subReceitas.map((r) => ({ value: `receita:${r.id}`, label: `${r.nome} · Sub-receita` }))]}
               />
               <NumberInput
                 label="Quantidade"
@@ -216,16 +236,16 @@ export function FormularioReceita({
               <Selector
                 label="Unidade"
                 value={unidade}
-                onChange={(v) => v && setUnidade(v as Unidade)}
-                options={UNIDADES.map((v) => ({ value: v, label: v }))}
+                onChange={(v) => v && setUnidade(v as UnidadeDigitada)}
+                options={[...UNIDADES.map((v) => ({ value: v, label: v })), ...medidas]}
               />
-              <Switch label="Quantidade bruta" value={bruta} onChange={setBruta} />
+              {!sub ? <Switch label="Quantidade bruta" value={bruta} onChange={setBruta} /> : null}
               <Button label="Adicionar item" variant="secondary" size="lg" onClick={adicionar} />
             </Linha>
             {resumo.map((item, index) => (
               <HStack key={`${item.insumoId}-${index}`} gap={3} vAlign="center" wrap="wrap">
                 <Text>
-                  {item.insumo?.nome ?? "Insumo"} · {item.quantidade} {item.unidade}
+                  {item.insumo?.nome ?? subReceitas.find((r) => r.id === item.subReceitaId)?.nome ?? (item.subReceitaId ? "Sub-receita" : "Insumo")} · {item.quantidade} {item.unidade}
                 </Text>
                 <Button
                   label="Mover para cima"

@@ -56,6 +56,7 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
   const [erroGeral, setErroGeral] = useState("")
   const [novaCategoria, setNovaCategoria] = useState<string | null>(null)
   const [erroCategoria, setErroCategoria] = useState("")
+  const [alertas, setAlertas] = useState<{ nome: string; percentual: number }[]>([])
   const [impacto, setImpacto] = useState<ProdutoImpactado[]>([])
 
   const {
@@ -73,10 +74,10 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
     setErroGeral("")
     try {
       if (insumoId) {
-        const resultado = await atualizar<{ produtosImpactados: ProdutoImpactado[] }>(`/api/v1/insumos/${insumoId}`, dados)
-        if (resultado.produtosImpactados.length) {
+        const resultado = await atualizar<{ produtosImpactados?: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[] }>(`/api/v1/insumos/${insumoId}`, dados)
+        if (resultado.produtosImpactados?.length || resultado.alertas?.length) {
           showToast({ body: "Insumo atualizado e custos recalculados", uniqueID: "insumo-salvo" })
-          setImpacto(resultado.produtosImpactados)
+          setAlertas(resultado.alertas ?? []); setImpacto(resultado.produtosImpactados ?? [])
           return
         }
       } else {
@@ -113,7 +114,7 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
 
   return (
     <form onSubmit={handleSubmit(salvar)} noValidate>
-      <DialogoDeImpacto itens={impacto} onClose={() => { setImpacto([]); router.push("/insumos"); router.refresh() }} />
+      {impacto.length || alertas.length ? <DialogoDeImpacto alertas={alertas} itens={impacto} onClose={() => { setImpacto([]); setAlertas([]); router.push("/insumos"); router.refresh() }} /> : null}
       <Layout
         contentWidth={640}
         header={

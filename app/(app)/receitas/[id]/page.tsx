@@ -1,3 +1,4 @@
+import { listarSubReceitas } from "@/lib/services/receitas"
 import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { Suspense } from "react"
@@ -13,8 +14,8 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const c = await exigirContextoDoTenantNaPagina()
   if (!podeEditarCatalogo(c.papel)) redirect("/receitas")
   const { id } = await params
-  const [receita, pagina] = await Promise.all([obterReceita(c.tenantId, id, podeVerCusto(c.papel)), listarInsumos(c.tenantId, { ativo: "true", limite: 20 }, podeVerCusto(c.papel))])
+  const [receita, pagina, subReceitas] = await Promise.all([obterReceita(c.tenantId, id, podeVerCusto(c.papel)), listarInsumos(c.tenantId, { ativo: "true", limite: 200 }, podeVerCusto(c.papel)), listarSubReceitas(c.tenantId, id)])
   if (!receita) notFound()
   const inicial = { nome: receita.nome, descricao: receita.descricao ?? undefined, modoPreparo: receita.modoPreparo ?? undefined, rendimentoQtde: receita.rendimentoQtde, rendimentoUnidade: receita.rendimentoUnidade, perdaPercent: receita.perdaPercent, tempoPreparoMin: receita.tempoPreparoMin, validadeDias: receita.validadeDias, ativo: receita.ativo, itens: receita.itens.map((i) => ({ insumoId: i.insumoId, subReceitaId: i.subReceitaId, quantidade: i.quantidade, unidade: i.unidade, quantidadeEhBruta: i.quantidadeEhBruta, ordem: i.ordem })) }
-  return <FormularioReceita id={id} inicial={inicial} insumos={pagina.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidadeBase: i.unidadeBase }))} />
+  return <FormularioReceita subReceitas={subReceitas} id={id} inicial={inicial} insumos={pagina.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidadeBase: i.unidadeBase, xicaraNaBase: i.xicaraNaBase, colherNaBase: i.colherNaBase }))} />
 }

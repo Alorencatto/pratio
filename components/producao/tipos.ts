@@ -17,6 +17,8 @@ export interface NecessidadePlanejada {
   fornecedorPadrao: string | null
   unidade: UnidadeDaLista
   quantidadeNecessaria: number
+  quantidadeEmEstoque: number
+  quantidadeAComprar: number
   embalagem: { quantidade: number; precoCentavos?: number }
   embalagens: number
   custoEstimadoCentavos?: number

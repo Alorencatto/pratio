@@ -7,7 +7,7 @@ import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRef } from "react"
 
-import { agruparPorCategoria, descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
+import { agruparPorCategoria, descreverAbatimento, descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 import type { ItemDaListaDeCompras } from "./tipos"
 
@@ -30,11 +30,11 @@ function quantidadeDoItem(item: ItemDaListaDeCompras): string {
 
 function LinhaDoCelular({ item, emEnvio, onMarcar }: { item: ItemDaListaDeCompras; emEnvio: boolean; onMarcar: Props["onMarcar"] }) {
   const controle = useRef<HTMLInputElement>(null)
-  const detalhes = [descreverEmbalagens(item), item.fornecedorPadrao].filter(Boolean).join(" · ")
+  const detalhes = [descreverEmbalagens(item), descreverAbatimento(item), item.fornecedorPadrao].filter(Boolean).join(" · ")
   return (
     <ListItem
-      interactiveRef={controle}
-      startContent={
+      interactiveRef={item.embalagens > 0 ? controle : undefined}
+      startContent={item.embalagens > 0 ? (
         <CheckboxInput
           ref={controle}
           label={rotuloDaMarcacao(item.nome)}
@@ -43,7 +43,7 @@ function LinhaDoCelular({ item, emEnvio, onMarcar }: { item: ItemDaListaDeCompra
           isDisabled={emEnvio}
           onChange={(valor) => onMarcar(item.id, valor)}
         />
-      }
+      ) : null}
       label={item.nome}
       description={detalhes}
       endContent={<Text weight="semibold">{quantidadeDoItem(item)}</Text>}
@@ -58,7 +58,7 @@ export function ItensDaLista({ itens, celular, emEnvio, onMarcar }: Props) {
     {
       key: "comprado",
       header: "Comprado",
-      renderCell: (i) => (
+      renderCell: (i) => i.embalagens > 0 ? (
         <CheckboxInput
           label={rotuloDaMarcacao(i.nome)}
           isLabelHidden
@@ -66,11 +66,11 @@ export function ItensDaLista({ itens, celular, emEnvio, onMarcar }: Props) {
           isDisabled={emEnvio.has(i.id)}
           onChange={(valor) => onMarcar(i.id, valor)}
         />
-      ),
+      ) : null,
     },
     { key: "nome", header: "Insumo" },
     { key: "necessidade", header: "Necessidade", renderCell: (i) => formatarQuantidade(i.quantidadeNecessaria, i.unidade) },
-    { key: "embalagens", header: "Embalagens", renderCell: (i) => descreverEmbalagens(i) },
+    { key: "embalagens", header: "Embalagens", renderCell: (i) => [descreverEmbalagens(i), descreverAbatimento(i)].filter(Boolean).join(" · ") },
     { key: "fornecedor", header: "Fornecedor", renderCell: (i) => i.fornecedorPadrao ?? "" },
     ...(mostraCusto
       ? [

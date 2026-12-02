@@ -1,5 +1,7 @@
 "use client"
 
+import { calcularSinal } from "@/lib/domain/sinal-do-pedido"
+
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
@@ -30,6 +32,7 @@ interface ItemCardapioPreco {
 }
 
 interface CheckoutPublicoProps {
+  sinalPercentual?: number
   slug: string
   cardapioId: string
   aceitaEntrega: boolean
@@ -42,6 +45,7 @@ interface CheckoutPublicoProps {
 
 export function CheckoutPublico({
   slug,
+  sinalPercentual = 0,
   cardapioId,
   aceitaEntrega,
   aceitaRetirada,
@@ -156,6 +160,7 @@ export function CheckoutPublico({
   }, 0)
   const taxaEntregaCentavos = tipoEntrega === "ENTREGA" ? taxaEntregaPadraoCentavos : 0
   const totalCentavos = subtotalCentavos + taxaEntregaCentavos
+  const sinal = calcularSinal(totalCentavos, sinalPercentual)
 
   return (
     <VStack gap={4}>
@@ -232,6 +237,7 @@ export function CheckoutPublico({
             </Text>
           ) : null}
           <Heading level={3}>Total: {formatarReais(totalCentavos)}</Heading>
+          {sinal > 0 ? <Text>Sinal ({sinalPercentual}%): {formatarReais(sinal)} · Saldo após o sinal: {formatarReais(totalCentavos - sinal)}</Text> : null}
         </VStack>
       </Card>
 

@@ -17,7 +17,6 @@ import { prismaDoTenant, type PrismaDoTenant } from "@/lib/tenant/prisma-tenant"
 /**
  * Produção planejada e necessidades de insumos (RF-502/503, ADR 0014). Lê só pelo client do tenant,
  * monta os dados das funções puras de `lib/domain` e projeta a resposta por papel (D50).
- * Não persiste ordem de produção, quantidade produzida nem baixa de estoque (RF-505, F2).
  */
 
 type UnidadeBase = "G" | "ML" | "UN"
@@ -29,6 +28,7 @@ export interface InsumoDoPlano {
   unidade: UnidadeBase
   categoria: string | null
   fornecedorPadrao: string | null
+  saldo: string
   embalagemQtde: string
   embalagemPrecoCentavos: number
 }
@@ -48,6 +48,7 @@ export interface PlanoCalculado {
   pedidos: PedidoDoPlano[]
   plano: PlanoDeProducao
   produtos: Map<string, { id: string; nome: string; custoTotalCentavos: number }>
+  catalogo: CatalogoDeProducao
   insumos: Map<string, InsumoDoPlano>
 }
 
@@ -55,6 +56,7 @@ export interface PlanoCalculado {
 export interface CompraCalculada {
   insumo: InsumoDoPlano
   quantidadeNecessaria: string
+  quantidadeAComprar: string
   embalagens: number
   quantidadeComprada: string
   custoEstimadoCentavos: number
@@ -66,7 +68,7 @@ function statusDoPeriodo(incluirPendentes: boolean): StatusPedido[] {
   return incluirPendentes ? ["PENDENTE", ...STATUS_DE_PRODUCAO] : [...STATUS_DE_PRODUCAO]
 }
 
-async function carregarCatalogo(db: PrismaDoTenant, produtoIds: string[]) {
+async function carregarCatalogo(db: PrismaDoTenant, produtoIds: string[], considerarEstoque: boolean) {
   const produtosDb = await db.produto.findMany({
     where: { id: { in: produtoIds } },
     select: { id: true, nome: true, custoTotalCentavos: true, itens: { select: { insumoId: true, receitaId: true, quantidade: true, unidade: true } } },
@@ -101,6 +103,7 @@ async function carregarCatalogo(db: PrismaDoTenant, produtoIds: string[]) {
       unidadeBase: true,
       fatorCorrecao: true,
       embalagemQtde: true,
+      estoque: considerarEstoque ? { select: { qtdeAtual: true } } : false,
       embalagemPrecoCentavos: true,
       categoria: { select: { nome: true } },
       fornecedorPadrao: { select: { nome: true } },
@@ -124,6 +127,7 @@ async function carregarCatalogo(db: PrismaDoTenant, produtoIds: string[]) {
           unidade: i.unidadeBase as UnidadeBase,
           categoria: i.categoria?.nome ?? null,
           fornecedorPadrao: i.fornecedorPadrao?.nome ?? null,
+          saldo: i.estoque?.qtdeAtual.toString() ?? "0",
           embalagemQtde: i.embalagemQtde.toString(),
           embalagemPrecoCentavos: i.embalagemPrecoCentavos,
         },
@@ -140,7 +144,7 @@ export async function calcularPlanoDoPeriodo(tenantId: string, periodo: PeriodoD
   const db = prismaDoTenant(tenantId)
   const statusConsiderados = statusDoPeriodo(periodo.incluirPendentes)
   const [tenant, pedidosDb] = await Promise.all([
-    db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } }),
+    db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true, modulos: { where: { modulo: "ESTOQUE", ativo: true }, select: { id: true } } } }),
     db.pedido.findMany({
       where: { dataEntrega: { gte: paraDataDoBanco(periodo.de), lte: paraDataDoBanco(periodo.ate) }, status: { in: statusConsiderados } },
       select: { id: true, numero: true, status: true, dataEntrega: true, itens: { select: { produtoId: true, quantidade: true } } },
@@ -149,14 +153,14 @@ export async function calcularPlanoDoPeriodo(tenantId: string, periodo: PeriodoD
   ])
   const pedidos: PedidoDoPlano[] = pedidosDb.map((p) => ({ ...p, dataEntrega: daDataDoBanco(p.dataEntrega) }))
   const selecionados = selecionarPedidosDoPeriodo(pedidos, periodo) as PedidoDoPlano[]
-  const dados = await carregarCatalogo(db, soUnicos(selecionados.flatMap((p) => p.itens.map((i) => i.produtoId))))
+  const dados = await carregarCatalogo(db, soUnicos(selecionados.flatMap((p) => p.itens.map((i) => i.produtoId))), tenant.modulos.length > 0)
   let plano: PlanoDeProducao
   try {
     plano = planejarProducao(selecionados as PedidoParaProducao[], periodo, dados.catalogo)
   } catch (erro) {
     throw new ErroDeNegocio(422, "FICHA_TECNICA_INVALIDA", erro instanceof Error ? erro.message : "Não foi possível calcular a necessidade.")
   }
-  return { periodo, fuso: tenant.timezone, statusConsiderados, pedidos: selecionados, plano, produtos: dados.produtos, insumos: dados.insumos }
+  return { periodo, fuso: tenant.timezone, statusConsiderados, pedidos: selecionados, plano, produtos: dados.produtos, catalogo: dados.catalogo, insumos: dados.insumos }
 }
 
 /** Embalagens inteiras e custo estimado de cada insumo, ordenados por categoria e nome. */
@@ -164,10 +168,11 @@ export function calcularCompras(calculado: PlanoCalculado): CompraCalculada[] {
   const compras = calculado.plano.necessidades.map((necessidade): CompraCalculada => {
     const insumo = calculado.insumos.get(necessidade.insumoId)
     if (!insumo) throw new ErroDeNegocio(422, "FICHA_TECNICA_INVALIDA", "Um insumo da ficha técnica não foi encontrado.")
-    const compra = calcularCompraDoInsumo(necessidade.quantidade, { quantidade: insumo.embalagemQtde, precoCentavos: insumo.embalagemPrecoCentavos })
+    const compra = calcularCompraDoInsumo(necessidade.quantidade, { quantidade: insumo.embalagemQtde, precoCentavos: insumo.embalagemPrecoCentavos }, insumo.saldo)
     return {
       insumo,
       quantidadeNecessaria: necessidade.quantidade.toString(),
+      quantidadeAComprar: compra.quantidadeAComprar.toString(),
       embalagens: compra.embalagens,
       quantidadeComprada: compra.quantidadeComprada.toString(),
       custoEstimadoCentavos: compra.custoEstimadoCentavos,
@@ -225,6 +230,8 @@ export function projetarNecessidades(calculado: PlanoCalculado, verCusto: boolea
       fornecedorPadrao: c.insumo.fornecedorPadrao,
       unidade: c.insumo.unidade,
       quantidadeNecessaria: Number(c.quantidadeNecessaria),
+      quantidadeEmEstoque: Number(c.insumo.saldo),
+      quantidadeAComprar: Number(c.quantidadeAComprar),
       embalagem: { quantidade: Number(c.insumo.embalagemQtde) },
       embalagens: c.embalagens,
       quantidadeComprada: Number(c.quantidadeComprada),

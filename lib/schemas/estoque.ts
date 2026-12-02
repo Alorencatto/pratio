@@ -1,0 +1,31 @@
+import { z } from "zod"
+import { TIPOS_MANUAIS_ESTOQUE } from "@/lib/domain/estoque-insumo"
+
+const quantidade = z.string().regex(/^\d{1,9}(\.\d{1,3})?$/, "Informe uma quantidade com até três casas decimais.")
+
+export const esquemaMovimentacaoManual = z.object({
+  insumoId: z.string().min(1),
+  tipo: z.enum(TIPOS_MANUAIS_ESTOQUE),
+  quantidade,
+  motivo: z.string().trim().min(1, "Informe o motivo da movimentação.").max(300),
+}).refine((d) => d.tipo === "AJUSTE" || Number(d.quantidade) > 0, { path: ["quantidade"], message: "Informe uma quantidade maior que zero." })
+
+export const esquemaMinimoEstoque = z.object({ insumoId: z.string().min(1), minimo: quantidade })
+export const esquemaListaEstoque = z.object({
+  busca: z.string().trim().max(80).optional(),
+  cursor: z.string().min(1).optional(),
+})
+export const esquemaHistoricoEstoque = z.object({
+  insumoId: z.string().min(1),
+  cursor: z.string().min(1).optional(),
+})
+
+const unidades = z.string().regex(/^\d{1,9}$/, "Informe uma quantidade inteira em unidades.")
+export const esquemaMovimentacaoProduto = z.object({
+  produtoId: z.string().min(1),
+  tipo: z.enum(TIPOS_MANUAIS_ESTOQUE),
+  quantidade: unidades,
+  motivo: z.string().trim().min(1, "Informe o motivo da movimentação.").max(300),
+}).refine((d) => d.tipo === "AJUSTE" || Number(d.quantidade) > 0, { path: ["quantidade"], message: "Informe uma quantidade maior que zero." })
+export const esquemaMinimoProduto = z.object({ produtoId: z.string().min(1), minimo: unidades })
+export const esquemaHistoricoProduto = esquemaHistoricoEstoque.omit({ insumoId: true }).extend({ produtoId: z.string().min(1) })

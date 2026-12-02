@@ -37,6 +37,7 @@ export function PrecosEmLote({ itens, mostrandoParcial }: Props) {
   )
   const [salvando, setSalvando] = useState(false)
   const [erroGeral, setErroGeral] = useState("")
+  const [alertas, setAlertas] = useState<{ nome: string; percentual: number }[]>([])
   const [impacto, setImpacto] = useState<ProdutoImpactado[]>([])
 
   const alterados = useMemo(
@@ -51,9 +52,9 @@ export function PrecosEmLote({ itens, mostrandoParcial }: Props) {
     setErroGeral("")
     setSalvando(true)
     try {
-      const resultado = await aplicarParcial<{ produtosImpactados: ProdutoImpactado[] }>("/api/v1/insumos/precos", { itens: alterados })
+      const resultado = await aplicarParcial<{ produtosImpactados?: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[] }>("/api/v1/insumos/precos", { itens: alterados })
       showToast({ body: `${alterados.length} ${alterados.length === 1 ? "preço atualizado" : "preços atualizados"}`, uniqueID: "precos-em-lote" })
-      if (resultado.produtosImpactados.length) { setImpacto(resultado.produtosImpactados); return }
+      if (resultado.produtosImpactados?.length || resultado.alertas?.length) { setAlertas(resultado.alertas ?? []); setImpacto(resultado.produtosImpactados ?? []); return }
       router.push("/insumos")
     } catch (erro) {
       setErroGeral(erro instanceof ErroApi ? erro.message : "Não foi possível salvar os preços. Nenhum foi alterado.")
@@ -95,7 +96,7 @@ export function PrecosEmLote({ itens, mostrandoParcial }: Props) {
       }}
       noValidate
     >
-      <DialogoDeImpacto itens={impacto} onClose={() => { setImpacto([]); router.push("/insumos"); router.refresh() }} />
+      {impacto.length || alertas.length ? <DialogoDeImpacto alertas={alertas} itens={impacto} onClose={() => { setImpacto([]); setAlertas([]); router.push("/insumos"); router.refresh() }} /> : null}
       <Layout
         contentWidth={960}
         header={

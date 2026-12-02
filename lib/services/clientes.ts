@@ -1,3 +1,4 @@
+import { clienteFoiAnonimizado, PREFIXO_CLIENTE_ANONIMIZADO } from "@/lib/domain/privacidade-do-cliente"
 import { Prisma } from "@/lib/generated/prisma/client"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
 import { daDataDoBanco } from "@/lib/domain/datas"
@@ -201,9 +202,10 @@ export async function atualizarCliente(tenantId: string, id: string, dados: Dado
   const db = prismaDoTenant(tenantId)
   const atual = await db.cliente.findFirst({
     where: { id },
-    select: { id: true, ativo: true, consentimentoLgpdEm: true, aceitaMarketing: true, enderecos: { select: { id: true } } },
+    select: { id: true, telefone: true, ativo: true, consentimentoLgpdEm: true, aceitaMarketing: true, enderecos: { select: { id: true } } },
   })
   if (!atual) throw naoEncontrado("Cliente")
+  if (clienteFoiAnonimizado(atual.telefone)) throw naoEncontrado("Cliente editável")
 
   const idsExistentes = new Set(atual.enderecos.map((e) => e.id))
   const enderecosNormalizados = dados.enderecos !== undefined ? normalizarListaEnderecos(dados.enderecos) : undefined
@@ -219,8 +221,8 @@ export async function atualizarCliente(tenantId: string, id: string, dados: Dado
 
   try {
     const atualizado = await db.$transaction(async (tx) => {
-      await tx.cliente.update({
-        where: { id },
+      const alterados = await tx.cliente.updateMany({
+        where: { id, NOT: { telefone: { startsWith: PREFIXO_CLIENTE_ANONIMIZADO } } },
         data: {
           nome: dados.nome,
           telefone: dados.telefone,
@@ -234,6 +236,7 @@ export async function atualizarCliente(tenantId: string, id: string, dados: Dado
           aceitaMarketing: novoMarketing,
         },
       })
+      if (!alterados.count) throw naoEncontrado("Cliente editável")
       if (enderecosNormalizados !== undefined) {
         await sincronizarEnderecosDoCliente(tx as unknown as Prisma.TransactionClient, tenantId, id, idsExistentes, enderecosNormalizados)
       }

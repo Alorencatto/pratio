@@ -42,3 +42,16 @@ export function normalizarPeriodo(dados: DadosDoPeriodo) {
 export const esquemaPeriodoDeProducao = z.object(camposDoPeriodo).superRefine(refinarPeriodo).transform(normalizarPeriodo)
 
 export type PeriodoDaRequisicao = z.infer<typeof esquemaPeriodoDeProducao>
+
+export const esquemaNovaOrdem = z.object({
+  data: dataDeCalendario("Informe a data da produção.").transform((data) => data as ISODateString),
+  incluirPendentes,
+})
+
+export const esquemaAtualizarOrdem = z.object({
+  concluir: z.boolean().default(false),
+  itens: z.array(z.object({
+    id: z.string().min(1),
+    quantidade: z.number().int().min(0).max(2147483647),
+  })).min(1),
+}).refine(({ itens }) => new Set(itens.map(({ id }) => id)).size === itens.length, "Cada item deve aparecer uma única vez.")

@@ -47,4 +47,5 @@ export const LIMITES = {
   verificarEmail: { max: 20, janelaMs: 60 * 60_000 },
   refresh: { max: 120, janelaMs: 15 * 60_000 },
   uploadLogo: { max: 10, janelaMs: 15 * 60_000 },
+  convite: { max: 30, janelaMs: 15 * 60_000 },
 } satisfies Record<string, RegraDeLimite>

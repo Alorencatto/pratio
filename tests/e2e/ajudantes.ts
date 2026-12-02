@@ -96,3 +96,14 @@ export async function tornarSuperAdmin(email: string) {
     await client.end()
   }
 }
+
+export async function prepararPlanoDoPiloto() {
+  const client = new Client({ connectionString: urlBancoDeTeste() })
+  await client.connect()
+  try {
+    await client.query(`INSERT INTO planos_saas (id, codigo, nome, "precoMensalCentavos", "modulosIncluidos")
+      VALUES ('plano-piloto-e2e', 'pro', 'Pro', 9900, ARRAY[]::"Modulo"[]) ON CONFLICT (codigo) DO NOTHING`)
+  } finally {
+    await client.end()
+  }
+}

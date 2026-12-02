@@ -136,5 +136,18 @@ describe("consentimento LGPD e opt-in de marketing (RF-703)", () => {
     const pedro = (await listarClientes(tenant.id, esquemaFiltrosClientes.parse({ busca: "Pedro" }))).itens[0]
     expect(pedro.consentimentoLgpdEm).toBeInstanceOf(Date)
     expect(pedro.aceitaMarketing).toBe(false)
+
+    await criarPedidoDaVitrine(
+      tenant.id, cardapio.id, "chave-idempotente-s7-lgpd-0003",
+      esquemaCheckoutPublico.parse({
+        cardapioId: cardapio.id, nome: "Outro nome no checkout", telefone: "(11) 94444-0002",
+        dataEntrega: amanha, tipoEntrega: "ENTREGA",
+        enderecoEntrega: { logradouro: "Rua Nova", numero: "51", bairro: "Jardins", cidade: "São Paulo", uf: "SP" },
+        itens: [{ cardapioItemId, quantidade: 1 }], consentimentoLgpd: true, aceitaMarketing: true,
+      }),
+    )
+    expect(await obterCliente(tenant.id, pedro.id)).toMatchObject({
+      nome: "Pedro Sem Marketing", aceitaMarketing: false, enderecos: [],
+    })
   })
 })

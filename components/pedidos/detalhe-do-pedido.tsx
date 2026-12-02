@@ -1,3 +1,4 @@
+import { cobrancaDoPedido } from "@/lib/domain/sinal-do-pedido"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
@@ -52,6 +53,7 @@ export function DetalheDoPedido({
   papel: PapelMembro
   hoje: ISODateString
 }) {
+  const cobranca = cobrancaDoPedido(pedido.totalCentavos, pedido.sinalCentavos, pedido.pagamentos)
   const verCusto = papel === "DONO" || papel === "GERENTE"
   const podeEditar = ["DONO", "GERENTE", "ATENDENTE"].includes(papel)
   const ativos = proximosStatus(pedido.status, pedido.tipoEntrega, papel)
@@ -170,6 +172,7 @@ export function DetalheDoPedido({
                   {formatarReais(pedido.taxaEntregaCentavos)}
                 </Text>
                 <Heading level={3}>Total {formatarReais(pedido.totalCentavos)}</Heading>
+                {pedido.sinalCentavos > 0 ? <Text>Sinal combinado ({pedido.sinalPercentual}%): {formatarReais(pedido.sinalCentavos)}{podeAcessarClientes(papel) ? ` · Sinal pendente: ${formatarReais(cobranca.sinalPendente)} · Saldo: ${formatarReais(cobranca.saldoCentavos)}` : ""}</Text> : null}
                 {pedido.observacoes ? <Text>Observações: {pedido.observacoes}</Text> : null}
               </VStack>
             </Card>

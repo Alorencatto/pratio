@@ -33,6 +33,7 @@ function formatarGeracao(iso: string, fuso: string): string {
 }
 
 function statusDoProgresso(comprados: number, total: number): StatusDaLista {
+  if (total === 0) return "CONCLUIDA"
   if (comprados === 0) return "RASCUNHO"
   return comprados === total ? "CONCLUIDA" : "EM_ANDAMENTO"
 }
@@ -51,8 +52,9 @@ export function TelaDaLista({ lista, fuso }: { lista: DadosDaListaDeCompras; fus
   const [erro, setErro] = useState<string | null>(null)
 
   const itens = lista.itens.map((item) => ({ ...item, comprado: marcados[item.id] ?? item.comprado }))
-  const comprados = itens.filter((item) => item.comprado).length
-  const situacao = ROTULO_DO_STATUS[statusDoProgresso(comprados, itens.length)]
+  const aComprar = itens.filter((item) => item.embalagens > 0)
+  const comprados = aComprar.filter((item) => item.comprado).length
+  const situacao = ROTULO_DO_STATUS[statusDoProgresso(comprados, aComprar.length)]
 
   function alterarEnvio(id: string, enviando: boolean) {
     setEmEnvio((atual) => {
@@ -103,7 +105,7 @@ export function TelaDaLista({ lista, fuso }: { lista: DadosDaListaDeCompras; fus
 
       <HStack gap={2} vAlign="center">
         <StatusDot variant={situacao.cor} label={situacao.rotulo} />
-        <Text weight="semibold">{`${comprados} de ${itens.length} comprados`}</Text>
+        <Text weight="semibold">{aComprar.length ? `${comprados} de ${aComprar.length} comprados` : "Estoque suficiente para esta lista"}</Text>
         <Text color="secondary">{situacao.rotulo}</Text>
       </HStack>
 

@@ -105,6 +105,6 @@ export async function concluirOnboarding(tenantId: string, userId: string, dados
     entidade: "Tenant",
     entidadeId: tenantId,
     acao: ACAO_ONBOARDING,
-    depois: { nome: dados.nomeNegocio, slug: dados.slug, tipoOperacao: dados.tipoOperacao, tipoDoNegocio: TIPOS_DE_OPERACAO[dados.tipoOperacao].rotulo },
+    depois: { eventoProduto: "onboarding_passo", canal: "PAINEL", passo: "CONCLUSAO", nome: dados.nomeNegocio, slug: dados.slug, tipoOperacao: dados.tipoOperacao, tipoDoNegocio: TIPOS_DE_OPERACAO[dados.tipoOperacao].rotulo },
   })
 }

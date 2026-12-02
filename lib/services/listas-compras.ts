@@ -73,6 +73,7 @@ async function criarVersao(tenantId: string, ator: Ator, dados: DadosGerarListaC
         incluirPendentes: dados.incluirPendentes,
         versao: (anterior?.versao ?? 0) + 1,
         custoEstimadoCentavos,
+        status: compras.every((item) => item.embalagens === 0) ? "CONCLUIDA" : "RASCUNHO",
         pedidosSnapshot,
       },
       select: { id: true },
@@ -84,8 +85,8 @@ async function criarVersao(tenantId: string, ator: Ator, dados: DadosGerarListaC
         insumoId: c.insumo.id,
         unidade: c.insumo.unidade,
         qtdeNecessaria: c.quantidadeNecessaria,
-        qtdeEmEstoque: "0",
-        qtdeComprar: c.quantidadeNecessaria,
+        qtdeEmEstoque: c.insumo.saldo,
+        qtdeComprar: c.quantidadeAComprar,
         embalagemQtdeSnapshot: c.insumo.embalagemQtde,
         embalagemPrecoCentavosSnapshot: c.insumo.embalagemPrecoCentavos,
         embalagensComprar: c.embalagens,
@@ -104,7 +105,7 @@ async function criarVersao(tenantId: string, ator: Ator, dados: DadosGerarListaC
       entidade: "ListaCompras",
       acao: "CRIAR",
       entidadeId: resultado.id,
-      depois: { de: dados.de, ate: dados.ate, incluirPendentes: dados.incluirPendentes, itens: compras.length },
+      depois: { eventoProduto: "lista_compras_gerada", canal: "PAINEL", de: dados.de, ate: dados.ate, incluirPendentes: dados.incluirPendentes, itens: compras.length },
     })
   }
   return resultado
@@ -163,6 +164,8 @@ export async function obterLista(tenantId: string, papel: PapelMembro, id: strin
         // O snapshot é sempre gravado na unidade base do insumo (G, ML ou UN).
         unidade: item.unidade as UnidadeDaLista,
         quantidadeNecessaria: item.qtdeNecessaria.toNumber(),
+        quantidadeEmEstoque: item.qtdeEmEstoque.toNumber(),
+        quantidadeAComprar: item.qtdeComprar.toNumber(),
         embalagem: { quantidade: item.embalagemQtdeSnapshot.toNumber() },
         embalagens: item.embalagensComprar,
         comprado: item.comprado,
@@ -172,7 +175,8 @@ export async function obterLista(tenantId: string, papel: PapelMembro, id: strin
         : base
     })
   const pedidos = (lista.pedidosSnapshot as { numero: number }[]).map((p) => p.numero).sort((a, b) => a - b)
-  const resumo = { itens: itens.length, comprados: itens.filter((i) => i.comprado).length }
+  const aComprar = itens.filter((item) => item.embalagens > 0)
+  const resumo = { itens: aComprar.length, comprados: aComprar.filter((i) => i.comprado).length }
   const base = {
     id: lista.id,
     titulo: lista.titulo,
@@ -197,10 +201,14 @@ export async function marcarComprados(tenantId: string, ator: Ator, id: string, 
   exigirAcesso(ator.papel)
   const db = prismaDoTenant(tenantId)
   if (!(await db.listaCompras.findFirst({ where: { id }, select: { id: true } }))) throw naoEncontrado("Lista de compras")
-  const itensDaLista = await db.listaComprasItem.findMany({ where: { listaId: id }, select: { id: true } })
+  const itensDaLista = await db.listaComprasItem.findMany({ where: { listaId: id }, select: { id: true, embalagensComprar: true } })
   const existentes = new Set(itensDaLista.map((i) => i.id))
   const desconhecido = dados.itens.find((i) => !existentes.has(i.id))
   if (desconhecido) throw new ErroDeNegocio(422, "ITEM_DE_OUTRA_LISTA", "Um dos itens não pertence a esta lista de compras.")
+  const cobertos = new Set(itensDaLista.filter((item) => item.embalagensComprar === 0).map((item) => item.id))
+  if (dados.itens.some((item) => cobertos.has(item.id))) {
+    throw new ErroDeNegocio(422, "ITEM_SEM_COMPRA", "Esse insumo já está coberto pelo estoque registrado na lista.")
+  }
   // Se o mesmo item vier repetido, vale a última marcação.
   const ultimo = new Map(dados.itens.map((i) => [i.id, i.comprado]))
   const idsComprados = [...ultimo].filter(([, comprado]) => comprado).map(([itemId]) => itemId)
@@ -209,8 +217,8 @@ export async function marcarComprados(tenantId: string, ator: Ator, id: string, 
     if (idsComprados.length) await tx.listaComprasItem.updateMany({ where: { listaId: id, id: { in: idsComprados } }, data: { comprado: true } })
     if (idsPendentes.length) await tx.listaComprasItem.updateMany({ where: { listaId: id, id: { in: idsPendentes } }, data: { comprado: false } })
     const [total, comprados] = await Promise.all([
-      tx.listaComprasItem.count({ where: { listaId: id } }),
-      tx.listaComprasItem.count({ where: { listaId: id, comprado: true } }),
+      tx.listaComprasItem.count({ where: { listaId: id, embalagensComprar: { gt: 0 } } }),
+      tx.listaComprasItem.count({ where: { listaId: id, comprado: true, embalagensComprar: { gt: 0 } } }),
     ])
     const status = comprados === 0 ? "RASCUNHO" : comprados === total ? "CONCLUIDA" : "EM_ANDAMENTO"
     await tx.listaCompras.updateMany({ where: { id }, data: { status } })

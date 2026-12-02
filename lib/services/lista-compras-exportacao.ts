@@ -29,7 +29,7 @@ function paraExportar(lista: ListaDeCompras): ListaParaExportar {
     periodo: lista.periodo,
     incluirPendentes: lista.incluirPendentes,
     geradaEm: lista.geradaEm,
-    itens: lista.itens.map((item) => ({ ...item, unidade: item.unidade as "G" | "ML" | "UN" })),
+    itens: lista.itens.filter((item) => item.embalagens > 0).map((item) => ({ ...item, unidade: item.unidade as "G" | "ML" | "UN" })),
     ...("custoEstimadoCentavos" in lista ? { custoEstimadoCentavos: lista.custoEstimadoCentavos } : {}),
   }
 }
@@ -59,7 +59,7 @@ export async function gerarPdfDaLista(tenantId: string, papel: PapelMembro, list
   doc.text(`Período: ${descreverPeriodo(dados)} · versão ${dados.versao} · gerada em ${dataBrasileira(dados.geradaEm.slice(0, 10))}`, 15, 33)
   doc.text(`${descreverPendentes(dados)} · Necessidade planejada na data da geração.`, 15, 39)
 
-  const colunas = ["Comprado", "Insumo", "Necessário", "Embalagens", ...(comCusto ? ["Custo"] : [])]
+  const colunas = ["Comprado", "Insumo", "Falta comprar", "Embalagens", ...(comCusto ? ["Custo"] : [])]
   const corpo: (string | CellDef)[][] = []
   for (const grupo of agruparPorCategoria(dados.itens)) {
     corpo.push([{ content: grupo.categoria, colSpan: colunas.length, styles: { fontStyle: "bold", fillColor: CINZA_CLARO } }])
@@ -67,7 +67,7 @@ export async function gerarPdfDaLista(tenantId: string, papel: PapelMembro, list
       corpo.push([
         item.comprado ? "[x] comprado" : "[ ] pendente",
         item.nome,
-        formatarQuantidade(item.quantidadeNecessaria, item.unidade),
+        formatarQuantidade(item.quantidadeAComprar ?? item.quantidadeNecessaria, item.unidade),
         descreverEmbalagens(item),
         ...(item.custoEstimadoCentavos === undefined ? [] : [dinheiro(item.custoEstimadoCentavos)]),
       ])
@@ -84,7 +84,7 @@ export async function gerarPdfDaLista(tenantId: string, papel: PapelMembro, list
   const fim = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 60
   const comprados = dados.itens.filter((item) => item.comprado).length
   doc.setFontSize(10)
-  doc.text(`${comprados} de ${dados.itens.length} itens comprados`, 15, fim + 8)
+  doc.text(dados.itens.length ? `${comprados} de ${dados.itens.length} itens comprados` : "O estoque cobre todos os insumos desta lista.", 15, fim + 8)
   if (dados.custoEstimadoCentavos !== undefined) doc.text(`Custo estimado: ${dinheiro(dados.custoEstimadoCentavos)}`, 15, fim + 14)
   return { nomeDoArquivo: `lista-de-compras-v${dados.versao}-${dados.periodo.de}.pdf`, pdf: new Uint8Array(doc.output("arraybuffer")) }
 }

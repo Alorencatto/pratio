@@ -3,7 +3,8 @@ import { cache } from "react"
 import type { Modulo, PapelMembro } from "@/lib/generated/prisma/enums"
 import { prisma } from "@/lib/prisma"
 
-import { lerCookieAcesso } from "./cookies"
+import { lerCookieAcesso, lerCookieSuporte } from "./cookies"
+import { obterSuporte } from "./suporte"
 import { verificarAcesso } from "./tokens"
 
 export interface ContextoSessao {
@@ -16,6 +17,7 @@ export interface ContextoSessao {
   tenantId: string | null
   papel: PapelMembro | null
   modulos: Modulo[]
+  suporte?: { expiraEm: string }
 }
 
 /** Contexto de um tenant (seção 8.1): `tenantId` e papel sempre vindos da sessão, nunca do cliente. */
@@ -43,12 +45,27 @@ export const obterContexto = cache(async (): Promise<ContextoSessao | null> => {
   let modulos: Modulo[] = []
   if (claims.tid) {
     const membership = await prisma.membership.findFirst({
-      where: { userId: claims.sub, tenantId: claims.tid, ativo: true },
+      where: { userId: claims.sub, tenantId: claims.tid, ativo: true, tenant: { status: { not: "CANCELADO" } } },
       select: { papel: true, tenant: { select: { modulos: { where: { ativo: true }, select: { modulo: true } } } } },
     })
     if (membership) {
       papel = membership.papel
       modulos = membership.tenant.modulos.map((m) => m.modulo)
+    }
+  }
+
+  const tokenSuporte = sessao.user.superAdmin ? await lerCookieSuporte() : undefined
+  const suporte = tokenSuporte ? await obterSuporte(sessao.userId, sessao.id, tokenSuporte) : null
+  if (suporte) {
+    const tenant = await prisma.tenant.findFirst({
+      where: { id: suporte.tenantId, status: { not: "CANCELADO" }, assinatura: { status: "CORTESIA" } },
+      select: { modulos: { where: { ativo: true }, select: { modulo: true } } },
+    })
+    if (tenant) return {
+      userId: sessao.user.id, nome: sessao.user.nome, email: sessao.user.email,
+      emailVerificado: sessao.user.emailVerifiedAt !== null, sessaoId: sessao.id, superAdmin: true,
+      tenantId: suporte.tenantId, papel: "GERENTE", modulos: tenant.modulos.map(({ modulo }) => modulo),
+      suporte: { expiraEm: suporte.expiraEm },
     }
   }
 

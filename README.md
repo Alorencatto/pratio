@@ -2,6 +2,8 @@
 
 SaaS multi-tenant para produtores independentes de alimentos. Fonte de verdade: [`docs/produto-saas.md`](docs/produto-saas.md). Regras para agentes e convenções: [`AGENTS.md`](AGENTS.md).
 
+Para aprender a operar o Pratio e consultar a disponibilidade de cada módulo, veja o [manual dos módulos](docs/manual-de-modulos.md).
+
 ## Começando
 
 ```bash

@@ -10,6 +10,7 @@ import { formatarReais } from "@/lib/domain/rotulos"
 
 export interface SimulacaoDePreco {
   custoTotal: number
+  custoIndireto?: number
   precoSugeridoCentavos: number
   precoVendaCentavos: number
   margemRealPercent: number
@@ -31,6 +32,7 @@ export function CalculadoraDePreco({
         <Card>
           <VStack gap={2}>
             <Text>Custo: {formatarReais(simulacao.custoTotal)}</Text>
+            {simulacao.custoIndireto ? <Text>Rateio de custos indiretos: {formatarReais(simulacao.custoIndireto)}</Text> : null}
             <Text>Preço sugerido: {formatarReais(simulacao.precoSugeridoCentavos)}</Text>
             <Text>Margem real: {simulacao.margemRealPercent.toFixed(1)}%</Text>
             <Text>Lucro por unidade: {formatarReais(simulacao.lucroUnitarioCentavos)}</Text>

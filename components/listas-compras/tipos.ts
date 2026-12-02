@@ -9,6 +9,8 @@ export interface ItemDaListaDeCompras {
   fornecedorPadrao: string | null
   unidade: UnidadeDaLista
   quantidadeNecessaria: number
+  quantidadeEmEstoque: number
+  quantidadeAComprar: number
   embalagem: { quantidade: number; precoCentavos?: number }
   embalagens: number
   comprado: boolean

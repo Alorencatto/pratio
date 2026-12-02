@@ -1,5 +1,7 @@
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import { prazoLimite } from "@/lib/domain/cardapio"
+import { cobrancaDoPedido, percentualDeSinal } from "@/lib/domain/sinal-do-pedido"
+import { montarPixDoPedido } from "@/lib/domain/pix"
 import { termosDaMarca } from "@/lib/domain/termos-de-marca"
 import { naoEncontrado } from "@/lib/http/erros"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -29,7 +31,7 @@ export async function obterVitrinePublica(slug: string) {
   const negocioEncontrado = await db.tenant.findUniqueOrThrow({ where: { id: tenant.id }, select: {
     nome: true, slug: true, descricao: true, logoUrl: true, corPrimaria: true, tipoOperacao: true, termosPersonalizados: true,
     politicasComerciais: true, whatsapp: true,
-    aceitaRetirada: true, aceitaEntrega: true, pedidoMinimoCentavos: true, taxaEntregaPadraoCentavos: true, timezone: true,
+    sinalPadraoPercentual: true, aceitaRetirada: true, aceitaEntrega: true, pedidoMinimoCentavos: true, taxaEntregaPadraoCentavos: true, timezone: true,
   } })
   const { termosPersonalizados, ...negocioSemTermos } = negocioEncontrado
   const negocio = { ...negocioSemTermos, termos: termosDaMarca(negocioEncontrado.tipoOperacao, termosPersonalizados) }
@@ -46,6 +48,7 @@ export async function obterVitrinePublica(slug: string) {
     negocio,
     cardapio: {
       id: menu.id, titulo: menu.titulo, tipo: menu.tipo, dataInicio: daDataDoBanco(menu.dataInicio), dataFim: daDataDoBanco(menu.dataFim), dataInicial,
+      sinalPercentual: percentualDeSinal(menu.tipo, menu.sinalPercentual, negocio.sinalPadraoPercentual),
       corteEm: menu.corteEm?.toISOString() ?? null, mensagemTopo: menu.mensagemTopo,
       itens: menu.itens.filter((item) => !item.data || daDataDoBanco(item.data) === dataInicial).map((item) => ({ id: item.id, cardapioItemId: item.id, data: item.data ? daDataDoBanco(item.data) : null, produtoId: item.produto.id, nome: item.produto.nome, descricao: item.produto.descricao, unidade: item.produto.rotuloUnidadeVenda, precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos, limiteQuantidade: item.limiteQuantidade, restantes: disponiveisPorItem.get(item.id)?.restantes ?? null, esgotado: disponiveisPorItem.get(item.id)?.esgotado ?? true })),
     },
@@ -99,21 +102,34 @@ export async function obterPedidoAcompanhado(token: string, slugEsperado?: strin
     where: { publicToken: token },
     select: {
       numero: true, status: true, statusPagamento: true, dataEntrega: true, subtotalCentavos: true,
-      descontoCentavos: true, taxaEntregaCentavos: true, totalCentavos: true,
+      descontoCentavos: true, taxaEntregaCentavos: true, totalCentavos: true, sinalCentavos: true, sinalPercentual: true,
       itens: { orderBy: { id: "asc" }, select: { nomeSnapshot: true, quantidade: true, precoUnitarioCentavos: true, totalCentavos: true } },
       eventos: { where: { tipo: "STATUS" }, orderBy: { createdAt: "asc" }, select: { statusNovo: true, createdAt: true } },
+      pagamentos: { select: { valorCentavos: true, status: true } },
     },
   }), db.tenant.findUnique({
     where: { id: tenant.id },
     select: {
-      chavePix: true, slug: true, timezone: true, nome: true, logoUrl: true, corPrimaria: true,
-      tipoOperacao: true, termosPersonalizados: true, politicasComerciais: true,
+      chavePix: true, pixNomeRecebedor: true, pixCidadeRecebedor: true, slug: true, timezone: true, nome: true,
+      logoUrl: true, corPrimaria: true, tipoOperacao: true, termosPersonalizados: true, politicasComerciais: true,
     },
   })])
   if (!pedido || (slugEsperado && negocio?.slug !== slugEsperado)) return null
+  const { pagamentos, ...dadosDoPedido } = pedido
+  // RF-311: Pix copia e cola do saldo exato. Só leitura: gerar o código não altera nenhum status (RF-305).
+  const cobranca = cobrancaDoPedido(pedido.totalCentavos, pedido.sinalCentavos, pagamentos)
+  const copiaECola = pedido.status === "CANCELADO" ? null : montarPixDoPedido({
+    chavePix: negocio?.chavePix,
+    nomeRecebedor: negocio?.pixNomeRecebedor,
+    cidadeRecebedor: negocio?.pixCidadeRecebedor,
+    saldoCentavos: cobranca.valorCentavos,
+    numeroPedido: pedido.numero,
+  })
   return {
-    ...pedido,
+    ...dadosDoPedido,
     chavePix: negocio?.chavePix ?? null,
+    cobranca,
+    pix: copiaECola ? { copiaECola, valorCentavos: cobranca.valorCentavos } : null,
     timezone: negocio?.timezone ?? "America/Sao_Paulo",
     negocio: negocio ? {
       nome: negocio.nome,

@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
@@ -15,9 +16,10 @@ import { VStack } from "@astryxdesign/core/VStack"
 
 import { formatarEnderecoResumo, linkMapaEndereco } from "@/lib/domain/cliente"
 import type { ISODateString } from "@/lib/domain/datas"
+import { clienteFoiAnonimizado } from "@/lib/domain/privacidade-do-cliente"
 import { ROTULO_ORIGEM_CLIENTE } from "@/lib/domain/rotulos"
 import type { OrigemCliente } from "@/lib/generated/prisma/enums"
-import { atualizar, consultar } from "@/lib/http/cliente"
+import { atualizar, consultar, excluir } from "@/lib/http/cliente"
 
 import { HistoricoDePedidosCliente, type PedidoHistoricoItem } from "./historico-de-pedidos"
 
@@ -63,18 +65,38 @@ export function DetalheDoCliente({
   pedidosIniciais,
   proximoCursorInicial,
   hoje,
+  podeAnonimizar = false,
 }: {
   clienteInicial: ClienteDetalheDados
   pedidosIniciais: PedidoHistoricoItem[]
   proximoCursorInicial: string | null
   hoje: ISODateString
+  podeAnonimizar?: boolean
 }) {
+  const router = useRouter()
+  const [confirmandoAnonimizacao, setConfirmandoAnonimizacao] = useState(false)
+  const [anonimizando, setAnonimizando] = useState(false)
   const [cliente, setCliente] = useState(clienteInicial)
   const [pedidos, setPedidos] = useState(pedidosIniciais)
   const [cursor, setCursor] = useState(proximoCursorInicial)
   const [carregandoMais, setCarregandoMais] = useState(false)
   const [atualizandoMkt, setAtualizandoMkt] = useState(false)
   const [erro, setErro] = useState("")
+
+  const anonimizado = clienteFoiAnonimizado(cliente.telefone)
+
+  async function anonimizar() {
+    setAnonimizando(true)
+    setErro("")
+    try {
+      await excluir(`/api/v1/clientes/${cliente.id}`)
+      router.replace("/clientes")
+      router.refresh()
+    } catch (erro) {
+      setErro(erro instanceof Error ? erro.message : "Não foi possível anonimizar o cadastro.")
+      setAnonimizando(false)
+    }
+  }
 
   async function alternarMarketing() {
     setAtualizandoMkt(true)
@@ -134,7 +156,7 @@ export function DetalheDoCliente({
             </HStack>
             <HStack gap={2} wrap="wrap">
               <Button label="Voltar" variant="secondary" href="/clientes" />
-              <Button label="Editar" variant="secondary" href={`/clientes/${cliente.id}/editar`} />
+              {anonimizado ? null : <Button label="Editar" variant="secondary" href={`/clientes/${cliente.id}/editar`} />}
               {cliente.ativo ? (
                 <Button
                   label="Novo pedido"
@@ -156,7 +178,7 @@ export function DetalheDoCliente({
             <Card>
               <VStack gap={2}>
                 <Heading level={2}>Resumo e contato</Heading>
-                <Text>Telefone: {cliente.telefone}</Text>
+                {anonimizado ? <Text>Dados de contato removidos.</Text> : <Text>Telefone: {cliente.telefone}</Text>}
                 {cliente.email ? <Text>E-mail: {cliente.email}</Text> : null}
                 {cliente.documento ? <Text>Documento: {cliente.documento}</Text> : null}
                 <Text>Origem: {ROTULO_ORIGEM_CLIENTE[cliente.origem]}</Text>
@@ -167,7 +189,7 @@ export function DetalheDoCliente({
               </VStack>
             </Card>
 
-            <Card>
+            {anonimizado ? null : <Card>
               <VStack gap={3}>
                 <Heading level={2}>Privacidade (LGPD) e marketing</Heading>
                 <Text>
@@ -195,8 +217,17 @@ export function DetalheDoCliente({
                     onClick={() => void alternarMarketing()}
                   />
                 </HStack>
+                {podeAnonimizar ? confirmandoAnonimizacao ? (
+                  <VStack gap={2}>
+                    <Banner status="warning" title="Confirmar anonimização" description="Os dados do cliente e o acesso público aos pedidos antigos serão removidos. Os valores dos pedidos continuarão no histórico. Esta ação é irreversível." collapsible={false} />
+                    <HStack gap={2} wrap="wrap">
+                      <Button label="Confirmar anonimização" isLoading={anonimizando} onClick={() => void anonimizar()} />
+                      <Button label="Cancelar anonimização" variant="secondary" isDisabled={anonimizando} onClick={() => setConfirmandoAnonimizacao(false)} />
+                    </HStack>
+                  </VStack>
+                ) : <HStack><Button label="Anonimizar cliente" variant="secondary" onClick={() => setConfirmandoAnonimizacao(true)} /></HStack> : null}
               </VStack>
-            </Card>
+            </Card>}
 
             <Card>
               <VStack gap={3}>

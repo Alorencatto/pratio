@@ -103,6 +103,19 @@
         "astryx",
         "theme"
       ]
+    },
+    {
+      "id": "bug-f1a-metricas-coluna-postgres",
+      "timestamp": "2026-12-02T12:00:00Z",
+      "error_message": "Postgres 42703: column convite.entidadeid does not exist",
+      "file": "lib/services/plataforma/metricas-do-produto.ts",
+      "root_cause": "SQL sem aspas converte identificadores para minúsculas, mas a coluna Prisma é entidadeId.",
+      "fix": "Citar \"entidadeId\" nos dois lados do JOIN e validar a consulta no Postgres.",
+      "tags": [
+        "postgres",
+        "prisma",
+        "metricas"
+      ]
     }
   ]
 }

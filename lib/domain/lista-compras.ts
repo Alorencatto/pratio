@@ -1,8 +1,7 @@
-import { paraDecimal, type Decimal, type EntradaDecimal } from "@/lib/domain/decimal"
+import { paraDecimal, zero, type Decimal, type EntradaDecimal } from "@/lib/domain/decimal"
 
 /**
  * Compra por embalagens inteiras (seção 10.11, passos 5 e 6; ADR 0014).
- * Na S6 o saldo de estoque descontado é zero: abatimento de estoque fica para a F2.
  */
 
 export interface EmbalagemDeCompra {
@@ -12,6 +11,7 @@ export interface EmbalagemDeCompra {
 }
 
 export interface CompraDoInsumo {
+  quantidadeAComprar: Decimal
   /** Embalagens inteiras a comprar (arredondadas para cima). */
   embalagens: number
   /** Quantidade total comprada na unidade base (`embalagens × quantidade da embalagem`). */
@@ -20,7 +20,7 @@ export interface CompraDoInsumo {
   custoEstimadoCentavos: number
 }
 
-export function calcularCompraDoInsumo(necessidade: EntradaDecimal, embalagem: EmbalagemDeCompra): CompraDoInsumo {
+export function calcularCompraDoInsumo(necessidade: EntradaDecimal, embalagem: EmbalagemDeCompra, saldo: EntradaDecimal = 0): CompraDoInsumo {
   const necessaria = paraDecimal(necessidade, "A necessidade do insumo")
   const tamanho = paraDecimal(embalagem.quantidade, "A quantidade da embalagem")
   if (necessaria.lt(0)) throw new Error("A necessidade do insumo não pode ser negativa.")
@@ -28,8 +28,13 @@ export function calcularCompraDoInsumo(necessidade: EntradaDecimal, embalagem: E
   if (!Number.isInteger(embalagem.precoCentavos) || embalagem.precoCentavos < 0) {
     throw new Error("O preço da embalagem precisa ser um valor inteiro em centavos, não negativo.")
   }
-  const embalagens = necessaria.div(tamanho).ceil().toNumber()
+  const disponivel = paraDecimal(saldo, "O saldo do insumo")
+  if (disponivel.lt(0)) throw new Error("O saldo do insumo não pode ser negativo.")
+  const falta = necessaria.minus(disponivel)
+  const quantidadeAComprar = falta.lt(0) ? zero() : falta
+  const embalagens = quantidadeAComprar.div(tamanho).ceil().toNumber()
   return {
+    quantidadeAComprar,
     embalagens,
     quantidadeComprada: tamanho.mul(embalagens),
     custoEstimadoCentavos: embalagens * embalagem.precoCentavos,

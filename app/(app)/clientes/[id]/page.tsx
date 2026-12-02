@@ -43,6 +43,7 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <DetalheDoCliente
+      podeAnonimizar={!c.suporte && (c.papel === "DONO" || c.papel === "GERENTE")}
       clienteInicial={cliente}
       pedidosIniciais={historico.itens}
       proximoCursorInicial={historico.proximoCursor}

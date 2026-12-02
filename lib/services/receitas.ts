@@ -22,7 +22,12 @@ async function calcularEValidar(tenantId: string, receitaId: string, dados: Dado
   if (insumos.length !== insumoIds.length) throw new ErroDeNegocio(422, "INSUMO_INATIVO", "Um ou mais insumos não existem ou estão inativos.")
   if (subs.length !== subIds.length) throw new ErroDeNegocio(422, "SUBRECEITA_INVALIDA", "Uma ou mais sub-receitas não existem ou estão inativas.")
   const mapa = new Map(todasReceitas.map((r) => [r.id, r.itens.map((i) => ({ subReceitaId: i.subReceitaId }))]))
-  try { validarSubReceitas(receitaId, dados.itens, mapa) }
+  try {
+    validarSubReceitas(receitaId, dados.itens, mapa)
+    if (subIds.length && [...mapa.values()].some((itens) => itens.some((item) => item.subReceitaId === receitaId))) {
+      throw new Error("Esta receita já é usada como sub-receita e não pode conter outra sub-receita.")
+    }
+  }
   catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : "A estrutura das sub-receitas é inválida."
     throw new ErroDeNegocio(422, mensagem.toLowerCase().includes("ciclo") || mensagem.toLowerCase().includes("ela mesma") ? "CICLO_DE_RECEITA" : "SUBRECEITA_INVALIDA", mensagem)
@@ -48,10 +53,19 @@ export async function listarReceitas(tenantId: string, filtros: FiltrosReceitas,
   return { itens, proximoCursor: mais ? itens.at(-1)?.id ?? null : null }
 }
 
+/** RF-202: opções de sub-receita válidas para inclusão no editor. */
+export async function listarSubReceitas(tenantId: string, receitaId?: string) {
+  return prismaDoTenant(tenantId).receita.findMany({
+    where: { ativo: true, ...(receitaId ? { id: { not: receitaId } } : {}), itens: { none: { subReceitaId: { not: null } } } },
+    select: { id: true, nome: true, rendimentoUnidade: true },
+    orderBy: { nome: "asc" },
+  })
+}
+
 export async function obterReceita(tenantId: string, id: string, verCusto: boolean) {
   const receita = await prismaDoTenant(tenantId).receita.findFirst({ where: { id }, include: INCLUDE })
   if (!receita) return null
-  return { ...receita, rendimentoQtde: n(receita.rendimentoQtde), perdaPercent: n(receita.perdaPercent), custoTotalCentavos: verCusto ? n(receita.custoTotalCentavos) : null, custoPorRendimentoCentavos: verCusto ? n(receita.custoPorRendimentoCentavos) : null, itens: receita.itens.map((i) => ({ ...i, quantidade: n(i.quantidade), custoCentavos: verCusto ? i.insumo ? n(i.insumo.custoPorUnidadeBaseCentavos) * n(i.quantidade) : n(i.subReceita?.custoPorRendimentoCentavos) * n(i.quantidade) : null })) }
+  return { ...receita, rendimentoQtde: n(receita.rendimentoQtde), perdaPercent: n(receita.perdaPercent), custoTotalCentavos: verCusto ? n(receita.custoTotalCentavos) : null, custoPorRendimentoCentavos: verCusto ? n(receita.custoPorRendimentoCentavos) : null, itens: receita.itens.map((i) => ({ ...i, insumo: i.insumo ? { ...i.insumo, custoPorUnidadeBaseCentavos: verCusto ? n(i.insumo.custoPorUnidadeBaseCentavos) : null } : null, subReceita: i.subReceita ? { ...i.subReceita, custoPorRendimentoCentavos: verCusto ? n(i.subReceita.custoPorRendimentoCentavos) : null } : null, quantidade: n(i.quantidade), custoCentavos: verCusto ? i.insumo ? n(i.insumo.custoPorUnidadeBaseCentavos) * n(i.quantidade) : n(i.subReceita?.custoPorRendimentoCentavos) * n(i.quantidade) : null })) }
 }
 
 export async function calcularReceita(tenantId: string, id: string) {

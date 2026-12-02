@@ -106,3 +106,25 @@ test.describe("S7 — clientes completos, LGPD e agenda de entregas (RF-601/603/
     await expect(page.getByRole("link", { name: "Abrir mapa" })).toBeVisible()
   })
 })
+
+test("RF-703: Dono confirma a anonimização de um cliente", async ({ page }) => {
+  await cadastrarPelaTela(page)
+  const origin = new URL(page.url()).origin
+  const resposta = await page.request.post("/api/v1/clientes", {
+    headers: { Origin: origin },
+    data: { nome: "Cliente para anonimizar", telefone: "11912345678" },
+  })
+  expect(resposta.ok(), await resposta.text()).toBe(true)
+  const cliente = await resposta.json() as { id: string }
+
+  await page.goto(`/clientes/${cliente.id}`)
+  await page.getByRole("button", { name: "Anonimizar cliente", exact: true }).click()
+  await page.getByRole("button", { name: "Cancelar anonimização", exact: true }).click()
+  await expect(page.getByRole("heading", { name: "Cliente para anonimizar" })).toBeVisible()
+  await page.getByRole("button", { name: "Anonimizar cliente", exact: true }).click()
+  await page.getByRole("button", { name: "Confirmar anonimização", exact: true }).click()
+  await expect(page).toHaveURL(/\/clientes$/)
+  await page.goto(`/clientes/${cliente.id}`)
+  await expect(page.getByText("Dados de contato removidos.", { exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Anonimizar cliente" })).toHaveCount(0)
+})

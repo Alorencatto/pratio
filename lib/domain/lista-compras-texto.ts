@@ -11,6 +11,7 @@ export interface ItemParaExportar {
   categoria: string | null
   unidade: UnidadeDaLista
   quantidadeNecessaria: number
+  quantidadeAComprar?: number
   embalagem: { quantidade: number; precoCentavos?: number }
   embalagens: number
   comprado: boolean
@@ -44,8 +45,18 @@ export function formatarQuantidade(valor: number, unidade: UnidadeDaLista): stri
 }
 
 export function descreverEmbalagens(item: Pick<ItemParaExportar, "embalagens" | "embalagem" | "unidade">): string {
+  if (item.embalagens === 0) return "Coberto pelo estoque"
   const rotulo = item.embalagens === 1 ? "embalagem" : "embalagens"
   return `${numero.format(item.embalagens)} ${rotulo} de ${formatarQuantidade(item.embalagem.quantidade, item.unidade)}`
+}
+
+export function descreverAbatimento(item: {
+  quantidadeEmEstoque: number
+  quantidadeAComprar: number
+  unidade: UnidadeDaLista
+}): string | undefined {
+  if (item.quantidadeEmEstoque === 0) return undefined
+  return `Estoque: ${formatarQuantidade(item.quantidadeEmEstoque, item.unidade)} · Falta: ${formatarQuantidade(item.quantidadeAComprar, item.unidade)}`
 }
 
 export function descreverPeriodo(lista: Pick<ListaParaExportar, "periodo">): string {
@@ -82,13 +93,13 @@ export function montarTextoDaLista(lista: ListaParaExportar): string {
     for (const item of grupo.itens) {
       const custo = item.custoEstimadoCentavos === undefined ? "" : ` · ${dinheiro(item.custoEstimadoCentavos)}`
       linhas.push(
-        `${item.comprado ? "[x]" : "[ ]"} ${item.nome}: ${formatarQuantidade(item.quantidadeNecessaria, item.unidade)} (${descreverEmbalagens(item)})${custo}`,
+        `${item.comprado ? "[x]" : "[ ]"} ${item.nome}: ${formatarQuantidade(item.quantidadeAComprar ?? item.quantidadeNecessaria, item.unidade)} (${descreverEmbalagens(item)})${custo}`,
       )
     }
     linhas.push("")
   }
   const comprados = lista.itens.filter((item) => item.comprado).length
-  linhas.push(`${comprados} de ${lista.itens.length} itens comprados`)
+  linhas.push(lista.itens.length ? `${comprados} de ${lista.itens.length} itens comprados` : "O estoque cobre todos os insumos desta lista.")
   if (lista.custoEstimadoCentavos !== undefined) linhas.push(`Custo estimado: ${dinheiro(lista.custoEstimadoCentavos)}`)
   return linhas.join("\n")
 }

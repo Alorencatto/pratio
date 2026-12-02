@@ -2,6 +2,7 @@ import { Card } from "@astryxdesign/core/Card"
 import { Center } from "@astryxdesign/core/Center"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
+import Image from "next/image"
 import type { ReactNode } from "react"
 
 interface CascaAuthProps {
@@ -16,9 +17,7 @@ export function CascaAuth({ titulo, subtitulo, children, rodape }: CascaAuthProp
   return (
     <Center role="main" axis="both" padding={6} minHeight="100dvh">
       <VStack gap={4} hAlign="center" width="100%" maxWidth={440}>
-        <Text type="large" weight="bold">
-          Pratio
-        </Text>
+        <Image src="/logo-pratio.png" alt="Pratio" width={140} height={140} priority unoptimized />
         <Card padding={8} width="100%">
           <VStack gap={6} hAlign="stretch">
             <VStack gap={1} hAlign="center">

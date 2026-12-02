@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
@@ -23,6 +23,7 @@ export default function PaginaDeOnboarding() {
 // assim a página pode ser pré-renderizada sem `instant = false`, que travava a navegação no celular.
 async function ConteudoDoOnboarding() {
   const contexto = await exigirContextoDoTenantNaPagina()
+  if (contexto.papel !== "DONO") redirect("/hoje")
   const [negocio, progresso] = await Promise.all([
     obterConfiguracaoDoNegocio(contexto.tenantId),
     progressoDeAtivacao(contexto.tenantId),

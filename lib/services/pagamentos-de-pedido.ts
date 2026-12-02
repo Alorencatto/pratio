@@ -24,7 +24,7 @@ export async function registrarPagamento(tenantId: string, ator: AtorPedido, ped
     const statusPagamento = await recalcularStatus(tx, tenantId, pedidoId, pedido.totalCentavos)
     return { pagamento, statusPagamento }
   })
-  await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pagamento", entidadeId: result.pagamento.id, acao: "STATUS_PAGAMENTO", depois: { status: "CONFIRMADO", valorCentavos: dados.valorCentavos } })
+  await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pagamento", entidadeId: result.pagamento.id, acao: "STATUS_PAGAMENTO", depois: { status: "CONFIRMADO", valorCentavos: dados.valorCentavos, ...(result.statusPagamento === "PAGO" ? { eventoProduto: "pedido_pago", canal: "MANUAL", pedidoId } : {}) } })
   return result
 }
 export async function estornarPagamento(tenantId: string, ator: AtorPedido, pedidoId: string, pagamentoId: string, motivo: string) {

@@ -14,6 +14,8 @@ const configuracaoValida = {
   termos: termosDaMarca("DOCERIA", null),
   politicasComerciais: "",
   chavePix: "",
+  pixNomeRecebedor: "",
+  pixCidadeRecebedor: "",
   horarioCorte: "18:00",
   antecedenciaMinimaHoras: 12,
   aceitaRetirada: true,
@@ -77,6 +79,32 @@ describe("esquemaConfiguracaoDoNegocio", () => {
   })
   it("recusa chave Pix acima de 77 caracteres", () => {
     expect(esquemaConfiguracaoDoNegocio.safeParse({ ...configuracaoValida, chavePix: "a".repeat(78) }).success).toBe(false)
+  })
+
+  describe("RF-311: Pix estático", () => {
+    const mensagemChave = "Informe uma chave Pix válida: CPF, CNPJ, e-mail, telefone com DDD ou chave aleatória."
+
+    it("aceita chave vazia e chaves válidas de cada tipo", () => {
+      for (const chavePix of ["", "529.982.247-25", "11.222.333/0001-81", "ana@doces.com", "(11) 99999-0001", "123e4567-e12b-12d1-a456-426655440000"]) {
+        expect(esquemaConfiguracaoDoNegocio.safeParse({ ...configuracaoValida, chavePix }).success, chavePix).toBe(true)
+      }
+    })
+
+    it("recusa texto livre e documento com dígito verificador errado, com mensagem em português", () => {
+      for (const chavePix of ["chave-secreta-pix-42", "529.982.247-26", "11.222.333/0001-82"]) {
+        expect(mensagens(esquemaConfiguracaoDoNegocio.safeParse({ ...configuracaoValida, chavePix })), chavePix).toContain(mensagemChave)
+      }
+    })
+
+    it("limita nome (25) e cidade (15) do recebedor ao tamanho do padrão", () => {
+      expect(esquemaConfiguracaoDoNegocio.safeParse({ ...configuracaoValida, pixNomeRecebedor: "N".repeat(25), pixCidadeRecebedor: "C".repeat(15) }).success).toBe(true)
+      expect(mensagens(esquemaConfiguracaoDoNegocio.safeParse({ ...configuracaoValida, pixNomeRecebedor: "N".repeat(26) }))).toContain(
+        "O nome do recebedor pode ter no máximo 25 caracteres (limite do Pix).",
+      )
+      expect(mensagens(esquemaConfiguracaoDoNegocio.safeParse({ ...configuracaoValida, pixCidadeRecebedor: "C".repeat(16) }))).toContain(
+        "A cidade pode ter no máximo 15 caracteres (limite do Pix).",
+      )
+    })
   })
 })
 

@@ -27,3 +27,5 @@ export function prismaDoTenant(tenantId: string) {
 }
 
 export type PrismaDoTenant = ReturnType<typeof prismaDoTenant>
+
+export type TransacaoDoTenant = Parameters<Parameters<PrismaDoTenant["$transaction"]>[0]>[0]

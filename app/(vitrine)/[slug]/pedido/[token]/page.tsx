@@ -6,6 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
+import { PixDoPedido } from "@/components/pedidos/pix-do-pedido"
 import { Carregando } from "@/components/shell/carregando"
 import { hojeNoFuso } from "@/lib/domain/datas"
 import {
@@ -45,10 +46,13 @@ async function Conteudo({ params }: { params: Promise<{ slug: string; token: str
               Pagamento: {rotuloPagamento}
               {pedido.statusPagamento === "PENDENTE" ? " · Pix manual pendente de confirmação" : ""}
             </Text>
-            {pedido.statusPagamento === "PENDENTE" && pedido.chavePix ? (
-              <Text>Chave Pix: {pedido.chavePix}. O pagamento será confirmado pelo negócio.</Text>
+            {pedido.pix ? (
+              <PixDoPedido titulo={pedido.cobranca.sinalPendente > 0 ? "Pague o sinal com Pix" : "Pague com Pix"} copiaECola={pedido.pix.copiaECola} valorCentavos={pedido.pix.valorCentavos} />
+            ) : pedido.cobranca.valorCentavos > 0 && pedido.status !== "CANCELADO" && pedido.chavePix ? (
+              <Text>Chave Pix: {pedido.chavePix} · Valor da etapa: {formatarReais(pedido.cobranca.valorCentavos)}. O pagamento será confirmado pelo negócio.</Text>
             ) : null}
             <Text>Entrega/retirada: {dataAmigavel(pedido.dataEntrega, hoje)}</Text>
+            {pedido.sinalCentavos > 0 ? <Text>Sinal ({pedido.sinalPercentual}%): {formatarReais(pedido.sinalCentavos)} · Sinal pendente: {formatarReais(pedido.cobranca.sinalPendente)} · Saldo total: {formatarReais(pedido.cobranca.saldoCentavos)}</Text> : null}
             <Text weight="semibold">Total: {formatarReais(pedido.totalCentavos)}</Text>
             {pedido.itens.map((item, i) => (
               <Text key={i}>

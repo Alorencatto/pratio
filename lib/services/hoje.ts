@@ -76,18 +76,19 @@ async function montarProducao(tenantId: string, papel: PapelMembro, data: ISODat
   const calculado = await calcularPlanoDoPeriodo(tenantId, { de: data, ate: data, incluirPendentes: false })
   const producao = projetarProducao(calculado, verCusto)
   const necessidades = projetarNecessidades(calculado, verCusto)
+  const compras = necessidades.necessidades.filter((n) => n.embalagens > 0)
   const painel: PainelDeProducao = {
     produtos: producao.produtos.map((p) => ({ produtoId: p.produtoId, nome: p.nome, quantidade: p.quantidade })),
     unidades: producao.resumo.unidades,
-    compras: necessidades.necessidades.slice(0, LIMITE_DE_COMPRAS).map((n) => ({
+    compras: compras.slice(0, LIMITE_DE_COMPRAS).map((n) => ({
       insumoId: n.insumoId,
       nome: n.nome,
       unidade: n.unidade,
-      quantidadeNecessaria: n.quantidadeNecessaria,
+      quantidadeNecessaria: n.quantidadeAComprar,
       embalagens: n.embalagens,
       embalagemQuantidade: n.embalagem.quantidade,
     })),
-    totalDeInsumos: necessidades.necessidades.length,
+    totalDeInsumos: compras.length,
   }
   if ("custoEstimadoCentavos" in necessidades) painel.custoEstimadoCentavos = necessidades.custoEstimadoCentavos
   return painel

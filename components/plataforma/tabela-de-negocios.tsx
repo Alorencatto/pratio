@@ -13,6 +13,9 @@ const ROTULO_DE_STATUS: Record<string, string> = {
   SUSPENSO: "Suspenso",
   CANCELADO: "Cancelado",
 }
+const ROTULO_DE_ASSINATURA: Record<string, string> = {
+  TRIAL: "Em teste", CORTESIA: "Cortesia", ATIVA: "Ativa", INADIMPLENTE: "Inadimplente", CANCELADA: "Cancelada",
+}
 
 type Linha = LinhaDeNegocio & Record<string, unknown>
 
@@ -21,6 +24,9 @@ const colunas: TableColumn<Linha>[] = [
   { key: "slug", header: "Endereço", renderCell: (l) => <Text type="code">/{l.slug}</Text> },
   { key: "dono", header: "Dono" },
   { key: "status", header: "Status", renderCell: (l) => ROTULO_DE_STATUS[l.status] ?? l.status },
+  { key: "plano", header: "Plano", renderCell: (l) => l.plano ? `${l.plano[0]?.toUpperCase()}${l.plano.slice(1)}` : "—" },
+  { key: "statusAssinatura", header: "Cobrança", renderCell: (l) => ROTULO_DE_ASSINATURA[l.statusAssinatura ?? ""] ?? "—" },
+  { key: "cortesia", header: "Acesso", renderCell: (l) => l.cortesia ? "Cortesia" : "—" },
   { key: "criadoEm", header: "Criado em", renderCell: (l) => formatadorData.format(new Date(l.criadoEm)) },
   {
     key: "trialAteEm",

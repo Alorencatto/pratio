@@ -6,9 +6,9 @@ import { exigirContextoDoTenantNaApi } from "@/lib/tenant/guards"
 import { esquemaConfiguracaoDoNegocio } from "@/lib/schemas/negocio"
 import { atualizarConfiguracaoDoNegocio, obterConfiguracaoDoNegocio } from "@/lib/services/configuracao-do-negocio"
 
-/** RF-005: leitura da configuração do negócio da sessão (qualquer membro). */
+/** RF-005: leitura da configuração do negócio da sessão (Dono). */
 export const GET = rota(async () => {
-  const contexto = await exigirContextoDoTenantNaApi()
+  const contexto = await exigirContextoDoTenantNaApi(["DONO"])
   const negocio = await obterConfiguracaoDoNegocio(contexto.tenantId)
   if (!negocio) throw naoEncontrado("Negócio")
   return NextResponse.json(negocio)

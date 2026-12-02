@@ -35,3 +35,13 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0013](0013-marca-por-tenant.md) | Marca por tenant antes da S6 (RF-005) | aceita |
 | [0014](0014-s6-producao-lista-compras.md) | Contratos de produção e compras da S6 (RF-501–504, RF-508) | aceita |
 | [0015](0015-s6-versao-e-snapshot-da-lista.md) | Versão, chave e snapshot da lista de compras (S6.3) | aceita |
+| [0016](0016-s7-clientes-lgpd-entregas.md) | S7: clientes completos, LGPD/marketing e agenda de entregas (RF-701 a RF-703, RF-601, RF-603) | aceita |
+| [0017](0017-e2e-fora-do-gate-e-cobranca-adiada.md) | E2E fora do gate de entrega e cobrança (S8) adiada | aceita |
+| [0018](0018-s5-pix-estatico-rf-311.md) | Pix estático com QR e copia e cola (RF-311) | aceita |
+| [0019](0019-rf-008-convites-equipe.md) | Convites de equipe por link (RF-008) | aceita |
+| [0020](0020-historico-e-csv-de-insumos.md) | Histórico e CSV de insumos (RF-106, RF-107) | aceita |
+| [0021](0021-sinal-e-saldo.md) | Sinal e saldo para encomendas (RF-413) | aceita |
+| [0022](0022-fornecedores-custos-e-medidas.md) | Fornecedores, custos indiretos e medidas caseiras | aceita |
+| [0023](0023-estoque-manual-de-insumos.md) | Estoque manual de insumos | aceita |
+| [0024](0024-compras-registradas.md) | Compras registradas (RF-804) | aceita |
+| [0034](0034-cobranca-fase-1b-asaas.md) | Cobrança da Fase 1b com Asaas sandbox (RF-006, RF-007, RF-010) | aceita para implementação; homologação externa pendente |

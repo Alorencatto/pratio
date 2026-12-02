@@ -7,11 +7,13 @@ import { Suspense } from "react"
 
 import { EsqueletoDeLista } from "@/components/comuns/esqueleto-de-lista"
 import { FiltrosDeProducao } from "@/components/producao/filtros-de-producao"
+import { OrdemDoDia } from "@/components/producao/ordem-do-dia"
 import { TelaDeProducao } from "@/components/producao/tela-de-producao"
 import { hojeNoFuso } from "@/lib/domain/datas"
 import { podeAcessarProducao } from "@/lib/domain/permissoes"
 import { esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
 import { obterNegocio } from "@/lib/services/negocio"
+import { obterOrdemDoDia } from "@/lib/services/ordens-producao"
 import { obterProducaoCompleta } from "@/lib/services/producao"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
@@ -57,9 +59,16 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   }
 
   const periodo = analise.data
-  const { producao, necessidades } = await obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo)
+  const exibirOrdem = periodo.de === periodo.ate && contexto.modulos.includes("ESTOQUE")
+  const [{ producao, necessidades }, ordem] = await Promise.all([
+    obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo),
+    exibirOrdem ? obterOrdemDoDia(contexto.tenantId, periodo.de) : null,
+  ])
   return (
     <TelaDeProducao
+      ordem={exibirOrdem ? (
+        <OrdemDoDia key={`${contexto.tenantId}/${periodo.de}/${ordem?.id ?? ""}`} inicial={ordem} periodo={periodo} podeGerar={producao.produtos.length > 0} />
+      ) : null}
       dados={{
         periodo,
         pedidos: producao.resumo.pedidos,

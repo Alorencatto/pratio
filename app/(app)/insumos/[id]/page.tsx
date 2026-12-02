@@ -1,5 +1,10 @@
+import { AjustesDoInsumo } from "@/components/insumos/ajustes-do-insumo"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
+import { Text } from "@astryxdesign/core/Text"
+import { HistoricoDePreco } from "@/components/insumos/historico-de-preco"
+import { listarHistoricoDeInsumo } from "@/lib/services/historico-de-insumo"
 import { Suspense } from "react"
 
 import { FormularioInsumo } from "@/components/insumos/formulario-insumo"
@@ -29,7 +34,13 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
     listarCategoriasDeInsumo(contexto.tenantId),
   ])
   if (!insumo) notFound()
+  const db = prismaDoTenant(contexto.tenantId)
+  const [ajustes, fornecedores] = await Promise.all([
+    db.insumo.findFirstOrThrow({ where: { id }, select: { fornecedorPadraoId: true, xicaraNaBase: true, colherNaBase: true } }),
+    db.fornecedor.findMany({ orderBy: { nome: "asc" }, select: { id: true, nome: true, telefone: true, observacoes: true, ativo: true } }),
+  ])
   return (
+    <>
     <FormularioInsumo
       insumoId={insumo.id}
       categoriasIniciais={categorias}
@@ -45,5 +56,9 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
         ativo: insumo.ativo,
       }}
     />
+    <Text>ID para importação: {insumo.id}</Text>
+    <AjustesDoInsumo id={id} unidadeBase={insumo.unidadeBase} fornecedoresIniciais={fornecedores} fornecedorInicial={ajustes.fornecedorPadraoId} xicaraInicial={ajustes.xicaraNaBase?.toString() ?? ""} colherInicial={ajustes.colherNaBase?.toString() ?? ""} />
+    <HistoricoDePreco id={id} inicial={await listarHistoricoDeInsumo(contexto.tenantId, id)} />
+    </>
   )
 }

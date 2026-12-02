@@ -3,6 +3,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { esquemaGerarListaCompras, esquemaMarcarComprados } from "@/lib/schemas/lista-compras"
 import { gerarOuAbrirLista, marcarComprados, obterLista } from "@/lib/services/listas-compras"
+import { gerarTextoDaLista } from "@/lib/services/lista-compras-exportacao"
+import { obterNecessidadesDoPeriodo } from "@/lib/services/producao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import { limparBanco } from "./ajudantes"
@@ -42,6 +44,48 @@ describe("lista de compras snapshot RF-504", () => {
     expect(farinha).toMatchObject({ unidade: "G", quantidadeNecessaria: 1600, embalagens: 2, comprado: false, custoEstimadoCentavos: 1000 })
     expect(farinha?.embalagem).toEqual({ quantidade: 1000, precoCentavos: 500 })
     expect(lista.titulo).toContain("Compras de")
+  })
+
+  it("#44 abate estoque ativo, congela o saldo e inclui apenas faltas no checklist e na exportação", async () => {
+    const c = await montarCenarioDeProducao("Compras com estoque")
+    await c.pedido(1, 5, "CONFIRMADO")
+    const db = prismaDoTenant(c.tenant.id)
+    await db.estoqueInsumo.createMany({ data: [
+      { tenantId: c.tenant.id, insumoId: c.farinhaId, qtdeAtual: "1100.125" },
+      { tenantId: c.tenant.id, insumoId: c.caixaId, qtdeAtual: "8" },
+    ] })
+    const dados = gerar(1, 1)
+    const semEstoque = (await gerarOuAbrirLista(c.tenant.id, c.ator, dados)).lista
+    expect(semEstoque.itens.find((item) => item.insumoId === c.farinhaId))
+      .toMatchObject({ quantidadeEmEstoque: 0, quantidadeAComprar: 1600, embalagens: 2 })
+
+    await db.tenantModulo.upsert({
+      where: { tenantId_modulo: { tenantId: c.tenant.id, modulo: "ESTOQUE" } },
+      create: { tenantId: c.tenant.id, modulo: "ESTOQUE", ativo: true }, update: { ativo: true },
+    })
+    const estimativa = await obterNecessidadesDoPeriodo(c.tenant.id, "COZINHA", dados)
+    expect(estimativa.necessidades.find((item) => item.insumoId === c.farinhaId))
+      .toMatchObject({ quantidadeAComprar: 499.875, embalagens: 1 })
+    const { lista } = await gerarOuAbrirLista(c.tenant.id, c.ator, { ...dados, novaVersao: true })
+    const farinha = lista.itens.find((item) => item.insumoId === c.farinhaId)!
+    const caixa = lista.itens.find((item) => item.insumoId === c.caixaId)!
+    expect(farinha).toMatchObject({ quantidadeNecessaria: 1600, quantidadeEmEstoque: 1100.125, quantidadeAComprar: 499.875, embalagens: 1 })
+    expect(caixa).toMatchObject({ quantidadeEmEstoque: 8, quantidadeAComprar: 0, embalagens: 0 })
+    expect(lista).toMatchObject({ custoEstimadoCentavos: 500, resumo: { itens: 1, comprados: 0 } })
+    const texto = await gerarTextoDaLista(c.tenant.id, "COZINHA", lista.id)
+    expect(texto.texto).toContain("Farinha: 499,875 g")
+    expect(texto.texto).not.toContain("Caixa")
+    await expect(marcarComprados(c.tenant.id, c.ator, lista.id, marcar([{ id: caixa.id, comprado: true }])))
+      .rejects.toMatchObject({ code: "ITEM_SEM_COMPRA" })
+    expect((await marcarComprados(c.tenant.id, c.ator, lista.id, marcar([{ id: farinha.id, comprado: true }]))).status).toBe("CONCLUIDA")
+
+    await db.estoqueInsumo.update({ where: { insumoId: c.farinhaId }, data: { qtdeAtual: "1600" } })
+    const reaberta = await gerarOuAbrirLista(c.tenant.id, c.ator, dados)
+    expect(reaberta.lista.itens.find((item) => item.id === farinha.id)?.quantidadeEmEstoque).toBe(1100.125)
+    const coberta = await gerarOuAbrirLista(c.tenant.id, c.ator, { ...dados, novaVersao: true })
+    expect(coberta.lista).toMatchObject({ status: "CONCLUIDA", custoEstimadoCentavos: 0, resumo: { itens: 0, comprados: 0 } })
+    expect((await obterLista(c.tenant.id, "DONO", semEstoque.id)).itens).toEqual(semEstoque.itens)
+    expect((await db.estoqueInsumo.findUniqueOrThrow({ where: { insumoId: c.farinhaId } })).qtdeAtual.toNumber()).toBe(1600)
   })
 
   it("abrir de novo não cria terceira versão; nova versão é explícita e preserva a anterior", async () => {

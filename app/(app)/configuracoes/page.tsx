@@ -1,4 +1,6 @@
-import { notFound } from "next/navigation"
+import { CustosIndiretos } from "@/components/configuracoes/custos-indiretos"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
@@ -25,6 +27,7 @@ export default function PaginaDeConfiguracoes() {
 // Leituras de sessão e banco ficam dentro de <Suspense> (Cache Components), sem `instant = false`.
 async function ConteudoDasConfiguracoes() {
   const contexto = await exigirContextoDoTenantNaPagina()
+  if (contexto.papel !== "DONO") redirect("/hoje")
   const [negocio, financeiro] = await Promise.all([obterConfiguracaoDoNegocio(contexto.tenantId), obterConfigFinanceira(contexto.tenantId)])
   if (!negocio) notFound()
   const { nome, slug, tipoOperacao, onboardingConcluido } = negocio
@@ -37,6 +40,9 @@ async function ConteudoDasConfiguracoes() {
     termos: negocio.termos,
     politicasComerciais: negocio.politicasComerciais ?? "",
     chavePix: negocio.chavePix ?? "",
+    sinalPadraoPercentual: String(negocio.sinalPadraoPercentual),
+    pixNomeRecebedor: negocio.pixNomeRecebedor ?? "",
+    pixCidadeRecebedor: negocio.pixCidadeRecebedor ?? "",
     horarioCorte: negocio.horarioCorte ?? "",
     antecedenciaMinimaHoras: negocio.antecedenciaMinimaHoras,
     aceitaRetirada: negocio.aceitaRetirada,
@@ -48,11 +54,12 @@ async function ConteudoDasConfiguracoes() {
   return (
     <VStack gap={5}>
     <FormularioConfiguracoes
-      podeEditar={contexto.papel === "DONO"}
+      podeEditar={true}
       onboardingConcluido={onboardingConcluido}
       inicial={{ valores, nomeDoNegocio: nome, slug, tipoOperacao, logoUrl: negocio.logoUrl }}
     />
-    <SecaoPrecosMargem inicial={financeiro} podeEditar={contexto.papel === "DONO"} />
+    <CustosIndiretos inicial={await prismaDoTenant(contexto.tenantId).custoIndireto.findMany({ orderBy: { nome: "asc" } })} />
+    <SecaoPrecosMargem inicial={financeiro} podeEditar={true} />
     </VStack>
   )
 }

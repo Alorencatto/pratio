@@ -1,0 +1,117 @@
+"use client"
+
+import { Banner } from "@astryxdesign/core/Banner"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { DateInput } from "@astryxdesign/core/DateInput"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
+import { Table, type TableColumn } from "@astryxdesign/core/Table"
+import { Heading, Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+
+import { dataBrasileira } from "@/lib/domain/lista-compras-texto"
+import { formatarReais } from "@/lib/domain/rotulos"
+import { esquemaPeriodoFinanceiro } from "@/lib/schemas/financeiro"
+import type { obterMargensFinanceiras, obterResumoFinanceiro } from "@/lib/services/financeiro"
+
+type Resumo = Awaited<ReturnType<typeof obterResumoFinanceiro>>
+type Margens = Awaited<ReturnType<typeof obterMargensFinanceiras>>
+type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
+type LinhaDeMargem = Margens["porProduto"][number] | Margens["porPedido"][number]
+
+const formatarPercentual = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 })
+const colunasFinanceiras: TableColumn<LinhaDeMargem>[] = [
+  { key: "receitaCentavos", header: "Receita líquida de produtos", renderCell: (linha) => formatarReais(linha.receitaCentavos) },
+  { key: "custoCentavos", header: "Custo", renderCell: (linha) => formatarReais(linha.custoCentavos) },
+  { key: "margemCentavos", header: "Margem", renderCell: (linha) => formatarReais(linha.margemCentavos) },
+  { key: "margemPercentual", header: "Margem (%)", renderCell: (linha) => linha.margemPercentual === null ? "—" : `${formatarPercentual.format(linha.margemPercentual)}%` },
+]
+
+const colunasPedidos: TableColumn<LinhaDeMargem>[] = [
+  { key: "numero", header: "Pedido", renderCell: (linha) => "numero" in linha && <Button label={`#${linha.numero}`} href={`/pedidos/${linha.id}`} variant="ghost" /> },
+  { key: "dataEntrega", header: "Entrega", renderCell: (linha) => "dataEntrega" in linha && dataBrasileira(linha.dataEntrega) },
+  ...colunasFinanceiras,
+]
+
+const colunasProdutos: TableColumn<LinhaDeMargem>[] = [
+  { key: "nome", header: "Produto", renderCell: (linha) => "nome" in linha && linha.nome },
+  { key: "quantidade", header: "Unidades", renderCell: (linha) => "quantidade" in linha && linha.quantidade.toLocaleString("pt-BR") },
+  ...colunasFinanceiras,
+]
+
+const TAMANHO_PAGINA = 25
+
+function TabelaDeMargens({ titulo, linhas, colunas }: { titulo: string; linhas: LinhaDeMargem[]; colunas: TableColumn<LinhaDeMargem>[] }) {
+  const [pagina, setPagina] = useState(0)
+  const total = Math.ceil(linhas.length / TAMANHO_PAGINA)
+  return <VStack gap={3}>
+    <Heading level={2}>{titulo}</Heading>
+    {linhas.length > 0 ? (
+      <Table data={linhas.slice(pagina * TAMANHO_PAGINA, (pagina + 1) * TAMANHO_PAGINA)} columns={colunas} idKey="id" />
+    ) : <Text color="secondary">Nenhum registro no período.</Text>}
+    {total > 1 ? <HStack gap={2} wrap="wrap" vAlign="center">
+      <Button label="Anterior" variant="secondary" isDisabled={pagina === 0} onClick={() => setPagina(pagina - 1)} />
+      <Text>Página {pagina + 1} de {total}</Text>
+      <Button label="Próxima" variant="secondary" isDisabled={pagina + 1 >= total} onClick={() => setPagina(pagina + 1)} />
+    </HStack> : null}
+  </VStack>
+}
+
+export function PainelFinanceiro({ resumo, margens }: { resumo: Resumo; margens: Margens }) {
+  const router = useRouter()
+  const [de, setDe] = useState<DataAstryx | undefined>(resumo.periodo.de as DataAstryx)
+  const [ate, setAte] = useState<DataAstryx | undefined>(resumo.periodo.ate as DataAstryx)
+  const [erro, setErro] = useState("")
+  const indicadores = [
+    ["Faturamento", formatarReais(resumo.faturamentoCentavos)],
+    ["Pedidos", resumo.quantidadePedidos.toLocaleString("pt-BR")],
+    ["Ticket médio", formatarReais(resumo.ticketMedioCentavos)],
+    ["Recebido", formatarReais(resumo.recebidoCentavos)],
+    ["A receber", formatarReais(resumo.aReceberCentavos)],
+  ]
+
+  function aplicar() {
+    const periodo = esquemaPeriodoFinanceiro.safeParse({ de, ate })
+    if (!periodo.success) {
+      setErro("Informe datas válidas em ordem cronológica, em um período de até 366 dias.")
+      return
+    }
+    setErro("")
+    router.push(`/financeiro?${new URLSearchParams(periodo.data)}`)
+  }
+
+  return <Layout
+    header={<LayoutHeader padding={6} hasDivider>
+      <VStack gap={1}>
+        <Heading level={1}>Financeiro</Heading>
+        <Text color="secondary">Pedidos confirmados em diante, pela data de entrega. Cancelados ficam fora.</Text>
+      </VStack>
+    </LayoutHeader>}
+    content={<LayoutContent padding={6}>
+      <VStack gap={10}>
+        <VStack gap={6}>
+          <HStack gap={3} wrap="wrap" vAlign="end">
+            <DateInput label="De" value={de} onChange={(valor) => setDe(valor ?? undefined)} presentation="adaptive-bottom-sheet" />
+            <DateInput label="Até" value={ate} onChange={(valor) => setAte(valor ?? undefined)} presentation="adaptive-bottom-sheet" />
+            <Button label="Aplicar período" onClick={aplicar} />
+          </HStack>
+          {erro ? <Banner title={erro} status="error" collapsible={false} /> : null}
+          <HStack gap={2} wrap="wrap">
+            {indicadores.map(([nome, valor]) => <Card key={nome}><VStack gap={1}>
+              <Text color="secondary">{nome}</Text>
+              <Text weight="bold">{valor}</Text>
+            </VStack></Card>)}
+          </HStack>
+        </VStack>
+        <VStack gap={6}>
+          <Text color="secondary">A margem considera o custo registrado no pedido, descontos e a taxa estimada de pagamentos confirmados. A taxa de entrega fica fora da receita de produtos.</Text>
+          <TabelaDeMargens titulo="Margem por pedido" linhas={margens.porPedido} colunas={colunasPedidos} />
+          <TabelaDeMargens titulo="Margem por produto" linhas={margens.porProduto} colunas={colunasProdutos} />
+        </VStack>
+      </VStack>
+    </LayoutContent>}
+  />
+}

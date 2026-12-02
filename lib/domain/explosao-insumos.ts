@@ -170,7 +170,7 @@ function explodirProduto(contexto: Contexto, produto: ProdutoParaExplosao, quant
  * Soma a necessidade bruta de cada insumo para as quantidades planejadas de cada produto.
  * Insumos iguais em caminhos e produtos diferentes são somados; o resultado é ordenado por `insumoId`.
  */
-export function explodirInsumos(producao: readonly ProducaoDeProduto[], catalogo: CatalogoDeProducao): NecessidadeDeInsumo[] {
+export function explodirInsumos(producao: readonly ProducaoDeProduto[], catalogo: CatalogoDeProducao, arredondarResultado = true): NecessidadeDeInsumo[] {
   const contexto: Contexto = { catalogo, acumulado: new Map() }
   for (const linha of producao) {
     if (!Number.isInteger(linha.quantidade) || linha.quantidade <= 0) {
@@ -183,6 +183,6 @@ export function explodirInsumos(producao: readonly ProducaoDeProduto[], catalogo
     .map(([insumoId, quantidade]) => ({
       insumoId,
       unidadeBase: obter(catalogo.insumos, insumoId, "Insumo").unidadeBase,
-      quantidade: arredondar(quantidade, CASAS_DA_NECESSIDADE),
+      quantidade: arredondarResultado ? arredondar(quantidade, CASAS_DA_NECESSIDADE) : quantidade,
     }))
 }

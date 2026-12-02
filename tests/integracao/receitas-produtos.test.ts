@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { atualizarInsumo, criarInsumo } from "@/lib/services/insumos"
-import { criarReceita, listarReceitas, obterReceita } from "@/lib/services/receitas"
-import { criarProduto, simularPreco } from "@/lib/services/produtos"
+import { atualizarReceita, criarReceita, listarReceitas, listarSubReceitas, obterReceita } from "@/lib/services/receitas"
+import { criarProduto, obterProduto, simularPreco } from "@/lib/services/produtos"
 import { atualizarConfigFinanceira } from "@/lib/services/config-financeira"
 import { prisma } from "@/lib/prisma"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -27,6 +27,32 @@ describe("receitas e produtos RF-201 a RF-214", () => {
     expect((await listarReceitas(b.id, { ativo: "todos", limite: 50 }, true)).itens).toHaveLength(0)
     await expect(obterReceita(b.id, id, true)).resolves.toBeNull()
     await expect(criarReceita(b.id, user.id, dadosReceita("Inválida", flour))).rejects.toMatchObject({ code: "INSUMO_INATIVO" })
+  })
+  it("RF-202 e RF-008: lista sub-receitas elegíveis e protege custos de itens internos", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Ficha")
+    const { tenant: outro } = await criarTenantDeTeste("Outro")
+    const farinha = await criarInsumo(tenant.id, user.id, dadosInsumo("Farinha"))
+    const massa = await criarReceita(tenant.id, user.id, dadosReceita("Massa", farinha))
+    const bolo = await criarReceita(tenant.id, user.id, {
+      ...dadosReceita("Bolo", farinha),
+      itens: [{ insumoId: null, subReceitaId: massa, quantidade: 2, unidade: "UN", quantidadeEhBruta: false, ordem: 0 }],
+    })
+    expect((await listarSubReceitas(tenant.id)).map((r) => r.id)).toEqual([massa])
+    expect(await listarSubReceitas(tenant.id, massa)).toEqual([])
+    expect(await listarSubReceitas(outro.id)).toEqual([])
+    const recheio = await criarReceita(tenant.id, user.id, dadosReceita("Recheio", farinha))
+    await expect(atualizarReceita(tenant.id, user.id, massa, {
+      ...dadosReceita("Massa", farinha),
+      itens: [{ insumoId: null, subReceitaId: recheio, quantidade: 1, unidade: "UN", quantidadeEhBruta: false, ordem: 0 }],
+    })).rejects.toMatchObject({ code: "SUBRECEITA_INVALIDA" })
+
+    expect((await obterReceita(tenant.id, massa, false))?.itens[0]?.insumo?.custoPorUnidadeBaseCentavos).toBeNull()
+    expect((await obterReceita(tenant.id, bolo, false))?.itens[0]?.subReceita?.custoPorRendimentoCentavos).toBeNull()
+    const caixa = await criarInsumo(tenant.id, user.id, { ...dadosInsumo("Caixa", "EMBALAGEM"), unidadeEntrada: "UN" })
+    const produtoId = await criarProduto(tenant.id, user.id, dadosProduto(bolo, caixa))
+    expect(await obterProduto(tenant.id, produtoId, false)).toMatchObject({
+      custoTotalCentavos: null, margemAlvoPercent: null, precoSugeridoCentavos: null,
+    })
   })
   it("calcula produto com receita, embalagem e mão de obra; simula preço", async () => {
     const { tenant, user } = await criarTenantDeTeste("Produto")

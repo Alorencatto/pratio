@@ -1,4 +1,4 @@
-import { podeAcessarClientes, podeAcessarEntregas, podeAcessarProducao } from "@/lib/domain/permissoes"
+import { podeAcessarClientes, podeAcessarEstoque, podeAcessarEntregas, podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
 
 /** Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar na carga. */
@@ -13,9 +13,13 @@ export type NomeDoIconeDeNavegacao =
   | "produtos"
   | "receitas"
   | "insumos"
+  | "estoque"
+  | "financeiro"
+  | "assinatura"
   | "clientes"
   | "onboarding"
   | "configuracoes"
+  | "equipe"
   | "negocios"
 
 export interface ItemDeNavegacao {
@@ -49,15 +53,19 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
     itens: [
       { label: "Produtos", href: "/produtos", icone: "produtos" },
       { label: "Receitas", href: "/receitas", icone: "receitas" },
+      { label: "Estoque", href: "/estoque", icone: "estoque" },
       { label: "Insumos", href: "/insumos", icone: "insumos" },
     ],
   },
   {
     titulo: "Negócio",
     itens: [
+      { label: "Assinatura", href: "/assinatura", icone: "assinatura" },
+      { label: "Financeiro", href: "/financeiro", icone: "financeiro" },
       { label: "Clientes", href: "/clientes", icone: "clientes" },
       { label: "Configuração inicial", href: "/onboarding", icone: "onboarding" },
       { label: "Configurações", href: "/configuracoes", icone: "configuracoes" },
+      { label: "Equipe", href: "/equipe", icone: "equipe" },
     ],
   },
 ]
@@ -68,20 +76,26 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
  */
 export function navegacaoDoTenant({
   onboardingConcluido,
-  papel,
+  papel, estoqueAtivo = false, financeiroAtivo = false,
 }: {
   onboardingConcluido: boolean
   papel?: PapelMembro
+  estoqueAtivo?: boolean
+  financeiroAtivo?: boolean
 }): SecaoDeNavegacao[] {
   return NAVEGACAO_DO_TENANT.map((secao) => ({
     ...secao,
     itens: secao.itens.filter(
       (item) =>
         !item.emBreve &&
+        !(item.href === "/estoque" && (!estoqueAtivo || !papel || !podeAcessarEstoque(papel))) &&
+        !(item.href === "/financeiro" && (!financeiroAtivo || !papel || !podeVerCusto(papel))) &&
+        !(item.href === "/assinatura" && (!papel || !podeVerCusto(papel))) &&
         !(onboardingConcluido && item.href === "/onboarding") &&
         !(item.href === "/producao" && papel !== undefined && !podeAcessarProducao(papel)) &&
         !(item.href === "/entregas" && papel !== undefined && !podeAcessarEntregas(papel)) &&
-        !(item.href === "/clientes" && papel !== undefined && !podeAcessarClientes(papel)),
+        !(item.href === "/clientes" && papel !== undefined && !podeAcessarClientes(papel)) &&
+        !((item.href === "/equipe" || item.href === "/configuracoes" || item.href === "/onboarding") && papel !== undefined && papel !== "DONO"),
     ),
   })).filter((secao) => secao.itens.length > 0)
 }

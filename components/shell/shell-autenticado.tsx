@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { preinit } from "react-dom"
 
+import { AvisoDeSuporte } from "@/components/plataforma/aviso-de-suporte"
 import { obterNegocio } from "@/lib/services/negocio"
 import { onboardingConcluido } from "@/lib/services/onboarding"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
@@ -28,9 +29,10 @@ export async function ShellAutenticado({ children }: { children: ReactNode }) {
         superAdmin: contexto.superAdmin,
         emailVerificado: contexto.emailVerificado,
       }}
-      navegacao={navegacaoDoTenant({ onboardingConcluido: concluido, papel: contexto.papel })}
+      navegacao={navegacaoDoTenant({ onboardingConcluido: concluido, papel: contexto.papel, estoqueAtivo: contexto.modulos.includes("ESTOQUE"), financeiroAtivo: contexto.modulos.includes("FINANCEIRO") })}
       menuRecolhido={menuRecolhido}
     >
+      {contexto.suporte ? <AvisoDeSuporte negocio={negocio?.nome ?? "negócio do piloto"} /> : null}
       {children}
     </ShellDoApp>
   )

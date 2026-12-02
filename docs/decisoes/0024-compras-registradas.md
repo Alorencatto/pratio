@@ -1,0 +1,7 @@
+# 0024 — Compras registradas (RF-804)
+
+Dono e Gerente registram compras no módulo Estoque. Cada linha agrega a quantidade recebida em unidade base e o valor total em centavos. Fornecedor é opcional. A confirmação grava compra, itens, entradas de estoque, histórico de custo e auditoria em uma transação. Um identificador estável evita entrada duplicada ao reenviar a mesma compra.
+
+A atualização de custo é opt-in por linha. Quando marcada, o custo unitário é calculado dividindo o valor total pago pela quantidade recebida, em Decimal, e arredondado a seis casas. O tamanho da embalagem cadastrada é preservado. Seu preço equivalente é calculado na mesma proporção e arredondado ao centavo mais próximo, com meio centavo para cima. O histórico registra a origem COMPRA. O recálculo ocorre uma vez por confirmação e o preço de venda depende de aplicação explícita do produtor.
+
+Novas listas arredondam a necessidade usando o tamanho da embalagem de reposição. O histórico de preço registra o tamanho preservado e o preço equivalente. Compras e listas já registradas preservam seus dados. Se uma compra antiga alterou o tamanho cadastrado, o produtor deve conferi-lo no detalhe do insumo. A data do documento não muda o momento da entrada no estoque. A proteção de reenvio vale para o mesmo UUID. Consulte a [revisão de estoque e compras](../revisao-estoque-e-compras.md) para limites e decisões do piloto.

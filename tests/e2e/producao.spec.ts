@@ -187,3 +187,76 @@ test.describe("RF-501 a RF-504 e RF-508: produção planejada e lista de compras
     expect(api.status()).toBe(403)
   })
 })
+
+test("RF-505/803: conclui ordem do dia e exibe a baixa no estoque", async ({ page }) => {
+  await prepararDono(page)
+  const headers = { Origin: new URL(page.url()).origin }
+  const ativar = await page.request.put("/api/v1/negocio/modulos", {
+    headers, data: { ESTOQUE: true, NUTRICAO: false, ENTREGAS: false, ASSINATURAS: false, FINANCEIRO: false },
+  })
+  expect(ativar.ok()).toBe(true)
+  const consulta = await page.request.get("/api/v1/estoque/insumos")
+  expect(consulta.ok()).toBe(true)
+  const { itens } = await consulta.json() as { itens: { id: string; unidadeBase: string }[] }
+  for (const item of itens) {
+    const entrada = await page.request.post("/api/v1/estoque/movimentacoes", {
+      headers, data: { insumoId: item.id, tipo: "ENTRADA", quantidade: item.unidadeBase === "G" ? "2500" : "10", motivo: "Contagem inicial" },
+    })
+    expect(entrada.ok(), await entrada.text()).toBe(true)
+  }
+
+  await page.goto("/producao")
+  await page.getByRole("button", { name: "Gerar ordem de produção" }).click()
+  await page.getByLabel(`Quantidade produzida de ${PRODUTO_DE_PRODUCAO}`).fill("2")
+  await page.getByRole("button", { name: "Concluir produção", exact: true }).click()
+  await page.getByRole("button", { name: "Confirmar baixa e concluir" }).click()
+  await expect(page.getByText("Concluída", { exact: true })).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText("2 produzida(s)", { exact: true })).toBeVisible()
+  await page.goto("/estoque")
+  await page.getByRole("button", { name: `Gerenciar ${INSUMO_FARINHA}` }).click()
+  await expect(page.getByText("Saldo: 2.000 g", { exact: true })).toBeVisible()
+  await expect(page.getByRole("cell", { name: "Produção", exact: true })).toBeVisible()
+})
+
+test("#44: a lista de compras desconta o saldo e só marca os insumos que faltam", async ({ page }) => {
+  await prepararDono(page)
+  const headers = { Origin: new URL(page.url()).origin }
+  const ativar = await page.request.put("/api/v1/negocio/modulos", {
+    headers, data: { ESTOQUE: true, NUTRICAO: false, ENTREGAS: false, ASSINATURAS: false, FINANCEIRO: false },
+  })
+  expect(ativar.ok()).toBe(true)
+  const { itens } = await (await page.request.get("/api/v1/estoque/insumos")).json() as { itens: { id: string; unidadeBase: string }[] }
+  for (const item of itens) {
+    const entrada = await page.request.post("/api/v1/estoque/movimentacoes", {
+      headers, data: { insumoId: item.id, tipo: "ENTRADA", quantidade: item.unidadeBase === "G" ? "1500" : "8", motivo: "Contagem inicial" },
+    })
+    expect(entrada.ok(), await entrada.text()).toBe(true)
+  }
+  await page.goto("/producao")
+  await page.getByRole("button", { name: "Gerar lista de compras", exact: true }).click()
+  await expect(page).toHaveURL(/\/listas-compras\/[^/]+$/)
+  await expect(page.getByText(/Estoque: 1,5 kg · Falta: 500 g/).first()).toBeVisible()
+  await expect(page.getByText(/Coberto pelo estoque/).first()).toBeVisible()
+  await expect(page.getByLabel(`Marcar ${INSUMO_CAIXA} como comprado`)).toHaveCount(0)
+  await expect(page.getByText("0 de 1 comprados", { exact: true })).toBeVisible()
+  await page.getByLabel(`Marcar ${INSUMO_FARINHA} como comprado`).click()
+  await expect(page.getByText("1 de 1 comprados", { exact: true })).toBeVisible()
+})
+
+test("RF-901/902: exibe resumo e margens do pedido confirmado", async ({ page }) => {
+  await prepararDono(page)
+  const headers = { Origin: new URL(page.url()).origin }
+  const ativar = await page.request.put("/api/v1/negocio/modulos", {
+    headers, data: { ESTOQUE: false, NUTRICAO: false, ENTREGAS: false, ASSINATURAS: false, FINANCEIRO: true },
+  })
+  expect(ativar.ok()).toBe(true)
+  await page.goto("/financeiro")
+  await expect(page.getByRole("heading", { name: "Financeiro", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Margem por pedido" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Margem por produto" })).toBeVisible()
+  await expect(page.getByRole("cell", { name: PRODUTO_DE_PRODUCAO, exact: true })).toBeVisible()
+  await expect(page.getByRole("link", { name: "#1", exact: true })).toBeVisible()
+  await expect(page.getByRole("cell", { name: "72,5%", exact: true }).first()).toBeVisible()
+})

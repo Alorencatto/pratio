@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { HStack } from "@astryxdesign/core/HStack"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
@@ -17,7 +18,7 @@ import { ProdutosPlanejados } from "./produtos-planejados"
 import type { DadosDeProducao } from "./tipos"
 
 /** Produção planejada do período e o que comprar (RF-502 a RF-504). Texto sempre "necessidade planejada". */
-export function TelaDeProducao({ dados }: { dados: DadosDeProducao }) {
+export function TelaDeProducao({ dados, ordem }: { dados: DadosDeProducao; ordem?: ReactNode }) {
   const celular = useMediaQuery("(max-width: 768px)", false)
   const { periodo } = dados
   const semNecessidade = dados.produtos.length === 0 && dados.necessidades.length === 0
@@ -38,6 +39,7 @@ export function TelaDeProducao({ dados }: { dados: DadosDeProducao }) {
       </HStack>
 
       <FiltrosDeProducao periodo={periodo} />
+      {ordem}
 
       {periodo.incluirPendentes ? (
         <Banner

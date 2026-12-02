@@ -19,6 +19,8 @@
 
 ---
 
+Para instruções de uso e situação das entregas por módulo, consulte o [Manual dos módulos](manual-de-modulos.md). A [revisão M0–M7](revisao-m0-m7.md) registra a cobertura e as pendências.
+
 ## Sumário
 
 1. [Visão e posicionamento](#1-visão-e-posicionamento)
@@ -198,6 +200,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-308 | Cupons de desconto | F3 |
 | RF-309 | Subdomínio e domínio próprio por tenant | F3 |
 | RF-310 | Cardápio recorrente: copiar cardápio da semana anterior em um clique | MVP |
+| RF-311 | Pix estático: QR code e "copia e cola" com o saldo exato do pedido, chave validada e recebedor configurável; não confirma pagamento (ADR 0018) | MVP |
 
 ### 5.5 M4 — Pedidos
 
@@ -215,6 +218,8 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-410 | Desconto por valor ou percentual, com motivo e auditoria | MVP |
 | RF-411 | Pedido recorrente gerado automaticamente a partir de assinatura de cliente | F2 (ASSINATURAS) |
 | RF-412 | Reabrir/duplicar pedido ("repetir último pedido") | MVP |
+| RF-413 | Sinal e saldo para encomendas, com percentual padrão e ajuste por cardápio, snapshot no pedido e Pix do valor da etapa | MVP |
+
 
 ### 5.6 M5 — Produção e compras
 
@@ -504,6 +509,7 @@ S3_SECRET_ACCESS_KEY=
 RESEND_API_KEY=
 PAYMENT_GATEWAY=asaas
 ASAAS_API_KEY=
+ASAAS_API_URL=https://api-sandbox.asaas.com/v3
 ASAAS_WEBHOOK_TOKEN=
 SENTRY_DSN=
 # Fase 2
@@ -931,6 +937,7 @@ enum StatusAssinaturaSaas {
 // ============================================================
 
 model Tenant {
+  sinalPadraoPercentual Int @default(0)
   id                        String       @id @default(cuid())
   nome                      String
   slug                      String       @unique
@@ -942,6 +949,8 @@ model Tenant {
   telefone                  String?
   whatsapp                  String?
   chavePix                  String?
+  pixNomeRecebedor          String? // RF-311: nome no BR Code (até 25)
+  pixCidadeRecebedor        String? // RF-311: cidade no BR Code (até 15)
   descricao                 String?
   logoUrl                   String?
   logoChave                 String?
@@ -1219,6 +1228,8 @@ model Fornecedor {
 }
 
 model Insumo {
+  xicaraNaBase Decimal? @db.Decimal(12, 3)
+  colherNaBase Decimal? @db.Decimal(12, 3)
   id                          String          @id @default(cuid())
   tenantId                    String
   nome                        String
@@ -1268,6 +1279,7 @@ model Insumo {
 }
 
 model InsumoPrecoHistorico {
+  unidadeBase UnidadeMedida?
   id                          String      @id @default(cuid())
   tenantId                    String
   insumoId                    String
@@ -1436,6 +1448,7 @@ model CustoIndireto {
 // ============================================================
 
 model Cardapio {
+  sinalPercentual Int?
   id           String       @id @default(cuid())
   tenantId     String
   titulo       String
@@ -1564,6 +1577,8 @@ model ClientePerfilNutricional {
 // ============================================================
 
 model Pedido {
+  sinalPercentual Int @default(0)
+  sinalCentavos Int @default(0)
   id                  String                @id @default(cuid())
   tenantId            String
   numero              Int // sequencial por tenant
@@ -1800,6 +1815,7 @@ model OrdemProducaoItem {
   produtoId       String
   qtdePlanejada   Int
   qtdeProduzida   Int    @default(0)
+  consumoUnitario Json?
 
   ordem   OrdemProducao @relation(fields: [ordemProducaoId], references: [id], onDelete: Cascade)
   produto Produto       @relation(fields: [produtoId], references: [id])
@@ -2091,7 +2107,7 @@ Todo o código desta seção vive em `lib/domain/` e tem testes unitários com c
 
 - Unidade base do insumo: `G`, `ML` ou `UN`.
 - `KG → G` (× 1000) e `L → ML` (× 1000). Conversões **entre** massa, volume e unidade **não existem** por padrão.
-- Para insumos que o produtor mede em colher, xícara ou dente (ex.: "1 xícara de farinha = 120 g"), o cadastro oferece **medidas caseiras** por insumo (fase 2: tabela `InsumoMedida`).
+- Para insumos que o produtor mede em colher ou xícara, o cadastro registra a equivalência por insumo (ex.: 1 xícara de farinha = 120 g). A receita grava a quantidade convertida para a unidade base ([ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md)).
 
 ### 10.2 Custo do insumo
 
@@ -2130,7 +2146,7 @@ custoIndireto     = Σ CustoIndireto.valorMensal / volumeMensalEstimado     (por
 custoTotal        = custoIngredientes + custoEmbalagem + custoMaoDeObra + custoIndireto
 ```
 
-No MVP, `custoIndireto` pode ser 0 (RF-207 entra na Fase 2).
+RF-207 soma os custos indiretos ativos do negócio. Ao alterar um custo ou o volume mensal, recalcula o custo e preço sugerido dos produtos ativos ([ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md)).
 
 ### 10.6 Preço sugerido e margem
 
@@ -2258,14 +2274,22 @@ No MVP o produtor registra o pagamento manualmente. Na Fase 2, o webhook do gate
        receita    → fator = quantidade / rendimentoUtil
                     para cada ReceitaItem: necessidade[insumo] += qtdeBruta × fator × produção
                     (qtdeBruta da seção 10.3 já inclui o FC: NÃO reaplicar)
-4. Descontar saldo de estoque (se ESTOQUE ativo)
+4. qtdeComprar = max(0, necessidade - saldo de estoque); saldo = 0 se ESTOQUE inativo
 5. embalagens = ceil(qtdeComprar / embalagemQtde)
 6. custoEstimado = embalagens × embalagemPreco
 ```
 
-A lista representa necessidade planejada, não quantidade efetivamente produzida. Ao gerar, congelar período, IDs e quantidades dos pedidos considerados, inclusão ou não de pendentes, quantidade bruta necessária, unidade, quantidade e preço da embalagem, embalagens a comprar e custo estimado por item. A lista não muda após alteração de pedido, receita, embalagem ou preço. Para o mesmo período, abrir a lista existente mais recente; **Gerar nova lista** cria outra versão, sem substituir a anterior nem suas marcações. Marcar comprado altera apenas esse estado.
+A lista representa necessidade planejada, não quantidade efetivamente produzida. Ao gerar, congelar período, IDs e quantidades dos pedidos considerados, inclusão ou não de pendentes, quantidade bruta necessária, saldo de estoque, quantidade a comprar, unidade, quantidade e preço da embalagem, embalagens a comprar e custo estimado por item. A lista não muda após alteração de pedido, receita, saldo, embalagem ou preço. Para o mesmo período, abrir a lista existente mais recente; **Gerar nova lista** cria outra versão, sem substituir a anterior nem suas marcações. Marcar comprado altera apenas esse estado.
 
-Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantidade informada. Cada sub-receita segue a mesma regra nos próprios itens. Insumo direto de produto já é bruto. Na S6, o saldo descontado é zero; abatimento de estoque fica para F2.
+Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantidade informada. Cada sub-receita segue a mesma regra nos próprios itens. Insumo direto de produto já é bruto.
+
+**Estoque manual e compra registrada (RF-801, RF-802, RF-804).** Com Estoque ativo, o saldo é mantido na unidade base. A compra registrada cria entradas no momento da confirmação. Quando o operador marca a atualização de custo, o valor e a quantidade recebidos determinam o custo unitário e o preço equivalente da embalagem cadastrada. A quantidade da embalagem é preservada. A atualização afeta listas geradas depois da alteração e conserva o preço de venda até aplicação explícita. Veja [revisão de estoque e compras](revisao-estoque-e-compras.md).
+
+**Saldo na lista (RF-504/801).** Cada versão registra o saldo usado para estimar a compra. Insumos cobertos ficam disponíveis para conferência, fora do checklist e dos compartilhamentos. Uma lista totalmente coberta é concluída na geração. [ADR 0027](decisoes/0027-estoque-na-lista-de-compras.md).
+
+**Ordem de produção (RF-505/803).** Com Estoque ativo, a ordem diária congela o consumo bruto por produto. A baixa usa as quantidades produzidas e soma o consumo por insumo. A conclusão e as movimentações são atômicas e preservam os estados dos pedidos. Consulte o [ADR 0025](decisoes/0025-ordens-de-producao.md).
+
+**Produtos prontos (RF-805/408).** O controle começa com o primeiro lançamento ou a definição do mínimo. A conclusão de produção credita o saldo. O pedido dá baixa ao ficar pronto e estorna a baixa registrada ao voltar para Em produção ou ao cancelar, com Estoque ativo. Consulte o [ADR 0026](decisoes/0026-estoque-de-produtos-prontos.md).
 
 ### 10.12 Assinaturas de cliente (Fase 2)
 
@@ -2299,9 +2323,11 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 
 | Recurso | Endpoints |
 | --- | --- |
-| Auth | `POST /api/auth/cadastro` · `login` · `refresh` · `logout` · `esqueci-senha` · `redefinir-senha` · `verificar-email` |
+| Auth | `POST /api/auth/cadastro` · `login` · `refresh` · `logout` · `esqueci-senha` · `redefinir-senha` · `verificar-email` · `GET/POST /api/auth/convites/:token` (validar/aceitar convite) |
 | Negócio | `GET/PUT /v1/negocio` · `GET/PUT /v1/negocio/config-financeira` · `GET/PUT /v1/negocio/modulos` · `GET /v1/negocio/slug-disponivel` |
-| Insumos | `GET/POST /v1/insumos` · `GET/PUT/DELETE /v1/insumos/:id` · `PATCH /v1/insumos/precos` (lote; resposta inclui `produtosImpactados`) · `GET /v1/insumos/:id/historico-preco` |
+| Fornecedores e medidas | `GET/POST /v1/fornecedores` · `PUT /v1/insumos/:id/medidas` |
+| Custos indiretos | `POST /v1/custos-indiretos` |
+| Insumos | `GET/POST /v1/insumos` · `GET/PUT/DELETE /v1/insumos/:id` · `PATCH /v1/insumos/precos` (lote; resposta inclui `produtosImpactados`) · `GET /v1/insumos/:id/historico-preco` · `GET/POST /v1/insumos/importacao` (modelo, prévia e confirmação) |
 | Receitas | `GET/POST /v1/receitas` · `GET/PUT/DELETE /v1/receitas/:id` · `POST /v1/receitas/:id/duplicar` · `GET /v1/receitas/:id/calculo` |
 | Produtos | `GET/POST /v1/produtos` · `GET/PUT/DELETE /v1/produtos/:id` · `POST /v1/produtos/:id/duplicar` · `POST /v1/produtos/:id/recalcular` (corpo `{ aplicarPrecoSugerido?: boolean }`) · `POST /v1/produtos/simular-preco` |
 | Categorias | `GET/POST /v1/categorias?tipo=INSUMO|PRODUTO` (`tipo` padrão `INSUMO`) |
@@ -2309,11 +2335,12 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 | Clientes | `GET/POST /v1/clientes` · `GET/PUT /v1/clientes/:id` · `GET /v1/clientes/:id/pedidos` · `PUT /v1/clientes/:id/perfil-nutricional` |
 | Pedidos | `GET/POST /v1/pedidos` (`GET` aceita `clienteId`) · `GET/PUT /v1/pedidos/:id` · `POST /v1/pedidos/:id/status` · `POST /v1/pedidos/:id/pagamentos` · `POST /v1/pedidos/:id/pagamentos/:pagamentoId/estornar` · `POST /v1/pedidos/:id/cancelar` · `POST /v1/pedidos/:id/desconto` · `GET /v1/pedidos/:id/recibo` · `POST /v1/pedidos/:id/duplicar` · `GET /v1/pedidos/:id/mensagem` · `POST /v1/pedidos/:id/notificacoes` |
 | Hoje | `GET /v1/hoje?data=YYYY-MM-DD` |
-| Produção | `GET /v1/producao?de=&ate=` · `GET /v1/producao/necessidades?de=&ate=` · `POST/GET /v1/producao/ordens` · `PATCH /v1/producao/ordens/:id/itens` |
-| Compras | `POST /v1/listas-compras` (gera) · `GET/PUT /v1/listas-compras/:id` · `POST /v1/compras` (registrada) |
+| Produção | `GET /v1/producao?de=&ate=` · `GET /v1/producao/necessidades?de=&ate=` · `POST /v1/producao/ordens` · `GET /v1/producao/ordens?data=` · `PATCH /v1/producao/ordens/:id/itens` |
+| Compras | `POST /v1/listas-compras` (gera) · `GET/PUT /v1/listas-compras/:id` |
 | Entregas | `GET /v1/entregas?data=` · `PATCH /v1/entregas/:id` · `GET/POST/PUT/DELETE /v1/zonas-entrega` |
-| Estoque | `GET /v1/estoque/insumos` · `GET /v1/estoque/produtos` · `POST /v1/estoque/movimentacoes` |
-| Financeiro | `GET /v1/financeiro/resumo?de=&ate=` · `GET /v1/financeiro/margens` · `GET/POST /v1/financeiro/lancamentos` |
+| Compras registradas | `GET/POST /v1/compras` (histórico paginado e registro) |
+| Estoque | `GET/PATCH /v1/estoque/insumos` (saldo e mínimo) · `GET/POST /v1/estoque/movimentacoes` (histórico e registro manual) · `GET/PATCH /v1/estoque/produtos` (saldo e mínimo) · `GET/POST /v1/estoque/produtos/movimentacoes` (histórico e registro manual) |
+| Financeiro | `GET /v1/financeiro/resumo?de=&ate=` · `GET /v1/financeiro/margens?de=&ate=` · `GET/POST /v1/financeiro/lancamentos` |
 | Notificações | `GET/PUT /v1/notificacoes/modelos` · `POST /v1/pedidos/:id/notificacoes` |
 | Equipe (F2) | `GET /v1/equipe` · `POST /v1/equipe/convites` · `PATCH /v1/equipe/:id` |
 | Assinatura SaaS | `GET /v1/assinatura` · `POST /v1/assinatura/trocar-plano` · `POST /v1/assinatura/cancelar` |
@@ -2326,7 +2353,7 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 | `GET /api/public/:slug` | Dados do negócio e cardápio publicado (sem custo, sem margem) |
 | `GET /api/public/:slug/disponibilidade?data=` | Capacidade restante por item na data |
 | `POST /api/public/:slug/pedidos` | Cria pedido (Idempotency-Key, rate limit, validação de corte/capacidade) |
-| `GET /api/public/pedidos/:token` | Acompanhamento do pedido |
+| `GET /api/public/pedidos/:token` | Acompanhamento do pedido; inclui `pix` (copia e cola da etapa em aberto, RF-311 e RF-413) quando o negócio configurou chave, nome e cidade |
 | `POST /api/public/pedidos/:token/pagamento` | (F2) Gera cobrança Pix |
 
 ### 11.4 Webhooks e cron
@@ -2402,19 +2429,19 @@ Lista de tenants (status, plano, última atividade), detalhe com métricas de us
 
 ## 13. Planos e cobrança do SaaS
 
-> **Todos os valores abaixo são hipóteses** a validar na Fase 0 com produtores reais.
+> O preço do Essencial foi aprovado para a Fase 1b após a validação comercial da issue #21. O Pro continua fora da venda até completar os módulos F2.
 
 | Plano | Preço mensal (hipótese) | Limites | Módulos |
 | --- | --- | --- | --- |
 | **Grátis** | R$ 0 | 30 pedidos/mês · 15 produtos · 1 usuário | Core |
-| **Essencial** | R$ 39–49 | 300 pedidos/mês · produtos ilimitados · 1 usuário | Core + Entregas + Financeiro |
+| **Essencial** | **R$ 39,90** | 300 pedidos/mês · produtos ilimitados · 1 usuário | Core + Entregas + Financeiro |
 | **Pro** | R$ 79–99 | Ilimitado · até 5 usuários | Todos (Nutrição, Assinaturas, Estoque, etiquetas, WhatsApp automático) |
 
 Regras:
 
 - Trial de 14 dias com recursos do plano Pro; ao terminar, cai para Grátis (sem perder dados) ou assina.
-- Cobrança por assinatura recorrente no gateway; status refletido por webhook (`TRIAL → ATIVA → INADIMPLENTE → CANCELADA`).
-- Inadimplência: aviso → carência de poucos dias → suspensão apenas da criação; dados nunca são apagados por inadimplência.
+- Cobrança por assinatura recorrente no **Asaas**; em desenvolvimento e homologação, usar exclusivamente o sandbox. O status é refletido por webhook (`TRIAL → ATIVA → INADIMPLENTE → CANCELADA`).
+- Inadimplência: aviso → carência de três dias → suspensão apenas da criação; dados nunca são apagados por inadimplência.
 - Alternativa a avaliar: **taxa por pedido pago via vitrine** (modelo híbrido), caso a disposição a pagar mensalidade seja baixa.
 - Cupom e indicação (F3).
 
@@ -2455,24 +2482,37 @@ Checklist da Fase 1 (1a + 1b):
 - [ ] Tela **Hoje**, produção do dia e lista de compras
 - [ ] Agenda de entregas e taxa fixa
 - [ ] Clientes com consentimento LGPD
-- [ ] Backoffice mínimo da plataforma (convite de tenant do piloto, status, impersonação auditada) — **1a**
-- [ ] Planos, trial, assinatura e webhook do gateway; limites — **1b**
+- [x] Backoffice mínimo da plataforma (convite de tenant do piloto, status, Pix manual e suporte auditado) — **1a**, implementação local.
+- [x] Planos, trial, assinatura, webhook Asaas sandbox e limites — **1b**, implementação local; falta homologação com a conta sandbox e URL pública do webhook.
 - [ ] Testes unitários do domínio e E2E do checkout
 
 **Critério de saída da Fase 1 (após a 1b):** 10 produtores ativos usando por 2 semanas, ≥ 60% criaram o primeiro pedido em até 7 dias (mesma meta de ativação da seção 17), pelo menos 3 pagantes.
 
+### Entregas implementadas no workspace, em revisão
+
+| Issue | Entrega | Validação e pendências |
+| --- | --- | --- |
+| [#14](https://github.com/Alorencatto/pratio/issues/14) | **RF-413.** Percentual padrão do negócio e ajuste por cardápio de encomenda. Pedido pendente com valor de sinal congelado. Pix cobra sinal em aberto e depois saldo, considerando pagamentos confirmados e estornos. | Fluxo verificado em desktop e mobile. [PR #66](https://github.com/Alorencatto/pratio/pull/66). Migração aplicada no banco local. [ADR 0021](decisoes/0021-sinal-e-saldo.md). |
+| [#38](https://github.com/Alorencatto/pratio/issues/38) | **RF-008.** Dono gera link de uso único, válido por sete dias. Aceite por login ou cadastro com o e-mail convidado. Gestão de papéis e remoções com auditoria e proteção do último Dono. A renovação da sessão mantém o negócio selecionado. | Testes de equipe, autenticação e isolamento aprovados. Convites pendentes contam no limite quando há plano configurado. Para o piloto, o aceite usa os planos existentes. A gestão completa do RF-007 segue na [#24](https://github.com/Alorencatto/pratio/issues/24). Validação com conta convidada como Cozinha aprovada em desktop e mobile. [PR #65](https://github.com/Alorencatto/pratio/pull/65). [ADR 0019](decisoes/0019-rf-008-convites-equipe.md). |
+| [#42](https://github.com/Alorencatto/pratio/issues/42) | **RF-106, RF-107, RF-109, RF-207 e D12.** Histórico com gráfico e alerta acima de 10% em preços comparáveis, CSV de até 500 linhas com prévia e confirmação integral, fornecedor padrão, rateio de custos ativos pelo volume estimado e conversão de xícara e colher no editor de receita. | Testes focados aprovados. [PR #64](https://github.com/Alorencatto/pratio/pull/64). Migrações locais aplicadas. Preços antigos sem unidade conhecida aparecem sem comparação. O rateio atualiza custo e preço sugerido, preservando o preço praticado. [ADR 0020](decisoes/0020-historico-e-csv-de-insumos.md) e [ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md). |
+| [#22–#26](https://github.com/Alorencatto/pratio/issues/22) | **RF-006, RF-007 e RF-010.** Trial de 14 dias, plano Essencial a R$ 39,90, troca/cancelamento, adapter Asaas sandbox, webhook idempotente, carência de inadimplência, limites transacionais, backoffice filtrável e cadastro público com comunicação de preço. | Implementação local e testes de integração aprovados. Migration `20261202130000_cobranca_asaas_fase_1b` aplicada no banco de desenvolvimento. Homologação externa depende de credenciais Asaas sandbox e endpoint público. [ADR 0034](decisoes/0034-cobranca-fase-1b-asaas.md). |
+
 ### Fase 2 — Crescimento (10–14 semanas)
 
 - [ ] Pix dinâmico na vitrine com confirmação automática
-- [ ] Equipe e papéis (convites, permissões por papel)
+- [ ] Equipe e papéis — RF-008 implementado e em revisão. Integração de limites do RF-007 em #24.
 - [ ] Assinaturas de cliente e geração automática de pedidos
 - [ ] Zonas de entrega, papel Entregador, rota simples
 - [ ] Base nutricional (TACO), macros por produto, etiqueta e ficha técnica em PDF
 - [ ] OCR de rótulo nutricional
-- [ ] Histórico de preço de insumo, importação CSV, fornecedores
+- [x] Histórico de preço, importação CSV, fornecedores, custos indiretos e medidas caseiras — implementação local da #42, em revisão.
 - [ ] Custos indiretos e rateio
-- [ ] Módulo ESTOQUE (saldos, movimentações, baixa automática, compras registradas)
-- [ ] Financeiro: dashboard, margem por produto e por pedido, lançamentos, rankings, CSV
+- [x] Estoque de insumos: saldo, mínimo, alerta e movimentações manuais (RF-801/802, #44).
+- [x] Registro de compras com entrada em estoque e atualização opcional de custo (RF-804).
+- [x] Ordem de produção diária e baixa automática de insumos (RF-505/803).
+- [x] Estoque de produtos prontos e reversão da baixa no cancelamento (RF-805 e RF-408).
+- [x] Painel financeiro e margem por pedido e por produto (RF-901/902).
+- [ ] Financeiro: lançamentos, rankings e CSV (RF-903–905).
 - [ ] WhatsApp automático via API (adapter), `pg-boss` para jobs
 - [ ] RLS no Postgres nas tabelas críticas
 - [ ] Exportação de dados e exclusão de conta
@@ -2615,8 +2655,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | --- | --- | --- | --- |
 | D1 | Segmento inicial | Marmita fit · marmita tradicional · doces | **A definir na Fase 0.** Fit tem maior valor de nutrição e recorrência; doces têm maior dor de custo por unidade |
 | D2 | Nome e domínio do produto | **Decidido: Pratio** | Confirmar marca no INPI (classes 9 e 42) e registrar domínio (`pratio.app` aparentemente livre na checagem de DNS; `pratio.com.br` e `pratio.com` já têm registro, então considerar `pratioapp.com.br` ou `usepratio.com.br`) antes do lançamento |
-| D3 | Modelo de cobrança | Assinatura · taxa por pedido · híbrido | Assinatura com plano Grátis; testar híbrido |
-| D4 | Gateway | Asaas · Pagar.me · Mercado Pago · Stripe | Asaas (Pix + recorrência BR); abstrair em adapter |
+| D3 | Modelo de cobrança | Assinatura · taxa por pedido · híbrido | **Assinatura com plano Grátis; Essencial a R$ 39,90/mês na Fase 1b** (ADR 0034) |
+| D4 | Gateway | Asaas · Pagar.me · Mercado Pago · Stripe | **Asaas sandbox na homologação e adapter para futura produção** (ADR 0034) |
 | D5 | Hospedagem | Vercel + Postgres gerenciado · VPS Docker | Vercel + Neon/Supabase para velocidade; VPS se custo exigir |
 | D6 | Jobs no MVP | Cron HTTP · `pg-boss` | Cron HTTP no MVP; `pg-boss` na Fase 2 |
 | D7 | Provedor de WhatsApp (F2) | Z-API · Evolution · Meta Cloud API | Decidir após validar volume e custo |
@@ -2624,7 +2664,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D9 | Auth | **Decidido: JWT próprio** (access + refresh em cookies `httpOnly`, `jose` + `bcryptjs`) | Reavaliar só se social login virar requisito |
 | D10 | Idioma do schema | Português (como o Núcleo) · inglês | **Adotado: português** (schema e UI), por consistência com o domínio e a equipe |
 | D11 | Offline/PWA | Não no MVP · PWA na F3 | Sem offline no MVP; PWA instalável na Fase 3 |
-| D12 | Medidas caseiras (xícara, colher) | MVP · F2 | Fase 2 |
+| D12 | Medidas caseiras (xícara, colher) | Equivalência por insumo | Conversão na entrada da receita e armazenamento na unidade base ([ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md)). |
 | D13 | Design system | Astryx · shadcn/ui | **Decidido: Astryx** (pedido do dono do produto). Registrar no `AGENTS.md` do novo repo |
 | D14 | Tema base do Astryx | `neutral` · `matcha` · `butter` · `chocolate` · `stone` · tema próprio (`defineTheme`) | **Adotado: tema próprio `pratio`**, derivado de `neutral`, com paleta verde e superfícies contornadas. Ver [ADR 0009](decisoes/0009-tema-pratio.md). |
 | D15 | Estilo próprio sobre o Astryx | Só Tailwind (ponte) · StyleX (`xstyle`) · misto | **Tailwind via ponte** (sem compilador StyleX no build) e `xstyle` apenas se o spike mostrar necessidade. Evita o plugin StyleX no Next.js, que é de terceiros e tem ressalvas com Turbopack |
@@ -2663,6 +2703,24 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D48 | Quantidade bruta na S6 | Reaplicar FC no produto · respeitar D30 | **Insumo direto já é bruto; receita/sub-receita aplicam FC só quando `quantidadeEhBruta = false`** (ADR 0014). |
 | D49 | Lista de compras repetida | Recalcular a existente · versionar | **Snapshot imutável; abrir a versão mais recente ou gerar nova lista explicitamente**, preservando versões e marcações (ADR 0014). |
 | D50 | Custos de compras por papel | Todos veem · limitar | **Dono/Gerente veem custos; Cozinha vê e marca quantidades sem custos; Atendente/Entregador não acessam**. Texto e PDF seguem a mesma regra (ADR 0014). |
+| D51 | E2E na entrega de funcionalidades | Exigir · dispensar | **E2E fora do gate de entrega; o dono do produto valida manualmente**. Unidade, integração, isolamento, `lint`, `typecheck` e `build` seguem obrigatórios (ADR 0017). |
+| D56 | Convites RF-008 | Link sem expiração · link com token e expiração | **Token aleatório com hash no banco, uso único e validade de 7 dias; convites pendentes contam no limite do plano; tenant de piloto sem assinatura não recebe limite artificial** (ADR 0019). |
+| D57 | Saldo manual de insumos (RF-801/802) | Unidade, ajuste e negativo | Unidade base, ajuste pela contagem física, motivo obrigatório e saldo não negativo ([ADR 0023](decisoes/0023-estoque-manual-de-insumos.md)). |
+| D58 | Compras registradas (RF-804) | Entrada em estoque e custo por item | Entrada transacional com atualização opcional do custo e do preço equivalente da embalagem, preservando seu tamanho ([ADR 0024](decisoes/0024-compras-registradas.md)). |
+| D59 | Consumo da ordem (RF-505/803) | Ficha congelada na geração, baixa pela produção real | Uma ordem por dia, consumo agregado por insumo, baixa e conclusão atômicas ([ADR 0025](decisoes/0025-ordens-de-producao.md)). |
+| D60 | Estoque de produtos prontos (RF-805/408) | Controle individual por produto | Conclusão credita produção. Pedido pronto dá baixa, com estorno no retrocesso ou cancelamento ([ADR 0026](decisoes/0026-estoque-de-produtos-prontos.md)). |
+| D61 | Saldo na lista de compras (RF-504/801) | Abater saldo com Estoque ativo | Congelar saldo e falta por versão e incluir no checklist apenas compras necessárias ([ADR 0027](decisoes/0027-estoque-na-lista-de-compras.md)). |
+| D62 | Painel financeiro e margens (RF-901/902) | Período por entrega e custos gravados no pedido | Resumo de pedidos confirmados em diante, margem por pedido e produto, acesso Dono/Gerente ([ADR 0028](decisoes/0028-painel-financeiro-e-margens.md)). |
+| D63 | Backoffice do piloto (RF-010) | Convite em cortesia e suporte temporário | Registro do Pix manual e suporte de leitura auditado ([ADR 0029](decisoes/0029-backoffice-do-piloto.md)). |
+| D64 | Métricas de produto (#37) | Reaproveitar registros dos serviços | Metadados em auditoria e visão agregada no backoffice ([ADR 0030](decisoes/0030-metricas-do-produto.md)). |
+| D65 | Privacidade dos clientes (RF-703) | Anonimizar após fechar pedidos em aberto | Preservar histórico financeiro e remover dados de contato e links antigos ([ADR 0031](decisoes/0031-privacidade-do-cliente.md)). |
+| D66 | Trial SaaS de 14 dias (RF-006) | Pro em teste com transição para Grátis | Consulta por Dono/Gerente e expiração idempotente ([ADR 0032](decisoes/0032-trial-e-consulta-de-assinatura.md)). |
+| D67 | Uso e limites do plano (RF-007) | Mês civil do tenant e operações transacionais | Contadores, avisos e bloqueio por recurso ([ADR 0033](decisoes/0033-uso-e-limites-do-plano.md)). |
+| D52 | Cobrança SaaS (S8) | Agora · depois | **Aprovada para a Fase 1b**: Asaas sandbox, Essencial a R$ 39,90/mês, trial de 14 dias, limites e webhook idempotente ([ADR 0034](decisoes/0034-cobranca-fase-1b-asaas.md)). |
+| D53 | Pix estático (RF-311) | Só chave em texto · BR Code com QR | **BR Code estático com saldo exato, txid `PED` + número, chave validada (inclui CNPJ alfanumérico) e recebedor configurável; pagamento segue manual** (ADR 0018). Negócio sem nome e cidade do recebedor continua só com a chave em texto. |
+| D54 | Histórico e CSV (RF-106, RF-107) | Limiar, formato e confirmação | Alta acima de 10% no custo unitário; CSV até 500 linhas, prévia obrigatória e gravação integral ([ADR 0020](decisoes/0020-historico-e-csv-de-insumos.md)). |
+| D55 | Sinal e saldo (RF-413) | Percentual e arredondamento | Sinal para cardápio de encomenda, com percentual inteiro, snapshot em centavos e Pix por etapa ([ADR 0021](decisoes/0021-sinal-e-saldo.md)). |
+| D68 | Cobrança Fase 1b | Gateway e preço | **Asaas sandbox; Essencial R$ 39,90/mês; sem venda do Pro até completar F2** ([ADR 0034](decisoes/0034-cobranca-fase-1b-asaas.md)). |
 
 ---
 
@@ -3228,17 +3286,17 @@ Entregar texto preparado para WhatsApp e PDF monocromático para impressão, seg
 
 ### 22.5.2 Complementos após S6 e antes da expansão
 
-#### S5.1 — Pix estático com QR (proposta RF-311)
+#### S5.1 — Pix estático com QR (RF-311)
 
-Prioridade logo após S6. **RF-311 é identificador provisório**, a cadastrar na seção 5 antes da implementação. Não é RF-306: não há cobrança dinâmica nem webhook.
+**Implementado em 01/12/2026 (ADR 0018, issue #13):** RF-311 cadastrado na seção 5.4. O texto abaixo é o planejamento original. Não é RF-306: não há cobrança dinâmica nem webhook.
 
 Gerar BR Code Pix estático como função pura, com valor exato do saldo do pedido e txid derivado de identificador estável aceito pelo padrão. Validar tipo/formato da chave; permitir configurar nome e cidade do recebedor. Exibir QR Code e copia e cola na confirmação e no acompanhamento, com botão “Copiar código Pix”. Gerar QR não confirma pagamento: estado financeiro permanece pendente até confirmação manual. Testar payload, valor em centavos, txid e validações conforme padrão vigente.
 
 Critério de saída: cliente paga por QR sem digitar chave ou valor, e produtor concilia manualmente.
 
-#### S5.2 — Sinal e saldo (proposta RF-413)
+#### S5.2 — Sinal e saldo (RF-413)
 
-**RF-413 é provisório**, complementar ao pagamento parcial já coberto pelo RF-404. Configurar percentual padrão no negócio e override por cardápio; 0% significa sem sinal. Registrar snapshot no pedido do percentual aplicado e valor do sinal; expor saldo restante a partir dos pagamentos, com arredondamento em centavos e regra documentada.
+**RF-413** é complementar ao pagamento parcial já coberto pelo RF-404. Configurar percentual padrão no negócio e override por cardápio; 0% significa sem sinal. Registrar snapshot no pedido do percentual aplicado e valor do sinal; expor saldo restante a partir dos pagamentos, com arredondamento em centavos e regra documentada.
 
 Pedido nasce `PENDENTE`; confirmação manual do sinal produz situação financeira `PARCIAL`, sem confirmar automaticamente o status operacional do pedido. Expor política e valores em configuração do negócio, editor do cardápio, checkout, confirmação, acompanhamento, recibo e detalhe interno. Testar 0%, arredondamento, parcial, quitação e independência entre estados financeiro e operacional.
 
@@ -3254,11 +3312,11 @@ Job diário protegido por `CRON_SECRET`, geração idempotente por `(assinaturaI
 
 Não incluir autoatendimento do consumidor, cobrança recorrente do cliente, trocas livres, rota otimizada ou Pix automático.
 
-#### S8 — Validação comercial antes de planos e monetização (RF-006, RF-007, RF-010)
+#### S8 — Cobrança aprovada para a Fase 1b (RF-006, RF-007, RF-010)
 
-Preservar o gate da Fase 1b. Antes de alterar `lib/config/planos.ts`, seed, limites ou páginas comerciais, entrevistar pelo menos cinco doceiras e cinco marmiteiras, testar R$ 39,90 contra R$ 49 e registrar intenção real de compra. Definir preservação do preço de lançamento para a primeira coorte; atualizar D3 e seção 13 após aprovação.
+A validação comercial da issue #21 foi considerada concluída fora do GitHub. O lançamento usa Grátis com 30 pedidos, 15 produtos e 1 membro; Essencial a R$ 39,90/mês com 300 pedidos, produtos ilimitados e Financeiro/Entregas. O cadastro público inicia trial de 14 dias com recursos Pro e, ao final, cai para Grátis sem apagar dados. O Pro não é comercializado enquanto assinatura semanal, nutrição e etiquetas permanecerem incompletas.
 
-Hipótese a validar: Grátis com 30 pedidos, 15 produtos, receitas sem limite explícito e calculadora; Essencial de lançamento a R$ 39,90 com produção e compras; R$ 49 posterior condicionado a evidência de valor e retenção; anual equivalente a dez mensalidades. Não comercializar Pro como completo antes de assinatura semanal, nutrição e etiquetas. Sem comissão por pedido; eventual taxa apenas para repassar custo real de pagamento quando Pix automático existir.
+O gateway aprovado é Asaas, primeiro no sandbox. As chaves ficam em ambiente, o adapter não armazena cartão e o webhook exige `asaas-access-token`, idempotência por evento e reprocessamento administrativo. A inadimplência tem três dias de carência e suspende apenas novas criações; leituras, histórico e acompanhamento público continuam disponíveis. Ver [ADR 0034](decisoes/0034-cobranca-fase-1b-asaas.md).
 
 #### S9a — Instalabilidade antes do lançamento (proposta de alteração de D11)
 
@@ -3287,7 +3345,7 @@ Um `RF-xxx` só está pronto quando **todos** os itens abaixo são verdadeiros:
 - [ ] Ações sensíveis com `AuditLog` (desconto, cancelamento, preço, status de pagamento).
 - [ ] UI feita com Astryx a partir de um template; sem anti-padrões da seção 21.4; estados de carregando, vazio e erro.
 - [ ] **Mobile** (320–430 px) e desktop verificados; alvos de toque ≥ 44 px.
-- [ ] Testes: unidade nos cálculos, integração na API, E2E quando for fluxo crítico (cadastro, publicar cardápio, checkout, status do pedido).
+- [ ] Testes: unidade nos cálculos e integração na API. E2E não é gate de entrega (D51, ADR 0017); o dono do produto valida os fluxos críticos (cadastro, publicar cardápio, checkout, status do pedido).
 - [ ] `lint`, `typecheck`, testes e `build` verdes no CI.
 - [ ] Sem segredos, sem `console.log` de dados pessoais; erros inesperados vão ao Sentry.
 - [ ] `docs/rastreabilidade.md` atualizado; ADR criado se houve decisão.

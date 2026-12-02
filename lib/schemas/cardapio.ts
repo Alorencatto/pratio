@@ -14,6 +14,7 @@ const campos = {
   dataInicio: z.string().refine(ehDataValida, "Informe uma data válida."),
   dataFim: z.string().refine(ehDataValida, "Informe uma data válida."),
   corteEm: z.string().datetime({ offset: true }).nullable().optional(),
+  sinalPercentual: z.number().int().min(0).max(100).nullable().optional(),
   mensagemTopo: z.string().trim().max(500).nullable().optional(),
   itens: z.array(item).max(200).default([]),
 }

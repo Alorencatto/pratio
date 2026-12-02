@@ -6,6 +6,7 @@ import {
   garantirNavegacaoVisivel,
   linkDoUltimoEmail,
   novoUsuario,
+  prepararPlanoDoPiloto,
   sairPelaTela,
   SENHA,
   tornarSuperAdmin,
@@ -204,6 +205,41 @@ test.describe("RF-010 backoffice mínimo", () => {
   })
 })
 
+test("RF-010: convida um negócio e inicia e encerra suporte auditado", async ({ page }) => {
+  const operador = await cadastrarPelaTela(page)
+  await prepararPlanoDoPiloto()
+  await tornarSuperAdmin(operador.email)
+  await page.goto("/admin")
+  const convidada = novoUsuario()
+  await page.getByLabel("Nome do negócio", { exact: true }).fill(convidada.nomeNegocio)
+  await page.getByLabel("E-mail do dono").fill(convidada.email)
+  const convite = page.waitForResponse((resposta) => resposta.url().endsWith("/api/v1/plataforma/piloto") && resposta.request().method() === "POST")
+  await page.getByRole("button", { name: "Gerar convite do piloto" }).click()
+  await expect(page.getByLabel("Link do convite")).toHaveValue(/\/convites\//)
+  await expect(page.getByRole("cell", { name: convidada.nomeNegocio })).toBeVisible()
+  await page.getByRole("combobox", { name: "Negócio do piloto" }).click()
+  await page.getByRole("option", { name: new RegExp(convidada.nomeNegocio) }).click()
+  const { tenantId } = await (await convite).json() as { tenantId: string }
+  const registro = await page.request.patch(`/api/v1/plataforma/piloto/${tenantId}`, {
+    headers: { Origin: new URL(page.url()).origin },
+    data: { acao: "pagamento", valorCentavos: 3990, data: "2026-12-02", referencia: "Pix de teste do piloto" },
+  })
+  expect(registro.ok()).toBe(true)
+  await page.getByRole("button", { name: "Consultar Pix registrados" }).click()
+  await expect(page.getByRole("cell", { name: "Pix de teste do piloto", exact: true })).toBeVisible()
+  await page.getByLabel("Motivo do suporte").fill("Verificar o catálogo do piloto")
+  await page.getByRole("button", { name: "Iniciar suporte por 30 minutos" }).click()
+  await expect(page).toHaveURL(/\/hoje$/)
+  await expect(page.getByText(`Sessão de suporte em ${convidada.nomeNegocio}`, { exact: true }).first()).toBeVisible()
+  const tentativa = await page.request.post("/api/v1/insumos", {
+    headers: { Origin: new URL(page.url()).origin }, data: {},
+  })
+  expect(tentativa.status()).toBe(403)
+  expect(await tentativa.json()).toMatchObject({ code: "SUPORTE_SOMENTE_LEITURA" })
+  await page.getByRole("button", { name: "Encerrar suporte" }).click()
+  await expect(page).toHaveURL(/\/admin$/)
+})
+
 test.describe("banner de confirmação de e-mail", () => {
   test("Reenviar e-mail envia de novo a confirmação e troca o aviso", async ({ page }) => {
     const u = await cadastrarPelaTela(page)
@@ -217,4 +253,12 @@ test.describe("banner de confirmação de e-mail", () => {
     await expect(page.getByRole("button", { name: "Reenviar e-mail" })).toHaveCount(0)
     expect(await linkDoUltimoEmail(u.email, "/verificar-email")).toContain("/verificar-email")
   })
+})
+
+test("RF-006: negócio recém-cadastrado vê a validade do trial", async ({ page }) => {
+  await cadastrarPelaTela(page)
+  await page.goto("/assinatura")
+  await expect(page.getByRole("heading", { name: "Assinatura", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Teste dos recursos Pro" })).toBeVisible()
+  await expect(page.getByText(/Seu teste termina em/).first()).toBeVisible()
 })

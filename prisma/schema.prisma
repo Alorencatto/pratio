@@ -239,6 +239,7 @@ enum StatusAssinaturaSaas {
 // ============================================================
 
 model Tenant {
+  sinalPadraoPercentual Int @default(0)
   id                        String       @id @default(cuid())
   nome                      String
   slug                      String       @unique
@@ -250,6 +251,8 @@ model Tenant {
   telefone                  String?
   whatsapp                  String?
   chavePix                  String?
+  pixNomeRecebedor          String? // nome do recebedor no BR Code (RF-311, até 25 caracteres)
+  pixCidadeRecebedor        String? // cidade do recebedor no BR Code (RF-311, até 15 caracteres)
   descricao                 String?
   logoUrl                   String?
   logoChave                 String?
@@ -439,6 +442,8 @@ model AssinaturaSaas {
   inicioEm            DateTime             @default(now())
   proximaCobrancaEm   DateTime?
   canceladaEm         DateTime?
+  inadimplenteDesdeEm DateTime?
+  suspenderEm         DateTime?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
@@ -527,6 +532,8 @@ model Fornecedor {
 }
 
 model Insumo {
+  xicaraNaBase Decimal? @db.Decimal(12, 3)
+  colherNaBase Decimal? @db.Decimal(12, 3)
   id                          String          @id @default(cuid())
   tenantId                    String
   nome                        String
@@ -576,6 +583,7 @@ model Insumo {
 }
 
 model InsumoPrecoHistorico {
+  unidadeBase UnidadeMedida?
   id                          String      @id @default(cuid())
   tenantId                    String
   insumoId                    String
@@ -744,6 +752,7 @@ model CustoIndireto {
 // ============================================================
 
 model Cardapio {
+  sinalPercentual Int?
   id           String       @id @default(cuid())
   tenantId     String
   titulo       String
@@ -873,6 +882,8 @@ model ClientePerfilNutricional {
 // ============================================================
 
 model Pedido {
+  sinalPercentual Int @default(0)
+  sinalCentavos Int @default(0)
   id                  String                @id @default(cuid())
   tenantId            String
   numero              Int // sequencial por tenant
@@ -1112,6 +1123,7 @@ model OrdemProducaoItem {
   produtoId       String
   qtdePlanejada   Int
   qtdeProduzida   Int    @default(0)
+  consumoUnitario Json?
 
   ordem   OrdemProducao @relation(fields: [ordemProducaoId], references: [id], onDelete: Cascade)
   produto Produto       @relation(fields: [produtoId], references: [id])

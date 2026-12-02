@@ -1,3 +1,4 @@
+import { diaDaquiA } from "./ajudantes-producao"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { esquemaCriarPedido } from "@/lib/schemas/pedido"
@@ -27,7 +28,7 @@ describe("pedidos RF-401/402/409", () => {
     const produtoDados: DadosProduto = { nome: "Bolo", tipo: "DOCE", categoriaId: null, rotuloUnidadeVenda: "un", tempoPreparoMin: null, ativo: true, itens: [{ receitaId, insumoId: null, quantidade: 1, unidade: "UN", ordem: 0 }] }
     const produtoId = await criarProduto(tenant.id, user.id, produtoDados)
     await prismaDoTenant(tenant.id).produto.update({ where: { id: produtoId }, data: { precoVendaCentavos: 1000 } })
-    const base = { clienteId: cliente.id, itens: [{ produtoId, quantidade: 2 }], tipoEntrega: "RETIRADA" as const, dataEntrega: "2026-12-01", taxaEntregaCentavos: 0 }
+    const base = { clienteId: cliente.id, itens: [{ produtoId, quantidade: 2 }], tipoEntrega: "RETIRADA" as const, dataEntrega: diaDaquiA(1), taxaEntregaCentavos: 0 }
     await expect(criarPedido(tenant.id, { userId: user.id, papel: "DONO" }, esquemaCriarPedido.parse({ ...base, itens: [{ produtoId: "ausente", quantidade: 1 }] }))).rejects.toMatchObject({ code: "PRODUTO_INATIVO" })
     const pedidos = await Promise.all(Array.from({ length: 20 }, () => criarPedido(tenant.id, { userId: user.id, papel: "DONO" }, esquemaCriarPedido.parse(base))))
     expect(new Set(pedidos.map((p) => p.numero)).size).toBe(20)
@@ -78,7 +79,7 @@ describe("pedidos RF-401/402/409", () => {
     const produtoId = await criarProduto(tenant.id, user.id, { nome: "Bolo", tipo: "DOCE", categoriaId: null, rotuloUnidadeVenda: "un", tempoPreparoMin: null, ativo: true, itens: [{ receitaId, insumoId: null, quantidade: 1, unidade: "UN", ordem: 0 }] })
     await prismaDoTenant(tenant.id).produto.update({ where: { id: produtoId }, data: { precoVendaCentavos: 1000 } })
     const dono = { userId: user.id, papel: "DONO" as const }
-    const p = await criarPedido(tenant.id, dono, esquemaCriarPedido.parse({ clienteId: cliente.id, itens: [{ produtoId, quantidade: 1 }], tipoEntrega: "RETIRADA", dataEntrega: "2026-12-01", taxaEntregaCentavos: 0 }))
+    const p = await criarPedido(tenant.id, dono, esquemaCriarPedido.parse({ clienteId: cliente.id, itens: [{ produtoId, quantidade: 1 }], tipoEntrega: "RETIRADA", dataEntrega: diaDaquiA(1), taxaEntregaCentavos: 0 }))
     const db = prismaDoTenant(tenant.id)
 
     await transicionarStatus(tenant.id, dono, p.id, "CONFIRMADO")

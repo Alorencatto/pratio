@@ -52,6 +52,7 @@ export async function criarCardapio(tenantId: string, userId: string, dados: Dad
       dataInicio: paraDataDoBanco(dados.dataInicio as `${number}-${number}-${number}`),
       dataFim: paraDataDoBanco(dados.dataFim as `${number}-${number}-${number}`),
       corteEm: dados.corteEm ? new Date(dados.corteEm) : null,
+      sinalPercentual: dados.tipo === "ENCOMENDA" ? dados.sinalPercentual : null,
       mensagemTopo: dados.mensagemTopo || null,
       itens: { create: dadosItens(tenantId, dados) },
     }, select: { id: true },
@@ -72,6 +73,7 @@ export async function atualizarCardapio(tenantId: string, userId: string, id: st
       dataInicio: paraDataDoBanco(dados.dataInicio as `${number}-${number}-${number}`),
       dataFim: paraDataDoBanco(dados.dataFim as `${number}-${number}-${number}`),
       corteEm: dados.corteEm ? new Date(dados.corteEm) : null,
+      sinalPercentual: dados.tipo === "ENCOMENDA" ? dados.sinalPercentual : null,
       mensagemTopo: dados.mensagemTopo || null,
     } })
     await tx.cardapioItem.deleteMany({ where: { cardapioId: id } })
@@ -97,7 +99,7 @@ export async function publicarCardapio(tenantId: string, userId: string, id: str
     if (sobreposto) throw new ErroDeNegocio(409, "PERIODO_PUBLICADO_EM_USO", "Já existe outro cardápio publicado nesse período. Despublique-o ou escolha outras datas.")
     await tx.cardapio.update({ where: { id }, data: { publicado: true, publicadoEm: new Date() } })
   })
-  await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: id, acao: "PUBLICAR" })
+  await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: id, acao: "PUBLICAR", depois: { eventoProduto: "cardapio_publicado", canal: "PAINEL" } })
 }
 
 export async function despublicarCardapio(tenantId: string, userId: string, id: string) {
@@ -121,7 +123,7 @@ export async function copiarCardapio(tenantId: string, userId: string, id: strin
   const copia = await db.cardapio.create({ data: {
     tenantId, titulo: `${origem.titulo} (cópia)`, tipo: origem.tipo,
     dataInicio: paraDataDoBanco(inicioNovo as `${number}-${number}-${number}`),
-    dataFim: paraDataDoBanco(datasNovas.at(-1)!), mensagemTopo: origem.mensagemTopo,
+    dataFim: paraDataDoBanco(datasNovas.at(-1)!), mensagemTopo: origem.mensagemTopo, sinalPercentual: origem.sinalPercentual,
     itens: { create: origem.itens.map((item) => ({ tenantId, produtoId: item.produtoId, data: item.data ? new Date(item.data.getTime() + deslocamento) : null, precoCentavos: item.precoCentavos, limiteQuantidade: item.limiteQuantidade, ordem: item.ordem })) },
   }, select: { id: true } })
   await registrarAuditoria({ tenantId, userId, entidade: "Cardapio", entidadeId: copia.id, acao: "COPIAR", depois: { cardapioOrigemId: id } })

@@ -35,3 +35,9 @@ export const PAPEIS_DE_ENTREGAS: readonly PapelMembro[] = ["DONO", "GERENTE", "A
 export function podeAcessarEntregas(papel: PapelMembro): boolean {
   return PAPEIS_DE_ENTREGAS.includes(papel)
 }
+
+export const PAPEIS_DE_ESTOQUE = ["DONO", "GERENTE", "COZINHA"] as const
+
+export function podeAcessarEstoque(papel: PapelMembro) {
+  return PAPEIS_DE_ESTOQUE.some((permitido) => permitido === papel)
+}

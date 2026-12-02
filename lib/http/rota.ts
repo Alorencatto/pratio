@@ -1,3 +1,5 @@
+import { obterContexto } from "@/lib/auth/contexto"
+import { COOKIE_SUPORTE } from "@/lib/auth/cookies"
 import * as Sentry from "@sentry/nextjs"
 import { NextResponse } from "next/server"
 import { ZodError } from "zod"
@@ -46,6 +48,12 @@ export function rota<P extends Record<string, string> = Record<string, string>>(
     try {
       const muda = !["GET", "HEAD", "OPTIONS"].includes(request.method)
       if (opcoes.csrf ?? muda) verificarOrigem(request)
+      if (muda && request.headers.get("cookie")?.includes(`${COOKIE_SUPORTE}=`)) {
+        const caminho = new URL(request.url).pathname
+        if (caminho.startsWith("/api/v1/") && !caminho.startsWith("/api/v1/plataforma/") && (await obterContexto())?.suporte) {
+          throw new ErroDeNegocio(403, "SUPORTE_SOMENTE_LEITURA", "A sessão de suporte permite apenas consultar o negócio.")
+        }
+      }
 
       const ip = ipDaRequisicao(request)
       let corpo: unknown

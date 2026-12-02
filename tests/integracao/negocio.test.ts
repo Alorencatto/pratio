@@ -33,6 +33,8 @@ describe("negócio: onboarding, configurações e módulos (RF-003 a RF-005)", (
     termos: termosDaMarca("DOCERIA", null),
     politicasComerciais: "",
     chavePix: "chave-secreta-pix-42",
+    pixNomeRecebedor: "",
+    pixCidadeRecebedor: "",
     horarioCorte: "18:00",
     antecedenciaMinimaHoras: 12,
     aceitaRetirada: true,
@@ -184,6 +186,35 @@ describe("negócio: onboarding, configurações e módulos (RF-003 a RF-005)", (
       const registro = await prismaDoTenant(tenant.id).auditLog.findFirst({ where: { entidade: "TenantModulo" } })
       expect(registro?.antes).toEqual({ ESTOQUE: false, FINANCEIRO: true })
       expect(registro?.depois).toEqual({ ESTOQUE: true, FINANCEIRO: false })
+    })
+  })
+
+  describe("Pix estático (RF-311)", () => {
+    it("grava a chave normalizada e o recebedor, e audita sem expor a chave", async () => {
+      const { tenant, user } = await criarTenantDeTeste("Pix")
+
+      await atualizarConfiguracaoDoNegocio(tenant.id, user.id, {
+        ...configuracaoBase,
+        chavePix: "529.982.247-25",
+        pixNomeRecebedor: "Cozinha da Ana",
+        pixCidadeRecebedor: "Sao Paulo",
+      })
+
+      expect(await obterConfiguracaoDoNegocio(tenant.id)).toMatchObject({
+        chavePix: "52998224725",
+        pixNomeRecebedor: "Cozinha da Ana",
+        pixCidadeRecebedor: "Sao Paulo",
+      })
+      const auditoria = await prismaDoTenant(tenant.id).auditLog.findMany({ where: { entidade: "Tenant", acao: "ATUALIZAR" } })
+      expect(JSON.stringify(auditoria)).not.toContain("52998224725")
+    })
+
+    it("campos vazios do recebedor voltam a ser nulos", async () => {
+      const { tenant, user } = await criarTenantDeTeste("Pix vazio")
+      await atualizarConfiguracaoDoNegocio(tenant.id, user.id, { ...configuracaoBase, pixNomeRecebedor: "Ana", pixCidadeRecebedor: "Campinas" })
+      await atualizarConfiguracaoDoNegocio(tenant.id, user.id, { ...configuracaoBase, pixNomeRecebedor: "", pixCidadeRecebedor: "" })
+
+      expect(await obterConfiguracaoDoNegocio(tenant.id)).toMatchObject({ pixNomeRecebedor: null, pixCidadeRecebedor: null })
     })
   })
 

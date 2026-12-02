@@ -17,7 +17,6 @@ import { ImportarCsv } from "./importar-csv"
 
 import { consultar } from "@/lib/http/cliente"
 import type { ItemDeInsumo } from "@/lib/services/insumos"
-import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 
 import { formatarQuantidade, formatarReais, ROTULO_UNIDADE_BASE, textoDoCusto } from "./formatacao"

@@ -1,5 +1,6 @@
 "use client"
 
+import { Card } from "@astryxdesign/core/Card"
 import { ClickableCard } from "@astryxdesign/core/ClickableCard"
 import { HStack } from "@astryxdesign/core/HStack"
 import { MoreMenu } from "@astryxdesign/core/MoreMenu"
@@ -64,14 +65,16 @@ export function CartaoDeLista({ titulo, subtitulo, descricao, valor, status, aco
   }
 
   return (
-    <article>
-      {conteudo}
-      {acoes && acoes.length > 0 ? (
-        <HStack gap={0} hAlign="end">
-          <MoreMenu items={acoes.map((a) => ({ id: a.id, label: a.label, onClick: a.onClick, isDestructive: a.isDestructive }))} />
-        </HStack>
-      ) : null}
-    </article>
+    <Card>
+      <VStack gap={2}>
+        {conteudo}
+        {acoes && acoes.length > 0 ? (
+          <HStack gap={0} hAlign="end">
+            <MoreMenu items={acoes.map((a) => ({ id: a.id, label: a.label, onClick: a.onClick, isDestructive: a.isDestructive }))} />
+          </HStack>
+        ) : null}
+      </VStack>
+    </Card>
   )
 } human: 
 Continue

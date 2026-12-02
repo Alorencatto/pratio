@@ -131,11 +131,11 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 2: Reference schema and migration
 
-- [ ] Write a failing integration test that asserts new source/nutrient/reference records are global read-only and that tenant business queries cannot address another tenant.
-- [ ] Add the normalized `FonteNutricional`, `Nutriente` and `AlimentoReferenciaNutriente` models/enums, migrate the current fixed fields as compatibility projections, and add the tenant nutrient override model with composite tenant keys.
-- [ ] Update `MODELOS_COM_TENANT`, global-read-only declarations, seed metadata and test factories; verify generated Prisma types and migration SQL.
-- [ ] Make the migration preserve legacy nulls as unknown and non-null legacy nutrient values as origin `LEGADO`, without inventing values for missing nutrients.
-- [ ] Run the migration against a clean database and a database containing a legacy row; expected result is one idempotent reference and no cross-tenant row visibility.
+- [x] Write a failing integration test that asserts new source/nutrient/reference records are global read-only and that tenant business queries cannot address another tenant.
+- [x] Add the normalized `FonteNutricional`, `Nutriente` and `AlimentoReferenciaNutriente` models/enums, migrate the current fixed fields as compatibility projections, and add the tenant nutrient override model with composite tenant keys.
+- [x] Update `MODELOS_COM_TENANT`, global-read-only declarations, seed metadata and test factories; verify generated Prisma types and migration SQL.
+- [x] Make the migration preserve legacy nulls as unknown and non-null legacy nutrient values as origin `LEGADO`, without inventing values for missing nutrients.
+- [x] Run the migration against a clean database and a database containing a legacy row; expected result is one idempotent reference and no cross-tenant row visibility.
 - Commit: `feat(nutricao): RF-105 adiciona catalogo nutricional versionado`.
 
 #### Task 3: Importer and lookup service

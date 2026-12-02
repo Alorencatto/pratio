@@ -36,4 +36,19 @@ describe("prepararImportacaoNutricional", () => {
       fonte: { codigo: "SINTETICA", versao: "2026-01" },
     })
   })
+
+  it("recusa checksum calculado diferente do checksum declarado", () => {
+    expect(() => prepararImportacaoNutricional(loteNutricionalSintetico, { checksumCalculado: "sha256:outro" })).toThrow(
+      "O checksum da fonte nutricional não confere.",
+    )
+  })
+
+  it("recusa códigos de fonte duplicados no mesmo lote", () => {
+    expect(() =>
+      prepararImportacaoNutricional({
+        ...loteNutricionalSintetico,
+        alimentos: [...loteNutricionalSintetico.alimentos, { ...loteNutricionalSintetico.alimentos[0] }],
+      }),
+    ).toThrow("O código da fonte aparece mais de uma vez no lote.")
+  })
 })

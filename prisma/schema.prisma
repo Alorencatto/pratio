@@ -533,11 +533,11 @@ model AlimentoReferencia {
   nome               String
   categoria          String?
   baseNutricional    BaseNutricional @default(CRU)
-  calorias           Decimal         @db.Decimal(10, 3) // projeção compatível por 100 g
-  proteinas          Decimal         @db.Decimal(10, 3)
-  carboidratos       Decimal         @db.Decimal(10, 3)
-  gorduras           Decimal         @db.Decimal(10, 3)
-  fibras             Decimal         @db.Decimal(10, 3)
+  calorias           Decimal?        @db.Decimal(10, 3) // projeção compatível por 100 g
+  proteinas          Decimal?        @db.Decimal(10, 3)
+  carboidratos       Decimal?        @db.Decimal(10, 3)
+  gorduras           Decimal?        @db.Decimal(10, 3)
+  fibras             Decimal?        @db.Decimal(10, 3)
   sodioMg            Decimal?        @db.Decimal(10, 3)
   createdAt          DateTime        @default(now())
 
@@ -545,7 +545,8 @@ model AlimentoReferencia {
   nutrientes       AlimentoReferenciaNutriente[]
   insumos          Insumo[]
 
-  @@unique([fonte, codigoFonte])
+  @@unique([fonteNutricionalId, codigoFonte])
+  @@index([fonte, codigoFonte])
   @@index([fonteNutricionalId])
   @@index([nome])
   @@map("alimentos_referencia")

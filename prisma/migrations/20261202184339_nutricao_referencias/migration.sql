@@ -10,6 +10,13 @@ CREATE TYPE "OrigemValorNutricional" AS ENUM ('REFERENCIA', 'OVERRIDE', 'LEGADO'
 -- AlterTable
 ALTER TABLE "alimentos_referencia" ADD COLUMN     "fonteNutricionalId" TEXT;
 
+ALTER TABLE "alimentos_referencia"
+  ALTER COLUMN "calorias" DROP NOT NULL,
+  ALTER COLUMN "proteinas" DROP NOT NULL,
+  ALTER COLUMN "carboidratos" DROP NOT NULL,
+  ALTER COLUMN "gorduras" DROP NOT NULL,
+  ALTER COLUMN "fibras" DROP NOT NULL;
+
 -- CreateTable
 CREATE TABLE "fontes_nutricionais" (
     "id" TEXT NOT NULL,
@@ -88,6 +95,10 @@ CREATE UNIQUE INDEX "insumos_nutrientes_tenantId_insumoId_nutrienteId_key" ON "i
 
 -- CreateIndex
 CREATE INDEX "alimentos_referencia_fonteNutricionalId_idx" ON "alimentos_referencia"("fonteNutricionalId");
+
+DROP INDEX "alimentos_referencia_fonte_codigoFonte_key";
+CREATE UNIQUE INDEX "alimentos_referencia_fonteNutricionalId_codigoFonte_key" ON "alimentos_referencia"("fonteNutricionalId", "codigoFonte");
+CREATE INDEX "alimentos_referencia_fonte_codigoFonte_idx" ON "alimentos_referencia"("fonte", "codigoFonte");
 
 -- Seed mínimo para compatibilidade com as colunas nutricionais existentes.
 -- Valores legados não nulos viram CONHECIDO/LEGADO na camada de referência;

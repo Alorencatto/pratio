@@ -62,10 +62,24 @@ const alimentoReferenciaImportado = z.object({
   nutrientes: z.array(nutrienteImportado).min(1),
 })
 
-export const importacaoNutricionalSchema = z.object({
-  fonte: fonteNutricionalImportada,
-  alimentos: z.array(alimentoReferenciaImportado).min(1),
-})
+export const importacaoNutricionalSchema = z
+  .object({
+    fonte: fonteNutricionalImportada,
+    alimentos: z.array(alimentoReferenciaImportado).min(1),
+  })
+  .superRefine((lote, contexto) => {
+    const codigos = new Set<string>()
+    for (const [indice, alimento] of lote.alimentos.entries()) {
+      if (codigos.has(alimento.codigoFonte)) {
+        contexto.addIssue({
+          code: "custom",
+          path: ["alimentos", indice, "codigoFonte"],
+          message: "O código da fonte aparece mais de uma vez no lote.",
+        })
+      }
+      codigos.add(alimento.codigoFonte)
+    }
+  })
 
 export type ImportacaoNutricional = z.infer<typeof importacaoNutricionalSchema>
 
@@ -79,11 +93,17 @@ const normalizarValor = (valor: number | string | null) => (valor === null ? nul
  * Valida e normaliza um lote sem abrir conexão ou executar escrita.
  * RF-105: a importação real só pode consumir o resultado depois do gate de licença.
  */
-export const prepararImportacaoNutricional = (entrada: unknown): DryRunImportacaoNutricional => {
+export const prepararImportacaoNutricional = (
+  entrada: unknown,
+  opcoes: { checksumCalculado?: string } = {},
+): DryRunImportacaoNutricional => {
   const importacao = importacaoNutricionalSchema.parse(entrada)
 
   if (!importacao.fonte.termosVerificados || !importacao.fonte.termosVerificadosEm) {
     throw new Error("A fonte nutricional não tem termos de uso verificados.")
+  }
+  if (opcoes.checksumCalculado && opcoes.checksumCalculado !== importacao.fonte.checksum) {
+    throw new Error("O checksum da fonte nutricional não confere.")
   }
 
   const alimentos = [...importacao.alimentos]

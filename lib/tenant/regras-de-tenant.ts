@@ -9,6 +9,8 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "AuditLog",
   "Cardapio",
   "CardapioItem",
+  "CalculoNutricional",
+  "CalculoNutricionalNutriente",
   "Categoria",
   "Cliente",
   "ClienteEndereco",

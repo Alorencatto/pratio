@@ -6,7 +6,6 @@ import { MoreMenu } from "@astryxdesign/core/MoreMenu"
 import { StatusDot } from "@astryxdesign/core/StatusDot"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
-import type { ReactNode } from "react"
 
 interface CartaoDeListaProps {
   titulo: string
@@ -51,15 +50,28 @@ export function CartaoDeLista({ titulo, subtitulo, descricao, valor, status, aco
     )
   }
 
+  if (onClick) {
+    return (
+      <ClickableCard onClick={onClick} label={titulo}>
+        {conteudo}
+        {acoes && acoes.length > 0 ? (
+          <HStack gap={0} hAlign="end">
+            <MoreMenu items={acoes.map((a) => ({ id: a.id, label: a.label, onClick: a.onClick, isDestructive: a.isDestructive }))} />
+          </HStack>
+        ) : null}
+      </ClickableCard>
+    )
+  }
+
   return (
-    <ClickableCard onClick={onClick} label={titulo}>
+    <article>
       {conteudo}
       {acoes && acoes.length > 0 ? (
         <HStack gap={0} hAlign="end">
           <MoreMenu items={acoes.map((a) => ({ id: a.id, label: a.label, onClick: a.onClick, isDestructive: a.isDestructive }))} />
         </HStack>
       ) : null}
-    </ClickableCard>
+    </article>
   )
 } human: 
 Continue

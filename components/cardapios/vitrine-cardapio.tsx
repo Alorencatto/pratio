@@ -97,7 +97,7 @@ export function VitrineCardapio({ slug, negocio, cardapio }: { slug: string; neg
                 <>
                   <Heading level={2}>{cardapio.titulo}</Heading>
                   {cardapio.mensagemTopo ? <Text>{cardapio.mensagemTopo}</Text> : null}
-                  <Text type="supporting">Pedidos para {cardapio.dataInicio} a {cardapio.dataFim}</Text>
+                  <Text type="supporting">Pedidos para {dataAmigavel(cardapio.dataInicio, hoje())} a {dataAmigavel(cardapio.dataFim, hoje())}</Text>
                 </>
               ) : <Text>Este negócio ainda não publicou um {negocio.termos.cardapio.singular.toLowerCase()}.</Text>}
             </VStack>

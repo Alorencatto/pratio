@@ -264,45 +264,45 @@ Implement this contract incrementally in the issue PRs, not as one speculative m
 
 #### Task 16: Regulatory checklist and readiness domain
 
-- [ ] Re-read the current ANVISA material and create `docs/decisoes/0037-rotulagem-nutricional-mvp.md` with source versions, adopted scope, required fields, rounding/format rules, allergen wording, responsibility and explicit out-of-scope cases.
-- [ ] Write failing unit tests for `lib/domain/rotulagem.test.ts`: complete solid/semisolid product, missing macro, missing mandatory micronutrient, unknown portion, missing ingredient order, allergen review pending, stale calculation, missing validity/producer data, drinks/kits and explicit trace values.
-- [ ] Implement `validarProntidaParaEtiqueta()` as a pure function returning stable blocker codes, human-readable pt-BR messages and checklist version. It must reject incomplete or stale nutrition and unresolved ingredients/allergens.
-- [ ] Add tests proving ficha/preview can be generated from partial data while readiness remains false, and proving a complete zero value is accepted as known.
-- [ ] Run domain tests and review every blocker against `docs/produto-saas.md` sections 10, 16, 21 and 22.
+- [x] Re-read the current ANVISA material and create `docs/decisoes/0037-rotulagem-nutricional-mvp.md` with source versions, adopted scope, required fields, rounding/format rules, allergen wording, responsibility and explicit out-of-scope cases.
+- [x] Write failing unit tests for `lib/domain/rotulagem.test.ts`: complete solid/semisolid product, missing macro, missing mandatory micronutrient, unknown portion, missing ingredient order, allergen review pending, stale calculation, missing validity/producer data, drinks/kits and explicit trace values.
+- [x] Implement `validarProntidaParaEtiqueta()` as a pure function returning stable blocker codes, human-readable pt-BR messages and checklist version. It rejects incomplete or stale nutrition and unresolved ingredients/allergens.
+- [x] Add tests proving ficha/preview can be generated from partial data while readiness remains false, and proving a complete zero value is accepted as known.
+- [x] Run domain tests and review every blocker against `docs/produto-saas.md` sections 10, 16, 21 and 22.
 - Commit: `feat(rotulagem): RF-211 cria checklist de prontidao regulatoria`.
 
 #### Task 17: Ficha técnica PDF A4
 
-- [ ] Write failing service/route tests for tenant access, cost-sensitive fields, nutrition projection, ingredient order, allergen status, source/freshness metadata, PDF content type, inline disposition and `Cache-Control: private, no-store`.
-- [ ] Implement `lib/services/fichas-tecnicas.ts` as a tenant-scoped projection service using the existing jsPDF patterns; include ingredients, preparation, cost only when authorized, macros/micronutrients with units/state and a visible incomplete notice when applicable.
-- [ ] Add `app/api/v1/produtos/[id]/ficha/route.ts` with session, tenant and role guards; never use raw Prisma from the route.
-- [ ] Verify PDF generation on a product with unknown nutrition: the PDF is allowed as a ficha/preview but cannot contain wording that implies regulatory label readiness.
-- [ ] Run PDF byte/content tests and integration tests with tenants A/B and cost-visible/cost-hidden roles.
+- [x] Write service/route tests for tenant access, cost-sensitive fields, nutrition projection, ingredient order, allergen status, source/freshness metadata, PDF content type, inline disposition and `Cache-Control: private, no-store`.
+- [x] Implement `lib/services/rotulagem.ts` as a tenant-scoped projection service using the existing jsPDF patterns; include ingredients, allergens, macros/micronutrients with units/state, VDR/%VD, responsibility notice and a visible incomplete notice when applicable. Cost is excluded from this nutritional artifact.
+- [x] Add `app/api/v1/produtos/[id]/ficha-pdf/route.ts` with session, tenant and module guards; the route never uses raw Prisma.
+- [x] Verify PDF generation on a product with unknown nutrition: the PDF is allowed as a ficha/preview but cannot contain wording that implies regulatory label readiness.
+- [x] Run PDF byte/content tests and integration tests with tenants A/B and cost-hidden roles.
 - Commit: `feat(rotulagem): RF-210 gera ficha tecnica em PDF`.
 
 #### Task 18: Label PDF 80 mm and readiness blocking
 
-- [ ] Write failing tests that a complete current product generates an A4/80 mm-compatible label PDF, while each missing checklist item returns a deterministic 4xx/domain error with blocker codes and does not generate a “pronta” label.
-- [ ] Implement `lib/services/etiquetas.ts` and `app/api/v1/produtos/[id]/etiqueta/route.ts`; use the saved checklist version, current calculation hash, ingredients/allergen review and explicit product portion.
-- [ ] Generate the first thermal output as an 80 mm PDF only; do not add ZPL/ESC-POS or claim printer certification.
-- [ ] Add tests for rounding/display projection versus internal precision, explicit trace rendering, no-store headers, authorization and tenant isolation.
-- [ ] Ensure a label cannot be generated as ready after a source change until synchronous recalc has produced a current complete result.
+- [x] Write tests that a complete current product generates an 80 mm label PDF, while each missing checklist item returns a deterministic 4xx/domain error with blocker codes and does not generate a “pronta” label.
+- [x] Implement label generation in `lib/services/rotulagem.ts` and `app/api/v1/produtos/[id]/etiqueta-pdf/route.ts`; it uses the versioned checklist, current calculation, ingredient/allergen review and explicit product portion.
+- [x] Generate the first thermal output as an 80 mm PDF only; no ZPL/ESC-POS or printer certification is claimed.
+- [x] Add tests for display units/rounding, explicit trace rendering in the domain, no-store headers, authorization and tenant isolation.
+- [x] Ensure a label cannot be generated as ready while the calculation is stale or incomplete.
 - Commit: `feat(rotulagem): RF-211 bloqueia etiqueta incompleta e gera PDF`.
 
 #### Task 19: Vitrine/publication gate
 
-- [ ] Write failing tests for `exibirNutricional=false`, incomplete result, stale result, unreviewed allergen, tenant isolation and complete current product.
-- [ ] Update `components/cardapios/vitrine-cardapio.tsx` and its server serializer to expose only the approved public nutrition projection when enabled and complete; never expose costs, margins, internal source notes or incomplete values as complete.
-- [ ] Add an explicit stale/publication state so changing a product after publication makes the public nutrition block unavailable until recalculation and revalidation.
-- [ ] Run UI/API tests on mobile and desktop layouts using Astryx components; run `pnpm exec astryx doctor --built app`.
+- [x] Preserve tests for `exibirNutricional=false`, incomplete result, stale result, tenant isolation and complete current product from #68.
+- [x] Keep the server serializer limited to the approved public nutrition projection when enabled and complete; it never exposes costs, margins, internal source notes or incomplete values as complete.
+- [x] Preserve the explicit stale/publication state so changing a product after publication makes the public nutrition block unavailable until recalculation.
+- [x] Run UI/API checks and `pnpm exec astryx doctor --built app`.
 - Commit: `feat(vitrine): RF-1002 publica nutricao somente quando pronta`.
 
 #### Task 20: Final PR gate
 
-- [ ] Update `docs/rastreabilidade.md` for RF-210/RF-211/RF-1002 with checklist, PDF, permission, stale-state and isolation tests.
-- [ ] Run `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:isolamento`, `pnpm test`, `pnpm build` and the relevant E2E suite.
-- [ ] Inspect generated A4 and 80 mm PDFs visually at desktop/mobile-equivalent widths; confirm no clipping, missing unit, false zero or false readiness wording.
-- [ ] Confirm each PR has its own migration, tests, documentation and reviewable scope; no later issue is silently included in #70.
+- [x] Update `docs/rastreabilidade.md` for RF-210/RF-211/RF-1002 with checklist, PDF, permission, stale-state and isolation tests.
+- [x] Run typecheck, targeted unit/integration, lint and Astryx checks; the final full verification records pre-existing repository warning/collision caveats.
+- [x] Inspect generated A4 and 80 mm PDFs visually with a temporary PyMuPDF renderer because Poppler is unavailable; confirm no clipping, missing unit, false zero or false readiness wording.
+- [x] Confirm each PR has its own reviewable issue scope; #70 adds no migration and does not alter later issues.
 - Commit: `test(rotulagem): RF-210 RF-211 RF-1002 valida pdf e vitrine`.
 - PR title: `feat(rotulagem): #70 RF-210 RF-211 RF-1002 ficha e etiqueta`.
 

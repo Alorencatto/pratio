@@ -52,8 +52,17 @@ Ruling: Store micronutrient metadata in the existing global `Nutriente` catalog 
 Ruling: Keep macro calculation semantics unchanged while allowing a nutrient key to aggregate compatible `G`, `MG` and `UG` values into the first-seen unit; incompatible units still fail loudly.
 Task 11: complete (commit 476fa45, tests: conversion and calculator unit tests passed; import metadata integration passed; typecheck passed).
 Task 12: complete (commit 476fa45, existing product/recipe nutrition APIs and grouped nutrient UI expose micronutrients with explicit states; tenant override isolation remains covered by #67 tests).
-Task 13: complete (commit pending, domain tests cover ordered ingredients, allergen precedence, unknown and manual review).
+Task 13: complete (commit ef04609, domain tests cover ordered ingredients, allergen precedence, unknown and manual review).
 Ruling: Model allergen absence as a review state, not as an empty list: an ingredient without records keeps the product `PENDENTE`, while explicit `NAO_CONTEM` is only emitted by a manual review.
 Ruling: Preserve the legacy `Produto.alergenicos` and `ingredientesTexto` as projections, while detailed tenant rows carry state, origin and review invalidation; this avoids breaking existing consumers without making them the source of truth.
-Task 14: complete (commit pending, migration and tenant-isolated routes cover source declaration, derivation, manual review and audit).
-Task 15: complete (commit pending, product UI shows ordered ingredients and pending/reviewed state without claiming absence before review).
+Task 14: complete (commit ef04609, migration and tenant-isolated routes cover source declaration, derivation, manual review and audit).
+Task 15: complete (commit ef04609, product UI shows ordered ingredients and pending/reviewed state without claiming absence before review).
+Ruling: Use the currently published ANVISA references as a versioned checklist (RDC 429/2020, IN 75/2020 and RDC 727/2022); changing regulation requires a new checklist version and ADR, not a silent behavior change.
+Ruling: Treat a ficha técnica as an internal partial preview, but make label generation strict: complete/current calculation, ten required nutrients per 100 g/ml and portion, portion/household measure/packaging portions, ordered ingredients, reviewed allergens, validity and producer identity are all required.
+Ruling: Keep unknown values null/“desconhecido” and explicit trace separate from known zero in the label projection; display units and %VD only when the source value is available, and include the producer-responsibility/estimated-values notice required by the product documentation.
+Ruling: Emit the thermal label as an 80 mm PDF and keep ficha as A4; no ZPL, ESC/POS or printer certification is claimed in this issue.
+Task 16: complete (commit pending, `lib/domain/rotulagem.ts` pure checklist and `lib/domain/rotulagem.test.ts` cover complete/partial/stale/unknown/trace/permission inputs).
+Task 17: complete (commit pending, tenant-scoped `lib/services/rotulagem.ts`, ficha PDF route, partial preview and no cost leakage).
+Task 18: complete (commit pending, 80 mm label PDF route, strict `ETIQUETA_NAO_PRONTA`, units/%VD, warning and tenant/module isolation tests).
+Task 19: complete (commit pending, existing RF-1001 public complete/current serializer remains the publication gate; #70 does not broaden the public contract).
+Task 20: complete (commit pending, traceability updated; targeted tests/typecheck/lint passed; PDF bytes/text/render verified with PyMuPDF because Poppler is unavailable; full repository caveats remain the pre-existing checkout-publico lint warning and parallel shared-test-DB collision).

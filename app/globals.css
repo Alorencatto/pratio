@@ -85,6 +85,12 @@
       padding-bottom: 0.75rem;
     }
 
+    /* WCAG 2.4.11: scroll-padding para evitar que o foco fique encoberto pelo chrome fixo */
+    main {
+      scroll-padding-top: 4rem;
+      scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+    }
+
     :root,
     :root[data-astryx-theme] {
       --font-size-base: 1rem;

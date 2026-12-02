@@ -1,15 +1,18 @@
 import { NextResponse, after } from "next/server"
-import { LIMITES } from "@/lib/auth/rate-limit"
 import { ErroDeNegocio } from "@/lib/http/erros"
 import { rota } from "@/lib/http/rota"
+import { verificarRateLimitOuLancar } from "@/lib/http/rate-limit-postgres-helper"
 import { esquemaCheckoutPublico } from "@/lib/schemas/cardapio"
 import { criarPedidoDaVitrine } from "@/lib/services/pedidos"
 import { buscarCardapioPublico } from "@/lib/services/vitrine-publica"
 import { registrarEvento } from "@/lib/services/eventos"
 
 interface Params extends Record<string, string> { slug: string }
-export const POST = rota<Params>(async ({ corpo, params, request }) => {
+export const POST = rota<Params>(async ({ corpo, params, request, ip }) => {
   const dados = esquemaCheckoutPublico.parse(corpo)
+  
+  await verificarRateLimitOuLancar({ chave: `checkout:${ip}`, limite: 12, janelaSegundos: 600 })
+  
   const chave = request.headers.get("Idempotency-Key")
   if (!chave || chave.length < 16 || chave.length > 128) throw new ErroDeNegocio(422, "CHAVE_IDEMPOTENCIA_OBRIGATORIA", "Atualize a página do checkout e tente enviar o pedido novamente.")
   const cardapio = await buscarCardapioPublico(params.slug, dados.cardapioId)
@@ -25,4 +28,4 @@ export const POST = rota<Params>(async ({ corpo, params, request }) => {
     chavePix: resultado.chavePix,
     repetido: resultado.repetido,
   }, { status: resultado.repetido ? 200 : 201 })
-}, { limite: { nome: "checkout-publico", regra: LIMITES.checkoutPublico } })
+})

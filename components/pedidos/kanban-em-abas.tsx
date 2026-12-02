@@ -67,7 +67,7 @@ export function KanbanEmAbas({ pedidos, papel, hoje, onAtualizar }: KanbanEmAbas
 
     // Toast com desfazer (5 segundos)
     avisar({
-      body: `Pedido #${pedido.numero} movido. Clique em Desfazer nos próximos 5 segundos se necessário.`,
+      body: `Pedido #${pedido.numero} movido para ${ROTULO_STATUS_PEDIDO[para]}.`,
       uniqueID: `kanban-mobile-movido-${pedido.id}`,
       undoableAction: {
         undoLabel: "Desfazer",

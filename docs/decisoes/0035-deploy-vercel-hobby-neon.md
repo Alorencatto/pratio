@@ -6,7 +6,7 @@
 - Decisão:
   - App na **Vercel Hobby**, funções em **gru1** (São Paulo). Banco no **Neon Free**, região **gru1**.
   - `DATABASE_URL` é a connection string com pooler. A migração usa `DATABASE_URL_UNPOOLED` ou `DIRECT_URL` (`prisma.config.ts`).
-  - O script `vercel-build` roda `prisma migrate deploy` e depois `next build`. A integração Neon da Vercel cria um branch próprio para cada preview, então a migration não altera o banco de produção a partir de um preview.
+  - O script `vercel-build` roda `prisma generate`, `prisma migrate deploy` e `next build`. O `generate` é explícito porque o client em `lib/generated/` não vai no Git e o build na Vercel falhou sem ele. A integração Neon cria um branch próprio para cada preview, então a migration do preview não altera o banco de produção.
   - O client em produção abre no máximo 1 conexão por instância (`lib/prisma.ts`).
   - Cron diário `0 8 * * *` (por volta das 5h em Brasília, com a precisão de hora do Hobby) em `/api/cron/trial-e-inadimplencia`. A Vercel envia `Authorization: Bearer $CRON_SECRET`.
   - Node `22.x` no deploy. E-mail de produção continua no Resend; logo continua em S3 compatível. Sem essas variáveis o app sobe, mas não envia e-mail nem grava logo.

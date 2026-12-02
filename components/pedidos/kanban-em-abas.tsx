@@ -67,27 +67,25 @@ export function KanbanEmAbas({ pedidos, papel, hoje, onAtualizar }: KanbanEmAbas
 
     // Toast com desfazer (5 segundos)
     avisar({
-      body: `Pedido #${pedido.numero} movido para ${rotuloDoStatus(para).toLocaleLowerCase("pt-BR")}.`,
+      body: `Pedido #${pedido.numero} movido. Clique em Desfazer nos próximos 5 segundos se necessário.`,
       uniqueID: `kanban-mobile-movido-${pedido.id}`,
-      actions: [
-        {
-          label: "Desfazer",
-          onClick: async () => {
-            cancelado = true
-            clearTimeout(timeoutId)
-            try {
-              await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: statusAnterior })
-              await onAtualizar()
-            } catch (e) {
-              avisar({
-                body: "Não foi possível desfazer",
-                type: "error",
-                uniqueID: `kanban-erro-desfazer-${pedido.id}`,
-              })
-            }
-          },
+      undoableAction: {
+        undoLabel: "Desfazer",
+        onUndo: async () => {
+          cancelado = true
+          clearTimeout(timeoutId)
+          try {
+            await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: statusAnterior })
+            await onAtualizar()
+          } catch (e) {
+            avisar({
+              body: "Não foi possível desfazer",
+              type: "error",
+              uniqueID: `kanban-erro-desfazer-${pedido.id}`,
+            })
+          }
         },
-      ],
+      },
     })
 
     // Aguarda 5s antes de confirmar

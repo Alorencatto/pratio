@@ -12,6 +12,7 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { LogoDoNegocio } from "@/components/marca/logo-do-negocio"
+import { dataAmigavel } from "@/lib/domain/rotulos"
 
 type Produto = {
   cardapioItemId: string

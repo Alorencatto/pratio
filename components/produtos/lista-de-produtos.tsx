@@ -62,7 +62,7 @@ export function ListaDeProdutos({ itens, podeEditar, verCusto }: { itens: Produt
               status={p.ativo ? undefined : { variant: "neutral", label: "Inativo" }}
               href={podeEditar ? `/produtos/${p.id}` : undefined}
               acoes={podeEditar ? [
-                { label: "Duplicar", onClick: async () => { try { await postar(`/api/v1/produtos/${p.id}/duplicar`); setTentativa((v) => v + 1) } catch { setErro(true) } } }
+                { id: "duplicar", label: "Duplicar", onClick: async () => { try { await postar(`/api/v1/produtos/${p.id}/duplicar`); setTentativa((v) => v + 1) } catch { setErro(true) } } }
               ] : undefined}
             />
           ))}

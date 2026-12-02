@@ -65,7 +65,7 @@ export function ListaDeReceitas({ inicial, podeEditar, verCusto }: Props) {
               descricao={verCusto && r.custoPorRendimentoCentavos ? `Custo: ${formatarDinheiro(r.custoPorRendimentoCentavos)} por ${r.rendimentoUnidade.toLowerCase()}` : undefined}
               status={r.ativo ? undefined : { variant: "neutral", label: "Inativa" }}
               href={podeEditar ? `/receitas/${r.id}` : undefined}
-              acoes={podeEditar ? [{ label: "Duplicar", onClick: async () => { try { await postar(`/api/v1/receitas/${r.id}/duplicar`); setTentativa((v) => v + 1) } catch { setErro(true) } } }] : undefined}
+              acoes={podeEditar ? [{ id: "duplicar", label: "Duplicar", onClick: async () => { try { await postar(`/api/v1/receitas/${r.id}/duplicar`); setTentativa((v) => v + 1) } catch { setErro(true) } } }] : undefined}
             />
           ))}
         </VStack>

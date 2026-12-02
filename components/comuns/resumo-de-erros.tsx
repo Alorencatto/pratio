@@ -36,7 +36,7 @@ export function ResumoDeErros({ erros, titulo = "Há erros no formulário" }: Re
 
   return (
     <div ref={ref} tabIndex={-1}>
-      <Banner variant="error" label={titulo}>
+      <Banner status="error" title={titulo}>
         <VStack gap={2}>
           {erros.map((erro) => (
             <Text key={erro.campo} size="sm">

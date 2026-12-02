@@ -33,7 +33,7 @@ export function CalculadoraFixa({ custoCentavos, sugeridoCentavos, praticadoCent
     >
       <Card>
         <VStack gap={2}>
-          <HStack gap={4} vAlign="center" distribution="space-between">
+          <HStack gap={4} vAlign="center" justify="space-between">
             <Text size="sm" color="secondary">
               Custo
             </Text>
@@ -41,7 +41,7 @@ export function CalculadoraFixa({ custoCentavos, sugeridoCentavos, praticadoCent
               {formatarReais(custoCentavos)}
             </Text>
           </HStack>
-          <HStack gap={4} vAlign="center" distribution="space-between">
+          <HStack gap={4} vAlign="center" justify="space-between">
             <Text size="sm" color="secondary">
               Sugerido
             </Text>
@@ -49,15 +49,15 @@ export function CalculadoraFixa({ custoCentavos, sugeridoCentavos, praticadoCent
               {formatarReais(sugeridoCentavos)}
             </Text>
           </HStack>
-          <HStack gap={4} vAlign="center" distribution="space-between">
+          <HStack gap={4} vAlign="center" justify="space-between">
             <Text size="sm" color="secondary">
               Margem
             </Text>
-            <Text size="sm" weight="semibold" color={margem >= 30 ? "positive" : margem >= 15 ? "default" : "critical"}>
+            <Text size="sm" weight="semibold" color={margem >= 30 ? "success" : margem >= 15 ? "primary" : "error"}>
               {margem.toFixed(1)}%
             </Text>
           </HStack>
-          <HStack gap={4} vAlign="center" distribution="space-between">
+          <HStack gap={4} vAlign="center" justify="space-between">
             <Text size="lg" weight="semibold">
               Preço final
             </Text>

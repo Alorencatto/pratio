@@ -28,7 +28,7 @@ export function VitrineSeletorQuantidade({ quantidade, onChange, max = 99 }: Vit
         isDisabled={quantidade <= 0}
         aria-label="Diminuir quantidade"
       />
-      <Text weight="semibold" size={isMobile ? "lg" : "md"}>
+      <Text weight="semibold">
         {quantidade}
       </Text>
       <Button

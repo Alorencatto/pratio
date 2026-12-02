@@ -8,5 +8,14 @@ import { defineConfig } from "prisma/config"
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations", seed: "tsx prisma/seed.ts" },
-  datasource: { url: process.env.DATABASE_URL ?? "" },
+  // Migrações precisam de sessão direta. A integração Neon na Vercel injeta
+  // DATABASE_URL_UNPOOLED; DIRECT_URL cobre um banco configurado à mão (ADR 0035).
+  datasource: {
+    url:
+      process.env.DIRECT_URL ||
+      process.env.DATABASE_URL_UNPOOLED ||
+      process.env.POSTGRES_URL_NON_POOLING ||
+      process.env.DATABASE_URL ||
+      "",
+  },
 })

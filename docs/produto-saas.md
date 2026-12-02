@@ -498,6 +498,8 @@ Convenções (iguais ao Núcleo): arquivos em kebab-case, componentes em PascalC
 
 ```dotenv
 DATABASE_URL=
+# Neon: URL direta, sem "-pooler". A integração da Vercel usa o nome DATABASE_URL_UNPOOLED.
+DIRECT_URL=
 JWT_SECRET=
 JWT_REFRESH_SECRET=
 APP_URL=
@@ -526,7 +528,8 @@ Nenhuma credencial em código. Segredos em variáveis de ambiente ou cofre do pr
 
 - **Local:** `docker-compose.yml` com Postgres e Mailpit; `pnpm dev`.
 - **Staging e produção:** build Docker ou Vercel; migrations rodadas no pipeline antes do deploy; healthcheck antes de liberar tráfego.
-- **CI:** lint, typecheck, testes unitários e de isolamento de tenant, build.
+- **Vercel (piloto, ADR 0035):** `vercel-build` aplica `prisma migrate deploy` antes do `next build`. Com a integração Neon, cada preview recebe um branch próprio. O repositório GitHub fica ligado ao projeto: merge na `main` publica produção.
+- **CI:** lint, typecheck, testes unitários e de isolamento de tenant, build (GitHub Actions em PR e na `main`).
 - **Backups:** snapshot diário do Postgres com retenção de 14 dias e teste de restauração trimestral.
 
 ---
@@ -2657,7 +2660,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D2 | Nome e domínio do produto | **Decidido: Pratio** | Confirmar marca no INPI (classes 9 e 42) e registrar domínio (`pratio.app` aparentemente livre na checagem de DNS; `pratio.com.br` e `pratio.com` já têm registro, então considerar `pratioapp.com.br` ou `usepratio.com.br`) antes do lançamento |
 | D3 | Modelo de cobrança | Assinatura · taxa por pedido · híbrido | **Assinatura com plano Grátis; Essencial a R$ 39,90/mês na Fase 1b** (ADR 0034) |
 | D4 | Gateway | Asaas · Pagar.me · Mercado Pago · Stripe | **Asaas sandbox na homologação e adapter para futura produção** (ADR 0034) |
-| D5 | Hospedagem | Vercel + Postgres gerenciado · VPS Docker | Vercel + Neon/Supabase para velocidade; VPS se custo exigir |
+| D5 | Hospedagem | Vercel + Postgres gerenciado · VPS Docker | **Piloto no free tier: Vercel Hobby + Neon Free, região São Paulo** ([ADR 0035](decisoes/0035-deploy-vercel-hobby-neon.md)). O Hobby é somente para uso não comercial; cobrar clientes exige Vercel Pro. VPS se o custo do Pro exigir |
 | D6 | Jobs no MVP | Cron HTTP · `pg-boss` | Cron HTTP no MVP; `pg-boss` na Fase 2 |
 | D7 | Provedor de WhatsApp (F2) | Z-API · Evolution · Meta Cloud API | Decidir após validar volume e custo |
 | D8 | Base nutricional | TACO · USDA · mista | TACO (BR); verificar licença de uso e redistribuição |

@@ -15,6 +15,33 @@ pnpm db:seed                  # planos e dados de desenvolvimento (dois tenants)
 pnpm dev
 ```
 
+## CI/CD
+
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo PR e em todo push na `main` (lint, typecheck, testes, build e E2E).
+- **CD:** o projeto Vercel está ligado a `Alorencatto/pratio`. Merge (ou push) na `main` dispara o deploy de produção em https://pratio.vercel.app. Outras branches e PRs geram preview.
+
+Fluxo esperado: abrir PR → CI verde → merge na `main` → Vercel publica produção (`vercel-build` aplica migrations e sobe o Next.js).
+
+## Deploy na Vercel (free tier)
+
+O piloto usa Vercel Hobby e Neon Free, região São Paulo ([ADR 0035](docs/decisoes/0035-deploy-vercel-hobby-neon.md)). O plano Hobby é só para uso não comercial; cobrar clientes exige o plano Pro.
+
+1. No [Neon](https://neon.tech), crie um projeto na região **São Paulo (gru1)** — ou instale a integração Neon no projeto da Vercel, plano `free_v3`, com `--meta region=gru1` e `--meta auth=false`.
+2. Na Vercel, ligue o repositório pessoal `Alorencatto/pratio` (o Hobby não conecta repositório de organização) com branch de produção `main`. A integração grava `DATABASE_URL` (pooler) e `DATABASE_URL_UNPOOLED`. Defina também, para Production:
+
+| Variável | Valor |
+| --- | --- |
+| `JWT_SECRET` | `openssl rand -base64 48` |
+| `JWT_REFRESH_SECRET` | outro valor, também com 48 bytes |
+| `CRON_SECRET` | outro valor, também com 48 bytes |
+| `APP_URL` | `https://` + domínio de produção, sem barra no final |
+
+Se o banco não vier da integração, use `DIRECT_URL` com a string direta (sem `-pooler`) no lugar de `DATABASE_URL_UNPOOLED`.
+
+Não defina `NODE_ENV` no painel. E-mail de verdade pede `RESEND_API_KEY` e um domínio verificado. Logo pede as variáveis `S3_*`.
+
+O deploy roda as migrations. O cron diário chama `/api/cron/trial-e-inadimplencia`.
+
 ## Qualidade
 
 ```bash

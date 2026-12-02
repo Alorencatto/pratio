@@ -18,7 +18,7 @@ import { ImportarCsv } from "./importar-csv"
 import { consultar } from "@/lib/http/cliente"
 import type { ItemDeInsumo } from "@/lib/services/insumos"
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
-import { useMediaQuery } from "@/lib/hooks/use-media-query"
+import { useMediaQuery } from "@astryxdesign/core/hooks"
 
 import { formatarQuantidade, formatarReais, ROTULO_UNIDADE_BASE, textoDoCusto } from "./formatacao"
 
@@ -60,7 +60,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
   const [cursor, setCursor] = useState<string | null>(inicial.proximoCursor)
   const [estado, setEstado] = useState<"ocioso" | "carregando" | "erro">("ocioso")
   const [carregandoMais, setCarregandoMais] = useState(false)
-  const isMobile = useMediaQuery("(max-width: 768px)")
+  const isMobile = useMediaQuery("(max-width: 768px)", false)
   const [tentativa, setTentativa] = useState(0)
   const [importando, setImportando] = useState(false)
   const primeiraVez = useRef(true)

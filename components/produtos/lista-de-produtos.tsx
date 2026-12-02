@@ -14,7 +14,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useEffect, useRef, useState } from "react"
 import { consultar, postar } from "@/lib/http/cliente"
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
-import { useMediaQuery } from "@/lib/hooks/use-media-query"
+import { useMediaQuery } from "@astryxdesign/core/hooks"
 
 interface Produto { id: string; nome: string; categoria: { nome: string } | null; precoVendaCentavos: number; custoTotalCentavos: number | null; margemAlvoPercent: number | null; margemRealPercent: number | null; ativo: boolean }
 type Linha = Produto & Record<string, unknown>
@@ -25,7 +25,7 @@ export function ListaDeProdutos({ itens, podeEditar, verCusto }: { itens: Produt
   const [erro, setErro] = useState(false)
   const [tentativa, setTentativa] = useState(0)
   const primeira = useRef(true)
-  const isMobile = useMediaQuery("(max-width: 768px)")
+  const isMobile = useMediaQuery("(max-width: 768px)", false)
   useEffect(() => {
     if (primeira.current) { primeira.current = false; return }
     const timer = setTimeout(async () => {

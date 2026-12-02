@@ -14,7 +14,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useEffect, useRef, useState } from "react"
 import { consultar, postar } from "@/lib/http/cliente"
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
-import { useMediaQuery } from "@/lib/hooks/use-media-query"
+import { useMediaQuery } from "@astryxdesign/core/hooks"
 
 interface Linha { id: string; nome: string; rendimentoQtde: number; rendimentoUnidade: string; quantidadeItens: number; custoPorRendimentoCentavos: number | null; ativo: boolean }
 interface Pagina { itens: Linha[]; proximoCursor: string | null }
@@ -28,7 +28,7 @@ export function ListaDeReceitas({ inicial, podeEditar, verCusto }: Props) {
   const [erro, setErro] = useState(false)
   const [tentativa, setTentativa] = useState(0)
   const primeira = useRef(true)
-  const isMobile = useMediaQuery("(max-width: 768px)")
+  const isMobile = useMediaQuery("(max-width: 768px)", false)
   useEffect(() => {
     if (primeira.current) { primeira.current = false; return }
     const timer = setTimeout(async () => {

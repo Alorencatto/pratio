@@ -47,7 +47,12 @@ async function Conteudo({ params }: { params: Promise<{ slug: string; token: str
               {pedido.statusPagamento === "PENDENTE" ? " · Pix manual pendente de confirmação" : ""}
             </Text>
             {pedido.pix ? (
-              <PixDoPedido titulo={pedido.cobranca.sinalPendente > 0 ? "Pague o sinal com Pix" : "Pague com Pix"} copiaECola={pedido.pix.copiaECola} valorCentavos={pedido.pix.valorCentavos} />
+              <PixDoPedido 
+                brCode={pedido.pix.copiaECola} 
+                valor={formatarReais(pedido.pix.valorCentavos)}
+                recebedor={cardapio.negocio?.nome ?? "Pratio"}
+                qrCodeDataUrl={pedido.pix.qrCodeDataUrl}
+              />
             ) : pedido.cobranca.valorCentavos > 0 && pedido.status !== "CANCELADO" && pedido.chavePix ? (
               <Text>Chave Pix: {pedido.chavePix} · Valor da etapa: {formatarReais(pedido.cobranca.valorCentavos)}. O pagamento será confirmado pelo negócio.</Text>
             ) : null}

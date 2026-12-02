@@ -25,6 +25,7 @@ export async function registrarEvento(
   try {
     await db.eventoProduto.create({
       data: {
+        tenantId,
         nome,
         propriedades: propriedades ?? {},
       },

@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server"
 import { verificarRateLimit } from "@/lib/domain/rate-limit-postgres"
 import { ErroDeNegocio } from "./erros"
 

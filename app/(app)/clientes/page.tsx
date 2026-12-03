@@ -11,18 +11,21 @@ import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
 export const metadata: Metadata = { title: "Clientes" }
 
-export default function PaginaClientes() {
+type Consulta = Promise<{ busca?: string; ativo?: string; origem?: string }>
+export default function PaginaClientes({ searchParams }: { searchParams: Consulta }) {
   return (
     <Suspense fallback={<EsqueletoDeLista />}>
-      <Conteudo />
+      <Conteudo searchParams={searchParams} />
     </Suspense>
   )
 }
 
-async function Conteudo() {
+async function Conteudo({ searchParams }: { searchParams: Consulta }) {
   const c = await exigirContextoDoTenantNaPagina()
   if (!podeAcessarClientes(c.papel)) redirect("/hoje")
-  const pagina = await listarClientes(c.tenantId, esquemaFiltrosClientes.parse({}))
+  const consulta = await searchParams
+  const filtros = esquemaFiltrosClientes.safeParse(consulta)
+  const pagina = await listarClientes(c.tenantId, filtros.success ? filtros.data : esquemaFiltrosClientes.parse({}))
   return (
     <ListaDeClientes
       itensIniciais={pagina.itens}

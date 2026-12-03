@@ -32,6 +32,10 @@ test.describe("RF-101, RF-102 e RF-104 insumos", () => {
     await expect(page).toHaveURL(/\/insumos$/)
     await expect(page.getByText("Insumo cadastrado").first()).toBeVisible()
     await expect(page.getByRole("link", { name: "Farinha de trigo" })).toBeVisible()
+    await page.getByRole("textbox", { name: "Buscar insumo" }).fill("Farinha")
+    await expect(page).toHaveURL(/busca=Farinha/)
+    await page.reload()
+    await expect(page.getByRole("link", { name: "Farinha de trigo" })).toBeVisible()
   })
 
   test("nome já usado no negócio mostra o aviso no campo e não cadastra", async ({ page }) => {
@@ -65,6 +69,8 @@ test.describe("RF-110 preços em lote", () => {
     const gravado = page.waitForResponse((r) => r.url().includes("/api/v1/insumos/precos") && r.request().method() === "PATCH")
     await page.getByRole("button", { name: "Salvar preços" }).click()
     expect((await gravado).ok()).toBe(true)
+
+    await page.getByRole("button", { name: "Agora não" }).click()
 
     await expect(page).toHaveURL(/\/insumos$/)
     await expect(page.getByText("R$\u00a035,50").first()).toBeVisible()

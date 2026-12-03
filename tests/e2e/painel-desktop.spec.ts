@@ -52,6 +52,13 @@ test.describe("painel do produtor no desktop (ADR 0038)", () => {
     await expect(page.getByRole("textbox", { name: /^Nome/ })).toHaveValue("B")
   })
 
+  test("RF-203: catálogo de produtos usa tabela no desktop", async ({ page }) => {
+    const usuario = await cadastrarPelaTela(page)
+    const produto = await criarProdutoParaPedido(usuario.email)
+    await page.goto("/produtos")
+    await expect(page.getByRole("table").getByRole("link", { name: produto.nome })).toBeVisible()
+  })
+
   test("receita nova e pedido novo mostram o resumo e a ação principal ao lado do trabalho", async ({ page }) => {
     const u = await cadastrarPelaTela(page)
     await criarProdutoParaPedido(u.email)

@@ -62,7 +62,7 @@ budget_tokens: 1000
 
 ## Next
 
-- Worktree `feat/ux-backoffice-crud-formularios`: Task 2 de contratos de filtro/cursor do catálogo concluída; relatório em `.superpowers/sdd/2026-12-03-ux-backoffice-crud-formularios/task-2-report.md`. Suíte focada 27/27; suíte completa 987/988, com falha fora do escopo em `recalculo-nutricional.test.ts`. Prosseguir com a próxima tarefa do plano.
+- Worktree `feat/ux-backoffice-crud-formularios`: Task 3 de listas implementada com testes novos de paginação e URL (10/10). E2E antigo de insumos ainda falha após criação e preço rápido por dados antigos ao retornar à lista (4 falhas desktop/mobile). Relatório: `.superpowers/sdd/2026-12-03-ux-backoffice-crud-formularios/task-3-report.md`. Corrigir antes de integrar.
 
 - Fase 1b: homologar externamente o fluxo Asaas sandbox com credencial e URL pública de webhook; depois separar PRs por issue #22–#26 e fechar aceite com o piloto.
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
@@ -19,7 +19,9 @@ import { useMediaQuery } from "@astryxdesign/core/hooks"
 import { formatarEnderecoResumo, type EnderecoFormatavel } from "@/lib/domain/cliente"
 import { ROTULO_ORIGEM_CLIENTE } from "@/lib/domain/rotulos"
 import type { OrigemCliente } from "@/lib/generated/prisma/enums"
-import { consultar } from "@/lib/http/cliente"
+import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
+import { usePaginacaoPorCursor } from "@/components/comuns/use-paginacao-por-cursor"
+import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 
 export interface ClienteListaItem {
   id: string
@@ -45,59 +47,19 @@ export function ListaDeClientes({
   proximoCursorInicial: string | null
 }) {
   const celular = useMediaQuery("(max-width: 768px)", false)
-  const [linhas, setLinhas] = useState<ClienteListaItem[]>(itensIniciais)
-  const [cursor, setCursor] = useState<string | null>(proximoCursorInicial)
-  const [busca, setBusca] = useState("")
-  const [ativo, setAtivo] = useState("true")
-  const [carregando, setCarregando] = useState(false)
-  const [carregandoMais, setCarregandoMais] = useState(false)
-  const [erro, setErro] = useState(false)
-  const [tentativa, setTentativa] = useState(0)
-  const primeira = useRef(true)
-
-  useEffect(() => {
-    if (primeira.current) {
-      primeira.current = false
-      return
-    }
-    const timer = setTimeout(async () => {
-      setCarregando(true)
-      try {
-        const q = new URLSearchParams({ ativo, limite: "50" })
-        if (busca.trim()) q.set("busca", busca.trim())
-        const pagina = await consultar<{ itens: ClienteListaItem[]; proximoCursor: string | null }>(
-          `/api/v1/clientes?${q}`,
-        )
-        setLinhas(pagina.itens)
-        setCursor(pagina.proximoCursor)
-        setErro(false)
-      } catch {
-        setErro(true)
-      } finally {
-        setCarregando(false)
-      }
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [busca, ativo, tentativa])
-
-  async function carregarMais() {
-    if (!cursor || carregandoMais) return
-    setCarregandoMais(true)
-    try {
-      const q = new URLSearchParams({ ativo, limite: "50", cursor })
-      if (busca.trim()) q.set("busca", busca.trim())
-      const pagina = await consultar<{ itens: ClienteListaItem[]; proximoCursor: string | null }>(
-        `/api/v1/clientes?${q}`,
-      )
-      setLinhas((atuais) => [...atuais, ...pagina.itens])
-      setCursor(pagina.proximoCursor)
-      setErro(false)
-    } catch {
-      setErro(true)
-    } finally {
-      setCarregandoMais(false)
-    }
-  }
+  const filtros = useFiltrosDaUrl()
+  const origem = filtros.obter("origem")
+  const chave = `${filtros.busca.trim()}|${filtros.ativo}|${origem ?? ""}`
+  const montarUrl = useCallback((cursor: string | null, limite: number) => {
+    const q = new URLSearchParams({ ativo: filtros.ativo, limite: String(limite) })
+    if (filtros.busca.trim()) q.set("busca", filtros.busca.trim())
+    if (origem) q.set("origem", origem)
+    if (cursor) q.set("cursor", cursor)
+    return `/api/v1/clientes?${q}`
+  }, [filtros.busca, filtros.ativo, origem])
+  const paginacao = usePaginacaoPorCursor({ inicial: { itens: itensIniciais, proximoCursor: proximoCursorInicial }, filtrosChave: chave, limite: 50, montarUrl })
+  const linhas = paginacao.itens
+  const filtrando = filtros.busca.trim() !== "" || filtros.ativo !== "true" || origem !== null
 
   const colunas: TableColumn<Linha>[] = [
     {
@@ -154,13 +116,13 @@ export function ListaDeClientes({
                 placeholder="Buscar por nome ou telefone"
                 startIcon="search"
                 type="search"
-                value={busca}
-                onChange={setBusca}
+                value={filtros.busca}
+                onChange={(v) => filtros.alterar("busca", v)}
               />
               <Selector
                 label="Situação"
-                value={ativo}
-                onChange={(v) => setAtivo(v ?? "true")}
+                value={filtros.ativo}
+                onChange={(v) => filtros.alterar("ativo", v ?? "true")}
                 options={[
                   { value: "true", label: "Ativos" },
                   { value: "false", label: "Inativos" },
@@ -169,7 +131,7 @@ export function ListaDeClientes({
               />
             </HStack>
 
-            {erro ? (
+            {paginacao.erro ? (
               <Banner
                 status="error"
                 title="Não foi possível carregar os clientes"
@@ -179,25 +141,19 @@ export function ListaDeClientes({
                   <Button
                     label="Tentar de novo"
                     variant="secondary"
-                    onClick={() => setTentativa((v) => v + 1)}
+                    onClick={paginacao.recarregar}
                   />
                 }
               />
             ) : null}
 
-            {carregando ? <Text color="secondary">Atualizando lista…</Text> : null}
+            {paginacao.carregando ? <Text color="secondary">Atualizando lista…</Text> : null}
 
             {linhas.length === 0 ? (
-              <EmptyState
-                title="Nenhum cliente encontrado"
-                description={
-                  busca.trim()
-                    ? "Tente buscar por outro nome ou telefone."
-                    : "Cadastre um cliente manualmente ou receba pedidos pela vitrine pública."
-                }
-                actions={
-                  <Button label="Cadastrar cliente" variant="primary" href="/clientes/novo" />
-                }
+              paginacao.carregando ? null : <EmptyState
+                title={filtrando ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}
+                description={filtrando ? "Tente outra busca ou limpe os filtros." : "Cadastre um cliente manualmente ou receba pedidos pela vitrine pública."}
+                actions={filtrando ? <Button label="Limpar filtros" variant="secondary" onClick={() => filtros.limpar(["busca", "ativo", "origem"])} /> : <Button label="Cadastrar cliente" variant="primary" href="/clientes/novo" />}
               />
             ) : celular ? (
               <List hasDividers>
@@ -209,7 +165,8 @@ export function ListaDeClientes({
                     description={[
                       c.telefone,
                       `${c.totalPedidos} pedido${c.totalPedidos === 1 ? "" : "s"}`,
-                      c.enderecoPadrao?.bairro,
+                      ROTULO_ORIGEM_CLIENTE[c.origem],
+                      c.enderecoPadrao ? formatarEnderecoResumo(c.enderecoPadrao) : undefined,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
@@ -226,16 +183,7 @@ export function ListaDeClientes({
               <Table data={linhas as Linha[]} columns={colunas} idKey="id" hasHover />
             )}
 
-            {cursor ? (
-              <HStack hAlign="center">
-                <Button
-                  label={carregandoMais ? "Carregando…" : "Carregar mais"}
-                  variant="secondary"
-                  isLoading={carregandoMais}
-                  onClick={() => void carregarMais()}
-                />
-              </HStack>
-            ) : null}
+            <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de clientes" />
           </VStack>
         </LayoutContent>
       }

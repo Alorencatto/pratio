@@ -11,11 +11,14 @@ import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useState } from "react"
 
 import { ImportarCsv } from "./importar-csv"
 
-import { consultar } from "@/lib/http/cliente"
+import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
+import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
+import { usePaginacaoPorCursor, type PaginaComCursor } from "@/components/comuns/use-paginacao-por-cursor"
+import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 import type { ItemDeInsumo } from "@/lib/services/insumos"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 
@@ -24,81 +27,30 @@ import { formatarQuantidade, formatarReais, ROTULO_UNIDADE_BASE, textoDoCusto } 
 /** A tabela genérica exige linhas com índice de string; o item tipado continua sendo a fonte. */
 type LinhaDaTabela = ItemDeInsumo & Record<string, unknown>
 
-export interface PaginaDeInsumos {
-  itens: ItemDeInsumo[]
-  proximoCursor: string | null
-}
-
-interface Filtros {
-  busca: string
-  categoriaId: string | null
-  ativo: "true" | "false" | "todos"
-}
-
 interface Props {
-  inicial: PaginaDeInsumos
+  inicial: PaginaComCursor<ItemDeInsumo>
   categorias: { id: string; nome: string }[]
   podeEditar: boolean
   verCusto: boolean
 }
 
-const LIMITE_DA_PAGINA = 50
-
-function urlDaListagem(filtros: Filtros, cursor: string | null): string {
-  const p = new URLSearchParams({ ativo: filtros.ativo, limite: String(LIMITE_DA_PAGINA) })
-  if (filtros.busca.trim()) p.set("busca", filtros.busca.trim())
-  if (filtros.categoriaId) p.set("categoriaId", filtros.categoriaId)
-  if (cursor) p.set("cursor", cursor)
-  return `/api/v1/insumos?${p.toString()}`
-}
-
-/** RF-101 e RF-104: lista de insumos com busca, categoria e situação. Filtros e paginação passam pela API. */
+/** RF-101 e RF-104: lista de insumos com busca, categoria e situação. */
 export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Props) {
-  const [filtros, setFiltros] = useState<Filtros>({ busca: "", categoriaId: null, ativo: "true" })
-  const [itens, setItens] = useState<ItemDeInsumo[]>(inicial.itens)
-  const [cursor, setCursor] = useState<string | null>(inicial.proximoCursor)
-  const [estado, setEstado] = useState<"ocioso" | "carregando" | "erro">("ocioso")
-  const [carregandoMais, setCarregandoMais] = useState(false)
-  const _isMobile = useMediaQuery("(max-width: 768px)", false)
-  const [tentativa, setTentativa] = useState(0)
+  const filtros = useFiltrosDaUrl()
+  const categoriaId = filtros.obter("categoriaId")
   const [importando, setImportando] = useState(false)
-  const primeiraVez = useRef(true)
-
-  // Busca com espera (300 ms) para não consultar a cada tecla. A primeira página já veio do servidor.
-  useEffect(() => {
-    if (primeiraVez.current) {
-      primeiraVez.current = false
-      return
-    }
-    const espera = setTimeout(async () => {
-      setEstado("carregando")
-      try {
-        const pagina = await consultar<PaginaDeInsumos>(urlDaListagem(filtros, null))
-        setItens(pagina.itens)
-        setCursor(pagina.proximoCursor)
-        setEstado("ocioso")
-      } catch {
-        setEstado("erro")
-      }
-    }, 300)
-    return () => clearTimeout(espera)
-  }, [filtros, tentativa])
-
-  async function carregarMais() {
-    if (!cursor) return
-    setCarregandoMais(true)
-    try {
-      const pagina = await consultar<PaginaDeInsumos>(urlDaListagem(filtros, cursor))
-      setItens((atuais) => [...atuais, ...pagina.itens])
-      setCursor(pagina.proximoCursor)
-    } catch {
-      setEstado("erro")
-    } finally {
-      setCarregandoMais(false)
-    }
-  }
-
-  const filtrando = filtros.busca.trim() !== "" || filtros.categoriaId !== null || filtros.ativo !== "true"
+  const isMobile = useMediaQuery("(max-width: 768px)", false)
+  const chave = `${filtros.busca.trim()}|${categoriaId ?? ""}|${filtros.ativo}`
+  const montarUrl = useCallback((cursor: string | null, limite: number) => {
+    const p = new URLSearchParams({ ativo: filtros.ativo, limite: String(limite) })
+    if (filtros.busca.trim()) p.set("busca", filtros.busca.trim())
+    if (categoriaId) p.set("categoriaId", categoriaId)
+    if (cursor) p.set("cursor", cursor)
+    return `/api/v1/insumos?${p}`
+  }, [filtros.busca, filtros.ativo, categoriaId])
+  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: 50, montarUrl })
+  const itens = paginacao.itens
+  const filtrando = filtros.busca.trim() !== "" || categoriaId !== null || filtros.ativo !== "true"
 
   const colunas: TableColumn<LinhaDaTabela>[] = [
     {
@@ -152,7 +104,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
       content={
         <LayoutContent role="main">
           <VStack gap={5}>
-            {podeEditar && importando ? <ImportarCsv aoImportar={() => setTentativa((valor) => valor + 1)} /> : null}
+            {podeEditar && importando ? <ImportarCsv aoImportar={paginacao.recarregar} /> : null}
             <HStack gap={3} wrap="wrap" vAlign="end">
               <TextInput
                 label="Buscar insumo"
@@ -160,20 +112,20 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
                 placeholder="Buscar pelo nome"
                 startIcon="search"
                 value={filtros.busca}
-                onChange={(busca) => setFiltros((f) => ({ ...f, busca }))}
+                onChange={(busca) => filtros.alterar("busca", busca)}
               />
               <Selector
                 label="Categoria"
                 placeholder="Todas"
                 hasClear
-                value={filtros.categoriaId}
-                onChange={(categoriaId) => setFiltros((f) => ({ ...f, categoriaId }))}
+                value={categoriaId}
+                onChange={(valor) => filtros.alterar("categoriaId", valor)}
                 options={categorias.map((c) => ({ value: c.id, label: c.nome }))}
               />
               <Selector
                 label="Situação"
                 value={filtros.ativo}
-                onChange={(valor) => setFiltros((f) => ({ ...f, ativo: (valor ?? "true") as Filtros["ativo"] }))}
+                onChange={(valor) => filtros.alterar("ativo", valor ?? "true")}
                 options={[
                   { value: "true", label: "Ativos" },
                   { value: "false", label: "Inativos" },
@@ -182,17 +134,17 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
               />
             </HStack>
 
-            {estado === "erro" ? (
+            {paginacao.erro !== null ? (
               <Banner
                 status="error"
                 title="Não foi possível carregar os insumos"
                 description="Verifique a conexão e tente de novo."
                 collapsible={false}
-                endContent={<Button label="Tentar de novo" variant="secondary" size="sm" onClick={() => setTentativa((t) => t + 1)} />}
+                endContent={<Button label="Tentar de novo" variant="secondary" size="sm" onClick={paginacao.recarregar} />}
               />
             ) : null}
 
-            {itens.length === 0 && estado !== "carregando" ? (
+            {itens.length === 0 && !paginacao.carregando ? (
               filtrando ? (
                 <EmptyState
                   title="Nenhum insumo encontrado"
@@ -201,7 +153,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
                     <Button
                       label="Limpar filtros"
                       variant="secondary"
-                      onClick={() => setFiltros({ busca: "", categoriaId: null, ativo: "true" })}
+                      onClick={() => filtros.limpar(["busca", "categoriaId", "ativo"])}
                     />
                   }
                 />
@@ -213,19 +165,10 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
                 />
               )
             ) : (
-              <Table
-                data={itens as LinhaDaTabela[]}
-                columns={colunas}
-                idKey="id"
-                density="balanced"
-                hasHover
-                emptyState={estado === "carregando" ? <Text type="supporting">Carregando…</Text> : false}
-              />
+              isMobile ? <VStack gap={2}>{itens.map((item) => <CartaoDeLista key={item.id} titulo={item.nome} subtitulo={`${item.categoria?.nome ?? "Sem categoria"} · ${formatarQuantidade(item.embalagemQtde)} ${ROTULO_UNIDADE_BASE[item.unidadeBase]}`} descricao={verCusto ? `Preço: ${item.embalagemPrecoCentavos === null ? "—" : formatarReais(item.embalagemPrecoCentavos)} · Custo: ${item.custoPorUnidadeBaseCentavos === null ? "—" : textoDoCusto(item.custoPorUnidadeBaseCentavos, item.unidadeBase)}` : undefined} status={item.ativo ? undefined : { variant: "neutral", label: "Inativo" }} href={podeEditar ? `/insumos/${item.id}` : undefined} />)}</VStack> : <Table data={itens as LinhaDaTabela[]} columns={colunas} idKey="id" density="balanced" hasHover />
             )}
 
-            {cursor ? (
-              <Button label="Carregar mais" variant="secondary" isLoading={carregandoMais} onClick={carregarMais} />
-            ) : null}
+            <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de insumos" />
           </VStack>
         </LayoutContent>
       }

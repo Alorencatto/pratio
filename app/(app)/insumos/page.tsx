@@ -12,19 +12,22 @@ import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 export const metadata: Metadata = { title: "Insumos" }
 
 /** RF-101 e RF-104: lista de insumos. Todo membro vê; custo só para quem edita o catálogo (seção 8.4). */
-export default function PaginaDeInsumos() {
+type Consulta = Promise<{ busca?: string; categoriaId?: string; tipo?: string; ativo?: string }>
+export default function PaginaDeInsumos({ searchParams }: { searchParams: Consulta }) {
   return (
     <Suspense fallback={<Carregando />}>
-      <ConteudoDeInsumos />
+      <ConteudoDeInsumos searchParams={searchParams} />
     </Suspense>
   )
 }
 
-async function ConteudoDeInsumos() {
+async function ConteudoDeInsumos({ searchParams }: { searchParams: Consulta }) {
   const contexto = await exigirContextoDoTenantNaPagina()
   const verCusto = podeVerCusto(contexto.papel)
+  const consulta = await searchParams
+  const filtros = esquemaFiltrosInsumos.safeParse(consulta)
   const [pagina, categorias] = await Promise.all([
-    listarInsumos(contexto.tenantId, esquemaFiltrosInsumos.parse({}), verCusto),
+    listarInsumos(contexto.tenantId, filtros.success ? filtros.data : esquemaFiltrosInsumos.parse({}), verCusto),
     listarCategoriasDeInsumo(contexto.tenantId),
   ])
   return (

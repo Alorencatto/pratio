@@ -11,6 +11,7 @@ async function irParaInsumos(page: Page) {
 /** Preenche o formulário de cadastro. Preço em centavos, digitado como dígitos (ex.: "2500" = R$ 25,00). */
 async function preencherInsumo(page: Page, nome: string, quantidade: string, precoDigitado: string) {
   await page.getByLabel("Nome do insumo").fill(nome)
+  await page.getByRole("tab", { name: "Embalagem e custo" }).click()
   await page.getByLabel("Quantidade na embalagem").fill(quantidade)
   // NumberInput grava ao sair do campo (blur ou Enter).
   await page.getByLabel("Quantidade na embalagem").press("Tab")

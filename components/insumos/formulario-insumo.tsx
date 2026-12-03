@@ -16,9 +16,11 @@ import { useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { BannerDeErro, mensagemGeralDoErro } from "@/components/auth/erro-do-formulario"
+import { AbasDeFormulario } from "@/components/comuns/abas-de-formulario"
 import { CampoMoeda } from "@/components/comuns/campo-moeda"
 import { DialogoDeImpacto, type ProdutoImpactado } from "@/components/insumos/dialogo-de-impacto"
 import { custoPorUnidadeBase } from "@/lib/domain/insumo"
+import { estadoDeFormulario } from "@/lib/domain/formulario"
 import { paraUnidadeBase, unidadeBaseDe, UNIDADES_DE_ENTRADA, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
 import { ErroApi, atualizar, postar } from "@/lib/http/cliente"
 import { esquemaInsumo, type DadosInsumo } from "@/lib/schemas/insumo"
@@ -46,10 +48,11 @@ interface Props {
   insumoId?: string
   inicial: DadosInsumo
   categoriasIniciais: CategoriaDeInsumo[]
+  ajustesIniciais?: { fornecedorPadraoId: string | null; xicaraNaBase: string | null; colherNaBase: string | null }
 }
 
 /** RF-101, RF-102, RF-103 e RF-104: cadastro e edição de insumo, com custo calculado ao digitar (seção 10.2). */
-export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Props) {
+export function FormularioInsumo({ insumoId, inicial, categoriasIniciais, ajustesIniciais = { fornecedorPadraoId: null, xicaraNaBase: null, colherNaBase: null } }: Props) {
   const showToast = useToast()
   const [categorias, setCategorias] = useState(categoriasIniciais)
   const [erroGeral, setErroGeral] = useState("")
@@ -57,6 +60,7 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
   const [erroCategoria, setErroCategoria] = useState("")
   const [alertas, setAlertas] = useState<{ nome: string; percentual: number }[]>([])
   const [impacto, setImpacto] = useState<ProdutoImpactado[]>([])
+  const [abaAtiva, setAbaAtiva] = useState("cadastro")
 
   const {
     control,
@@ -73,14 +77,14 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
     setErroGeral("")
     try {
       if (insumoId) {
-        const resultado = await atualizar<{ produtosImpactados?: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[] }>(`/api/v1/insumos/${insumoId}`, dados)
+        const resultado = await atualizar<{ produtosImpactados?: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[] }>(`/api/v1/insumos/${insumoId}/formulario`, { cadastro: dados, ajustes: ajustesIniciais })
         if (resultado.produtosImpactados?.length || resultado.alertas?.length) {
           showToast({ body: "Insumo atualizado e custos recalculados", uniqueID: "insumo-salvo" })
           setAlertas(resultado.alertas ?? []); setImpacto(resultado.produtosImpactados ?? [])
           return
         }
       } else {
-        await postar("/api/v1/insumos", dados)
+        await postar("/api/v1/insumos/formulario", { cadastro: dados, ajustes: ajustesIniciais })
       }
       showToast({ body: insumoId ? "Insumo atualizado" : "Insumo cadastrado", uniqueID: "insumo-salvo" })
       sessionStorage.setItem("insumos:toast", insumoId ? "Insumo atualizado" : "Insumo cadastrado")
@@ -112,8 +116,18 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
     return mensagem ? { type: "error" as const, message: mensagem } : undefined
   }
 
+  const abas = [
+    { id: "cadastro", label: "Cadastro" },
+    { id: "embalagem", label: "Embalagem e custo" },
+    { id: "preparo", label: "Perdas e preparo" },
+  ]
+  function tratarErros(errosDoEnvio: Record<string, { message?: string } | undefined>) {
+    const estado = estadoDeFormulario({ erros: Object.fromEntries(Object.entries(errosDoEnvio).map(([campo, erro]) => [campo, erro?.message])), mapaDeCampoParaAba: { nome: "cadastro", tipo: "cadastro", categoriaId: "cadastro", ativo: "cadastro", embalagemQuantidade: "embalagem", unidadeEntrada: "embalagem", embalagemPrecoCentavos: "embalagem", fatorCorrecao: "preparo", fatorCoccao: "preparo" }, abaAtiva })
+    setAbaAtiva(estado.abaParaAbrir)
+  }
+
   return (
-    <form onSubmit={handleSubmit(salvar)} noValidate>
+    <form onSubmit={handleSubmit(salvar, tratarErros)} noValidate>
       {impacto.length || alertas.length ? <DialogoDeImpacto alertas={alertas} itens={impacto} onClose={() => { setImpacto([]); setAlertas([]); sessionStorage.setItem("insumos:toast", "Insumo atualizado e custos recalculados"); navegarParaListaDeInsumos() }} /> : null}
       <Layout
         contentWidth={640}
@@ -129,7 +143,8 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
           <LayoutContent role="main">
             <VStack gap={5}>
               <BannerDeErro mensagem={erroGeral} />
-
+              <AbasDeFormulario abas={abas} ativa={abaAtiva} aoMudar={setAbaAtiva}>
+              {abaAtiva === "cadastro" ? <>
               <Controller
                 control={control}
                 name="nome"
@@ -179,7 +194,8 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
                   <Button label="Cancelar" variant="ghost" onClick={() => setNovaCategoria(null)} />
                 </HStack>
               )}
-
+              </> : null}
+              {abaAtiva === "embalagem" ? <>
               <Heading level={2}>Embalagem e preço</Heading>
               <Grid columns={{ minWidth: 240 }} gap={4}>
                 <Controller
@@ -213,7 +229,8 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
               <Text type="supporting">
                 {custoPrevisto ? `Custo calculado: ${custoPrevisto}` : "Informe a quantidade e o preço para ver o custo."}
               </Text>
-
+              </> : null}
+              {abaAtiva === "preparo" ? <>
               <Heading level={2}>Perdas e preparo</Heading>
               <Grid columns={{ minWidth: 240 }} gap={4}>
                 <Controller
@@ -258,6 +275,8 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
                   />
                 )}
               />
+              </> : null}
+              </AbasDeFormulario>
             </VStack>
           </LayoutContent>
         }

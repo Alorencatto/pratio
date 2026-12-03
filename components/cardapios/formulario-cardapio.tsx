@@ -19,6 +19,7 @@ import type { TipoCardapio } from "@/lib/generated/prisma/enums"
 import { datasDoPeriodo, horaLocalParaInstante } from "@/lib/domain/cardapio"
 import { atualizar, consultar, ErroApi, postar } from "@/lib/http/cliente"
 import { CampoMoeda } from "@/components/comuns/campo-moeda"
+import { AbasDeFormulario } from "@/components/comuns/abas-de-formulario"
 
 type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
 interface Produto { id: string; nome: string; precoVendaCentavos: number; capacidadeDiaria: number | null; rotuloUnidadeVenda: string; nutricao?: { estado: string; resumo: string } | null }
@@ -45,6 +46,7 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
   const [erro, setErro] = useState("")
   const [puladas, setPuladas] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false)
+  const [abaAtiva, setAbaAtiva] = useState("periodo")
   const datas = datasDoPeriodo(dataInicio, dataFim)
   const opcoesData = [{ value: "*", label: "Todo o período" }, ...datas.map((data) => ({ value: data, label: new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(`${data}T00:00:00Z`)) }))]
 
@@ -82,42 +84,48 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
   return <VStack gap={4}>
     <VStack gap={0}><Heading level={1}>{id ? "Editar cardápio" : "Novo cardápio"}</Heading><Text type="supporting">Salve como rascunho e publique quando estiver pronto.</Text></VStack>
     {erro ? <Banner status="error" title="Revise o cardápio" description={erro} collapsible={false} /> : null}
-    <Card><VStack gap={3}>
-      <Heading level={2}>Período e publicação</Heading>
-      <TextInput label="Nome do cardápio" value={titulo} onChange={setTitulo} isRequired />
-      <HStack gap={3} wrap="wrap">
-        <Selector label="Formato" value={tipo} onChange={(valor) => { const proximo = (valor ?? "SEMANA") as TipoCardapio; setTipo(proximo); if (proximo === "DIA") setDataFim(dataInicio) }} options={[{ value: "DIA", label: "Um dia" }, { value: "SEMANA", label: "Semana" }, { value: "ENCOMENDA", label: "Encomendas" }]} />
-        <DateInput label="Início" value={dataInicio as DataAstryx} min={hoje as DataAstryx} onChange={(valor) => { if (valor) { setDataInicio(valor); if (tipo === "DIA") setDataFim(valor) } }} presentation="adaptive-bottom-sheet" />
-        <DateInput label="Fim" value={dataFim as DataAstryx} min={dataInicio as DataAstryx} max={limiteFim as DataAstryx | undefined} onChange={(valor) => valor && setDataFim(valor)} presentation="adaptive-bottom-sheet" />
-      </HStack>
-      <HStack gap={3} wrap="wrap">
-        <DateInput label="Data do prazo próprio (opcional)" value={(corteEm ? corteEm.slice(0, 10) : "") as DataAstryx} min={hoje as DataAstryx} onChange={(valor) => setCorteEm(valor ? `${valor}T${corteEm.slice(11, 16) || "18:00"}` : "")} presentation="adaptive-bottom-sheet" />
-        <TextInput label="Horário do prazo" description="No fuso do negócio, formato HH:MM." value={corteEm.slice(11, 16)} onChange={(valor) => setCorteEm(corteEm ? `${corteEm.slice(0, 10)}T${valor}` : `${dataInicio}T${valor}`)} />
-      </HStack>
-      {tipo === "ENCOMENDA" ? <TextInput label="Sinal da encomenda (%)" description="Deixe vazio para usar o padrão do negócio. Use 0 para dispensar sinal." value={sinal} onChange={setSinal} /> : null}
-      <TextArea label="Mensagem no topo da vitrine" value={mensagemTopo} onChange={setMensagemTopo} maxLength={500} />
-    </VStack></Card>
-    <Card><VStack gap={3}>
-      <HStack gap={3} vAlign="center" wrap="wrap"><Heading level={2}>Produtos disponíveis</Heading><Button label="Adicionar produto" variant="secondary" onClick={() => setItens((atuais) => [...atuais, { produtoId: produtos[0]?.id ?? "", data: null, precoCentavos: null, limiteQuantidade: null }])} isDisabled={!produtos.length} /></HStack>
-      {!produtos.length ? <Text>Cadastre e ative ao menos um produto antes de montar o cardápio.</Text> : null}
-      {itens.map((item, indice) => {
-        const produto = produtos.find((linha) => linha.id === item.produtoId)
-        return <Card key={`${indice}:${item.produtoId}`} variant="muted"><VStack gap={3}>
-          <HStack gap={3} wrap="wrap" vAlign="end">
-            <Selector label="Produto" value={item.produtoId} onChange={(valor) => atualizarItem(indice, { produtoId: valor ?? "" })} options={produtos.map((p) => ({ value: p.id, label: `${p.nome} · R$ ${(p.precoVendaCentavos / 100).toFixed(2).replace(".", ",")}` }))} />
-            <Selector label="Disponível em" value={item.data ?? "*"} onChange={(valor) => atualizarItem(indice, { data: !valor || valor === "*" ? null : valor })} options={opcoesData} />
-            <CheckboxInput label="Usar preço do produto" value={item.precoCentavos === null} onChange={(valor) => atualizarItem(indice, { precoCentavos: valor ? null : produto?.precoVendaCentavos ?? 0 })} />
-            {item.precoCentavos !== null ? <CampoMoeda label="Preço neste cardápio" value={item.precoCentavos} onChange={(valor) => atualizarItem(indice, { precoCentavos: valor })} /> : null}
-            <CheckboxInput label="Sem limite do cardápio" value={item.limiteQuantidade === null} onChange={(valor) => atualizarItem(indice, { limiteQuantidade: valor ? null : 1 })} />
-            {item.limiteQuantidade !== null ? <NumberInput label="Limite de unidades" min={1} max={9999} isIntegerOnly value={item.limiteQuantidade} onChange={(valor) => atualizarItem(indice, { limiteQuantidade: valor ?? 1 })} /> : null}
-            <Button label="Remover" variant="ghost" onClick={() => setItens((atuais) => atuais.filter((_, i) => i !== indice))} />
-          </HStack>
-          {produto?.capacidadeDiaria !== null && produto?.capacidadeDiaria !== undefined ? <Text type="supporting">Capacidade de produção cadastrada: {produto.capacidadeDiaria} por dia.</Text> : null}
-          <Text type="supporting">{produto?.nutricao ? `${produto.nutricao.estado === "COMPLETO" ? "Completo" : produto.nutricao.estado === "DESATUALIZADO" ? "Desatualizado" : "Incompleto"} · ${produto.nutricao.resumo}` : "Sem cálculo nutricional."}</Text>
-        </VStack></Card>
-      })}
-      {itens.length === 0 ? <Text type="supporting">Um rascunho pode ficar sem itens. Para publicar, adicione ao menos um produto.</Text> : null}
-    </VStack></Card>
+    <AbasDeFormulario
+      abas={[{ id: "periodo", label: "Período e publicação" }, { id: "produtos", label: "Produtos disponíveis" }]}
+      ativa={abaAtiva}
+      aoMudar={setAbaAtiva}
+    >
+      {abaAtiva === "periodo" ? <Card><VStack gap={3}>
+        <Heading level={2}>Período e publicação</Heading>
+        <TextInput label="Nome do cardápio" value={titulo} onChange={setTitulo} isRequired />
+        <HStack gap={3} wrap="wrap">
+          <Selector label="Formato" value={tipo} onChange={(valor) => { const proximo = (valor ?? "SEMANA") as TipoCardapio; setTipo(proximo); if (proximo === "DIA") setDataFim(dataInicio) }} options={[{ value: "DIA", label: "Um dia" }, { value: "SEMANA", label: "Semana" }, { value: "ENCOMENDA", label: "Encomendas" }]} />
+          <DateInput label="Início" value={dataInicio as DataAstryx} min={hoje as DataAstryx} onChange={(valor) => { if (valor) { setDataInicio(valor); if (tipo === "DIA") setDataFim(valor) } }} presentation="adaptive-bottom-sheet" />
+          <DateInput label="Fim" value={dataFim as DataAstryx} min={dataInicio as DataAstryx} max={limiteFim as DataAstryx | undefined} onChange={(valor) => valor && setDataFim(valor)} presentation="adaptive-bottom-sheet" />
+        </HStack>
+        <HStack gap={3} wrap="wrap">
+          <DateInput label="Data do prazo próprio (opcional)" value={(corteEm ? corteEm.slice(0, 10) : "") as DataAstryx} min={hoje as DataAstryx} onChange={(valor) => setCorteEm(valor ? `${valor}T${corteEm.slice(11, 16) || "18:00"}` : "")} presentation="adaptive-bottom-sheet" />
+          <TextInput label="Horário do prazo" description="No fuso do negócio, formato HH:MM." value={corteEm.slice(11, 16)} onChange={(valor) => setCorteEm(corteEm ? `${corteEm.slice(0, 10)}T${valor}` : `${dataInicio}T${valor}`)} />
+        </HStack>
+        {tipo === "ENCOMENDA" ? <TextInput label="Sinal da encomenda (%)" description="Deixe vazio para usar o padrão do negócio. Use 0 para dispensar sinal." value={sinal} onChange={setSinal} /> : null}
+        <TextArea label="Mensagem no topo da vitrine" value={mensagemTopo} onChange={setMensagemTopo} maxLength={500} />
+      </VStack></Card> : null}
+      {abaAtiva === "produtos" ? <Card><VStack gap={3}>
+        <HStack gap={3} vAlign="center" wrap="wrap"><Heading level={2}>Produtos disponíveis</Heading><Button label="Adicionar produto" variant="secondary" onClick={() => setItens((atuais) => [...atuais, { produtoId: produtos[0]?.id ?? "", data: null, precoCentavos: null, limiteQuantidade: null }])} isDisabled={!produtos.length} /></HStack>
+        {!produtos.length ? <Text>Cadastre e ative ao menos um produto antes de montar o cardápio.</Text> : null}
+        {itens.map((item, indice) => {
+          const produto = produtos.find((linha) => linha.id === item.produtoId)
+          return <Card key={`${indice}:${item.produtoId}`} variant="muted"><VStack gap={3}>
+            <HStack gap={3} wrap="wrap" vAlign="end">
+              <Selector label="Produto" value={item.produtoId} onChange={(valor) => atualizarItem(indice, { produtoId: valor ?? "" })} options={produtos.map((p) => ({ value: p.id, label: `${p.nome} · R$ ${(p.precoVendaCentavos / 100).toFixed(2).replace(".", ",")}` }))} />
+              <Selector label="Disponível em" value={item.data ?? "*"} onChange={(valor) => atualizarItem(indice, { data: !valor || valor === "*" ? null : valor })} options={opcoesData} />
+              <CheckboxInput label="Usar preço do produto" value={item.precoCentavos === null} onChange={(valor) => atualizarItem(indice, { precoCentavos: valor ? null : produto?.precoVendaCentavos ?? 0 })} />
+              {item.precoCentavos !== null ? <CampoMoeda label="Preço neste cardápio" value={item.precoCentavos} onChange={(valor) => atualizarItem(indice, { precoCentavos: valor })} /> : null}
+              <CheckboxInput label="Sem limite do cardápio" value={item.limiteQuantidade === null} onChange={(valor) => atualizarItem(indice, { limiteQuantidade: valor ? null : 1 })} />
+              {item.limiteQuantidade !== null ? <NumberInput label="Limite de unidades" min={1} max={9999} isIntegerOnly value={item.limiteQuantidade} onChange={(valor) => atualizarItem(indice, { limiteQuantidade: valor ?? 1 })} /> : null}
+              <Button label="Remover" variant="ghost" onClick={() => setItens((atuais) => atuais.filter((_, i) => i !== indice))} />
+            </HStack>
+            {produto?.capacidadeDiaria !== null && produto?.capacidadeDiaria !== undefined ? <Text type="supporting">Capacidade de produção cadastrada: {produto.capacidadeDiaria} por dia.</Text> : null}
+            <Text type="supporting">{produto?.nutricao ? `${produto.nutricao.estado === "COMPLETO" ? "Completo" : produto.nutricao.estado === "DESATUALIZADO" ? "Desatualizado" : "Incompleto"} · ${produto.nutricao.resumo}` : "Sem cálculo nutricional."}</Text>
+          </VStack></Card>
+        })}
+        {itens.length === 0 ? <Text type="supporting">Um rascunho pode ficar sem itens. Para publicar, adicione ao menos um produto.</Text> : null}
+      </VStack></Card> : null}
+    </AbasDeFormulario>
     <HStack gap={3} wrap="wrap">
       <Button label="Salvar rascunho" variant="primary" isLoading={salvando} onClick={salvar} />
       <Button label="Cancelar" variant="ghost" onClick={() => router.push("/cardapios")} />

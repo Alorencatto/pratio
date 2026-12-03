@@ -2,11 +2,9 @@ import { expect, test, type Page } from "@playwright/test"
 
 import { cadastrarPelaTela } from "./ajudantes"
 
-/** Abre uma seção de Configurações. No celular a seção fica atrás do menu: o botão "Voltar" leva ao menu. */
+/** Abre uma seção de Configurações usando a navegação compartilhada por abas. */
 async function abrirSecao(page: Page, nome: string) {
-  const celular = (page.viewportSize()?.width ?? 1280) <= 768
-  if (celular) await page.getByRole("button", { name: "Voltar" }).click()
-  await page.getByText(nome, { exact: true }).first().click()
+  await page.getByRole("tab", { name: nome, exact: true }).click()
 }
 
 test.describe("RF-003 onboarding", () => {

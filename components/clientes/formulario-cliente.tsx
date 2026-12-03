@@ -15,6 +15,7 @@ import { TextArea } from "@astryxdesign/core/TextArea"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { AbasDeFormulario } from "@/components/comuns/abas-de-formulario"
 import { atualizar, postar } from "@/lib/http/cliente"
 
 import { EditorDeEnderecos, type EnderecoFormulario } from "./editor-de-enderecos"
@@ -91,6 +92,7 @@ export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormula
   )
   const [erro, setErro] = useState("")
   const [salvando, setSalvando] = useState(false)
+  const [abaAtiva, setAbaAtiva] = useState("dados")
 
   function atualizarEndereco(indice: number, campo: keyof EnderecoFormulario, valor: string | boolean) {
     setEnderecos((lista) =>
@@ -175,58 +177,71 @@ export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormula
         <LayoutContent role="main">
           <VStack gap={5}>
             {erro ? <Banner status="error" title="Revise os dados do cliente" description={erro} collapsible={false} /> : null}
-
-            <Card>
-              <VStack gap={3}>
-                <Heading level={2}>Dados principais</Heading>
-                <TextInput label="Nome" value={nome} onChange={setNome} isRequired />
-                <TextInput label="Telefone com DDD" type="tel" value={telefone} onChange={setTelefone} isRequired placeholder="(11) 99999-0000" />
-                <HStack gap={3} wrap="wrap">
-                  <TextInput label="E-mail" type="email" value={email} onChange={setEmail} />
-                  <TextInput label="CPF ou CNPJ (opcional)" value={documento} onChange={setDocumento} />
-                  <Selector
-                    label="Origem"
-                    value={origem}
-                    onChange={(v) => v && setOrigem(v as "VITRINE" | "MANUAL" | "WHATSAPP" | "INDICACAO")}
-                    options={[
-                      { value: "MANUAL", label: "Manual" },
-                      { value: "WHATSAPP", label: "WhatsApp" },
-                      { value: "INDICACAO", label: "Indicação" },
-                      { value: "VITRINE", label: "Vitrine" },
-                    ]}
-                  />
-                </HStack>
-                <TextInput label="Tags (separadas por vírgula)" value={tagsTexto} onChange={setTagsTexto} placeholder="Ex.: VIP, Fit, Sem lactose" />
-                <TextArea label="Observações internas" description="Visível apenas para a equipe; nunca aparece na vitrine pública." value={observacoes} onChange={setObservacoes} maxLength={1000} />
-                {editando ? <Switch label="Cliente ativo" value={ativo} onChange={setAtivo} /> : null}
-              </VStack>
-            </Card>
-
-            <EditorDeEnderecos
-              enderecos={enderecos}
-              onAdicionar={adicionarEndereco}
-              onAtualizar={atualizarEndereco}
-              onRemover={removerEndereco}
-            />
-
-            <Card>
-              <VStack gap={3}>
-                <Heading level={2}>Consentimento LGPD e marketing</Heading>
-                <Text type="supporting">
-                  Marque apenas quando o cliente tiver autorizado expressamente. Não assuma aceite implícito em cadastros manuais.
-                </Text>
-                <CheckboxInput
-                  label="Cliente autorizou o uso dos dados para pedidos e atendimento (LGPD)"
-                  value={consentimentoLgpd}
-                  onChange={(v) => { setConsentimentoLgpd(v); setAlterouConsentimento(true) }}
+            <AbasDeFormulario
+              abas={[
+                { id: "dados", label: "Dados do cliente" },
+                { id: "enderecos", label: "Endereços" },
+                { id: "consentimentos", label: "Consentimentos" },
+              ]}
+              ativa={abaAtiva}
+              aoMudar={setAbaAtiva}
+            >
+              {abaAtiva === "dados" ? (
+                <Card>
+                  <VStack gap={3}>
+                    <Heading level={2}>Dados principais</Heading>
+                    <TextInput label="Nome" value={nome} onChange={setNome} isRequired />
+                    <TextInput label="Telefone com DDD" type="tel" value={telefone} onChange={setTelefone} isRequired placeholder="(11) 99999-0000" />
+                    <HStack gap={3} wrap="wrap">
+                      <TextInput label="E-mail" type="email" value={email} onChange={setEmail} />
+                      <TextInput label="CPF ou CNPJ (opcional)" value={documento} onChange={setDocumento} />
+                      <Selector
+                        label="Origem"
+                        value={origem}
+                        onChange={(v) => v && setOrigem(v as "VITRINE" | "MANUAL" | "WHATSAPP" | "INDICACAO")}
+                        options={[
+                          { value: "MANUAL", label: "Manual" },
+                          { value: "WHATSAPP", label: "WhatsApp" },
+                          { value: "INDICACAO", label: "Indicação" },
+                          { value: "VITRINE", label: "Vitrine" },
+                        ]}
+                      />
+                    </HStack>
+                    <TextInput label="Tags (separadas por vírgula)" value={tagsTexto} onChange={setTagsTexto} placeholder="Ex.: VIP, Fit, Sem lactose" />
+                    <TextArea label="Observações internas" description="Visível apenas para a equipe; nunca aparece na vitrine pública." value={observacoes} onChange={setObservacoes} maxLength={1000} />
+                    {editando ? <Switch label="Cliente ativo" value={ativo} onChange={setAtivo} /> : null}
+                  </VStack>
+                </Card>
+              ) : null}
+              {abaAtiva === "enderecos" ? (
+                <EditorDeEnderecos
+                  enderecos={enderecos}
+                  onAdicionar={adicionarEndereco}
+                  onAtualizar={atualizarEndereco}
+                  onRemover={removerEndereco}
                 />
-                <CheckboxInput
-                  label="Cliente aceita receber novidades e cardápios (opt-in de marketing)"
-                  value={aceitaMarketing}
-                  onChange={setAceitaMarketing}
-                />
-              </VStack>
-            </Card>
+              ) : null}
+              {abaAtiva === "consentimentos" ? (
+                <Card>
+                  <VStack gap={3}>
+                    <Heading level={2}>Consentimento LGPD e marketing</Heading>
+                    <Text type="supporting">
+                      Marque apenas quando o cliente tiver autorizado expressamente. Não assuma aceite implícito em cadastros manuais.
+                    </Text>
+                    <CheckboxInput
+                      label="Cliente autorizou o uso dos dados para pedidos e atendimento (LGPD)"
+                      value={consentimentoLgpd}
+                      onChange={(v) => { setConsentimentoLgpd(v); setAlterouConsentimento(true) }}
+                    />
+                    <CheckboxInput
+                      label="Cliente aceita receber novidades e cardápios (opt-in de marketing)"
+                      value={aceitaMarketing}
+                      onChange={setAceitaMarketing}
+                    />
+                  </VStack>
+                </Card>
+              ) : null}
+            </AbasDeFormulario>
 
             <HStack gap={3}>
               <Button label={editando ? "Salvar alterações" : "Cadastrar cliente"} variant="primary" isLoading={salvando} onClick={() => void salvar()} />

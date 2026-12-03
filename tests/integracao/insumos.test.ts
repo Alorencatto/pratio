@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 
 import { esquemaFiltrosInsumos, type DadosInsumo, type DadosPrecosEmLote, type FiltrosInsumos } from "@/lib/schemas/insumo"
+import type { DadosFormularioInsumo } from "@/lib/schemas/formulario-insumo"
 import { criarCategoriaDeInsumo, listarCategoriasDeInsumo } from "@/lib/services/categorias-de-insumo"
+import { garantirCatalogoNutricional } from "@/lib/services/plataforma/catalogo-nutricional"
 import {
   atualizarInsumo,
   atualizarPrecosEmLote,
@@ -10,6 +12,7 @@ import {
   listarInsumos,
   obterInsumo,
 } from "@/lib/services/insumos"
+import { atualizarFormularioDeInsumo, criarFormularioDeInsumo } from "@/lib/services/formulario-insumo"
 import { prisma } from "@/lib/prisma"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -80,6 +83,52 @@ describe("insumos (RF-101 a RF-104, RF-110)", () => {
         code: "CATEGORIA_INVALIDA",
       })
       await expect(criarInsumo(a.id, ua.id, insumo({ categoriaId: categoriaDeA.id }))).resolves.toEqual(expect.any(String))
+    })
+  })
+
+  describe("formulário completo", () => {
+    function formulario(cadastro: DadosInsumo, ajustes: DadosFormularioInsumo["ajustes"] = { fornecedorPadraoId: null, xicaraNaBase: "240", colherNaBase: "15" }): DadosFormularioInsumo {
+      return { cadastro, ajustes }
+    }
+
+    it("salva cadastro, medidas e fornecedor em uma operação", async () => {
+      const { tenant, user } = await criarTenantDeTeste("Formulário")
+      const resultado = await criarFormularioDeInsumo(tenant.id, user.id, {
+        ...formulario(insumo()),
+        fornecedor: { nome: "Fornecedor integrado", telefone: "11999999999", observacoes: "Entrega semanal", ativo: true },
+      })
+      const salvo = await prismaDoTenant(tenant.id).insumo.findUniqueOrThrow({ where: { id: resultado.id }, include: { fornecedorPadrao: true } })
+      expect(salvo).toMatchObject({ nome: "Farinha de trigo", unidadeBase: "G", fornecedorPadrao: { nome: "Fornecedor integrado" } })
+      expect(salvo.xicaraNaBase?.toString()).toBe("240")
+      expect(salvo.colherNaBase?.toString()).toBe("15")
+      expect(await prismaDoTenant(tenant.id).auditLog.count({ where: { entidadeId: resultado.id } })).toBeGreaterThan(0)
+    })
+
+    it("faz rollback quando um dependente é inválido", async () => {
+      const { tenant, user } = await criarTenantDeTeste("Rollback formulário")
+      await expect(criarFormularioDeInsumo(tenant.id, user.id, formulario(insumo({ nome: "Não deve persistir" }), { fornecedorPadraoId: "fornecedor-inexistente", xicaraNaBase: null, colherNaBase: null }))).rejects.toMatchObject({ status: 404 })
+      expect(await prismaDoTenant(tenant.id).insumo.count()).toBe(0)
+      expect(await prismaDoTenant(tenant.id).fornecedor.count()).toBe(0)
+      expect(await prismaDoTenant(tenant.id).auditLog.count()).toBe(0)
+    })
+
+    it("não permite atualizar insumo de outro tenant", async () => {
+      const a = await criarTenantDeTeste("Form A")
+      const b = await criarTenantDeTeste("Form B")
+      const id = await criarInsumo(a.tenant.id, a.user.id, insumo())
+      await expect(atualizarFormularioDeInsumo(b.tenant.id, b.user.id, id, formulario(insumo({ nome: "Invadido" })))).rejects.toMatchObject({ status: 404 })
+      expect((await obterInsumo(a.tenant.id, id, true))?.nome).toBe("Farinha de trigo")
+    })
+
+    it("persiste overrides nutricionais junto com o cadastro", async () => {
+      const { tenant, user } = await criarTenantDeTeste("Nutrição no formulário")
+      await garantirCatalogoNutricional()
+      const nutriente = await prisma.nutriente.findUniqueOrThrow({ where: { chave: "calorias" } })
+      const resultado = await criarFormularioDeInsumo(tenant.id, user.id, {
+        ...formulario(insumo()),
+        nutricao: { nutrientes: [{ nutrienteId: nutriente.id, valor: 123, estado: "CONHECIDO", unidade: "KCAL" }] },
+      }, { permiteNutricao: true })
+      expect(await prismaDoTenant(tenant.id).insumoNutriente.findUnique({ where: { tenantId_insumoId_nutrienteId: { tenantId: tenant.id, insumoId: resultado.id, nutrienteId: nutriente.id } } })).toMatchObject({ origem: "OVERRIDE", estado: "CONHECIDO" })
     })
   })
 

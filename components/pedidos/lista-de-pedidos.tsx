@@ -14,12 +14,14 @@ import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useState } from "react"
 
+import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
+import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
+import { usePaginacaoPorCursor } from "@/components/comuns/use-paginacao-por-cursor"
 import type { ISODateString } from "@/lib/domain/datas"
 import { dataAmigavel, ROTULO_STATUS_PAGAMENTO } from "@/lib/domain/rotulos"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
-import { consultar } from "@/lib/http/cliente"
 
 import { KanbanEmAbas } from "./kanban-em-abas"
 import {
@@ -41,23 +43,6 @@ const PAGAMENTOS = (["PENDENTE", "PARCIAL", "PAGO", "ESTORNADO"] as const).map((
   label: ROTULO_STATUS_PAGAMENTO[value],
 }))
 
-function urlDaConsulta(f: {
-  visao: Visao
-  busca: string
-  status: string
-  pagamento: string
-  de: string
-  ate: string
-}) {
-  const q = new URLSearchParams({ limite: "200", visao: f.visao })
-  if (f.busca) q.set("busca", f.busca)
-  if (f.status) q.set("status", f.status)
-  if (f.pagamento) q.set("pagamento", f.pagamento)
-  if (f.de) q.set("de", f.de)
-  if (f.ate) q.set("ate", f.ate)
-  return `/api/v1/pedidos?${q}`
-}
-
 export function ListaDePedidos({
   inicial,
   papel,
@@ -68,37 +53,26 @@ export function ListaDePedidos({
   hoje: ISODateString
 }) {
   const celular = useMediaQuery("(max-width: 768px)", false)
-  const [pagina, setPagina] = useState(inicial)
-  const [busca, setBusca] = useState("")
-  const [status, setStatus] = useState("")
-  const [pagamento, setPagamento] = useState("")
-  const [de, setDe] = useState("")
-  const [ate, setAte] = useState("")
   const [visao, setVisao] = useState<Visao>("lista")
-  const [erro, setErro] = useState(false)
-  const [tentativa, setTentativa] = useState(0)
-  const primeira = useRef(true)
-
-  const url = urlDaConsulta({ visao, busca, status, pagamento, de, ate })
-  const carregar = async () => {
-    setPagina(await consultar<PaginaDePedidos>(url))
-  }
-
-  useEffect(() => {
-    if (primeira.current) {
-      primeira.current = false
-      return
-    }
-    const timer = setTimeout(async () => {
-      try {
-        setPagina(await consultar<PaginaDePedidos>(url))
-        setErro(false)
-      } catch {
-        setErro(true)
-      }
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [url, tentativa])
+  const filtros = useFiltrosDaUrl()
+  const busca = filtros.busca
+  const status = filtros.obter("status") ?? ""
+  const pagamento = filtros.obter("pagamento") ?? ""
+  const de = filtros.obter("de") ?? ""
+  const ate = filtros.obter("ate") ?? ""
+  const chave = `${busca.trim()}|${status}|${pagamento}|${de}|${ate}`
+  const montarUrl = useCallback((cursor: string | null, limite: number) => {
+    const q = new URLSearchParams({ limite: String(limite), visao })
+    if (busca.trim()) q.set("busca", busca.trim())
+    if (status) q.set("status", status)
+    if (pagamento) q.set("pagamento", pagamento)
+    if (de) q.set("de", de)
+    if (ate) q.set("ate", ate)
+    if (cursor) q.set("cursor", cursor)
+    return `/api/v1/pedidos?${q}`
+  }, [ate, busca, de, pagamento, status, visao])
+  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: 50, montarUrl })
+  const carregar = async () => { paginacao.recarregar() }
 
   const colunas: TableColumn<LinhaTabela>[] = [
     {
@@ -123,8 +97,8 @@ export function ListaDePedidos({
 
   const permitido =
     papel !== "ENTREGADOR"
-      ? pagina.itens
-      : pagina.itens.filter(
+      ? paginacao.itens
+      : paginacao.itens.filter(
           (p) => p.tipoEntrega === "ENTREGA" && ["PRONTO", "SAIU_PARA_ENTREGA", "ENTREGUE"].includes(p.status),
         )
 
@@ -154,21 +128,21 @@ export function ListaDePedidos({
         placeholder="Número ou nome do cliente"
         startIcon="search"
         value={busca}
-        onChange={setBusca}
+        onChange={(valor) => filtros.alterar("busca", valor)}
       />
-      <Selector label="Status" value={status} hasClear onChange={(v) => setStatus(v ?? "")} options={STATUS_DO_PEDIDO} />
-      <Selector label="Pagamento" value={pagamento} hasClear onChange={(v) => setPagamento(v ?? "")} options={PAGAMENTOS} />
+      <Selector label="Status" value={status} hasClear onChange={(v) => filtros.alterar("status", v)} options={STATUS_DO_PEDIDO} />
+      <Selector label="Pagamento" value={pagamento} hasClear onChange={(v) => filtros.alterar("pagamento", v)} options={PAGAMENTOS} />
       <DateInput
         label="Entrega a partir de"
         value={de ? (de as DataAstryx) : undefined}
-        onChange={(v) => setDe(v ?? "")}
+        onChange={(v) => filtros.alterar("de", v ?? null)}
         hasClear
         presentation="adaptive-bottom-sheet"
       />
       <DateInput
         label="Até"
         value={ate ? (ate as DataAstryx) : undefined}
-        onChange={(v) => setAte(v ?? "")}
+        onChange={(v) => filtros.alterar("ate", v ?? null)}
         hasClear
         presentation="adaptive-bottom-sheet"
       />
@@ -209,19 +183,17 @@ export function ListaDePedidos({
             ) : (
               camposDeFiltro
             )}
-            {erro ? (
+            {paginacao.erro ? (
               <Banner
                 status="error"
                 title="Não foi possível carregar os pedidos"
                 description="Verifique a conexão e tente novamente."
                 collapsible={false}
-                endContent={<Button label="Tentar novamente" onClick={() => setTentativa((n) => n + 1)} />}
+                endContent={<Button label="Tentar novamente" onClick={paginacao.recarregar} />}
               />
             ) : null}
             {corpo}
-            {pagina.proximoCursor ? (
-              <Text type="supporting">Exibindo até 200 pedidos. Refine o período para consultar outros.</Text>
-            ) : null}
+            {visao === "lista" ? <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de pedidos" /> : null}
           </VStack>
         </LayoutContent>
       }

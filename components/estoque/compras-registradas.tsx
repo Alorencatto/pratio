@@ -17,6 +17,7 @@ import { consultar, postar } from "@/lib/http/cliente"
 import type { listarComprasRegistradas, registrarCompra } from "@/lib/services/compras-registradas"
 import type { listarEstoqueDeInsumos } from "@/lib/services/estoque-insumos"
 import { DialogoDeImpacto } from "@/components/insumos/dialogo-de-impacto"
+import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 
 type Pagina = Awaited<ReturnType<typeof listarComprasRegistradas>>
 type Compra = Pagina["itens"][number]
@@ -48,6 +49,8 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
   const [erro, setErro] = useState("")
   const [aviso, setAviso] = useState("")
   const [pagina, setPagina] = useState<Pagina | null>(null)
+  const [paginaAtual, setPaginaAtual] = useState(1)
+  const [cursores, setCursores] = useState<Record<number, string | null>>({ 1: null })
   const [detalhe, setDetalhe] = useState<Compra | null>(null)
   const [impacto, setImpacto] = useState<Resultado | null>(null)
   const total = linhas.reduce((soma, item) => soma + (centavos(item.valor) ?? 0), 0)
@@ -61,9 +64,12 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
     setLinhas([...linhas, { insumoId: insumo.id, nome: insumo.nome, unidade: insumo.unidadeBase, quantidade: "", valor: "", atualizaCusto: false }])
     setInsumoId("")
   }
-  async function carregar(cursor?: string) {
+  async function carregar(numero = 1) {
+    const cursor = cursores[numero]
     const nova = await consultar<Pagina>(`/api/v1/compras${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`)
-    setPagina((atual) => cursor && atual ? { ...nova, itens: [...atual.itens, ...nova.itens] } : nova)
+    setPagina(nova)
+    setPaginaAtual(numero)
+    if (nova.proximoCursor) setCursores((atual) => ({ ...atual, [numero + 1]: nova.proximoCursor }))
   }
   async function executar(acao: () => Promise<void>) {
     setOcupado(true)
@@ -93,7 +99,8 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
     setAviso("Compra registrada e estoque atualizado.")
     setDetalhe(resultado.compra)
     if (resultado.produtosImpactados.length || resultado.alertas.length) setImpacto(resultado)
-    await Promise.all([aoRegistrar(), carregar()])
+    setCursores({ 1: null })
+    await Promise.all([aoRegistrar(), carregar(1)])
   }
   const colunas: TableColumn<Compra>[] = [
     { key: "data", header: "Data", renderCell: (r) => r.data.split("-").reverse().join("/") },
@@ -134,8 +141,8 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
     <Heading level={2}>Compras registradas</Heading>
     {pagina ? <Table data={pagina.itens} columns={colunas} idKey="id" emptyState={false} /> : null}
     {pagina && !pagina.itens.length ? <Text>Nenhuma compra registrada.</Text> : null}
-    {!pagina || pagina.proximoCursor ? <Button label={pagina ? "Carregar mais compras" : "Consultar histórico de compras"} isDisabled={ocupado}
-      onClick={() => executar(() => carregar(pagina?.proximoCursor ?? undefined))} /> : null}
+    {!pagina ? <Button label="Consultar histórico de compras" isDisabled={ocupado} onClick={() => executar(() => carregar(1))} /> : null}
+    {pagina ? <PaginacaoDeLista paginaAtual={paginaAtual} temAnterior={paginaAtual > 1} temProxima={pagina.proximoCursor !== null} aoMudarPagina={(numero) => void executar(() => carregar(numero))} desabilitada={ocupado} rotulo="Páginas de compras" /> : null}
     {detalhe ? <VStack gap={2}>
       <Heading level={3}>Itens da compra de {detalhe.data.split("-").reverse().join("/")}</Heading>
       {detalhe.observacoes ? <Text>{detalhe.observacoes}</Text> : null}

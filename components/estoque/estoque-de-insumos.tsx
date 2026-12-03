@@ -2,7 +2,7 @@
 
 import type { ISODateString } from "@/lib/domain/datas"
 import { ComprasRegistradas } from "./compras-registradas"
-import { useState, type Dispatch, type SetStateAction } from "react"
+import { useState } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -12,6 +12,8 @@ import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
+import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
+import { usePaginacaoPorCursor } from "@/components/comuns/use-paginacao-por-cursor"
 import { aplicarParcial, consultar, postar } from "@/lib/http/cliente"
 import type { listarEstoqueDeInsumos, listarMovimentacoesDeInsumo } from "@/lib/services/estoque-insumos"
 
@@ -27,8 +29,6 @@ const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyl
 
 export function EstoqueDeInsumos({ inicial, produtos, compras }: { inicial: Pagina; produtos: PaginaDeEstoque; compras?: Compras }) {
   const [verProdutos, setVerProdutos] = useState(false)
-  const [paginaInsumos, setPaginaInsumos] = useState<PaginaDeEstoque>(inicial)
-  const [paginaProdutos, setPaginaProdutos] = useState(produtos)
   const [filtroInsumos, setFiltroInsumos] = useState("")
   const [filtroProdutos, setFiltroProdutos] = useState("")
   return <Layout height="fill" contentWidth={960} content={<LayoutContent role="main" padding={0}>
@@ -37,14 +37,13 @@ export function EstoqueDeInsumos({ inicial, produtos, compras }: { inicial: Pagi
         <Button label="Insumos" variant={verProdutos ? "secondary" : "primary"} onClick={() => setVerProdutos(false)} />
         <Button label="Produtos prontos" variant={verProdutos ? "primary" : "secondary"} onClick={() => setVerProdutos(true)} />
       </HStack>
-      {verProdutos ? <PainelEstoque key="produtos" pagina={paginaProdutos} setPagina={setPaginaProdutos} filtro={filtroProdutos} setFiltro={setFiltroProdutos} produto /> : <PainelEstoque key="insumos" pagina={paginaInsumos} setPagina={setPaginaInsumos} filtro={filtroInsumos} setFiltro={setFiltroInsumos} compras={compras} />}
+      {verProdutos ? <PainelEstoque key="produtos" pagina={produtos} filtro={filtroProdutos} setFiltro={setFiltroProdutos} produto /> : <PainelEstoque key="insumos" pagina={inicial} filtro={filtroInsumos} setFiltro={setFiltroInsumos} compras={compras} />}
     </VStack>
   </LayoutContent>} />
 }
 
-function PainelEstoque({ pagina, setPagina, filtro, setFiltro, produto = false, compras }: {
+function PainelEstoque({ pagina, filtro, setFiltro, produto = false, compras }: {
   pagina: PaginaDeEstoque
-  setPagina: Dispatch<SetStateAction<PaginaDeEstoque>>
   filtro: string
   setFiltro: (valor: string) => void
   produto?: boolean
@@ -64,6 +63,12 @@ function PainelEstoque({ pagina, setPagina, filtro, setFiltro, produto = false, 
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState("")
   const [aviso, setAviso] = useState("")
+  const montarUrl = (cursor: string | null, limite: number) => {
+    const query = new URLSearchParams({ busca: filtro, limite: String(limite) })
+    if (cursor) query.set("cursor", cursor)
+    return `${rota}?${query}`
+  }
+  const paginacao = usePaginacaoPorCursor({ inicial: pagina, filtrosChave: filtro, limite: 50, montarUrl })
 
   async function executar(acao: () => Promise<void>) {
     setOcupado(true)
@@ -74,11 +79,7 @@ function PainelEstoque({ pagina, setPagina, filtro, setFiltro, produto = false, 
     finally { setOcupado(false) }
   }
 
-  async function carregarPagina(texto: string, cursor?: string) {
-    const query = new URLSearchParams({ busca: texto })
-    if (cursor) query.set("cursor", cursor)
-    const nova = await consultar<PaginaDeEstoque>(`${rota}?${query}`)
-    setPagina(cursor ? { ...nova, itens: [...pagina.itens, ...nova.itens] } : nova)
+  async function carregarPagina(texto: string) {
     setFiltro(texto)
   }
 
@@ -101,7 +102,6 @@ function PainelEstoque({ pagina, setPagina, filtro, setFiltro, produto = false, 
   function atualizarLinha(insumo: Item, saldo: string, minimo: string) {
     const novo = { ...insumo, saldo, minimo, ...(produto ? { controlado: true } : {}), abaixoDoMinimo: Number(saldo) < Number(minimo) }
     setSelecao(novo)
-    setPagina((atual) => ({ ...atual, itens: atual.itens.map((item) => item.id === novo.id ? novo : item) }))
   }
 
   async function movimentar(insumo: Item) {
@@ -109,6 +109,7 @@ function PainelEstoque({ pagina, setPagina, filtro, setFiltro, produto = false, 
       [chave]: insumo.id, tipo, quantidade: normalizar(quantidade), motivo,
     })
     atualizarLinha(insumo, resposta.saldoAtual, insumo.minimo)
+    paginacao.recarregar()
     setQuantidade("")
     setMotivo("")
     setAviso("Movimentação registrada.")
@@ -145,11 +146,11 @@ function PainelEstoque({ pagina, setPagina, filtro, setFiltro, produto = false, 
       <VStack gap={4}>
         {erro ? <Banner status="error" title={erro} collapsible={false} /> : null}
         {aviso ? <Banner status="success" title={aviso} collapsible={false} /> : null}
-        <Table columns={colunas} data={pagina.itens} idKey="id" emptyState={false} />
-        {!pagina.itens.length ? <Text>{produto ? "Nenhum produto ativo encontrado." : "Nenhum insumo ativo encontrado."}</Text> : null}
-        {pagina.proximoCursor ? <Button label={produto ? "Carregar mais produtos" : "Carregar mais insumos"} isDisabled={ocupado} onClick={() => executar(() => carregarPagina(filtro, pagina.proximoCursor!))} /> : null}
+        <Table columns={colunas} data={paginacao.itens} idKey="id" emptyState={false} />
+        {!paginacao.itens.length && !paginacao.carregando ? <Text>{produto ? "Nenhum produto ativo encontrado." : "Nenhum insumo ativo encontrado."}</Text> : null}
+        <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={ocupado || paginacao.carregando} rotulo={produto ? "Páginas de produtos em estoque" : "Páginas de insumos em estoque"} />
       </VStack>
-      {compras && mostrarCompras ? <ComprasRegistradas {...compras} insumos={pagina.itens} aoRegistrar={async () => {
+      {compras && mostrarCompras ? <ComprasRegistradas {...compras} insumos={paginacao.itens} aoRegistrar={async () => {
         setSelecao(null)
         await carregarPagina(filtro)
       }} /> : null}

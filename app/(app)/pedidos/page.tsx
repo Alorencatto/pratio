@@ -9,11 +9,14 @@ import { listarPedidos } from "@/lib/services/pedidos"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
 export const metadata: Metadata = { title: "Pedidos" }
-export default function PaginaDePedidos() { return <Suspense fallback={<Carregando />}><Conteudo /></Suspense> }
-async function Conteudo() {
+type Consulta = Promise<{ de?: string; ate?: string; status?: string; pagamento?: string; clienteId?: string; busca?: string; cursor?: string; limite?: string; visao?: string }>
+export default function PaginaDePedidos({ searchParams }: { searchParams: Consulta }) { return <Suspense fallback={<Carregando />}><Conteudo searchParams={searchParams} /></Suspense> }
+async function Conteudo({ searchParams }: { searchParams: Consulta }) {
   const c = await exigirContextoDoTenantNaPagina()
+  const consulta = await searchParams
+  const filtros = esquemaFiltrosDePedidos.safeParse(consulta)
   const [inicial, negocio] = await Promise.all([
-    listarPedidos(c.tenantId, esquemaFiltrosDePedidos.parse({ limite: 200 }), c.papel),
+    listarPedidos(c.tenantId, filtros.success ? filtros.data : esquemaFiltrosDePedidos.parse({ limite: 50 }), c.papel),
     obterNegocio(c.tenantId),
   ])
   const hoje = hojeNoFuso(negocio?.timezone ?? "America/Sao_Paulo")

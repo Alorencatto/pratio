@@ -21,6 +21,9 @@ interface PainelDeFormularioProps {
   /** 4. O que o cliente vê (descrição, foto, rotulagem): abaixo. */
   cliente?: ReactNode
   rotuloDoCliente?: string
+  /** Layout alternativo para formulários que agrupam o conteúdo em abas. */
+  abas?: ReactNode
+  conteudo?: ReactNode
 }
 
 /**
@@ -39,6 +42,8 @@ export function PainelDeFormulario({
   rotuloDoResumo,
   cliente,
   rotuloDoCliente = "O que o cliente vê",
+  abas,
+  conteudo,
 }: PainelDeFormularioProps) {
   return (
     <Layout
@@ -52,23 +57,23 @@ export function PainelDeFormulario({
       }
       content={
         <LayoutContent>
-          <section className="pratio-painel-form">
-            {erros ? <section className="pratio-painel-form__erros">{erros}</section> : null}
-            <section aria-label="Identificação" className="pratio-painel-form__identidade">
-              <VStack gap={3}>{identidade}</VStack>
-            </section>
-            <section aria-label={rotuloDoTrabalho} className="pratio-painel-form__trabalho">
-              <VStack gap={3}>{trabalho}</VStack>
-            </section>
-            <aside aria-label={rotuloDoResumo} className="pratio-painel-form__resumo">
-              <VStack gap={3}>{resumo}</VStack>
-            </aside>
-            {cliente ? (
-              <section aria-label={rotuloDoCliente} className="pratio-painel-form__cliente">
-                <VStack gap={3}>{cliente}</VStack>
+          {abas && conteudo ? <VStack gap={4}>{erros}{abas}{conteudo}</VStack> : <section className="pratio-painel-form">
+              {erros ? <section className="pratio-painel-form__erros">{erros}</section> : null}
+              <section aria-label="Identificação" className="pratio-painel-form__identidade">
+                <VStack gap={3}>{identidade}</VStack>
               </section>
-            ) : null}
-          </section>
+              <section aria-label={rotuloDoTrabalho} className="pratio-painel-form__trabalho">
+                <VStack gap={3}>{trabalho}</VStack>
+              </section>
+              <aside aria-label={rotuloDoResumo} className="pratio-painel-form__resumo">
+                <VStack gap={3}>{resumo}</VStack>
+              </aside>
+              {cliente ? (
+                <section aria-label={rotuloDoCliente} className="pratio-painel-form__cliente">
+                  <VStack gap={3}>{cliente}</VStack>
+                </section>
+              ) : null}
+            </section>}
         </LayoutContent>
       }
     />

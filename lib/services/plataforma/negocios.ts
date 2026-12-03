@@ -26,7 +26,7 @@ export interface FiltrosDeNegocios {
   limite?: number
 }
 
-export async function listarNegocios(filtros: FiltrosDeNegocios = {}): Promise<{ linhas: LinhaDeNegocio[]; total: number; proximoCursor: string | null }> {
+export async function listarNegocios(filtros: FiltrosDeNegocios = {}): Promise<{ linhas: LinhaDeNegocio[]; itens: LinhaDeNegocio[]; total: number; proximoCursor: string | null }> {
   const limite = Math.min(Math.max(filtros.limite ?? LIMITE, 1), LIMITE)
   const where = {
     ...(filtros.status ? { status: filtros.status } : {}),
@@ -45,22 +45,24 @@ export async function listarNegocios(filtros: FiltrosDeNegocios = {}): Promise<{
   ])
   const temMais = tenants.length > limite
   const pagina = temMais ? tenants.slice(0, limite) : tenants
+  const linhas = pagina.map((t) => ({
+    id: t.id,
+    nome: t.nome,
+    slug: t.slug,
+    status: t.status,
+    cortesia: t.assinatura?.status === "CORTESIA",
+    dono: t.membros[0]?.user.email ?? "—",
+    criadoEm: t.createdAt.toISOString(),
+    trialAteEm: t.trialAteEm?.toISOString() ?? null,
+    plano: t.assinatura?.plano.codigo ?? null,
+    statusAssinatura: t.assinatura?.status ?? null,
+    proximaCobrancaEm: t.assinatura?.proximaCobrancaEm?.toISOString() ?? null,
+    inadimplenteDesdeEm: t.assinatura?.inadimplenteDesdeEm?.toISOString() ?? null,
+  }))
   return {
     total,
     proximoCursor: temMais ? pagina.at(-1)?.id ?? null : null,
-    linhas: pagina.map((t) => ({
-      id: t.id,
-      nome: t.nome,
-      slug: t.slug,
-      status: t.status,
-      cortesia: t.assinatura?.status === "CORTESIA",
-      dono: t.membros[0]?.user.email ?? "—",
-      criadoEm: t.createdAt.toISOString(),
-      trialAteEm: t.trialAteEm?.toISOString() ?? null,
-      plano: t.assinatura?.plano.codigo ?? null,
-      statusAssinatura: t.assinatura?.status ?? null,
-      proximaCobrancaEm: t.assinatura?.proximaCobrancaEm?.toISOString() ?? null,
-      inadimplenteDesdeEm: t.assinatura?.inadimplenteDesdeEm?.toISOString() ?? null,
-    })),
+    itens: linhas,
+    linhas,
   }
 }

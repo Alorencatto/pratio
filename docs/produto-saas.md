@@ -2724,6 +2724,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D54 | Histórico e CSV (RF-106, RF-107) | Limiar, formato e confirmação | Alta acima de 10% no custo unitário; CSV até 500 linhas, prévia obrigatória e gravação integral ([ADR 0020](decisoes/0020-historico-e-csv-de-insumos.md)). |
 | D55 | Sinal e saldo (RF-413) | Percentual e arredondamento | Sinal para cardápio de encomenda, com percentual inteiro, snapshot em centavos e Pix por etapa ([ADR 0021](decisoes/0021-sinal-e-saldo.md)). |
 | D68 | Cobrança Fase 1b | Gateway e preço | **Asaas sandbox; Essencial R$ 39,90/mês; sem venda do Pro até completar F2** ([ADR 0034](decisoes/0034-cobranca-fase-1b-asaas.md)). |
+| D69 | UX transversal do backoffice | Paginação, filtros e formulários longos | **Listas grandes usam cursor e filtro na URL; formulários independentes usam abas com um único salvar; vitrine, checkout e novos fluxos de pagamento ficam fora deste escopo** ([ADR 0040](decisoes/0040-paginacao-e-formularios-do-backoffice.md)). |
 
 ---
 

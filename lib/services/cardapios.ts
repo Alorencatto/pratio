@@ -1,5 +1,5 @@
 import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
-import type { DadosSalvarCardapio } from "@/lib/schemas/cardapio"
+import type { DadosSalvarCardapio, FiltrosDeCardapios } from "@/lib/schemas/cardapio"
 import { datasDoPeriodo, podePublicar } from "@/lib/domain/cardapio"
 import { daDataDoBanco, paraDataDoBanco } from "@/lib/domain/datas"
 import { registrarAuditoria } from "@/lib/services/auditoria"
@@ -25,11 +25,24 @@ async function validarProdutos(tenantId: string, produtoIds: string[]) {
   if (encontrados.length !== ids.length) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Selecione apenas produtos ativos deste negócio.")
 }
 
-export async function listarCardapios(tenantId: string) {
-  return prismaDoTenant(tenantId).cardapio.findMany({
-    orderBy: [{ dataInicio: "desc" }, { createdAt: "desc" }], take: 100,
+export async function listarCardapios(tenantId: string, filtros: FiltrosDeCardapios = { publicado: "todos", limite: 50 }) {
+  const db = prismaDoTenant(tenantId)
+  const where = {
+    ...(filtros.busca ? { titulo: { contains: filtros.busca, mode: "insensitive" as const } } : {}),
+    ...(filtros.publicado === "true" ? { publicado: true } : filtros.publicado === "false" ? { publicado: false } : {}),
+  }
+  if (filtros.cursor && !await db.cardapio.findFirst({ where: { ...where, id: filtros.cursor }, select: { id: true } })) {
+    throw naoEncontrado("Cardápio")
+  }
+  const registros = await db.cardapio.findMany({
+    where,
+    orderBy: [{ dataInicio: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+    take: filtros.limite + 1,
+    ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}),
     include: { _count: { select: { itens: true, pedidos: true } } },
   })
+  const itens = registros.slice(0, filtros.limite)
+  return { itens, proximoCursor: registros.length > filtros.limite ? itens.at(-1)?.id ?? null : null }
 }
 
 export async function listarProdutosParaCardapio(tenantId: string) {

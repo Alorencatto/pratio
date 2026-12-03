@@ -12,12 +12,15 @@ import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useState } from "react"
 
+import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
+import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
+import { usePaginacaoPorCursor } from "@/components/comuns/use-paginacao-por-cursor"
 import { aplicarParcial, consultar, postar } from "@/lib/http/cliente"
 
 type Papel = "DONO" | "GERENTE" | "COZINHA" | "ATENDENTE" | "ENTREGADOR"
 type Membro = { id: string; nome: string; email: string; papel: Papel; criadoEm: string | Date }
 type Convite = { id: string; email: string; papel: Papel; expiraEm: string | Date; criadoEm: string | Date }
-type DadosEquipe = { membros: Membro[]; convites: Convite[] }
+type DadosEquipe = { membros: Membro[]; proximoCursorMembros: string | null; convites: Convite[] }
 
 const opcoesDePapel = [
   { value: "DONO", label: "Dono" },
@@ -40,9 +43,23 @@ export function PainelDaEquipe({ inicial }: { inicial: DadosEquipe }) {
   const [erro, setErro] = useState("")
   const [mensagem, setMensagem] = useState("")
   const [salvando, setSalvando] = useState(false)
+  const filtros = useFiltrosDaUrl()
+  const papelFiltro = filtros.obter("papel") ?? "todos"
+  const chave = `${filtros.busca.trim()}|${papelFiltro}`
+  const montarUrl = (cursor: string | null, limite: number) => {
+    const parametros = new URLSearchParams({ limite: String(limite), papel: papelFiltro })
+    if (filtros.busca.trim()) parametros.set("busca", filtros.busca.trim())
+    if (cursor) parametros.set("cursor", cursor)
+    return `/api/v1/equipe?${parametros}`
+  }
+  const paginacao = usePaginacaoPorCursor({ inicial: { itens: inicial.membros, proximoCursor: inicial.proximoCursorMembros }, filtrosChave: chave, limite: 50, montarUrl })
 
   async function recarregar() {
-    setDados(await consultar<DadosEquipe>("/api/v1/equipe"))
+    const parametros = new URLSearchParams({ limite: "50", papel: papelFiltro })
+    if (filtros.busca.trim()) parametros.set("busca", filtros.busca.trim())
+    const atualizado = await consultar<DadosEquipe>(`/api/v1/equipe?${parametros}`)
+    setDados(atualizado)
+    paginacao.recarregar()
   }
 
   async function convidar() {
@@ -78,7 +95,14 @@ export function PainelDaEquipe({ inicial }: { inicial: DadosEquipe }) {
     {erro ? <Banner status="error" title={erro} collapsible={false} /> : null}
     {mensagem ? <Banner status="success" title={mensagem} description={link || undefined} collapsible={false} endContent={link ? <Button label="Copiar link" variant="secondary" size="sm" onClick={() => navigator.clipboard.writeText(link)} /> : undefined} /> : null}
     <Card padding={5}><VStack gap={4}><Heading level={2}>Convidar membro</Heading><HStack gap={3} wrap="wrap" vAlign="end"><TextInput label="E-mail" value={email} onChange={setEmail} type="email" /><Selector label="Papel" value={papel} onChange={(v) => v && setPapel(v)} options={opcoesDePapel} /><Button label="Gerar link" variant="primary" onClick={convidar} isLoading={salvando} /></HStack><Text type="supporting" color="secondary">O link vale por {7} dias e só pode ser usado uma vez.</Text></VStack></Card>
-    <Card padding={5}><VStack gap={4}><Heading level={2}>Membros ativos</Heading><Table data={dados.membros as (Membro & Record<string, unknown>)[]} columns={colunas} idKey="id" hasHover /></VStack></Card>
+    <Card padding={5}><VStack gap={4}><Heading level={2}>Membros ativos</Heading>
+      <HStack gap={3} wrap="wrap" vAlign="end">
+        <TextInput label="Buscar membro" isLabelHidden placeholder="Buscar por nome ou e-mail" startIcon="search" value={filtros.busca} onChange={(valor) => filtros.alterar("busca", valor)} />
+        <Selector label="Papel" value={papelFiltro} onChange={(valor) => filtros.alterar("papel", valor ?? "todos")} options={[{ value: "todos", label: "Todos os papéis" }, ...opcoesDePapel]} />
+      </HStack>
+      <Table data={paginacao.itens as (Membro & Record<string, unknown>)[]} columns={colunas} idKey="id" hasHover />
+      <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de membros" />
+    </VStack></Card>
     {dados.convites.length ? <Card padding={5}><VStack gap={4}><Heading level={2}>Convites pendentes</Heading>{dados.convites.map((convite) => <HStack key={convite.id} gap={3} vAlign="center" wrap="wrap"><Text>{convite.email}</Text><Text color="secondary">{rotulos[convite.papel]} · expira em {dataLocal(convite.expiraEm)}</Text></HStack>)}</VStack></Card> : null}
   </VStack></LayoutContent>} />
 }

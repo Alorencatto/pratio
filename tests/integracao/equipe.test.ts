@@ -7,6 +7,7 @@ import { aceitarConvite } from "@/lib/auth/convites"
 import { prisma } from "@/lib/prisma"
 import { cadastrar } from "@/lib/services/plataforma/cadastro"
 import { atualizarMembro, criarConvite, listarEquipe } from "@/lib/services/equipe"
+import { esquemaFiltrosEquipe } from "@/lib/schemas/equipe"
 
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 
@@ -70,6 +71,23 @@ describe("equipe e convites (RF-008)", () => {
     expect(equipe.membros).toHaveLength(1)
     expect(equipe.membros[0]?.papel).toBe("DONO")
     expect(equipe.convites).toHaveLength(1)
+  })
+
+  it("pagina membros e filtra por papel e nome dentro do tenant", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Equipe paginada")
+    const cozinha = await prisma.user.create({ data: { email: "cozinha-paginada@teste.local", nome: "Cozinha Paginada", passwordHash: "x" } })
+    const gerente = await prisma.user.create({ data: { email: "gerente-paginado@teste.local", nome: "Gerente Paginado", passwordHash: "x" } })
+    await prisma.membership.createMany({ data: [
+      { userId: cozinha.id, tenantId: tenant.id, papel: "COZINHA" },
+      { userId: gerente.id, tenantId: tenant.id, papel: "GERENTE" },
+    ] })
+    const primeira = await listarEquipe(tenant.id, esquemaFiltrosEquipe.parse({ limite: 2 }))
+    expect(primeira.membros).toHaveLength(2)
+    expect(primeira.proximoCursorMembros).toBeTruthy()
+    const segunda = await listarEquipe(tenant.id, esquemaFiltrosEquipe.parse({ limite: 2, cursor: primeira.proximoCursorMembros }))
+    expect(segunda.membros).toHaveLength(1)
+    expect((await listarEquipe(tenant.id, esquemaFiltrosEquipe.parse({ papel: "COZINHA" }))).membros).toMatchObject([{ nome: "Cozinha Paginada" }])
+    expect((await listarEquipe(tenant.id, esquemaFiltrosEquipe.parse({ busca: user.nome }))).membros).toMatchObject([{ nome: user.nome }])
   })
 
   it("exige Dono para convidar, respeita limite do plano e isola tenants", async () => {

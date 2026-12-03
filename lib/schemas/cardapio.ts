@@ -31,6 +31,13 @@ export const esquemaSalvarCardapio = z.object(campos).superRefine((dados, contex
   }
 })
 
+export const esquemaFiltrosCardapios = z.object({
+  busca: z.string().trim().max(80).optional(),
+  publicado: z.enum(["true", "false", "todos"]).default("todos"),
+  cursor: z.string().min(1).optional(),
+  limite: z.coerce.number().int().min(1).max(200).default(50),
+})
+
 export const esquemaCheckoutPublico = z.object({
   cardapioId: z.string().min(1),
   nome: z.string().trim().min(2, "Informe seu nome.").max(80),
@@ -58,4 +65,5 @@ export const esquemaCheckoutPublico = z.object({
 })
 
 export type DadosSalvarCardapio = z.infer<typeof esquemaSalvarCardapio>
+export type FiltrosDeCardapios = z.infer<typeof esquemaFiltrosCardapios>
 export type DadosCheckoutPublico = z.infer<typeof esquemaCheckoutPublico>

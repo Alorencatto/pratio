@@ -7,28 +7,33 @@ import { EsqueletoDeLista } from "@/components/comuns/esqueleto-de-lista"
 import { env } from "@/lib/config/env"
 import { daDataDoBanco, hojeNoFuso } from "@/lib/domain/datas"
 import { listarCardapios } from "@/lib/services/cardapios"
+import { esquemaFiltrosCardapios } from "@/lib/schemas/cardapio"
 import { obterNegocio } from "@/lib/services/negocio"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
 export const metadata: Metadata = { title: "Cardápios" }
 
-export default function PaginaCardapios() {
+type Consulta = Promise<{ busca?: string; publicado?: string; cursor?: string; limite?: string }>
+
+export default function PaginaCardapios({ searchParams }: { searchParams: Consulta }) {
   return (
     <Suspense fallback={<EsqueletoDeLista />}>
-      <Conteudo />
+      <Conteudo searchParams={searchParams} />
     </Suspense>
   )
 }
 
-async function Conteudo() {
+async function Conteudo({ searchParams }: { searchParams: Consulta }) {
   const contexto = await exigirContextoDoTenantNaPagina()
   if (!["DONO", "GERENTE"].includes(contexto.papel)) redirect("/pedidos")
-  const [cardapios, negocio] = await Promise.all([
-    listarCardapios(contexto.tenantId),
+  const consulta = await searchParams
+  const filtros = esquemaFiltrosCardapios.safeParse(consulta)
+  const [pagina, negocio] = await Promise.all([
+    listarCardapios(contexto.tenantId, filtros.success ? filtros.data : esquemaFiltrosCardapios.parse({})),
     obterNegocio(contexto.tenantId),
   ])
   const hoje = hojeNoFuso(negocio?.timezone ?? "America/Sao_Paulo")
-  const linhas = cardapios.map((menu) => ({
+  const linhas = pagina.itens.map((menu) => ({
     id: menu.id,
     titulo: menu.titulo,
     tipo: menu.tipo,
@@ -41,6 +46,7 @@ async function Conteudo() {
   return (
     <ListaDeCardapios
       cardapios={linhas}
+      proximoCursor={pagina.proximoCursor}
       slug={negocio?.slug ?? ""}
       urlBase={env().APP_URL}
       hoje={hoje}

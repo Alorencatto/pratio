@@ -6,7 +6,7 @@ import { conflito, naoEncontrado, semPermissao } from "@/lib/http/erros"
 import { hashToken } from "@/lib/auth/tokens"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { registrarAuditoria } from "@/lib/services/auditoria"
-import type { DadosCriarConvite, DadosAtualizarMembro } from "@/lib/schemas/equipe"
+import type { DadosCriarConvite, DadosAtualizarMembro, FiltrosDeEquipe } from "@/lib/schemas/equipe"
 
 export const DURACAO_CONVITE_DIAS = 7
 
@@ -26,12 +26,20 @@ function novoToken(): string {
   return randomBytes(32).toString("base64url")
 }
 
-export async function listarEquipe(tenantId: string) {
+export async function listarEquipe(tenantId: string, filtros: FiltrosDeEquipe = { papel: "todos", limite: 50 }) {
   const db = prismaDoTenant(tenantId)
+  const filtroMembro = {
+    ativo: true,
+    ...(filtros.papel !== "todos" ? { papel: filtros.papel } : {}),
+    ...(filtros.busca ? { user: { OR: [{ nome: { contains: filtros.busca, mode: "insensitive" as const } }, { email: { contains: filtros.busca, mode: "insensitive" as const } }] } } : {}),
+  }
+  if (filtros.cursor && !await db.membership.findFirst({ where: { ...filtroMembro, id: filtros.cursor }, select: { id: true } })) throw naoEncontrado("Membro")
   const [membros, convites] = await Promise.all([
     db.membership.findMany({
-      where: { ativo: true },
-      orderBy: [{ papel: "asc" }, { createdAt: "asc" }],
+      where: filtroMembro,
+      orderBy: [{ papel: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+      take: filtros.limite + 1,
+      ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}),
       select: { id: true, papel: true, createdAt: true, user: { select: { id: true, nome: true, email: true } } },
     }),
     db.convite.findMany({
@@ -40,8 +48,10 @@ export async function listarEquipe(tenantId: string) {
       select: { id: true, email: true, papel: true, expiraEm: true, createdAt: true },
     }),
   ])
+  const itensMembros = membros.slice(0, filtros.limite)
   return {
-    membros: membros.map((membro) => ({ id: membro.id, userId: membro.user.id, nome: membro.user.nome, email: membro.user.email, papel: membro.papel, criadoEm: membro.createdAt })),
+    membros: itensMembros.map((membro) => ({ id: membro.id, userId: membro.user.id, nome: membro.user.nome, email: membro.user.email, papel: membro.papel, criadoEm: membro.createdAt })),
+    proximoCursorMembros: membros.length > filtros.limite ? itensMembros.at(-1)?.id ?? null : null,
     convites: convites.filter((convite) => convite.expiraEm > new Date()).map((convite) => ({ id: convite.id, email: convite.email, papel: convite.papel, expiraEm: convite.expiraEm, criadoEm: convite.createdAt })),
   }
 }

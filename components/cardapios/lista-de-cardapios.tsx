@@ -10,15 +10,20 @@ import { StackItem } from "@astryxdesign/core/Stack"
 import { StatusDot } from "@astryxdesign/core/StatusDot"
 import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
+import { Selector } from "@astryxdesign/core/Selector"
+import { TextInput } from "@astryxdesign/core/TextInput"
 import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useCallback, useState } from "react"
 
 import type { ISODateString } from "@/lib/domain/datas"
 import { dataAmigavel } from "@/lib/domain/rotulos"
 import { ErroApi, postar } from "@/lib/http/cliente"
+import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
+import { usePaginacaoPorCursor } from "@/components/comuns/use-paginacao-por-cursor"
+import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 
 import { CartaoCardapio } from "./cartao-cardapio"
 
@@ -40,11 +45,13 @@ function formatarPeriodo(inicio: ISODateString, fim: ISODateString, hoje: ISODat
 
 export function ListaDeCardapios({
   cardapios,
+  proximoCursor,
   slug,
   urlBase,
   hoje,
 }: {
   cardapios: CardapioLinha[]
+  proximoCursor: string | null
   slug: string
   urlBase: string
   hoje: ISODateString
@@ -54,6 +61,17 @@ export function ListaDeCardapios({
   const celular = useMediaQuery("(max-width: 768px)", false)
   const [erro, setErro] = useState("")
   const [ocupado, setOcupado] = useState("")
+  const filtros = useFiltrosDaUrl()
+  const publicado = filtros.obter("publicado") ?? "todos"
+  const chave = `${filtros.busca.trim()}|${publicado}`
+  const montarUrl = useCallback((cursor: string | null, limite: number) => {
+    const parametros = new URLSearchParams({ limite: String(limite), publicado })
+    if (filtros.busca.trim()) parametros.set("busca", filtros.busca.trim())
+    if (cursor) parametros.set("cursor", cursor)
+    return `/api/v1/cardapios?${parametros}`
+  }, [filtros.busca, publicado])
+  const paginacao = usePaginacaoPorCursor({ inicial: { itens: cardapios, proximoCursor }, filtrosChave: chave, limite: 50, montarUrl })
+  const linhas = paginacao.itens
 
   async function executar(id: string, acao: "publicar" | "despublicar" | "copiar") {
     setErro("")
@@ -65,6 +83,7 @@ export function ListaDeCardapios({
       )
       router.refresh()
       if (acao === "copiar" && resultado.id) router.push(`/cardapios/${resultado.id}`)
+      else paginacao.recarregar()
     } catch (falha) {
       setErro(falha instanceof ErroApi ? falha.message : "Não foi possível atualizar o cardápio.")
     } finally {
@@ -124,11 +143,16 @@ export function ListaDeCardapios({
         </StackItem>
         <Button label="Criar cardápio" href="/cardapios/novo" variant="primary" size="lg" />
       </HStack>
+      <HStack gap={3} wrap="wrap" vAlign="end">
+        <TextInput label="Buscar cardápio" isLabelHidden placeholder="Buscar pelo título" startIcon="search" value={filtros.busca} onChange={(valor) => filtros.alterar("busca", valor)} />
+        <Selector label="Publicação" value={publicado} onChange={(valor) => filtros.alterar("publicado", valor ?? "todos")} options={[{ value: "todos", label: "Todos" }, { value: "true", label: "Publicados" }, { value: "false", label: "Rascunhos" }]} />
+      </HStack>
       {erro ? <Banner status="error" title="Não foi possível concluir" description={erro} collapsible={false} /> : null}
-      {cardapios.length ? (
+      {paginacao.erro ? <Banner status="error" title="Não foi possível carregar os cardápios" description="Verifique a conexão e tente novamente." collapsible={false} endContent={<Button label="Tentar novamente" variant="secondary" onClick={paginacao.recarregar} />} /> : null}
+      {linhas.length ? (
         celular ? (
           <VStack gap={3}>
-            {cardapios.map((menu) => (
+            {linhas.map((menu) => (
               <CartaoCardapio
                 key={menu.id}
                 cardapio={{
@@ -148,8 +172,8 @@ export function ListaDeCardapios({
           </VStack>
         ) : (
           <>
-            <Table data={cardapios} columns={colunas} idKey="id" emptyState={<EmptyState title="Nenhum cardápio" />} />
-            {cardapios
+            <Table data={linhas} columns={colunas} idKey="id" emptyState={<EmptyState title="Nenhum cardápio" />} />
+            {linhas
               .filter((menu) => menu.publicado)
               .map((menu) => {
                 const whatsapp = `https://wa.me/?text=${encodeURIComponent(`Confira o cardápio: ${urlVitrine}`)}`
@@ -176,13 +200,14 @@ export function ListaDeCardapios({
               })}
           </>
         )
-      ) : (
+      ) : paginacao.carregando ? <Text color="secondary">Carregando cardápios…</Text> : (
         <EmptyState
-          title="Ainda não há cardápios"
-          description="Crie um cardápio para escolher os produtos e abrir a vitrine."
-          actions={<Button label="Criar cardápio" href="/cardapios/novo" variant="primary" size="lg" />}
+          title={filtros.busca || publicado !== "todos" ? "Nenhum cardápio encontrado" : "Ainda não há cardápios"}
+          description={filtros.busca || publicado !== "todos" ? "Tente outra busca ou limpe os filtros." : "Crie um cardápio para escolher os produtos e abrir a vitrine."}
+          actions={filtros.busca || publicado !== "todos" ? <Button label="Limpar filtros" variant="secondary" onClick={() => filtros.limpar(["busca", "publicado"])} /> : <Button label="Criar cardápio" href="/cardapios/novo" variant="primary" size="lg" />}
         />
       )}
+      <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de cardápios" />
     </VStack>
   )
 }

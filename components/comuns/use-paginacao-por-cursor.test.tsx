@@ -1,4 +1,4 @@
-import { act, useEffect } from "react"
+import { act, useEffect, useLayoutEffect } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createRequire } from "node:module"
@@ -10,6 +10,7 @@ let estado: Estado
 let raiz: Root
 let container: HTMLElement
 let restaurarDom: (() => void) | undefined
+let layouts: Array<{ filtrosChave: string; itens: string[] }> = []
 const { parseHTML } = createRequire(import.meta.url)("../../node_modules/.pnpm/linkedom@0.18.15/node_modules/linkedom") as {
   parseHTML: (html: string) => { window: Window; document: Document }
 }
@@ -24,6 +25,9 @@ function TelaDeTeste({ filtrosChave }: { filtrosChave: string }) {
   useEffect(() => {
     estado = paginacao
   }, [paginacao])
+  useLayoutEffect(() => {
+    layouts.push({ filtrosChave, itens: paginacao.itens })
+  }, [filtrosChave, paginacao.itens])
   return <output>{JSON.stringify({ itens: paginacao.itens, paginaAtual: paginacao.paginaAtual, temProxima: paginacao.temProxima, carregando: paginacao.carregando, erro: paginacao.erro })}</output>
 }
 
@@ -48,6 +52,7 @@ function estadoVisivel() {
 }
 
 beforeEach(() => {
+  layouts = []
   const dom = parseHTML("<html><body><main></main></body></html>")
   const anteriores = {
     window: globalThis.window,
@@ -78,8 +83,10 @@ describe("usePaginacaoPorCursor", () => {
   it("limpa os resultados imediatamente ao mudar filtros e não restaura dados antigos em erro", async () => {
     const pendente = adiavel<Response>()
     await act(async () => raiz.render(<TelaDeTeste filtrosChave="antigo" />))
+    layouts = []
     vi.stubGlobal("fetch", vi.fn(() => pendente.promessa))
     await act(async () => raiz.render(<TelaDeTeste filtrosChave="novo" />))
+    expect(layouts.find((snapshot) => snapshot.filtrosChave === "novo")?.itens).toEqual([])
     expect(estadoVisivel()).toMatchObject({ itens: [], paginaAtual: 1, temProxima: false, carregando: true })
 
     await act(async () => pendente.resolver(resposta({ itens: [], proximoCursor: null }, false)))

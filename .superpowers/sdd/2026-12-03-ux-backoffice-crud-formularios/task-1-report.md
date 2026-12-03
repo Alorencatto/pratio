@@ -45,4 +45,28 @@ O teste de hook usa `react-dom/client`, `act` e LinkeDOM já presente no lockfil
 
 ### Commit desta correção
 
-`a1ed086` — `fix(ui): limpar lista ao trocar filtros`.
+`9f91c4c` — `fix(ui): limpar lista ao trocar filtros` (hash final após incluir o relatório no commit).
+
+
+## Correção — round 2
+
+### Arquivos
+
+- `components/comuns/use-paginacao-por-cursor.ts`: a saída do hook agora é derivada da chave dos dados apresentados. Quando a prop `filtrosChave` muda, a mesma renderização retorna itens vazios, página 1, sem próxima página e carregamento ativo, até dados da nova consulta ou seu erro serem aplicados. A consulta começa depois do commit, em microtask agendada pelo efeito, sem setState durante o render ou dentro do efeito.
+- `components/comuns/use-paginacao-por-cursor.test.tsx`: o harness captura os valores no `useLayoutEffect`, antes dos efeitos passivos, e afirma que a primeira renderização comprometida para a nova chave já não contém itens antigos. Mantidos os testes de navegação, falha e resposta tardia.
+
+### RED/GREEN e verificações
+
+- RED: `pnpm exec vitest run components/comuns/use-paginacao-por-cursor.test.tsx` — a asserção do layout para a chave nova falhou com `['inicial']`, provando o intervalo antes do efeito passivo.
+- GREEN focado: `pnpm exec vitest run components/comuns/use-paginacao-por-cursor.test.tsx lib/domain/paginacao.test.ts` — 2 arquivos, 8 testes passaram.
+- Suíte solicitada: `DATABASE_URL=postgresql://pratio:pratio@localhost:5432/pratio pnpm test:unit` — 67 arquivos, 815 testes passaram.
+- `pnpm typecheck` — passou.
+- `pnpm lint` — passou.
+
+### Preocupações desta correção
+
+O pnpm mantém o aviso de ambiente Node `v26.13.1` versus requisito declarado `22.x`. O teste observa o estado no layout effect antes do efeito passivo que agenda a requisição.
+
+### Commit desta correção
+
+`3d5f132` — `fix(ui): ocultar resultados antes do efeito de filtro`.

@@ -34,10 +34,17 @@ export function usePaginacaoPorCursor<T>({
       ? resetarConsulta()
       : registrarCursorDaPagina(resetarConsulta(), 2, inicial.proximoCursor),
   )
-  const filtrosAtuais = useRef(filtrosChave)
+  const [filtrosDosDados, setFiltrosDosDados] = useState(filtrosChave)
+  const [filtrosSolicitados, setFiltrosSolicitados] = useState(filtrosChave)
   const requisicao = useRef(0)
 
-  const consultar = useCallback(async (pagina: number, cursor: string | null) => {
+  const consultar = useCallback(async (pagina: number, cursor: string | null, chaveDaConsulta: string) => {
+    setFiltrosSolicitados(chaveDaConsulta)
+    if (chaveDaConsulta !== filtrosDosDados) {
+      setPaginaAtual(1)
+      setItens([])
+      setTemProxima(false)
+    }
     const idRequisicao = ++requisicao.current
     setCarregando(true)
     setErro(null)
@@ -47,6 +54,7 @@ export function usePaginacaoPorCursor<T>({
       const dados = (await resposta.json()) as PaginaComCursor<T>
       if (idRequisicao !== requisicao.current) return
       setItens(dados.itens)
+      setFiltrosDosDados(chaveDaConsulta)
       setPaginaAtual(pagina)
       setTemProxima(dados.proximoCursor !== null)
       if (dados.proximoCursor !== null) {
@@ -54,47 +62,50 @@ export function usePaginacaoPorCursor<T>({
       }
     } catch (causa) {
       if (idRequisicao !== requisicao.current) return
+      setItens([])
+      setTemProxima(false)
+      setFiltrosDosDados(chaveDaConsulta)
       setErro(causa instanceof Error ? causa.message : "Ocorreu um erro ao carregar esta página.")
     } finally {
       if (idRequisicao === requisicao.current) setCarregando(false)
     }
-  }, [limite, montarUrl])
+  }, [filtrosDosDados, limite, montarUrl])
 
   useEffect(() => {
-    if (filtrosAtuais.current === filtrosChave) return
-    filtrosAtuais.current = filtrosChave
+    if (filtrosSolicitados === filtrosChave) return
     cursores.current = resetarConsulta(cursores.current)
-    setPaginaAtual(1)
-    setItens([])
-    setTemProxima(false)
-    setErro(null)
-    consultar(1, null)
-  }, [filtrosChave, consultar])
+    queueMicrotask(() => {
+      void consultar(1, null, filtrosChave)
+    })
+  }, [filtrosChave, filtrosSolicitados, consultar])
 
   const irParaPagina = useCallback((pagina: number) => {
     if (pagina === paginaAtual + 1) {
       const cursor = cursores.current[pagina]
-      if (cursor !== null && cursor !== undefined) void consultar(pagina, cursor)
+      if (cursor !== null && cursor !== undefined) void consultar(pagina, cursor, filtrosChave)
       return
     }
     if (pagina === paginaAtual - 1) {
       const cursor = obterCursorAnterior(cursores.current, paginaAtual)
-      if (cursor !== undefined) void consultar(pagina, cursor)
+      if (cursor !== undefined) void consultar(pagina, cursor, filtrosChave)
     }
-  }, [consultar, paginaAtual])
+  }, [consultar, filtrosChave, paginaAtual])
 
   const recarregar = useCallback(() => {
     const cursor = obterCursorDaPagina(cursores.current, paginaAtual)
-    if (cursor !== undefined) void consultar(paginaAtual, cursor)
-  }, [consultar, paginaAtual])
+    if (cursor !== undefined) void consultar(paginaAtual, cursor, filtrosChave)
+  }, [consultar, filtrosChave, paginaAtual])
+
+  const filtrosPendentes = filtrosDosDados !== filtrosChave
+  const paginaVisivel = filtrosPendentes ? 1 : paginaAtual
 
   return {
-    itens,
-    paginaAtual,
-    temAnterior: paginaAtual > 1,
-    temProxima,
-    carregando,
-    erro,
+    itens: filtrosPendentes ? [] : itens,
+    paginaAtual: paginaVisivel,
+    temAnterior: paginaVisivel > 1,
+    temProxima: filtrosPendentes ? false : temProxima,
+    carregando: filtrosPendentes || carregando,
+    erro: filtrosPendentes ? null : erro,
     irParaPagina,
     recarregar,
   }

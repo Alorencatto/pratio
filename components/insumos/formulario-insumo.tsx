@@ -127,9 +127,9 @@ export function FormularioInsumo({
 
   const abas = [
     { id: "cadastro", label: "Cadastro" },
+    ...(insumoId && conteudoNutricao ? [{ id: "nutricao", label: "Nutrição" }] : []),
     { id: "embalagem", label: "Embalagem e custo" },
     { id: "preparo", label: "Perdas e preparo" },
-    ...(insumoId && conteudoNutricao ? [{ id: "nutricao", label: "Nutrição" }] : []),
     ...(insumoId && conteudoAjustes ? [{ id: "ajustes", label: "Ajustes e medidas" }] : []),
     ...(insumoId && conteudoHistorico ? [{ id: "historico", label: "Histórico de preços" }] : []),
   ]
@@ -142,7 +142,7 @@ export function FormularioInsumo({
     <form onSubmit={handleSubmit(salvar, tratarErros)} noValidate>
       {impacto.length || alertas.length ? <DialogoDeImpacto alertas={alertas} itens={impacto} onClose={() => { setImpacto([]); setAlertas([]); sessionStorage.setItem("insumos:toast", "Insumo atualizado e custos recalculados"); navegarParaListaDeInsumos() }} /> : null}
       <Layout
-        contentWidth={640}
+        contentWidth={abaAtiva === "nutricao" ? 960 : 640}
         header={
           <LayoutHeader hasDivider>
             <HStack gap={3} vAlign="center">

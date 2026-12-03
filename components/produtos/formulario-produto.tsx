@@ -141,6 +141,7 @@ export function FormularioProduto({
     <PainelDeFormulario
       titulo={id ? "Editar produto" : "Novo produto"}
       usarAbas
+      nutricao={<SecaoNutricionalProduto id={id} celular={false} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} porcoes={form.porcoesPorEmbalagem} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />}
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
       identidade={
         <>
@@ -235,7 +236,6 @@ export function FormularioProduto({
             status={statusDoCampo(erros, "descricao")}
           />
           <Banner status="info" title="Foto do produto" description="O envio de foto chega com a vitrine com fotos (#102)." collapsible={false} />
-          <SecaoNutricionalProduto id={id} celular={false} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} porcoes={form.porcoesPorEmbalagem} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />
           {id ? <ResumoAlergenicos dados={resumoAlergenicos ?? null} /> : null}
         </>
       }

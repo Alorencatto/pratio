@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-03T14:40:26.668Z
-> Files: 111 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-03T20:47:28.321Z
+> Files: 113 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -33,7 +33,7 @@
 ## app/
 
 - `global-error.tsx` — GlobalError (~222 tok)
-- `globals.css` — Styles: 7 rules (~194 tok)
+- `globals.css` — Styles: 10 rules, 2 vars (~2346 tok)
 - `layout.tsx` — Deve ser o primeiro import: declara a ordem das camadas CSS (seção 21.3). (~154 tok)
 - `page.tsx` — Page (~70 tok)
 
@@ -97,6 +97,10 @@
 - `formulario-cardapio.tsx` — horaLocal (~3058 tok)
 - `vitrine-cardapio.tsx` — hoje (~2118 tok)
 
+## components/comuns/
+
+- `painel-de-formulario.tsx` — Ações secundárias do cabeçalho (ex.: Voltar). (~1340 tok)
+
 ## components/configuracoes/
 
 - `secoes.tsx` — Dados do negócio: nome, endereço e tipo são somente leitura aqui (mudam só no onboarding). (~2026 tok)
@@ -107,7 +111,8 @@
 
 ## components/insumos/
 
-- `formulario-nutricional.tsx` — ORIGEM (~1749 tok)
+- `formulario-insumo.tsx` — Presente na edição; ausente no cadastro. (~4028 tok)
+- `formulario-nutricional.tsx` — UNIDADE (~1190 tok)
 
 ## components/nutricao/
 
@@ -120,13 +125,13 @@
 
 ## components/produtos/
 
-- `formulario-produto.tsx` — Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038: (~2802 tok)
+- `formulario-produto.tsx` — Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038: (~2809 tok)
 - `resumo-nutricional-produto.tsx` — UNIDADE (~1004 tok)
 - `secao-nutricional-produto.tsx` — SecaoNutricionalProduto (~919 tok)
 
 ## components/receitas/
 
-- `formulario-receita.tsx` — Cadastro e edição de receita (RF-203, RF-204), no painel desktop do ADR 0038: (~2378 tok)
+- `formulario-receita.tsx` — Cadastro e edição de receita (RF-203, RF-204), no painel desktop do ADR 0038: (~2380 tok)
 
 ## components/shell/
 

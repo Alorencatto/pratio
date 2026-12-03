@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-03T14:40:26.668Z",
-    "fileCount": 111,
+    "lastScanned": "2026-12-03T20:47:28.321Z",
+    "fileCount": 113,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "fcd80f0c0f2e65d6bcfcb8aa2d9643cffa77fca9d2eca2b91f294ef8ca8864c9",
-    "storeUpdatedAt": "2026-12-03T14:40:26.674Z",
-    "rootHash": "9eb229d00ff80a00"
+    "renderedHash": "d25c5da817998a32d8085bc852d4b9fac853883362106a079e8d18812533fd4e",
+    "storeUpdatedAt": "2026-12-03T20:47:28.331Z",
+    "rootHash": "4604dae7bbab8e78"
   },
   "files": {
     "AGENTS.md": {
@@ -56,12 +56,12 @@
       "source": "hook"
     },
     "app/globals.css": {
-      "description": "Styles: 7 rules",
-      "tokens": 194,
-      "hash": "79f7d711cee31dd1",
-      "size": 683,
-      "mtimeMs": 1796032891785.0613,
-      "updatedAt": "2026-11-30T10:01:31.846Z",
+      "description": "Styles: 10 rules, 2 vars",
+      "tokens": 2346,
+      "hash": "ad4ebfe562a7589d",
+      "size": 8244,
+      "mtimeMs": 1796330848213.0017,
+      "updatedAt": "2026-12-03T20:47:28.320Z",
       "source": "hook"
     },
     "providers.tsx": {
@@ -970,27 +970,27 @@
       ]
     },
     "components/insumos/formulario-nutricional.tsx": {
-      "description": "ORIGEM",
-      "tokens": 1749,
-      "hash": "638a888f3380a471",
-      "size": 6138,
-      "mtimeMs": 1796245882762.8374,
-      "updatedAt": "2026-12-02T21:11:22.822Z",
+      "description": "UNIDADE",
+      "tokens": 1190,
+      "hash": "aaeeadbc19eb76fc",
+      "size": 4176,
+      "mtimeMs": 1796330846885.3936,
+      "updatedAt": "2026-12-03T20:47:26.949Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "ReferenciaBusca",
-          "kind": "section",
-          "startLine": 17,
+          "name": "ehDoRotulo",
+          "kind": "fn",
+          "startLine": 22,
           "endLine": 25,
-          "tokens": 60
+          "tokens": 30
         },
         {
           "name": "FormularioNutricionalInsumo",
           "kind": "fn",
           "startLine": 26,
-          "endLine": 126,
-          "tokens": 1499
+          "endLine": 119,
+          "tokens": 963
         }
       ]
     },
@@ -1060,11 +1060,11 @@
     },
     "components/receitas/formulario-receita.tsx": {
       "description": "Cadastro e edição de receita (RF-203, RF-204), no painel desktop do ADR 0038:",
-      "tokens": 2378,
-      "hash": "a3444820d0e8f8a2",
-      "size": 8340,
-      "mtimeMs": 1796253694394.3445,
-      "updatedAt": "2026-12-02T23:21:34.454Z",
+      "tokens": 2380,
+      "hash": "1373b73ede16a4ca",
+      "size": 8345,
+      "mtimeMs": 1796327284477.382,
+      "updatedAt": "2026-12-03T19:48:04.624Z",
       "source": "hook",
       "symbols": [
         {
@@ -1079,7 +1079,7 @@
           "kind": "fn",
           "startLine": 46,
           "endLine": 202,
-          "tokens": 1816
+          "tokens": 1818
         }
       ]
     },
@@ -1257,11 +1257,11 @@
     },
     "components/produtos/formulario-produto.tsx": {
       "description": "Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038:",
-      "tokens": 2802,
-      "hash": "c6daf59f9d1ce978",
-      "size": 9830,
-      "mtimeMs": 1796253699444.1492,
-      "updatedAt": "2026-12-02T23:21:39.506Z",
+      "tokens": 2809,
+      "hash": "4b2e3117967d594e",
+      "size": 9852,
+      "mtimeMs": 1796327281772.699,
+      "updatedAt": "2026-12-03T19:48:01.907Z",
       "source": "hook",
       "symbols": [
         {
@@ -1275,8 +1275,8 @@
           "name": "FormularioProduto",
           "kind": "fn",
           "startLine": 56,
-          "endLine": 244,
-          "tokens": 2129
+          "endLine": 245,
+          "tokens": 2135
         }
       ]
     },
@@ -2387,6 +2387,70 @@
       "mtimeMs": 1796308826600.537,
       "updatedAt": "2026-12-03T14:40:26.667Z",
       "source": "hook"
+    },
+    "components/comuns/painel-de-formulario.tsx": {
+      "description": "Ações secundárias do cabeçalho (ex.: Voltar).",
+      "tokens": 1340,
+      "hash": "8e3e1ceb8989422d",
+      "size": 4723,
+      "mtimeMs": 1796327275568.6304,
+      "updatedAt": "2026-12-03T19:47:55.632Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PainelDeFormularioProps",
+          "kind": "section",
+          "startLine": 9,
+          "endLine": 42,
+          "tokens": 414
+        },
+        {
+          "name": "PainelDeFormulario",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 119,
+          "tokens": 818
+        }
+      ]
+    },
+    "components/insumos/formulario-insumo.tsx": {
+      "description": "Presente na edição; ausente no cadastro.",
+      "tokens": 4028,
+      "hash": "2f36b4da52a49a16",
+      "size": 14124,
+      "mtimeMs": 1796329859936.4368,
+      "updatedAt": "2026-12-03T20:31:00.013Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CategoriaDeInsumo",
+          "kind": "section",
+          "startLine": 41,
+          "endLine": 45,
+          "tokens": 20
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 46,
+          "endLine": 56,
+          "tokens": 104
+        },
+        {
+          "name": "FormularioInsumo",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 311,
+          "tokens": 3219
+        },
+        {
+          "name": "calcularCustoPrevisto",
+          "kind": "fn",
+          "startLine": 312,
+          "endLine": 320,
+          "tokens": 116
+        }
+      ]
     }
   },
   "preamble": [

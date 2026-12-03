@@ -103,6 +103,7 @@ export function FormularioReceita({
     <PainelDeFormulario
       titulo={id ? "Editar receita" : "Nova receita"}
       usarAbas
+      nutricao={id ? <><ResumoNutricionalProduto calculo={calculoNutricional ?? null} explicacao={explicacao} /><PreviaNutricional tipo="receita" id={id} itens={form.itens} rendimentoQtde={form.rendimentoQtde} rendimentoUnidade={form.rendimentoUnidade} /></> : undefined}
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
       identidade={
         <>
@@ -193,8 +194,6 @@ export function FormularioReceita({
             onChange={(descricao) => set({ descricao })}
             status={statusDoCampo(erros, "descricao")}
           />
-          {id ? <ResumoNutricionalProduto calculo={calculoNutricional ?? null} explicacao={explicacao} /> : null}
-          {id ? <PreviaNutricional tipo="receita" id={id} itens={form.itens} rendimentoQtde={form.rendimentoQtde} rendimentoUnidade={form.rendimentoUnidade} /> : null}
         </>
       }
     />

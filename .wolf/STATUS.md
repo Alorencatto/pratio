@@ -4,7 +4,7 @@ budget_tokens: 1000
 ---
 # STATUS — pratio
 
-> Last updated: 2026-12-02
+> Last updated: 2026-12-03
 
 ## Done
 
@@ -61,6 +61,8 @@ budget_tokens: 1000
 - RF-008 implementado: convites por link com token hash, expiração de 7 dias, aceite por cadastro ou login, troca do tenant ativo na sessão, tela de equipe, alteração/remoção de membros, limite do plano, auditoria, slugs reservados e testes de isolamento/permissão. ADR 0019 e rastreabilidade atualizados. Validação: 793 testes, lint, typecheck, build e doctor Astryx (26 pass, 1 aviso preexistente).
 
 ## Next
+
+- Worktree `feat/ux-backoffice-crud-formularios`: Task 2 de contratos de filtro/cursor do catálogo concluída; relatório em `.superpowers/sdd/2026-12-03-ux-backoffice-crud-formularios/task-2-report.md`. Suíte focada 27/27; suíte completa 987/988, com falha fora do escopo em `recalculo-nutricional.test.ts`. Prosseguir com a próxima tarefa do plano.
 
 - Fase 1b: homologar externamente o fluxo Asaas sandbox com credencial e URL pública de webhook; depois separar PRs por issue #22–#26 e fechar aceite com o piloto.
 

@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { atualizarInsumo, criarInsumo } from "@/lib/services/insumos"
 import { atualizarReceita, criarReceita, listarReceitas, listarSubReceitas, obterReceita } from "@/lib/services/receitas"
-import { criarProduto, obterProduto, simularPreco } from "@/lib/services/produtos"
+import { criarProduto, listarProdutos, obterProduto, simularPreco } from "@/lib/services/produtos"
+import { esquemaFiltrosReceitas } from "@/lib/schemas/receita"
+import { esquemaFiltrosProdutos } from "@/lib/schemas/produto"
 import { atualizarConfigFinanceira } from "@/lib/services/config-financeira"
 import { prisma } from "@/lib/prisma"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -18,6 +20,50 @@ describe("receitas e produtos RF-201 a RF-214", () => {
   beforeAll(limparBanco)
   afterAll(() => prisma.$disconnect())
   beforeEach(limparBanco)
+  it("RF-201: filtra receitas por busca e situação com cursor e tenant", async () => {
+    const a = await criarTenantDeTeste("Receitas filtro A")
+    const b = await criarTenantDeTeste("Receitas filtro B")
+    const insumo = await criarInsumo(a.tenant.id, a.user.id, dadosInsumo("Farinha"))
+    const outroInsumo = await criarInsumo(b.tenant.id, b.user.id, dadosInsumo("Farinha"))
+    for (const nome of ["Massa A", "Massa B", "Massa C"]) await criarReceita(a.tenant.id, a.user.id, dadosReceita(nome, insumo))
+    await criarReceita(a.tenant.id, a.user.id, { ...dadosReceita("Massa inativa", insumo), ativo: false })
+    await criarReceita(a.tenant.id, a.user.id, dadosReceita("Bolo", insumo))
+    const receitaDeB = await criarReceita(b.tenant.id, b.user.id, dadosReceita("Massa B", outroInsumo))
+    const filtros = esquemaFiltrosReceitas.parse({ busca: "MASSA", ativo: "true", limite: "2" })
+    const primeira = await listarReceitas(a.tenant.id, filtros, false)
+    const segunda = await listarReceitas(a.tenant.id, { ...filtros, cursor: primeira.proximoCursor! }, false)
+    expect(primeira.itens.map((item) => item.nome)).toEqual(["Massa A", "Massa B"])
+    expect(segunda.itens.map((item) => item.nome)).toEqual(["Massa C"])
+    expect(segunda.proximoCursor).toBeNull()
+    expect(primeira.itens[0]?.custoPorRendimentoCentavos).toBeNull()
+    expect(primeira.itens.some((item) => item.id === receitaDeB)).toBe(false)
+    expect((await listarReceitas(b.tenant.id, filtros, true)).itens.map((item) => item.id)).toEqual([receitaDeB])
+    expect((await listarReceitas(a.tenant.id, { ...filtros, ativo: "false" }, true)).itens.map((item) => item.nome)).toEqual(["Massa inativa"])
+  })
+  it("RF-208: filtra produtos por busca e situação com cursor e tenant", async () => {
+    const a = await criarTenantDeTeste("Produtos filtro A")
+    const b = await criarTenantDeTeste("Produtos filtro B")
+    const insumo = await criarInsumo(a.tenant.id, a.user.id, dadosInsumo("Farinha"))
+    const outroInsumo = await criarInsumo(b.tenant.id, b.user.id, dadosInsumo("Farinha"))
+    for (const nome of ["Bolo A", "Bolo B", "Bolo C"]) await criarProduto(a.tenant.id, a.user.id, { ...dadosProduto("", insumo), nome, itens: [{ insumoId: insumo, receitaId: null, quantidade: 1, unidade: "G", ordem: 0 }] })
+    await criarProduto(a.tenant.id, a.user.id, { ...dadosProduto("", insumo), nome: "Bolo inativo", ativo: false, itens: [{ insumoId: insumo, receitaId: null, quantidade: 1, unidade: "G", ordem: 0 }] })
+    await criarProduto(a.tenant.id, a.user.id, { ...dadosProduto("", insumo), nome: "Torta", itens: [{ insumoId: insumo, receitaId: null, quantidade: 1, unidade: "G", ordem: 0 }] })
+    const produtoDeB = await criarProduto(b.tenant.id, b.user.id, { ...dadosProduto("", outroInsumo), nome: "Bolo B", itens: [{ insumoId: outroInsumo, receitaId: null, quantidade: 1, unidade: "G", ordem: 0 }] })
+    const filtros = esquemaFiltrosProdutos.parse({ busca: "BOLO", ativo: "true", limite: "2" })
+    const primeira = await listarProdutos(a.tenant.id, filtros, false)
+    const segunda = await listarProdutos(a.tenant.id, { ...filtros, cursor: primeira.proximoCursor! }, false)
+    expect(primeira.itens.map((item) => item.nome)).toEqual(["Bolo A", "Bolo B"])
+    expect(segunda.itens.map((item) => item.nome)).toEqual(["Bolo C"])
+    expect(segunda.proximoCursor).toBeNull()
+    expect(primeira.itens[0]?.custoTotalCentavos).toBeNull()
+    expect(primeira.itens.some((item) => item.id === produtoDeB)).toBe(false)
+    expect((await listarProdutos(b.tenant.id, filtros, true)).itens.map((item) => item.id)).toEqual([produtoDeB])
+    expect((await listarProdutos(a.tenant.id, { ...filtros, ativo: "false" }, true)).itens.map((item) => item.nome)).toEqual(["Bolo inativo"])
+  })
+  it("RF-201/208: rejeita cursor vazio antes da consulta", () => {
+    expect(esquemaFiltrosReceitas.safeParse({ cursor: "" }).success).toBe(false)
+    expect(esquemaFiltrosProdutos.safeParse({ cursor: "" }).success).toBe(false)
+  })
   it("isola receitas por tenant e recalcula o custo por rendimento", async () => {
     const { tenant: a, user } = await criarTenantDeTeste("Receitas A")
     const { tenant: b } = await criarTenantDeTeste("Receitas B")

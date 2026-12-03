@@ -18,6 +18,7 @@ import {
 } from "@/lib/services/clientes"
 import { cancelarPedido, criarPedido } from "@/lib/services/pedidos"
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 async function criarProduto(tenantId: string, nome: string, precoVendaCentavos = 2500) {
   return prisma.produto.create({
@@ -29,6 +30,31 @@ describe("clientes completos, endereços e histórico (RF-701 e RF-702)", () => 
   beforeAll(limparBanco)
   afterAll(() => prisma.$disconnect())
   beforeEach(limparBanco)
+
+  it("RF-701: mantém origem, situação e busca nas duas páginas isoladas", async () => {
+    const a = (await criarTenantDeTeste("Clientes filtro A")).tenant
+    const b = (await criarTenantDeTeste("Clientes filtro B")).tenant
+    const clientes = [
+      { nome: "Ana A", telefone: "11911110001", origem: "MANUAL" as const },
+      { nome: "Ana B", telefone: "11911110002", origem: "MANUAL" as const },
+      { nome: "Ana C", telefone: "11911110003", origem: "MANUAL" as const },
+      { nome: "Ana Vitrine", telefone: "11911110004", origem: "VITRINE" as const },
+      { nome: "Ana inativa", telefone: "11911110005", origem: "MANUAL" as const },
+      { nome: "Beatriz", telefone: "11911110006", origem: "MANUAL" as const },
+    ]
+    for (const cliente of clientes) await criarCliente(a.id, esquemaCliente.parse(cliente))
+    await prismaDoTenant(a.id).cliente.updateMany({ where: { nome: "Ana inativa" }, data: { ativo: false } })
+    const clienteDeB = await criarCliente(b.id, esquemaCliente.parse({ nome: "Ana B", telefone: "21911110002", origem: "MANUAL" }))
+    const filtros = esquemaFiltrosClientes.parse({ busca: "ANA", origem: "MANUAL", ativo: "true", limite: "2" })
+    const primeira = await listarClientes(a.id, filtros)
+    const segunda = await listarClientes(a.id, { ...filtros, cursor: primeira.proximoCursor! })
+    expect(primeira.itens.map((item) => item.nome)).toEqual(["Ana A", "Ana B"])
+    expect(segunda.itens.map((item) => item.nome)).toEqual(["Ana C"])
+    expect(segunda.proximoCursor).toBeNull()
+    expect(primeira.itens.some((item) => item.id === clienteDeB.id)).toBe(false)
+    expect((await listarClientes(b.id, filtros)).itens.map((item) => item.id)).toEqual([clienteDeB.id])
+    expect((await listarClientes(a.id, { ...filtros, ativo: "false" })).itens.map((item) => item.nome)).toEqual(["Ana inativa"])
+  })
 
   it("normaliza telefone, busca por nome/telefone, pagina por cursor e isola tenants (RF-701)", async () => {
     const a = (await criarTenantDeTeste("Clientes A")).tenant

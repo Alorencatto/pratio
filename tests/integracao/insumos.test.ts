@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 
-import type { DadosInsumo, DadosPrecosEmLote, FiltrosInsumos } from "@/lib/schemas/insumo"
+import { esquemaFiltrosInsumos, type DadosInsumo, type DadosPrecosEmLote, type FiltrosInsumos } from "@/lib/schemas/insumo"
 import { criarCategoriaDeInsumo, listarCategoriasDeInsumo } from "@/lib/services/categorias-de-insumo"
 import {
   atualizarInsumo,
@@ -128,6 +128,28 @@ describe("insumos (RF-101 a RF-104, RF-110)", () => {
   })
 
   describe("listagem", () => {
+    it("RF-101/102/104: mantém categoria, tipo, situação e busca nas duas páginas isoladas", async () => {
+      const a = await criarTenantDeTeste("Filtro A")
+      const b = await criarTenantDeTeste("Filtro B")
+      const categoria = await criarCategoriaDeInsumo(a.tenant.id, "Secos")
+      for (const nome of ["Farinha A", "Farinha B", "Farinha C"]) {
+        await criarInsumo(a.tenant.id, a.user.id, insumo({ nome, categoriaId: categoria.id }))
+      }
+      await criarInsumo(a.tenant.id, a.user.id, insumo({ nome: "Farinha embalagem", tipo: "EMBALAGEM", categoriaId: categoria.id, unidadeEntrada: "UN" }))
+      await criarInsumo(a.tenant.id, a.user.id, insumo({ nome: "Farinha outra", categoriaId: null }))
+      await criarInsumo(a.tenant.id, a.user.id, insumo({ nome: "Farinha inativa", categoriaId: categoria.id, ativo: false }))
+      await criarInsumo(b.tenant.id, b.user.id, insumo({ nome: "Farinha B", categoriaId: null }))
+
+      const filtros = esquemaFiltrosInsumos.parse({ categoriaId: categoria.id, tipo: "INGREDIENTE", ativo: "true", busca: "FARINHA", limite: "2" })
+      const primeira = await listarInsumos(a.tenant.id, filtros, false)
+      const segunda = await listarInsumos(a.tenant.id, { ...filtros, cursor: primeira.proximoCursor! }, false)
+      expect(primeira.itens.map((item) => item.nome)).toEqual(["Farinha A", "Farinha B"])
+      expect(segunda.itens.map((item) => item.nome)).toEqual(["Farinha C"])
+      expect(segunda.proximoCursor).toBeNull()
+      expect(primeira.itens[0]?.custoPorUnidadeBaseCentavos).toBeNull()
+      expect((await listarInsumos(b.tenant.id, filtros, true)).itens).toEqual([])
+      expect((await listarInsumos(a.tenant.id, { ...filtros, ativo: "false" }, true)).itens.map((item) => item.nome)).toEqual(["Farinha inativa"])
+    })
     it("pagina por cursor sem repetir nem pular itens", async () => {
       const { tenant, user } = await criarTenantDeTeste("Paginacao")
       // Nomes só com ASCII: a ordem do banco não depende da collation do servidor.

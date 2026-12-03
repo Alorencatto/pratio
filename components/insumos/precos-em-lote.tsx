@@ -9,7 +9,6 @@ import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 
 import { BannerDeErro } from "@/components/auth/erro-do-formulario"
@@ -19,6 +18,7 @@ import { ErroApi, aplicarParcial } from "@/lib/http/cliente"
 import type { ItemDeInsumo } from "@/lib/services/insumos"
 
 import { formatarQuantidade, formatarReais, ROTULO_UNIDADE_BASE } from "./formatacao"
+import { navegarParaListaDeInsumos } from "./navegar-para-lista"
 
 type LinhaDaTabela = ItemDeInsumo & Record<string, unknown>
 
@@ -30,7 +30,6 @@ interface Props {
 
 /** RF-110: atualiza o preço de vários insumos de uma vez. Só grava os que mudaram, tudo ou nada. */
 export function PrecosEmLote({ itens, mostrandoParcial }: Props) {
-  const router = useRouter()
   const showToast = useToast()
   const [precos, setPrecos] = useState<Record<string, number>>(() =>
     Object.fromEntries(itens.map((i) => [i.id, i.embalagemPrecoCentavos ?? 0])),
@@ -55,7 +54,8 @@ export function PrecosEmLote({ itens, mostrandoParcial }: Props) {
       const resultado = await aplicarParcial<{ produtosImpactados?: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[] }>("/api/v1/insumos/precos", { itens: alterados })
       showToast({ body: `${alterados.length} ${alterados.length === 1 ? "preço atualizado" : "preços atualizados"}`, uniqueID: "precos-em-lote" })
       if (resultado.produtosImpactados?.length || resultado.alertas?.length) { setAlertas(resultado.alertas ?? []); setImpacto(resultado.produtosImpactados ?? []); return }
-      router.push("/insumos")
+      sessionStorage.setItem("insumos:toast", `${alterados.length} ${alterados.length === 1 ? "preço atualizado" : "preços atualizados"}`)
+      navegarParaListaDeInsumos()
     } catch (erro) {
       setErroGeral(erro instanceof ErroApi ? erro.message : "Não foi possível salvar os preços. Nenhum foi alterado.")
     } finally {
@@ -96,7 +96,7 @@ export function PrecosEmLote({ itens, mostrandoParcial }: Props) {
       }}
       noValidate
     >
-      {impacto.length || alertas.length ? <DialogoDeImpacto alertas={alertas} itens={impacto} onClose={() => { setImpacto([]); setAlertas([]); router.push("/insumos"); router.refresh() }} /> : null}
+      {impacto.length || alertas.length ? <DialogoDeImpacto alertas={alertas} itens={impacto} onClose={() => { setImpacto([]); setAlertas([]); sessionStorage.setItem("insumos:toast", `${alterados.length} ${alterados.length === 1 ? "preço atualizado" : "preços atualizados"}`); navegarParaListaDeInsumos() }} /> : null}
       <Layout
         contentWidth={960}
         header={

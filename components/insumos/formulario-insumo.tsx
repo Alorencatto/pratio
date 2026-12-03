@@ -12,7 +12,6 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
@@ -25,6 +24,7 @@ import { ErroApi, atualizar, postar } from "@/lib/http/cliente"
 import { esquemaInsumo, type DadosInsumo } from "@/lib/schemas/insumo"
 
 import { textoDoCusto } from "./formatacao"
+import { navegarParaListaDeInsumos } from "./navegar-para-lista"
 
 const ROTULO_DA_UNIDADE: Record<UnidadeDeEntrada, string> = { G: "g", KG: "kg", ML: "ml", L: "L", UN: "un" }
 
@@ -50,7 +50,6 @@ interface Props {
 
 /** RF-101, RF-102, RF-103 e RF-104: cadastro e edição de insumo, com custo calculado ao digitar (seção 10.2). */
 export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Props) {
-  const router = useRouter()
   const showToast = useToast()
   const [categorias, setCategorias] = useState(categoriasIniciais)
   const [erroGeral, setErroGeral] = useState("")
@@ -84,7 +83,8 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
         await postar("/api/v1/insumos", dados)
       }
       showToast({ body: insumoId ? "Insumo atualizado" : "Insumo cadastrado", uniqueID: "insumo-salvo" })
-      router.push("/insumos")
+      sessionStorage.setItem("insumos:toast", insumoId ? "Insumo atualizado" : "Insumo cadastrado")
+      navegarParaListaDeInsumos()
     } catch (erro) {
       if (erro instanceof ErroApi && erro.code === "NOME_EM_USO") {
         setError("nome", { message: erro.message })
@@ -114,7 +114,7 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
 
   return (
     <form onSubmit={handleSubmit(salvar)} noValidate>
-      {impacto.length || alertas.length ? <DialogoDeImpacto alertas={alertas} itens={impacto} onClose={() => { setImpacto([]); setAlertas([]); router.push("/insumos"); router.refresh() }} /> : null}
+      {impacto.length || alertas.length ? <DialogoDeImpacto alertas={alertas} itens={impacto} onClose={() => { setImpacto([]); setAlertas([]); sessionStorage.setItem("insumos:toast", "Insumo atualizado e custos recalculados"); navegarParaListaDeInsumos() }} /> : null}
       <Layout
         contentWidth={640}
         header={

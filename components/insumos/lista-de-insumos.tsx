@@ -10,8 +10,9 @@ import { Selector } from "@astryxdesign/core/Selector"
 import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
+import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import { ImportarCsv } from "./importar-csv"
 
@@ -36,6 +37,13 @@ interface Props {
 
 /** RF-101 e RF-104: lista de insumos com busca, categoria e situação. */
 export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Props) {
+  const showToast = useToast()
+  useEffect(() => {
+    const mensagem = sessionStorage.getItem("insumos:toast")
+    if (!mensagem) return
+    sessionStorage.removeItem("insumos:toast")
+    showToast({ body: mensagem, uniqueID: "insumo-salvo" })
+  }, [showToast])
   const filtros = useFiltrosDaUrl()
   const categoriaId = filtros.obter("categoriaId")
   const [importando, setImportando] = useState(false)

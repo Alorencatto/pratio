@@ -29,14 +29,16 @@ test("RF-203: pagina 51 produtos, filtra e preserva a consulta na URL", async ({
   }
 
   await page.goto("/produtos")
-  await expect(page.getByRole("table").getByRole("row")).toHaveCount(51)
   if (page.viewportSize()!.width <= 768) {
+    await expect(page.getByRole("link", { name: /^Produto Lista \d+$/ })).toHaveCount(50)
     const controles = page.getByRole("navigation", { name: "Páginas de produtos" }).getByRole("button")
     for (const controle of await controles.all()) {
       const caixa = await controle.boundingBox()
       expect(caixa!.width).toBeGreaterThanOrEqual(44)
       expect(caixa!.height).toBeGreaterThanOrEqual(44)
     }
+  } else {
+    await expect(page.getByRole("table").getByRole("row")).toHaveCount(51)
   }
   await page.getByRole("button", { name: /próxima/i }).click()
   await expect(page.getByRole("link", { name: "Produto Lista 51" })).toBeVisible()

@@ -31,6 +31,7 @@ test.describe("RF-101, RF-102 e RF-104 insumos", () => {
     await page.getByRole("button", { name: "Salvar insumo" }).click()
     await expect(page).toHaveURL(/\/insumos$/)
     await expect(page.getByText("Insumo cadastrado").first()).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Nenhum insumo cadastrado" })).toHaveCount(0)
     await expect(page.getByRole("link", { name: "Farinha de trigo" })).toBeVisible()
     await page.getByRole("textbox", { name: "Buscar insumo" }).fill("Farinha")
     await expect(page).toHaveURL(/busca=Farinha/)
@@ -70,9 +71,11 @@ test.describe("RF-110 preços em lote", () => {
     await page.getByRole("button", { name: "Salvar preços" }).click()
     expect((await gravado).ok()).toBe(true)
 
+    await expect(page.getByRole("heading", { name: "Impacto da alteração" })).toBeVisible()
     await page.getByRole("button", { name: "Agora não" }).click()
 
     await expect(page).toHaveURL(/\/insumos$/)
+    await expect(page.getByText("1 preço atualizado").first()).toBeVisible()
     await expect(page.getByText("R$\u00a035,50").first()).toBeVisible()
   })
 })

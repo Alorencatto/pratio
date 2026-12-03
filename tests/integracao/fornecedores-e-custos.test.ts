@@ -1,4 +1,5 @@
 import { atualizarConfigFinanceira, obterConfigFinanceira } from "@/lib/services/config-financeira"
+import { listarFornecedores as consultarFornecedores } from "@/lib/services/fornecedores"
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { GET as listarFornecedores, POST as salvarFornecedor } from "@/app/api/v1/fornecedores/route"
 import { POST as salvarCusto } from "@/app/api/v1/custos-indiretos/route"
@@ -31,7 +32,7 @@ describe("RF-109, RF-207 e D12", () => {
     expect(criado.ok).toBe(true)
     const fornecedor = await criado.json()
     Object.assign(contexto, { tenantId: a.tenant.id, userId: a.user.id })
-    expect(await (await listarFornecedores(requisicao("GET"), params)).json()).toEqual([])
+    expect(await (await listarFornecedores(requisicao("GET"), params)).json()).toEqual({ itens: [], proximoCursor: null })
     expect((await salvarFornecedor(requisicao("POST", { ...dados, id: fornecedor.id }), params)).status).toBe(404)
     const alvo = { params: Promise.resolve({ id: a.farinhaId }) }
     const medidas = { unidadeBase: "G", xicaraNaBase: "120.5", colherNaBase: "8" }
@@ -41,6 +42,48 @@ describe("RF-109, RF-207 e D12", () => {
     const insumo = await prismaDoTenant(a.tenant.id).insumo.findFirstOrThrow({ where: { id: a.farinhaId } })
     expect(insumo.fornecedorPadraoId).toBe(fornecedorLocal.id)
     expect(insumo.xicaraNaBase?.toNumber()).toBe(120.5)
+  })
+
+  it("lista fornecedores ativos e inativos somente do tenant informado", async () => {
+    const a = await criarTenantDeTeste("Lista fornecedores A")
+    const b = await criarTenantDeTeste("Lista fornecedores B")
+    await prisma.fornecedor.createMany({
+      data: [
+        { tenantId: a.tenant.id, nome: "Zeta", telefone: "", observacoes: "", ativo: true },
+        { tenantId: a.tenant.id, nome: "Alfa", telefone: "", observacoes: "", ativo: false },
+        { tenantId: b.tenant.id, nome: "Outro tenant", telefone: "", observacoes: "", ativo: true },
+      ],
+    })
+
+    await expect(consultarFornecedores(a.tenant.id, { ativo: "todos", limite: 50 })).resolves.toMatchObject({
+      itens: [
+        { nome: "Alfa", ativo: false },
+        { nome: "Zeta", ativo: true },
+      ],
+      proximoCursor: null,
+    })
+  })
+
+  it("filtra por nome e situação e pagina por cursor", async () => {
+    const { tenant } = await criarTenantDeTeste("Paginação fornecedores")
+    await prisma.fornecedor.createMany({
+      data: [
+        { tenantId: tenant.id, nome: "Alfa", telefone: "", observacoes: "", ativo: true },
+        { tenantId: tenant.id, nome: "Beta", telefone: "", observacoes: "", ativo: true },
+        { tenantId: tenant.id, nome: "Alfa inativo", telefone: "", observacoes: "", ativo: false },
+      ],
+    })
+
+    const primeira = await consultarFornecedores(tenant.id, { busca: "a", ativo: "true", limite: 1 })
+    expect(primeira.itens).toMatchObject([{ nome: "Alfa", ativo: true }])
+    expect(primeira.proximoCursor).toBeTruthy()
+
+    const segunda = await consultarFornecedores(tenant.id, { busca: "a", ativo: "true", limite: 1, cursor: primeira.proximoCursor ?? undefined })
+    expect(segunda.itens).toMatchObject([{ nome: "Beta", ativo: true }])
+    expect(segunda.proximoCursor).toBeNull()
+
+    const inativos = await consultarFornecedores(tenant.id, { busca: "alfa", ativo: "false", limite: 50 })
+    expect(inativos.itens).toMatchObject([{ nome: "Alfa inativo", ativo: false }])
   })
 
   it("rateia custos somente no tenant, preserva preço praticado e remove rateio ao desativar", async () => {

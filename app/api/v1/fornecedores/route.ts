@@ -3,20 +3,20 @@ import { z } from "zod"
 import { PAPEIS_QUE_EDITAM_CATALOGO } from "@/lib/domain/permissoes"
 import { conflito, naoEncontrado } from "@/lib/http/erros"
 import { rota } from "@/lib/http/rota"
+import { esquemaFiltrosFornecedores, esquemaFornecedor } from "@/lib/schemas/fornecedor"
+import { listarFornecedores } from "@/lib/services/fornecedores"
 import { exigirContextoDoTenantNaApi } from "@/lib/tenant/guards"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
-export const GET = rota(async () => {
+export const GET = rota(async ({ request }) => {
   const { tenantId } = await exigirContextoDoTenantNaApi(PAPEIS_QUE_EDITAM_CATALOGO)
-  return NextResponse.json(await prismaDoTenant(tenantId).fornecedor.findMany({ orderBy: { nome: "asc" } }))
+  const filtros = esquemaFiltrosFornecedores.parse(Object.fromEntries(new URL(request.url).searchParams))
+  return NextResponse.json(await listarFornecedores(tenantId, filtros))
 })
 
 export const POST = rota(async ({ corpo }) => {
   const { tenantId, userId } = await exigirContextoDoTenantNaApi(PAPEIS_QUE_EDITAM_CATALOGO)
-  const { id, ...dados } = z.object({
-    id: z.string().min(1).optional(), nome: z.string().trim().min(2).max(100),
-    telefone: z.string().trim().max(30), observacoes: z.string().trim().max(500), ativo: z.boolean(),
-  }).parse(corpo)
+  const { id, ...dados } = esquemaFornecedor.extend({ id: z.string().min(1).optional() }).parse(corpo)
   const db = prismaDoTenant(tenantId)
   try {
     return await db.$transaction(async (tx) => {

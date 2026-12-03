@@ -28,6 +28,7 @@ export const ICONES_DE_NAVEGACAO: Record<NomeDoIconeDeNavegacao, LucideIcon> = {
   produtos: Package,
   receitas: ChefHat,
   insumos: Wheat,
+  fornecedores: Building2,
   estoque: Package,
   financeiro: Banknote,
   assinatura: CreditCard,

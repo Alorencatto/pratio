@@ -8,6 +8,8 @@ budget_tokens: 1000
 
 ## Done
 
+- Cadastro de fornecedores (RF-109): `/fornecedores` com lista paginada por cursor, filtros na URL, tabela/lista responsiva, formulários `/novo` e `/[id]/editar`, permissão de catálogo, navegação e serviço tenant-aware. SDD `docs/sdd/2026-12-03-cadastro-fornecedores/`. Validação: lint, typecheck, unitários 831/831, foco fornecedores 4/4, build e Astryx Doctor 26/26; integração completa 185/186 com 1 falha preexistente em recálculo nutricional.
+
 - Estoque (RF-801/802/804/805): tela `/estoque` no padrão de formulário com abas e autocomplete (`Typeahead`), compras restritas a Dono/Gerente. SDD `docs/sdd/2026-12-03-estoque-formulario-abas/`.
 
 - #24 (RF-007, parcial): resumo de uso, avisos e limite transacional de pedidos, produtos ativos e convites; vitrine e acompanhamento em suspensão. ADR 0033.
@@ -68,6 +70,8 @@ budget_tokens: 1000
 - UX da importação de insumos: enquanto a importação estiver aberta, a tabela, filtros e paginação ficam ocultos para concentrar a tela na revisão/importação; ao fechar, a listagem volta.
 
 ## Next
+
+- Fazer revisão humana da tela `/fornecedores` e dos formulários `/novo` e `/[id]/editar` em desktop/mobile.
 
 - Worktree `feat/ux-backoffice-crud-formularios`: Task 3 de listas concluída, incluindo retorno atualizado após cadastro/preço rápido de insumos. E2E focado 16/16 desktop/mobile, typecheck e lint verdes. Relatório: `.superpowers/sdd/2026-12-03-ux-backoffice-crud-formularios/task-3-report.md`.
 

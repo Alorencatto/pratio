@@ -16,6 +16,7 @@ export type NomeDoIconeDeNavegacao =
   | "produtos"
   | "receitas"
   | "insumos"
+  | "fornecedores"
   | "estoque"
   | "financeiro"
   | "assinatura"
@@ -58,6 +59,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
       { label: "Receitas", href: "/receitas", icone: "receitas" },
       { label: "Estoque", href: "/estoque", icone: "estoque" },
       { label: "Insumos", href: "/insumos", icone: "insumos" },
+      { label: "Fornecedores", href: "/fornecedores", icone: "fornecedores" },
     ],
   },
   {

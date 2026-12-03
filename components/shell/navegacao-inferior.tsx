@@ -31,6 +31,7 @@ export function NavegacaoInferior({ caminho }: { caminho: string }) {
     caminho.startsWith("/assinatura") ||
     caminho.startsWith("/financeiro") ||
     caminho.startsWith("/estoque") ||
+    caminho.startsWith("/fornecedores") ||
     caminho.startsWith("/clientes") ||
     /^\/pedidos\/[^/]+/.test(caminho)
 

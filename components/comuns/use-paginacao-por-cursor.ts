@@ -65,6 +65,9 @@ export function usePaginacaoPorCursor<T>({
     filtrosAtuais.current = filtrosChave
     cursores.current = resetarConsulta(cursores.current)
     setPaginaAtual(1)
+    setItens([])
+    setTemProxima(false)
+    setErro(null)
     consultar(1, null)
   }, [filtrosChave, consultar])
 

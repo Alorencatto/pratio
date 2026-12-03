@@ -17,7 +17,7 @@ pnpm dev
 
 ## CI/CD
 
-- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo PR e em todo push na `main` (lint, typecheck, testes, build e E2E).
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo PR e em todo push na `main` (lint, typecheck, testes unitários, isolamento de tenant e build). E2E fica sob demanda para fluxos críticos.
 - **CD:** o projeto Vercel está ligado a `Alorencatto/pratio`. Merge (ou push) na `main` dispara o deploy de produção em https://pratio.vercel.app. Outras branches e PRs geram preview.
 
 Fluxo esperado: abrir PR → CI verde → merge na `main` → Vercel publica produção (`vercel-build` aplica migrations e sobe o Next.js).
@@ -48,7 +48,12 @@ O deploy roda as migrations. O cron diário chama `/api/cron/trial-e-inadimplenc
 pnpm lint && pnpm typecheck
 pnpm test:unit                # cálculos e utilitários
 pnpm test:isolamento          # integração com Postgres real + vazamento entre tenants
-pnpm build && pnpm test:e2e   # Playwright (desktop e mobile)
+pnpm build                    # verificação de produção
+# opcional: pnpm test:e2e     # Playwright, somente sob demanda
 ```
+
+## Processo de desenvolvimento
+
+O projeto usa SDD simplificado: cada feature nova tem `spec.md`, `plan.md` e `tasks.md` em [`docs/sdd/`](docs/sdd/). O fluxo curto e os modelos estão em [`docs/sdd/README.md`](docs/sdd/README.md). Planos em `docs/superpowers/` são históricos.
 
 Decisões de arquitetura: [`docs/decisoes/`](docs/decisoes/). Rastreabilidade `RF-xxx → arquivos → testes`: [`docs/rastreabilidade.md`](docs/rastreabilidade.md).

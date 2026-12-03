@@ -3235,7 +3235,7 @@ Cada fatia entrega **tela + API + dados + testes** de ponta a ponta e termina de
 
 Depois do MVP, seguir a Fase 2 e a Fase 3 na ordem definida na seção 14.
 
-**Detalhamento de cada fatia (checklist):** para cada `RF-xxx` da fatia: (a) models e migration; (b) schema Zod compartilhado; (c) service em `lib/services/` + regra pura em `lib/domain/` quando houver cálculo; (d) rota em `app/api/v1/...` com `requireAuth`, contexto de tenant e papel; (e) tela a partir do template; (f) estados de carregando/vazio/erro; (g) testes (unidade, isolamento de tenant, E2E do fluxo crítico); (h) linha na `docs/rastreabilidade.md`.
+**Detalhamento de cada fatia (checklist):** para cada `RF-xxx` da fatia: (a) models e migration; (b) schema Zod compartilhado; (c) service em `lib/services/` + regra pura em `lib/domain/` quando houver cálculo; (d) rota em `app/api/v1/...` com `requireAuth`, contexto de tenant e papel; (e) tela a partir do template; (f) estados de carregando/vazio/erro; (g) testes unitários e de isolamento/integração conforme o risco; E2E somente para jornadas críticas ou quando solicitado; (h) linha na `docs/rastreabilidade.md`.
 
 ### 22.5.1 Plano detalhado a partir da S6
 
@@ -3355,6 +3355,8 @@ Um `RF-xxx` só está pronto quando **todos** os itens abaixo são verdadeiros:
 - [ ] `docs/rastreabilidade.md` atualizado; ADR criado se houve decisão.
 
 ### 22.7 Estratégia de testes
+
+E2E é uma validação complementar e sob demanda, não o caminho padrão nem o gate de merge. Priorize unidade, integração de API e isolamento de tenant; acione Playwright para autenticação, vitrine, checkout ou regressões de jornada.
 
 | Tipo | Ferramenta | Cobertura mínima |
 | --- | --- | --- |

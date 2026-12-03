@@ -23,6 +23,20 @@ Ordem de leitura antes de codar: seção 22 (guia de execução), 21 (Astryx), 8
 11. Não reintroduzir o nome "Smart Meals".
 12. Documente decisões em `docs/decisoes/NNNN-titulo.md` (ADR curto) e atualize a seção 19.
 
+## Processo de execução — SDD simplificado
+
+Para trabalho novo, use `docs/sdd/<aaaa-mm-dd>-<slug>/` com apenas três arquivos: `spec.md`, `plan.md` e `tasks.md`. Os modelos estão em `docs/sdd/templates/`.
+
+1. `spec.md`: problema, escopo, RFs, critérios de aceite e fora de escopo.
+2. `plan.md`: arquivos/módulos afetados, dados/API/UI, riscos e ordem técnica.
+3. `tasks.md`: tarefas pequenas e ordenadas, com uma linha de validação por tarefa.
+4. Implemente diretamente na branch da feature, sem subagentes, worktrees ou gates intermediários, salvo pedido explícito.
+5. Validação padrão: testes unitários relevantes, integração/isolamento quando houver API ou banco, `pnpm lint`, `pnpm typecheck` e `pnpm build`.
+6. E2E não é padrão nem gate de merge. Rode `pnpm test:e2e` somente quando solicitado ou em mudanças de autenticação, vitrine pública, checkout ou jornada crítica.
+7. Ao terminar, atualize `docs/rastreabilidade.md` e crie ADR somente se houver decisão nova.
+
+O material legado em `docs/superpowers/` é histórico; não crie novos planos nesse formato.
+
 ## Convenções (seção 22.2)
 | Item | Padrão |
 | --- | --- |
@@ -48,7 +62,8 @@ Ordem de leitura antes de codar: seção 22 (guia de execução), 21 (Astryx), 8
 
 ## Comandos
 ```bash
-pnpm dev | build | lint | typecheck | test | test:unit | test:isolamento | test:e2e
+pnpm dev | build | lint | typecheck | test | test:unit | test:isolamento
+# E2E sob demanda: pnpm test:e2e
 pnpm db:migrate | db:deploy | db:seed
 pnpm astryx ...
 docker compose up -d    # Postgres 16 + Mailpit (http://localhost:8025)

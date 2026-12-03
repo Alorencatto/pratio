@@ -15,12 +15,15 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useCallback, useEffect, useState } from "react"
 
 import { ImportarCsv } from "./importar-csv"
+import { ImportacaoAssistidaIA } from "@/components/estoque/importacao-assistida-ia"
 
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
 import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
 import { usePaginacaoPorCursor, type PaginaComCursor } from "@/components/comuns/use-paginacao-por-cursor"
 import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 import type { ItemDeInsumo } from "@/lib/services/insumos"
+import { montarDadosInsumoDaImportacao } from "@/lib/domain/importacao-ia"
+import { postar } from "@/lib/http/cliente"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 
 import { formatarQuantidade, formatarReais, ROTULO_UNIDADE_BASE, textoDoCusto } from "./formatacao"
@@ -102,7 +105,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
           <HStack gap={3} vAlign="center">
             <Heading level={1}>Insumos</Heading>
             <HStack gap={2} hAlign="end">
-              {podeEditar ? <Button label={importando ? "Fechar importação" : "Importar CSV"} variant="secondary" onClick={() => setImportando(!importando)} /> : null}
+              {podeEditar ? <Button label={importando ? "Fechar importação" : "Importação"} variant="secondary" onClick={() => setImportando(!importando)} /> : null}
               {podeEditar ? <Button label="Preço rápido" variant="secondary" href="/insumos/precos" /> : null}
               {podeEditar ? <Button label="Novo insumo" variant="primary" href="/insumos/novo" /> : null}
             </HStack>
@@ -112,71 +115,87 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
       content={
         <LayoutContent role="main">
           <VStack gap={5}>
-            {podeEditar && importando ? <ImportarCsv aoImportar={paginacao.recarregar} /> : null}
-            <HStack gap={3} wrap="wrap" vAlign="end">
-              <TextInput
-                label="Buscar insumo"
-                isLabelHidden
-                placeholder="Buscar pelo nome"
-                startIcon="search"
-                value={filtros.busca}
-                onChange={(busca) => filtros.alterar("busca", busca)}
-              />
-              <Selector
-                label="Categoria"
-                placeholder="Todas"
-                hasClear
-                value={categoriaId}
-                onChange={(valor) => filtros.alterar("categoriaId", valor)}
-                options={categorias.map((c) => ({ value: c.id, label: c.nome }))}
-              />
-              <Selector
-                label="Situação"
-                value={filtros.ativo}
-                onChange={(valor) => filtros.alterar("ativo", valor ?? "true")}
-                options={[
-                  { value: "true", label: "Ativos" },
-                  { value: "false", label: "Inativos" },
-                  { value: "todos", label: "Todos" },
-                ]}
-              />
-            </HStack>
-
-            {paginacao.erro !== null ? (
-              <Banner
-                status="error"
-                title="Não foi possível carregar os insumos"
-                description="Verifique a conexão e tente de novo."
-                collapsible={false}
-                endContent={<Button label="Tentar de novo" variant="secondary" size="sm" onClick={paginacao.recarregar} />}
-              />
+            {podeEditar && importando ? (
+              <VStack gap={4}>
+                <ImportarCsv aoImportar={paginacao.recarregar} />
+                <ImportacaoAssistidaIA
+                  onConfirmar={async (itens) => {
+                    for (const item of itens) {
+                      await postar("/api/v1/insumos", montarDadosInsumoDaImportacao(item))
+                    }
+                    paginacao.recarregar()
+                  }}
+                />
+              </VStack>
             ) : null}
+            {!importando ? (
+              <>
+                <HStack gap={3} wrap="wrap" vAlign="end">
+                  <TextInput
+                    label="Buscar insumo"
+                    isLabelHidden
+                    placeholder="Buscar pelo nome"
+                    startIcon="search"
+                    value={filtros.busca}
+                    onChange={(busca) => filtros.alterar("busca", busca)}
+                  />
+                  <Selector
+                    label="Categoria"
+                    placeholder="Todas"
+                    hasClear
+                    value={categoriaId}
+                    onChange={(valor) => filtros.alterar("categoriaId", valor)}
+                    options={categorias.map((c) => ({ value: c.id, label: c.nome }))}
+                  />
+                  <Selector
+                    label="Situação"
+                    value={filtros.ativo}
+                    onChange={(valor) => filtros.alterar("ativo", valor ?? "true")}
+                    options={[
+                      { value: "true", label: "Ativos" },
+                      { value: "false", label: "Inativos" },
+                      { value: "todos", label: "Todos" },
+                    ]}
+                  />
+                </HStack>
 
-            {itens.length === 0 && !paginacao.carregando ? (
-              filtrando ? (
-                <EmptyState
-                  title="Nenhum insumo encontrado"
-                  description="Tente outra busca ou limpe os filtros."
-                  actions={
-                    <Button
-                      label="Limpar filtros"
-                      variant="secondary"
-                      onClick={() => filtros.limpar(["busca", "categoriaId", "ativo"])}
+                {paginacao.erro !== null ? (
+                  <Banner
+                    status="error"
+                    title="Não foi possível carregar os insumos"
+                    description="Verifique a conexão e tente de novo."
+                    collapsible={false}
+                    endContent={<Button label="Tentar de novo" variant="secondary" size="sm" onClick={paginacao.recarregar} />}
+                  />
+                ) : null}
+
+                {itens.length === 0 && !paginacao.carregando ? (
+                  filtrando ? (
+                    <EmptyState
+                      title="Nenhum insumo encontrado"
+                      description="Tente outra busca ou limpe os filtros."
+                      actions={
+                        <Button
+                          label="Limpar filtros"
+                          variant="secondary"
+                          onClick={() => filtros.limpar(["busca", "categoriaId", "ativo"])}
+                        />
+                      }
                     />
-                  }
-                />
-              ) : (
-                <EmptyState
-                  title="Nenhum insumo cadastrado"
-                  description="Insumos são a base do custo: cadastre o que você compra para calcular receitas e produtos."
-                  actions={podeEditar ? <Button label="Cadastrar insumo" variant="primary" href="/insumos/novo" /> : undefined}
-                />
-              )
-            ) : (
-              isMobile ? <VStack gap={2}>{itens.map((item) => <CartaoDeLista key={item.id} titulo={item.nome} subtitulo={`${item.categoria?.nome ?? "Sem categoria"} · ${formatarQuantidade(item.embalagemQtde)} ${ROTULO_UNIDADE_BASE[item.unidadeBase]}`} descricao={verCusto ? `Preço: ${item.embalagemPrecoCentavos === null ? "—" : formatarReais(item.embalagemPrecoCentavos)} · Custo: ${item.custoPorUnidadeBaseCentavos === null ? "—" : textoDoCusto(item.custoPorUnidadeBaseCentavos, item.unidadeBase)}` : undefined} status={item.ativo ? undefined : { variant: "neutral", label: "Inativo" }} href={podeEditar ? `/insumos/${item.id}` : undefined} />)}</VStack> : <Table data={itens as LinhaDaTabela[]} columns={colunas} idKey="id" density="balanced" hasHover />
-            )}
+                  ) : (
+                    <EmptyState
+                      title="Nenhum insumo cadastrado"
+                      description="Insumos são a base do custo: cadastre o que você compra para calcular receitas e produtos."
+                      actions={podeEditar ? <Button label="Cadastrar insumo" variant="primary" href="/insumos/novo" /> : undefined}
+                    />
+                  )
+                ) : (
+                  isMobile ? <VStack gap={2}>{itens.map((item) => <CartaoDeLista key={item.id} titulo={item.nome} subtitulo={`${item.categoria?.nome ?? "Sem categoria"} · ${formatarQuantidade(item.embalagemQtde)} ${ROTULO_UNIDADE_BASE[item.unidadeBase]}`} descricao={verCusto ? `Preço: ${item.embalagemPrecoCentavos === null ? "—" : formatarReais(item.embalagemPrecoCentavos)} · Custo: ${item.custoPorUnidadeBaseCentavos === null ? "—" : textoDoCusto(item.custoPorUnidadeBaseCentavos, item.unidadeBase)}` : undefined} status={item.ativo ? undefined : { variant: "neutral", label: "Inativo" }} href={podeEditar ? `/insumos/${item.id}` : undefined} />)}</VStack> : <Table data={itens as LinhaDaTabela[]} columns={colunas} idKey="id" density="balanced" hasHover />
+                )}
 
-            <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de insumos" />
+                <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de insumos" />
+              </>
+            ) : null}
           </VStack>
         </LayoutContent>
       }

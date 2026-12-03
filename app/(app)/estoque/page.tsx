@@ -6,7 +6,6 @@ import { Carregando } from "@/components/shell/carregando"
 import { hojeNoFuso } from "@/lib/domain/datas"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { podeAcessarEstoque, podeVerCusto } from "@/lib/domain/permissoes"
-import { listarEstoqueDeProdutos } from "@/lib/services/estoque-produtos"
 import { listarEstoqueDeInsumos } from "@/lib/services/estoque-insumos"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
@@ -19,12 +18,12 @@ export default function EstoquePage() {
 async function Conteudo() {
   const contexto = await exigirContextoDoTenantNaPagina()
   if (!contexto.modulos.includes("ESTOQUE") || !podeAcessarEstoque(contexto.papel)) redirect("/hoje")
+  if (!podeVerCusto(contexto.papel)) return <EstoqueDeInsumos />
   const db = prismaDoTenant(contexto.tenantId)
-  const [inicial, produtos] = await Promise.all([listarEstoqueDeInsumos(contexto.tenantId), listarEstoqueDeProdutos(contexto.tenantId)])
-  if (!podeVerCusto(contexto.papel)) return <EstoqueDeInsumos inicial={inicial} produtos={produtos} />
-  const [negocio, fornecedores] = await Promise.all([
+  const [negocio, fornecedores, insumos] = await Promise.all([
     db.tenant.findUniqueOrThrow({ where: { id: contexto.tenantId }, select: { timezone: true } }),
     db.fornecedor.findMany({ where: { ativo: true }, orderBy: { nome: "asc" }, select: { id: true, nome: true } }),
+    listarEstoqueDeInsumos(contexto.tenantId),
   ])
-  return <EstoqueDeInsumos inicial={inicial} produtos={produtos} compras={{ hoje: hojeNoFuso(negocio.timezone), fornecedores }} />
+  return <EstoqueDeInsumos compras={{ hoje: hojeNoFuso(negocio.timezone), fornecedores, insumos: insumos.itens }} />
 }

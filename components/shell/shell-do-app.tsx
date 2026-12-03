@@ -13,8 +13,9 @@ import { useState, type ReactNode } from "react"
 
 import { postar } from "@/lib/http/cliente"
 import { LogoDoNegocio } from "@/components/marca/logo-do-negocio"
+import { useModoTema } from "@/providers"
 
-import { COOKIE_MENU_RECOLHIDO, type SecaoDeNavegacao } from "./navegacao"
+import { COOKIE_BANNER_EMAIL_DISPENSADO, COOKIE_MENU_RECOLHIDO, type SecaoDeNavegacao } from "./navegacao"
 import { ICONES_DE_NAVEGACAO } from "./icones-de-navegacao"
 import { NavegacaoInferior } from "./navegacao-inferior"
 
@@ -25,6 +26,8 @@ interface ShellDoAppProps {
   navegacao: SecaoDeNavegacao[]
   /** Preferência salva do menu lateral (cookie); começa recolhido quando verdadeira. */
   menuRecolhido?: boolean
+  /** Cookie lido no servidor: o banner de e-mail já foi dispensado. */
+  bannerEmailDispensado?: boolean
   children: ReactNode
 }
 
@@ -34,20 +37,22 @@ function salvarPreferenciaDoMenu(recolhido: boolean) {
   document.cookie = `${COOKIE_MENU_RECOLHIDO}=${recolhido ? "1" : "0"}; path=/; max-age=${UM_ANO_EM_SEGUNDOS}; samesite=lax`
 }
 
-const COOKIE_BANNER_EMAIL_DISPENSADO = "pratio_banner_email_dispensado"
 const SETE_DIAS_EM_SEGUNDOS = 60 * 60 * 24 * 7
 
-export function ShellDoApp({ nomeDoNegocio, logoUrl, usuario, navegacao, menuRecolhido = false, children }: ShellDoAppProps) {
+export function ShellDoApp({
+  nomeDoNegocio,
+  logoUrl,
+  usuario,
+  navegacao,
+  menuRecolhido = false,
+  bannerEmailDispensado = false,
+  children,
+}: ShellDoAppProps) {
   const router = useRouter()
   const caminho = usePathname()
   const celular = useMediaQuery("(max-width: 768px)", false)
   const [reenviado, setReenviado] = useState(false)
-  const [bannerDispensado, setBannerDispensado] = useState(() => {
-    if (typeof document !== "undefined") {
-      return document.cookie.includes(`${COOKIE_BANNER_EMAIL_DISPENSADO}=1`)
-    }
-    return false
-  })
+  const [bannerDispensado, setBannerDispensado] = useState(bannerEmailDispensado)
 
   async function sair() {
     await postar("/api/auth/logout").catch(() => undefined)
@@ -65,8 +70,15 @@ export function ShellDoApp({ nomeDoNegocio, logoUrl, usuario, navegacao, menuRec
     setBannerDispensado(true)
   }
 
+  const { modo, alternarModo } = useModoTema()
+
   const itensDoMenu = [
     { id: "conta", label: usuario.email, description: "Conta conectada", isDisabled: true },
+    {
+      id: "tema",
+      label: modo === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro",
+      onClick: alternarModo,
+    },
     ...(usuario.superAdmin ? [{ id: "admin", label: "Backoffice da plataforma", onClick: () => router.push("/admin") }] : []),
     { type: "divider" as const },
     { id: "sair", label: "Sair", onClick: sair },

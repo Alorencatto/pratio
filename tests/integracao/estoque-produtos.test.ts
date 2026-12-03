@@ -62,6 +62,12 @@ describe("RF-805 estoque de produtos prontos", () => {
     expect((await GET(req("GET"), params)).status).toBe(403)
   })
 
+  it("filtra a busca do autocomplete por nome do produto", async () => {
+    const { produtoId } = await cenario()
+    const lista = await (await GET(req("GET", `${rota}?busca=${encodeURIComponent("Pão")}`), params)).json()
+    expect(lista.itens).toMatchObject([{ id: produtoId, nome: "Pão" }])
+  })
+
   it("baixa ao ficar pronto e repõe uma única vez no retrocesso e no cancelamento", async () => {
     const { pedido, tenant, ator, produtoId, db } = await cenario()
     const { id } = await pedido(1, 3, "EM_PRODUCAO")

@@ -116,6 +116,48 @@
         "prisma",
         "metricas"
       ]
+    },
+    {
+      "id": "bug-010",
+      "timestamp": "2026-12-03T14:40:00Z",
+      "error_message": "Hydration failed: server div.x2lah0s.x1eiddq6 vs client nav.astryx-top-nav in ShellDoApp TopNav",
+      "file": "components/shell/shell-do-app.tsx",
+      "root_cause": "useState lia document.cookie do banner de e-mail na hidratação. O servidor renderizava o banner e o cliente o omitia, então o primeiro filho do header divergia.",
+      "fix": "Ler pratio_banner_email_dispensado no servidor (bannerDeEmailDispensado) e passar bannerEmailDispensado, como o cookie do menu lateral.",
+      "tags": [
+        "hydration",
+        "shell",
+        "cookie"
+      ]
+    },
+    {
+      "id": "bug-011",
+      "timestamp": "2026-12-03T15:05:00Z",
+      "error_message": "Suíte de integração com deadlock no TRUNCATE do banco _test e falhas em cascata",
+      "file": "tests/integracao/ajudantes.ts",
+      "root_cause": "Processo Vitest/watchdog anterior permaneceu ativo após o comando exceder o tempo da ferramenta e concorreu pelo banco de teste; o teste de override também recalcula dependentes imediatamente após marcar o cache como desatualizado.",
+      "fix": "Encerrar o processo Vitest órfão antes de reexecutar a suíte; tratar a asserção de estado DESATUALIZADO como falha preexistente separada, fora do escopo da IA.",
+      "tags": [
+        "vitest",
+        "postgres",
+        "integration",
+        "race"
+      ]
+    },
+    {
+      "id": "bug-012",
+      "timestamp": "2026-12-03T16:00:00Z",
+      "error_message": "POST /api/v1/insumos retornava 422 sem mensagem durante confirmação da importação por IA",
+      "file": "components/insumos/lista-de-insumos.tsx",
+      "root_cause": "O payload não incluía o campo obrigatório ativo; além disso, o fetch bruto ignorava resposta.ok e o componente não capturava o erro da confirmação.",
+      "fix": "Payload extraído para helper puro com ativo=true; confirmação usa postar(), que propaga ErroApi, e a UI exibe a mensagem mantendo as propostas para correção.",
+      "tags": [
+        "ia",
+        "insumos",
+        "api",
+        "ui",
+        "validacao"
+      ]
     }
   ]
 }

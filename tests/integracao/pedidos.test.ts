@@ -91,10 +91,14 @@ describe("pedidos RF-401/402/409", () => {
     await transicionarStatus(tenant.id, dono, p.id, "EM_PRODUCAO")
     await transicionarStatus(tenant.id, dono, p.id, "PRONTO")
     await transicionarStatus(tenant.id, dono, p.id, "EM_PRODUCAO")
-    await expect(transicionarStatus(tenant.id, dono, p.id, "PENDENTE")).rejects.toMatchObject({ code: "TRANSICAO_INVALIDA", status: 409 })
-    await expect(transicionarStatus(tenant.id, { userId: user.id, papel: "ATENDENTE" }, p.id, "CONFIRMADO")).rejects.toMatchObject({ code: "SEM_PERMISSAO", status: 403 })
+    // ADR 0042: saltos livres (ex.: EM_PRODUCAO → PENDENTE) e qualquer papel autenticado.
+    await transicionarStatus(tenant.id, dono, p.id, "PENDENTE")
+    await transicionarStatus(tenant.id, { userId: user.id, papel: "ATENDENTE" }, p.id, "CONFIRMADO")
+    await transicionarStatus(tenant.id, dono, p.id, "EM_PRODUCAO")
     expect((await obterPedido(tenant.id, p.id, "DONO"))?.status).toBe("EM_PRODUCAO")
-    const reverso = (await obterPedido(tenant.id, p.id, "DONO"))?.eventos.at(-1)
+    const reverso = (await obterPedido(tenant.id, p.id, "DONO"))?.eventos.find(
+      (e) => e.statusAnterior === "PRONTO" && e.statusNovo === "EM_PRODUCAO",
+    )
     expect(reverso).toMatchObject({ statusAnterior: "PRONTO", statusNovo: "EM_PRODUCAO", descricao: "Status revertido" })
 
     await db.pedido.update({ where: { id: p.id }, data: { tipoEntrega: "ENTREGA" } })
@@ -106,8 +110,7 @@ describe("pedidos RF-401/402/409", () => {
 
     await transicionarStatus(tenant.id, dono, p.id, "SAIU_PARA_ENTREGA")
     await transicionarStatus(tenant.id, dono, p.id, "ENTREGUE")
-    await expect(transicionarStatus(tenant.id, { userId: user.id, papel: "GERENTE" }, p.id, "SAIU_PARA_ENTREGA")).rejects.toMatchObject({ code: "SEM_PERMISSAO" })
-    await transicionarStatus(tenant.id, dono, p.id, "SAIU_PARA_ENTREGA")
+    await transicionarStatus(tenant.id, { userId: user.id, papel: "GERENTE" }, p.id, "SAIU_PARA_ENTREGA")
     expect(await db.entrega.findFirst({ where: { pedidoId: p.id } })).toMatchObject({ status: "EM_ROTA", entregueEm: null })
     expect(await db.auditLog.count({ where: { entidade: "Pedido", entidadeId: p.id, acao: "REABRIR" } })).toBe(1)
   })

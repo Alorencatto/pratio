@@ -518,6 +518,24 @@ SENTRY_DSN=
 WHATSAPP_PROVIDER=
 WHATSAPP_API_URL=
 WHATSAPP_API_TOKEN=
+# IA assistiva (OpenRouter; modelo gratuito multimodal configurável)
+IA_PROVIDER=openrouter
+OPENROUTER_API_KEY=
+IA_API_KEY=
+IA_BASE_URL=https://openrouter.ai/api/v1
+IA_MODEL=google/gemma-4-26b-a4b-it:free
+IA_VISION_MODEL=google/gemma-4-26b-a4b-it:free
+IA_FALLBACK_MODELS=google/gemma-4-31b-it:free
+IA_VISION_FALLBACK_MODELS=google/gemma-4-31b-it:free
+IA_TIMEOUT_MS=45000
+OPENROUTER_HTTP_REFERER=
+OPENROUTER_X_TITLE=Pratio
+# Fallback para rate limit (429) do OpenRouter
+TOKENROUTER_API_KEY=
+TOKENROUTER_BASE_URL=https://api.tokenrouter.com/v1
+TOKENROUTER_MODEL=auto:balance
+TOKENROUTER_VISION_MODEL=auto:balance
+# Integração OCR externa legada; deixe vazia para usar OpenRouter por visão
 OCR_SERVICE_URL=
 OCR_SERVICE_TOKEN=
 ```
@@ -2220,6 +2238,8 @@ total    = subtotal − desconto + taxaEntrega
 
 ### 10.9 Máquina de estados do pedido
 
+Fluxo operacional sugerido (a UI destaca o próximo passo natural). **Transições entre status do fluxo são livres** para qualquer membro autenticado ([ADR 0042](decisoes/0042-kanban-padrao-e-transicoes-livres.md)); o kanban é a visão padrão de `/pedidos`.
+
 ```mermaid
 stateDiagram-v2
   [*] --> PENDENTE
@@ -2229,26 +2249,27 @@ stateDiagram-v2
   CONFIRMADO --> CANCELADO
   EM_PRODUCAO --> PRONTO
   EM_PRODUCAO --> CANCELADO
-  PRONTO --> SAIU_PARA_ENTREGA: tipo = ENTREGA
-  PRONTO --> ENTREGUE: tipo = RETIRADA
+  PRONTO --> SAIU_PARA_ENTREGA
+  PRONTO --> ENTREGUE
   SAIU_PARA_ENTREGA --> ENTREGUE
   PRONTO --> CANCELADO
   ENTREGUE --> [*]
   CANCELADO --> [*]
 ```
 
-| De | Para | Quem | Efeitos |
-| --- | --- | --- | --- |
-| PENDENTE | CONFIRMADO | Dono, Gerente, Atendente | Evento + notificação `PEDIDO_CONFIRMADO` |
-| CONFIRMADO | EM_PRODUCAO | Dono, Gerente, Cozinha | Evento + notificação `EM_PRODUCAO` |
-| EM_PRODUCAO | PRONTO | Dono, Gerente, Cozinha | Evento + notificação `PRONTO`; baixa de estoque (se ESTOQUE ativo) |
-| PRONTO | SAIU_PARA_ENTREGA | Dono, Gerente, Atendente, Entregador | Cria/atualiza `Entrega` |
-| PRONTO / SAIU | ENTREGUE | Dono, Gerente, Atendente, Entregador | Evento + notificação `ENTREGUE` |
-| Qualquer pré-entrega | CANCELADO | Dono, Gerente, Atendente | Motivo obrigatório; reverte estoque; libera capacidade |
+| Situação | Efeitos |
+| --- | --- |
+| Entrar em `PRONTO` / `SAIU_PARA_ENTREGA` / `ENTREGUE` vindo de status anterior | Baixa de estoque de produto pronto (se ESTOQUE ativo); evento; notificação quando aplicável |
+| Sair desse conjunto (voltar ou cancelar) | Estorno da baixa registrada |
+| Destino `SAIU_PARA_ENTREGA` | Cria/atualiza `Entrega` em rota |
+| Destino `ENTREGUE` com tipo entrega | Conclui `Entrega` |
+| Voltar de rota/entregue para status pré-rota | `Entrega` volta a `AGUARDANDO` |
+| Reabrir `ENTREGUE` | Auditoria `REABRIR` |
+| Cancelar (até `PRONTO`) | Motivo obrigatório via `/cancelar`; reverte estoque; libera capacidade |
 
 - Toda transição grava `PedidoEvento` (quem e quando) e, quando aplicável, uma `NotificacaoLog`.
-- Transições inválidas retornam 409 com mensagem em português.
-- `CANCELADO` é terminal. Cada etapa pode ser desfeita um passo para trás pelos mesmos papéis do avanço; `ENTREGUE` só é reaberto pelo Dono, com auditoria `REABRIR` (ADR 0012).
+- `CANCELADO` é terminal (sem reabertura; corrigir duplicando o pedido, RF-408). Identidade de status e pedido já cancelado retornam 409 em português.
+- O diagrama acima é o caminho operacional sugerido; saltos e retrocessos livres são aceitos (ADR 0042). A ADR 0012 permanece como histórico do retrocesso auditado.
 
 ### 10.10 Pagamento do pedido
 
@@ -2699,7 +2720,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D41 | Entrega mínima | Agenda/zona · eventos de entrega | **Snapshot de endereço e taxa no pedido**; `SAIU_PARA_ENTREGA` cria/atualiza entrega e `ENTREGUE` conclui; zonas e atribuição ficam para S7 (ADR 0010) |
 | D42 | Cliente mínimo | Cadastro amplo · nome e telefone | **Cadastro manual com nome e telefone E.164**; duplicidade retorna o cliente existente; consentimento e perfil ficam para S7 (ADR 0010) |
 | D43 | Numeração sequencial | Antes da transação · na transação | **Dentro da transação de criação**, sem consumir número em falha (ADR 0010) |
-| D44 | Permissão para transições | Seção 8.4 · tabela 10.9 | **Tabela 10.9**, mais específica que a seção 8.4, controla as transições (ADR 0010); confirmar com o dono do produto |
+| D44 | Permissão para transições | Seção 8.4 · tabela 10.9 | **Transições livres** entre status do fluxo para qualquer membro autenticado ([ADR 0042](decisoes/0042-kanban-padrao-e-transicoes-livres.md)); `CANCELADO` continua terminal via `/cancelar`. A tabela 10.9 anterior (ADR 0010) deixa de restringir saltos/papéis |
 | D45 | Visibilidade por papel | Dados completos · filtrados por papel | **Custo/margem conforme permissão de custo; pagamento só Dono/Gerente/Atendente; Cozinha sem telefone/endereço; Entregador só entregas elegíveis** (ADR 0010) |
 | D46 | Períodos de cardápios publicados | Sobreposição permitida · um cardápio por data | **Um cardápio publicado por negócio em cada data**; sobreposição recusada dentro de transação (ADR 0011); confirmar |
 | D47 | Idempotência do checkout público | Sem chave · chave por negócio | **Chave obrigatória por negócio, vinculada ao hash do payload**; reenvio idêntico retorna o mesmo pedido (ADR 0011) |
@@ -2725,6 +2746,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D55 | Sinal e saldo (RF-413) | Percentual e arredondamento | Sinal para cardápio de encomenda, com percentual inteiro, snapshot em centavos e Pix por etapa ([ADR 0021](decisoes/0021-sinal-e-saldo.md)). |
 | D68 | Cobrança Fase 1b | Gateway e preço | **Asaas sandbox; Essencial R$ 39,90/mês; sem venda do Pro até completar F2** ([ADR 0034](decisoes/0034-cobranca-fase-1b-asaas.md)). |
 | D69 | UX transversal do backoffice | Paginação, filtros e formulários longos | **Listas grandes usam cursor e filtro na URL; formulários independentes usam abas com um único salvar; vitrine, checkout e novos fluxos de pagamento ficam fora deste escopo** ([ADR 0040](decisoes/0040-paginacao-e-formularios-do-backoffice.md)). |
+| D70 | Tela de estoque (RF-801/802/804/805) | Tabela paginada com busca · formulário com abas e autocomplete | **Formulário com abas e `Typeahead` com busca no servidor; a tabela de visão geral sai e a paginação fica no histórico e nas compras** ([ADR 0041](decisoes/0041-estoque-com-autocomplete.md)). |
+| D71 | Provedor da IA assistiva (RF-108, RF-1101) | Serviço OCR separado · OpenRouter para texto e visão | **OpenRouter nos dois fluxos, com `google/gemma-4-26b-a4b-it:free` como padrão multimodal, fallback de modelos gratuitos e TokenRouter em `429`, `OPENROUTER_API_KEY`/`TOKENROUTER_API_KEY` no servidor e revisão humana obrigatória; `OCR_SERVICE_URL` permanece apenas como compatibilidade legada** ([ADR 0044](decisoes/0044-openrouter-ia-assistiva.md), [ADR 0045](decisoes/0045-tokenrouter-fallback-rate-limit.md)). |
 
 ---
 

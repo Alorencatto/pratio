@@ -49,6 +49,13 @@ describe("RF-801/RF-802 estoque de insumos", () => {
     await expect(atualizarInsumo(tenant.id, user.id, id, { ...base, unidadeEntrada: "UN" })).rejects.toMatchObject({ code: "UNIDADE_COM_ESTOQUE" })
   })
 
+  it("filtra a busca do autocomplete por nome", async () => {
+    const { tenant, user } = await cenario()
+    await criarInsumo(tenant.id, user.id, { ...base, nome: "Açúcar mascavo" })
+    const lista = await (await GET(req("GET", `/api/v1/estoque/insumos?busca=${encodeURIComponent("Açúcar")}`), params)).json()
+    expect(lista.itens.map((item: { nome: string }) => item.nome)).toEqual(["Açúcar mascavo"])
+  })
+
   it("não perde saldo nem grava histórico inválido com saídas simultâneas", async () => {
     const { tenant, id } = await cenario()
     expect((await movimentar(id, "ENTRADA", "10")).status).toBe(201)

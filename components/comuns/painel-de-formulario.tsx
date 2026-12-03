@@ -14,6 +14,8 @@ interface PainelDeFormularioProps {
   erros?: ReactNode
   /** 1. Identidade: nome, unidade, categoria. */
   identidade: ReactNode
+  /** Rótulo da primeira região quando o formulário usa abas. */
+  rotuloDaIdentidade?: string
   /** 2. Trabalho: composição ou itens, com a lista rolando na própria região. */
   trabalho: ReactNode
   rotuloDoTrabalho: string
@@ -40,6 +42,7 @@ export function PainelDeFormulario({
   acoes,
   erros,
   identidade,
+  rotuloDaIdentidade = "Identificação",
   trabalho,
   rotuloDoTrabalho,
   resumo,
@@ -52,7 +55,7 @@ export function PainelDeFormulario({
 }: PainelDeFormularioProps) {
   const [abaAtiva, setAbaAtiva] = useState("identidade")
   const regioes = [
-    { id: "identidade", label: "Identificação", conteudo: <VStack gap={3}>{identidade}</VStack> },
+    { id: "identidade", label: rotuloDaIdentidade, conteudo: <VStack gap={3}>{identidade}</VStack> },
     { id: "trabalho", label: rotuloDoTrabalho, conteudo: <VStack gap={3}>{trabalho}</VStack> },
     { id: "resumo", label: rotuloDoResumo, conteudo: <VStack gap={3}>{resumo}</VStack> },
     ...(cliente ? [{ id: "cliente", label: rotuloDoCliente, conteudo: <VStack gap={3}>{cliente}</VStack> }] : []),
@@ -69,11 +72,19 @@ export function PainelDeFormulario({
       }
       content={
         <LayoutContent>
-          {abas && conteudo ? <VStack gap={4}>{erros}{abas}{conteudo}</VStack> : usarAbas ? <VStack gap={4}>
-              <AbasDeFormulario abas={regioes} ativa={abaAtiva} aoMudar={setAbaAtiva}>{regioes.find((regiao) => regiao.id === abaAtiva)?.conteudo}</AbasDeFormulario>
-            </VStack> : <section className="pratio-painel-form">
+          {abas && conteudo ? (
+            <VStack gap={4}>{erros}{abas}{conteudo}</VStack>
+          ) : usarAbas ? (
+            <VStack gap={4}>
+              {erros}
+              <AbasDeFormulario abas={regioes} ativa={abaAtiva} aoMudar={setAbaAtiva}>
+                {regioes.find((regiao) => regiao.id === abaAtiva)?.conteudo}
+              </AbasDeFormulario>
+            </VStack>
+          ) : (
+            <section className="pratio-painel-form">
               {erros ? <section className="pratio-painel-form__erros">{erros}</section> : null}
-              <section aria-label="Identificação" className="pratio-painel-form__identidade">
+              <section aria-label={rotuloDaIdentidade} className="pratio-painel-form__identidade">
                 <VStack gap={3}>{identidade}</VStack>
               </section>
               <section aria-label={rotuloDoTrabalho} className="pratio-painel-form__trabalho">
@@ -87,7 +98,8 @@ export function PainelDeFormulario({
                   <VStack gap={3}>{cliente}</VStack>
                 </section>
               ) : null}
-            </section>}
+            </section>
+          )}
         </LayoutContent>
       }
     />

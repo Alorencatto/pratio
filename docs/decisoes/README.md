@@ -48,3 +48,8 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0035](0035-deploy-vercel-hobby-neon.md) | Deploy do piloto na Vercel Hobby com Neon Free | aceita para o piloto; uso comercial exige Vercel Pro |
 | [0038](0038-painel-desktop-formularios.md) | Formulários de produto, receita e pedido densos para desktop (RF-201, RF-203–205, RF-401) | aceita; revoga §12.1, §21.5 e a meta mobile da repaginação só nessas telas |
 | [0039](0039-selos-comerciais-nutricionais.md) | Selos comerciais de nutrição na vitrine (RF-1002, RF-212) | aceita |
+| [0041](0041-estoque-com-autocomplete.md) | Estoque com autocomplete e abas (RF-801, RF-802, RF-804, RF-805) | aceita |
+| [0042](0042-kanban-padrao-e-transicoes-livres.md) | Kanban padrão e transições livres de status (RF-402, RF-403) | aceita |
+| [0043](0043-provedor-ia-e-registro-uso.md) | Provedor de IA, registro de uso e guardrails (Fase 2) | aceita |
+| [0044](0044-openrouter-ia-assistiva.md) | OpenRouter para importação assistida e OCR por visão (RF-108, RF-1101) | aceita |
+| [0045](0045-tokenrouter-fallback-rate-limit.md) | TokenRouter como fallback de rate limit da IA | aceita |

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-02T21:56:39.865Z",
-    "fileCount": 98,
+    "lastScanned": "2026-12-03T14:40:26.668Z",
+    "fileCount": 111,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b92dfcf5a08c0ae2a5a3124e4ff60aaa4ec22954cde3cb1d115bb462c997e2f0",
-    "storeUpdatedAt": "2026-12-02T21:56:39.874Z",
-    "rootHash": "62c37fb711785898"
+    "renderedHash": "fcd80f0c0f2e65d6bcfcb8aa2d9643cffa77fca9d2eca2b91f294ef8ca8864c9",
+    "storeUpdatedAt": "2026-12-03T14:40:26.674Z",
+    "rootHash": "9eb229d00ff80a00"
   },
   "files": {
     "AGENTS.md": {
@@ -30,12 +30,12 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 39599,
-      "hash": "83e6a1e4e00462e4",
-      "size": 161697,
-      "mtimeMs": 1796032452342.7625,
-      "updatedAt": "2026-11-30T09:56:07.929Z",
-      "source": "scan"
+      "tokens": 47615,
+      "hash": "fa7f896cd7ed8908",
+      "size": 194648,
+      "mtimeMs": 1796304023785.0166,
+      "updatedAt": "2026-12-03T13:20:23.911Z",
+      "source": "hook"
     },
     "GEMINI.md": {
       "description": "OpenWolf",
@@ -309,20 +309,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 343,
-      "hash": "3f0c39ab8c3c1440",
-      "size": 1398,
-      "mtimeMs": 1796033521637.2974,
-      "updatedAt": "2026-11-30T10:12:01.700Z",
+      "tokens": 1124,
+      "hash": "463d7df19a8f6dec",
+      "size": 4563,
+      "mtimeMs": 1796304024591.5745,
+      "updatedAt": "2026-12-03T13:20:24.656Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 6631,
-      "hash": "e06bcfbd45a03a9d",
-      "size": 26768,
-      "mtimeMs": 1796246282663.5818,
-      "updatedAt": "2026-12-02T21:18:02.721Z",
+      "tokens": 7318,
+      "hash": "8e67ae04615cb970",
+      "size": 29544,
+      "mtimeMs": 1796304027107.7844,
+      "updatedAt": "2026-12-03T13:20:27.173Z",
       "source": "hook"
     },
     "README.md": {
@@ -1059,51 +1059,37 @@
       ]
     },
     "components/receitas/formulario-receita.tsx": {
-      "description": "UNIDADES",
-      "tokens": 3455,
-      "hash": "fbbaaae6e3370dc9",
-      "size": 12105,
-      "mtimeMs": 1796245552030.6199,
-      "updatedAt": "2026-12-02T21:05:52.087Z",
+      "description": "Cadastro e edição de receita (RF-203, RF-204), no painel desktop do ADR 0038:",
+      "tokens": 2378,
+      "hash": "a3444820d0e8f8a2",
+      "size": 8340,
+      "mtimeMs": 1796253694394.3445,
+      "updatedAt": "2026-12-02T23:21:34.454Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "Insumo",
-          "kind": "section",
-          "startLine": 29,
-          "endLine": 36,
-          "tokens": 46
-        },
-        {
-          "name": "Item",
-          "kind": "section",
-          "startLine": 37,
-          "endLine": 44,
-          "tokens": 46
-        },
-        {
           "name": "Receita",
           "kind": "section",
-          "startLine": 45,
-          "endLine": 59,
-          "tokens": 90
+          "startLine": 27,
+          "endLine": 45,
+          "tokens": 147
         },
         {
           "name": "FormularioReceita",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 312,
-          "tokens": 2868
+          "startLine": 46,
+          "endLine": 202,
+          "tokens": 1816
         }
       ]
     },
     "app/(app)/receitas/[id]/page.tsx": {
       "description": "metadata — renders form",
-      "tokens": 755,
-      "hash": "dc361da1edd9a5bc",
-      "size": 2640,
-      "mtimeMs": 1796248542014.7915,
-      "updatedAt": "2026-12-02T21:55:42.075Z",
+      "tokens": 788,
+      "hash": "8da129dc2342ce42",
+      "size": 2755,
+      "mtimeMs": 1796253690977.104,
+      "updatedAt": "2026-12-02T23:21:31.036Z",
       "source": "hook",
       "symbols": [
         {
@@ -1118,7 +1104,7 @@
           "kind": "fn",
           "startLine": 16,
           "endLine": 26,
-          "tokens": 456
+          "tokens": 489
         }
       ]
     },
@@ -1270,41 +1256,27 @@
       "source": "hook"
     },
     "components/produtos/formulario-produto.tsx": {
-      "description": "UNIDADES — renders form",
-      "tokens": 3234,
-      "hash": "c5382b48bdd46914",
-      "size": 11338,
-      "mtimeMs": 1796246470710.6226,
-      "updatedAt": "2026-12-02T21:21:10.770Z",
+      "description": "Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038:",
+      "tokens": 2802,
+      "hash": "c6daf59f9d1ce978",
+      "size": 9830,
+      "mtimeMs": 1796253699444.1492,
+      "updatedAt": "2026-12-02T23:21:39.506Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "Opcao",
-          "kind": "section",
-          "startLine": 31,
-          "endLine": 36,
-          "tokens": 24
-        },
-        {
-          "name": "Item",
-          "kind": "section",
-          "startLine": 37,
-          "endLine": 43,
-          "tokens": 37
-        },
-        {
           "name": "Form",
           "kind": "section",
-          "startLine": 44,
-          "endLine": 66,
-          "tokens": 186
+          "startLine": 30,
+          "endLine": 55,
+          "tokens": 226
         },
         {
           "name": "FormularioProduto",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 305,
-          "tokens": 2540
+          "startLine": 56,
+          "endLine": 244,
+          "tokens": 2129
         }
       ]
     },
@@ -2143,6 +2115,277 @@
       "size": 1394,
       "mtimeMs": 1796248599808.41,
       "updatedAt": "2026-12-02T21:56:39.864Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0039-selos-comerciais-nutricionais.md": {
+      "description": "ADR 0039 — Selos comerciais de nutrição na vitrine",
+      "tokens": 255,
+      "hash": "6723f619fdf8c0fa",
+      "size": 1058,
+      "mtimeMs": 1796253704245.1982,
+      "updatedAt": "2026-12-02T23:21:44.308Z",
+      "source": "hook"
+    },
+    "lib/domain/status-pedido.ts": {
+      "description": "Fluxo operacional do pedido (sem CANCELADO, que continua terminal).",
+      "tokens": 1329,
+      "hash": "d9f8723668369798",
+      "size": 4671,
+      "mtimeMs": 1796303977482.8533,
+      "updatedAt": "2026-12-03T13:19:37.799Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "indice",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 26,
+          "tokens": 91
+        },
+        {
+          "name": "podeTransicionar",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 51,
+          "tokens": 259
+        },
+        {
+          "name": "proximosStatus",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 69,
+          "tokens": 225
+        },
+        {
+          "name": "statusAnteriores",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 82,
+          "tokens": 168
+        },
+        {
+          "name": "destinosPossiveis",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 92,
+          "tokens": 171
+        },
+        {
+          "name": "ehRetrocesso",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 98,
+          "tokens": 54
+        },
+        {
+          "name": "eventoDeNotificacaoDoStatus",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 113,
+          "tokens": 120
+        },
+        {
+          "name": "ehTerminal",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 114,
+          "tokens": 24
+        },
+        {
+          "name": "podeEditarItens",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 115,
+          "tokens": 26
+        },
+        {
+          "name": "podeCancelar",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 117,
+          "tokens": 33
+        }
+      ]
+    },
+    "lib/services/status-do-pedido.ts": {
+      "description": "Exports transicionarStatus",
+      "tokens": 1097,
+      "hash": "2aba9c057a63fb7d",
+      "size": 3840,
+      "mtimeMs": 1796303984112.7651,
+      "updatedAt": "2026-12-03T13:19:44.474Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "transicionarStatus",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 97,
+          "tokens": 910
+        }
+      ]
+    },
+    "components/pedidos/lista-de-pedidos.tsx": {
+      "description": "PAGAMENTOS — renders table",
+      "tokens": 2200,
+      "hash": "2f97284b92dfbaf6",
+      "size": 7709,
+      "mtimeMs": 1796303984201.0222,
+      "updatedAt": "2026-12-03T13:19:44.584Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ListaDePedidos",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 203,
+          "tokens": 1664
+        }
+      ]
+    },
+    "lib/domain/status-pedido.test.ts": {
+      "description": "",
+      "tokens": 1126,
+      "hash": "6bcc0f07ab7e3b8a",
+      "size": 3947,
+      "mtimeMs": 1796303991110.6057,
+      "updatedAt": "2026-12-03T13:19:51.220Z",
+      "source": "hook"
+    },
+    "tests/integracao/pedidos.test.ts": {
+      "description": "Declares cliente",
+      "tokens": 2928,
+      "hash": "8fa30fdc2509ec30",
+      "size": 10252,
+      "mtimeMs": 1796303999176.645,
+      "updatedAt": "2026-12-03T13:19:59.260Z",
+      "source": "hook"
+    },
+    "tests/e2e/pedidos.spec.ts": {
+      "description": "API routes: GET (2 endpoints)",
+      "tokens": 2405,
+      "hash": "b5c1e6561a6cf327",
+      "size": 8446,
+      "mtimeMs": 1796304009009.1206,
+      "updatedAt": "2026-12-03T13:20:09.078Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "criarPedidoPelaTela",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 150,
+          "tokens": 2367
+        }
+      ]
+    },
+    "docs/decisoes/0042-kanban-padrao-e-transicoes-livres.md": {
+      "description": "0042 — Kanban padrão e transições livres de status",
+      "tokens": 383,
+      "hash": "23a27185bb2d70f3",
+      "size": 1583,
+      "mtimeMs": 1796304013926.291,
+      "updatedAt": "2026-12-03T13:20:13.982Z",
+      "source": "hook"
+    },
+    "components/shell/navegacao.ts": {
+      "description": "Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar ",
+      "tokens": 1182,
+      "hash": "677e6e5e202e9a48",
+      "size": 4171,
+      "mtimeMs": 1796308815050.7754,
+      "updatedAt": "2026-12-03T14:40:15.121Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ItemDeNavegacao",
+          "kind": "section",
+          "startLine": 28,
+          "endLine": 36,
+          "tokens": 71
+        },
+        {
+          "name": "SecaoDeNavegacao",
+          "kind": "section",
+          "startLine": 37,
+          "endLine": 79,
+          "tokens": 468
+        },
+        {
+          "name": "navegacaoDoTenant",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 109,
+          "tokens": 391
+        }
+      ]
+    },
+    "components/shell/preferencia-do-menu.ts": {
+      "description": "Dinâmico: só chamar dentro de <Suspense>, junto da leitura da sessão.",
+      "tokens": 168,
+      "hash": "cbcb654e3e8a9ed1",
+      "size": 592,
+      "mtimeMs": 1796308816894.8223,
+      "updatedAt": "2026-12-03T14:40:17.009Z",
+      "source": "hook"
+    },
+    "components/shell/shell-do-app.tsx": {
+      "description": "Preferência salva do menu lateral (cookie); começa recolhido quando verdadeira.",
+      "tokens": 1546,
+      "hash": "378f547dc4dff2e7",
+      "size": 5418,
+      "mtimeMs": 1796308821353.697,
+      "updatedAt": "2026-12-03T14:40:21.426Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ShellDoAppProps",
+          "kind": "section",
+          "startLine": 22,
+          "endLine": 35,
+          "tokens": 141
+        },
+        {
+          "name": "salvarPreferenciaDoMenu",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 41,
+          "tokens": 66
+        },
+        {
+          "name": "ShellDoApp",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 152,
+          "tokens": 1061
+        }
+      ]
+    },
+    "components/shell/shell-autenticado.tsx": {
+      "description": "Lê a sessão (dinâmico: precisa estar dentro de <Suspense>) e monta o shell do produtor.",
+      "tokens": 518,
+      "hash": "ce62abf26293222d",
+      "size": 1815,
+      "mtimeMs": 1796308823762.0916,
+      "updatedAt": "2026-12-03T14:40:25.776Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ShellAutenticado",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 42,
+          "tokens": 343
+        }
+      ]
+    },
+    "components/shell/shell-da-plataforma.tsx": {
+      "description": "ShellDaPlataforma",
+      "tokens": 270,
+      "hash": "9e8a742ba7db3ad7",
+      "size": 945,
+      "mtimeMs": 1796308826600.537,
+      "updatedAt": "2026-12-03T14:40:26.667Z",
       "source": "hook"
     }
   },

@@ -12,7 +12,7 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { BannerDeErro, mensagemGeralDoErro } from "@/components/auth/erro-do-formulario"
@@ -48,10 +48,20 @@ interface Props {
   insumoId?: string
   inicial: DadosInsumo
   categoriasIniciais: CategoriaDeInsumo[]
+  conteudoNutricao?: ReactNode
+  conteudoAjustes?: ReactNode
+  conteudoHistorico?: ReactNode
 }
 
 /** RF-101, RF-102, RF-103 e RF-104: cadastro e edição de insumo, com custo calculado ao digitar (seção 10.2). */
-export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Props) {
+export function FormularioInsumo({
+  insumoId,
+  inicial,
+  categoriasIniciais,
+  conteudoNutricao,
+  conteudoAjustes,
+  conteudoHistorico,
+}: Props) {
   const showToast = useToast()
   const [categorias, setCategorias] = useState(categoriasIniciais)
   const [erroGeral, setErroGeral] = useState("")
@@ -119,6 +129,9 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
     { id: "cadastro", label: "Cadastro" },
     { id: "embalagem", label: "Embalagem e custo" },
     { id: "preparo", label: "Perdas e preparo" },
+    ...(insumoId && conteudoNutricao ? [{ id: "nutricao", label: "Nutrição" }] : []),
+    ...(insumoId && conteudoAjustes ? [{ id: "ajustes", label: "Ajustes e medidas" }] : []),
+    ...(insumoId && conteudoHistorico ? [{ id: "historico", label: "Histórico de preços" }] : []),
   ]
   function tratarErros(errosDoEnvio: Record<string, { message?: string } | undefined>) {
     const estado = estadoDeFormulario({ erros: Object.fromEntries(Object.entries(errosDoEnvio).map(([campo, erro]) => [campo, erro?.message])), mapaDeCampoParaAba: { nome: "cadastro", tipo: "cadastro", categoriaId: "cadastro", ativo: "cadastro", embalagemQuantidade: "embalagem", unidadeEntrada: "embalagem", embalagemPrecoCentavos: "embalagem", fatorCorrecao: "preparo", fatorCoccao: "preparo" }, abaAtiva })
@@ -275,6 +288,9 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Prop
                 )}
               />
               </> : null}
+              {insumoId && abaAtiva === "nutricao" && conteudoNutricao ? conteudoNutricao : null}
+              {insumoId && abaAtiva === "ajustes" && conteudoAjustes ? conteudoAjustes : null}
+              {insumoId && abaAtiva === "historico" && conteudoHistorico ? conteudoHistorico : null}
               </AbasDeFormulario>
             </VStack>
           </LayoutContent>

@@ -4,6 +4,9 @@ import type { PapelMembro } from "@/lib/generated/prisma/enums"
 /** Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar na carga. */
 export const COOKIE_MENU_RECOLHIDO = "pratio_menu_recolhido"
 
+/** Cookie (não sensível) que esconde o banner de confirmação de e-mail por 7 dias. Lido no servidor para o HTML bater com a hidratação. */
+export const COOKIE_BANNER_EMAIL_DISPENSADO = "pratio_banner_email_dispensado"
+
 export type NomeDoIconeDeNavegacao =
   | "hoje"
   | "pedidos"

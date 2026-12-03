@@ -93,7 +93,7 @@ test.describe("RF-401 a RF-406, RF-408 a RF-412 pedidos", () => {
   test("kanban: mostra o pedido na coluna e muda o status pelo menu do card (RF-402, RF-403)", async ({ page, isMobile }) => {
     const { nomeCliente } = await criarPedidoPelaTela(page)
     await page.goto("/pedidos")
-    await page.getByRole("button", { name: "Visão kanban" }).click()
+    await expect(page.getByRole("button", { name: "Visão lista" })).toBeVisible()
     if (isMobile) {
       await expect(page.getByRole("tab", { name: /Pendente\s*1/ })).toHaveAttribute("aria-selected", "true")
     } else {
@@ -110,7 +110,7 @@ test.describe("RF-401 a RF-406, RF-408 a RF-412 pedidos", () => {
     }
     await expect(page.getByRole("button", { name: "Ações do pedido #1" })).toBeVisible()
     await page.reload()
-    await page.getByRole("button", { name: "Visão kanban" }).click()
+    await expect(page.getByRole("button", { name: "Visão lista" })).toBeVisible()
     await page.getByRole("button", { name: "Ações do pedido #1" }).click()
     await expect(page.getByText("Mover para em produção")).toBeVisible()
     await expect(page.getByText("Voltar para pendente")).toBeVisible()
@@ -125,7 +125,6 @@ test.describe("RF-401 a RF-406, RF-408 a RF-412 pedidos", () => {
     test.skip(!isMobile)
     await criarPedidoPelaTela(page)
     await page.goto("/pedidos")
-    await page.getByRole("button", { name: "Visão kanban" }).click()
     await expect(page.getByRole("tab", { name: /Pendente\s*1/ })).toHaveAttribute("aria-selected", "true")
     await page.getByRole("tab", { name: /Confirmado/ }).click()
     await expect(page.getByRole("heading", { name: "Nenhum pedido confirmado" })).toBeVisible()
@@ -135,7 +134,6 @@ test.describe("RF-401 a RF-406, RF-408 a RF-412 pedidos", () => {
     test.skip(isMobile, "Arrasto é por mouse; no celular o menu do card faz a mudança.")
     const { nomeCliente } = await criarPedidoPelaTela(page)
     await page.goto("/pedidos")
-    await page.getByRole("button", { name: "Visão kanban" }).click()
     const card = page.getByText(nomeCliente, { exact: true })
     const destino = page.getByRole("heading", { name: "Confirmado", exact: true })
     await expect(card).toBeVisible()

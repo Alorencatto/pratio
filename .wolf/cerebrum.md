@@ -26,6 +26,7 @@ budget_tokens: 2000
 <!-- Mistakes made and corrected. Each entry prevents the same mistake recurring. -->
 <!-- Format: [YYYY-MM-DD] Description of what went wrong and what to do instead. -->
 - [2026-11-30] `Theme` do Astryx só grava `data-astryx-theme` após hidratar; ponha o atributo no `<html>` no SSR. O CSS do tema Pratio só vale em `[data-astryx-theme="pratio"]`: o slug padrão em `astryx-themes.ts` e o atributo do layout precisam ser o mesmo.
+- [2026-12-03] Cookie lido em `useState(() => document.cookie)` quebra a hidratação. Leia o cookie no servidor (`cookies()`) e passe como prop, como `menuLateralRecolhido`.
 - [2026-11-30] `export` de função auxiliar dentro de `route.ts` é inválido no Next; mova para `lib/`.
 - [2026-11-30] Após remover rotas, apague `.next` antes do `tsc` (tipos obsoletos). Rode `next start` em Shell separado (background).
 - [2026-11-30] `aplicarTenant` não pode sobrescrever `tenantId` informado em silêncio; lança "divergente".

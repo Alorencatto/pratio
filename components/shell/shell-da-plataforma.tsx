@@ -3,11 +3,15 @@ import type { ReactNode } from "react"
 import { exigirSuperAdminNaPagina } from "@/lib/tenant/guards"
 
 import { NAVEGACAO_DA_PLATAFORMA } from "./navegacao"
-import { menuLateralRecolhido } from "./preferencia-do-menu"
+import { bannerDeEmailDispensado, menuLateralRecolhido } from "./preferencia-do-menu"
 import { ShellDoApp } from "./shell-do-app"
 
 export async function ShellDaPlataforma({ children }: { children: ReactNode }) {
-  const [contexto, menuRecolhido] = await Promise.all([exigirSuperAdminNaPagina(), menuLateralRecolhido()])
+  const [contexto, menuRecolhido, bannerEmailDispensado] = await Promise.all([
+    exigirSuperAdminNaPagina(),
+    menuLateralRecolhido(),
+    bannerDeEmailDispensado(),
+  ])
   return (
     <ShellDoApp
       nomeDoNegocio="Plataforma"
@@ -19,6 +23,7 @@ export async function ShellDaPlataforma({ children }: { children: ReactNode }) {
       }}
       navegacao={NAVEGACAO_DA_PLATAFORMA}
       menuRecolhido={menuRecolhido}
+      bannerEmailDispensado={bannerEmailDispensado}
     >
       {children}
     </ShellDoApp>

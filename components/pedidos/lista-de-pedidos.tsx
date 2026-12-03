@@ -53,7 +53,7 @@ export function ListaDePedidos({
   hoje: ISODateString
 }) {
   const celular = useMediaQuery("(max-width: 768px)", false)
-  const [visao, setVisao] = useState<Visao>("lista")
+  const [visao, setVisao] = useState<Visao>("kanban")
   const filtros = useFiltrosDaUrl()
   const busca = filtros.busca
   const status = filtros.obter("status") ?? ""

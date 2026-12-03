@@ -240,3 +240,47 @@ description: chronological action log per session, consolidated weekly
 | 18:56 | Created lib/services/nutricao.ts | — | ~4730 |
 | 18:56 | Created lib/services/nutricao.ts | — | ~4736 |
 | 18:56 | Created lib/services/hash-entrada-nutricional.ts | — | ~399 |
+| 20:21 | Created app/(app)/receitas/[id]/page.tsx | — | ~746 |
+| 20:21 | Created app/(app)/receitas/[id]/page.tsx | — | ~788 |
+| 20:21 | Created components/receitas/formulario-receita.tsx | — | ~2307 |
+| 20:21 | Created components/receitas/formulario-receita.tsx | — | ~2324 |
+| 20:21 | Created components/receitas/formulario-receita.tsx | — | ~2378 |
+| 20:21 | Created components/produtos/formulario-produto.tsx | — | ~2595 |
+| 20:21 | Created components/produtos/formulario-produto.tsx | — | ~2655 |
+| 20:21 | Created components/produtos/formulario-produto.tsx | — | ~2708 |
+| 20:21 | Created components/produtos/formulario-produto.tsx | — | ~2802 |
+| 20:21 | Created docs/decisoes/0039-selos-comerciais-nutricionais.md | — | ~272 |
+| 20:21 | Created docs/decisoes/README.md | — | ~1134 |
+| 20:21 | Created docs/rastreabilidade.md | — | ~7073 |
+
+## Session: 2026-12-02 20:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:19 | Created lib/domain/status-pedido.ts | — | ~1329 |
+| 10:19 | Created lib/services/status-do-pedido.ts | — | ~1097 |
+| 10:19 | Created components/pedidos/lista-de-pedidos.tsx | — | ~2200 |
+| 10:19 | Created lib/domain/status-pedido.test.ts | — | ~1126 |
+| 10:19 | Created tests/integracao/pedidos.test.ts | — | ~2928 |
+| 10:20 | Created tests/e2e/pedidos.spec.ts | — | ~2405 |
+| 10:20 | Created docs/decisoes/0042-kanban-padrao-e-transicoes-livres.md | — | ~409 |
+| 10:20 | Created docs/produto-saas.md | — | ~50752 |
+| 10:20 | Created docs/produto-saas.md | — | ~50789 |
+| 10:20 | Created docs/decisoes/README.md | — | ~1199 |
+| 10:20 | Created docs/rastreabilidade.md | — | ~7806 |
+
+## Session: 2026-12-03 11:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:40 | Created components/shell/navegacao.ts | — | ~1182 |
+| 11:40 | Created components/shell/preferencia-do-menu.ts | — | ~168 |
+| 11:40 | Created components/shell/shell-do-app.tsx | — | ~1562 |
+| 11:40 | Created components/shell/shell-do-app.tsx | — | ~1516 |
+| 11:40 | Created components/shell/shell-do-app.tsx | — | ~1546 |
+| 11:40 | Created components/shell/shell-autenticado.tsx | — | ~488 |
+| 11:40 | Created components/shell/shell-autenticado.tsx | — | ~503 |
+| 11:40 | Created components/shell/shell-autenticado.tsx | — | ~518 |
+| 11:40 | Created components/shell/shell-da-plataforma.tsx | — | ~236 |
+| 11:40 | Created components/shell/shell-da-plataforma.tsx | — | ~256 |
+| 11:40 | Created components/shell/shell-da-plataforma.tsx | — | ~270 |

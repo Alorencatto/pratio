@@ -7,16 +7,17 @@ import { onboardingConcluido } from "@/lib/services/onboarding"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
 import { navegacaoDoTenant } from "./navegacao"
-import { menuLateralRecolhido } from "./preferencia-do-menu"
+import { bannerDeEmailDispensado, menuLateralRecolhido } from "./preferencia-do-menu"
 import { ShellDoApp } from "./shell-do-app"
 
 /** Lê a sessão (dinâmico: precisa estar dentro de <Suspense>) e monta o shell do produtor. */
 export async function ShellAutenticado({ children }: { children: ReactNode }) {
   const contexto = await exigirContextoDoTenantNaPagina()
-  const [negocio, concluido, menuRecolhido] = await Promise.all([
+  const [negocio, concluido, menuRecolhido, bannerEmailDispensado] = await Promise.all([
     obterNegocio(contexto.tenantId),
     onboardingConcluido(contexto.tenantId),
     menuLateralRecolhido(),
+    bannerDeEmailDispensado(),
   ])
   preinit("/api/v1/negocio/marca.css", { as: "style", precedence: "marca-tenant", fetchPriority: "high" })
   return (
@@ -31,6 +32,7 @@ export async function ShellAutenticado({ children }: { children: ReactNode }) {
       }}
       navegacao={navegacaoDoTenant({ onboardingConcluido: concluido, papel: contexto.papel, estoqueAtivo: contexto.modulos.includes("ESTOQUE"), financeiroAtivo: contexto.modulos.includes("FINANCEIRO") })}
       menuRecolhido={menuRecolhido}
+      bannerEmailDispensado={bannerEmailDispensado}
     >
       {contexto.suporte ? <AvisoDeSuporte negocio={negocio?.nome ?? "negócio do piloto"} /> : null}
       {children}

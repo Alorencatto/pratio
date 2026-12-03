@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T21:56:39.865Z
-> Files: 98 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-03T14:40:26.668Z
+> Files: 111 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -55,7 +55,7 @@
 
 ## app/(app)/receitas/[id]/
 
-- `page.tsx` — metadata — renders form (~755 tok)
+- `page.tsx` — metadata — renders form (~788 tok)
 
 ## app/(plataforma)/admin/
 
@@ -114,27 +114,41 @@
 - `painel-do-rotulo.tsx` — PainelDoRotulo (~326 tok)
 - `previa-nutricional.tsx` — NOMES (~711 tok)
 
+## components/pedidos/
+
+- `lista-de-pedidos.tsx` — PAGAMENTOS — renders table (~2200 tok)
+
 ## components/produtos/
 
-- `formulario-produto.tsx` — UNIDADES — renders form (~3234 tok)
+- `formulario-produto.tsx` — Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038: (~2802 tok)
 - `resumo-nutricional-produto.tsx` — UNIDADE (~1004 tok)
 - `secao-nutricional-produto.tsx` — SecaoNutricionalProduto (~919 tok)
 
 ## components/receitas/
 
-- `formulario-receita.tsx` — UNIDADES (~3455 tok)
+- `formulario-receita.tsx` — Cadastro e edição de receita (RF-203, RF-204), no painel desktop do ADR 0038: (~2378 tok)
+
+## components/shell/
+
+- `navegacao.ts` — Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar  (~1182 tok)
+- `preferencia-do-menu.ts` — Dinâmico: só chamar dentro de <Suspense>, junto da leitura da sessão. (~168 tok)
+- `shell-autenticado.tsx` — Lê a sessão (dinâmico: precisa estar dentro de <Suspense>) e monta o shell do produtor. (~518 tok)
+- `shell-da-plataforma.tsx` — ShellDaPlataforma (~270 tok)
+- `shell-do-app.tsx` — Preferência salva do menu lateral (cookie); começa recolhido quando verdadeira. (~1546 tok)
 
 ## docs/
 
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~39599 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~6631 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~47615 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~7318 tok)
 
 ## docs/decisoes/
 
 - `0006-s1-onboarding-configuracoes.md` — 0006 — S1: onboarding, configurações e módulos (RF-003 a RF-005) (~862 tok)
 - `0038-selos-comerciais-nutricionais.md` — ADR 0038 — Selos comerciais de nutrição na vitrine (~255 tok)
+- `0039-selos-comerciais-nutricionais.md` — ADR 0039 — Selos comerciais de nutrição na vitrine (~255 tok)
+- `0042-kanban-padrao-e-transicoes-livres.md` — 0042 — Kanban padrão e transições livres de status (~383 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1931 tok)
-- `README.md` — Project documentation (~343 tok)
+- `README.md` — Project documentation (~1124 tok)
 
 ## lib/
 
@@ -158,6 +172,8 @@
 - `selos-nutricionais.test.ts` — Declares base (~369 tok)
 - `selos-nutricionais.ts` — 20% do VD de proteína da IN 75 (50 g). Selo comercial, não impresso no rótulo. (~385 tok)
 - `slug.ts` — Rotas e nomes que não podem virar slug de tenant (seção 7.4). (~498 tok)
+- `status-pedido.test.ts` (~1126 tok)
+- `status-pedido.ts` — Fluxo operacional do pedido (sem CANCELADO, que continua terminal). (~1329 tok)
 
 ## lib/http/
 
@@ -184,6 +200,7 @@
 - `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto + 3 more (~4124 tok)
 - `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1457 tok)
 - `rotulagem.ts` — Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 3 more (~3513 tok)
+- `status-do-pedido.ts` — Exports transicionarStatus (~1097 tok)
 - `vitrine-publica.ts` — Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. (~3479 tok)
 
 ## lib/services/plataforma/
@@ -213,6 +230,7 @@
 ## tests/e2e/
 
 - `negocio.spec.ts` — Abre uma seção de Configurações. No celular a seção fica atrás do menu: o botão "Voltar" leva ao men (~1087 tok)
+- `pedidos.spec.ts` — API routes: GET (2 endpoints) (~2405 tok)
 
 ## tests/integracao/
 
@@ -220,4 +238,5 @@
 - `insumos.test.ts` — RF-101 a RF-104 e RF-110: insumos, categorias e preço em lote, com isolamento de tenant. (~3061 tok)
 - `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~2427 tok)
 - `nutricao-usavel.test.ts` — sessao: requisicao (~3241 tok)
+- `pedidos.test.ts` — Declares cliente (~2928 tok)
 - `vitrine-nutricao.test.ts` — Declares loteCompleto (~976 tok)

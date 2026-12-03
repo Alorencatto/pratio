@@ -3,6 +3,7 @@ import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import { HistoricoDePreco } from "@/components/insumos/historico-de-preco"
 import { listarHistoricoDeInsumo } from "@/lib/services/historico-de-insumo"
 import { Suspense } from "react"
@@ -43,7 +44,6 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
     contexto.modulos.includes("NUTRICAO") ? obterCadastroNutricional(contexto.tenantId, id) : Promise.resolve(null),
   ])
   return (
-    <>
     <FormularioInsumo
       insumoId={insumo.id}
       categoriasIniciais={categorias}
@@ -58,11 +58,14 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
         fatorCoccao: insumo.fatorCoccao,
         ativo: insumo.ativo,
       }}
+      conteudoNutricao={cadastroNutricional ? <FormularioNutricionalInsumo insumoId={id} cadastro={cadastroNutricional} /> : undefined}
+      conteudoAjustes={
+        <VStack gap={4}>
+          <Text>ID para importação: {insumo.id}</Text>
+          <AjustesDoInsumo id={id} unidadeBase={insumo.unidadeBase} fornecedoresIniciais={fornecedores} fornecedorInicial={ajustes.fornecedorPadraoId} xicaraInicial={ajustes.xicaraNaBase?.toString() ?? ""} colherInicial={ajustes.colherNaBase?.toString() ?? ""} />
+        </VStack>
+      }
+      conteudoHistorico={<HistoricoDePreco id={id} inicial={await listarHistoricoDeInsumo(contexto.tenantId, id)} />}
     />
-    <Text>ID para importação: {insumo.id}</Text>
-    {cadastroNutricional ? <FormularioNutricionalInsumo insumoId={id} cadastro={cadastroNutricional} /> : null}
-    <AjustesDoInsumo id={id} unidadeBase={insumo.unidadeBase} fornecedoresIniciais={fornecedores} fornecedorInicial={ajustes.fornecedorPadraoId} xicaraInicial={ajustes.xicaraNaBase?.toString() ?? ""} colherInicial={ajustes.colherNaBase?.toString() ?? ""} />
-    <HistoricoDePreco id={id} inicial={await listarHistoricoDeInsumo(contexto.tenantId, id)} />
-    </>
   )
 }

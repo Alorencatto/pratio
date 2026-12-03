@@ -119,9 +119,12 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
         options={[{ value: "", label: "Sem fornecedor" }, ...fornecedores.map((f) => ({ label: f.nome, value: f.id }))]} />
       <TextInput label="Observações da compra" value={observacoes} onChange={setObservacoes} isDisabled={ocupado} />
     </HStack>
-    <Text>Use a busca de estoque acima para encontrar os insumos. Informe a quantidade total na unidade exibida.</Text>
+    <Text>Selecione os insumos comprados e informe a quantidade total na unidade exibida.</Text>
     <HStack gap={3} wrap="wrap" vAlign="end">
       <Selector label="Insumo comprado" value={insumoId} onChange={(valor) => setInsumoId(valor ?? "")} isDisabled={ocupado}
+        hasSearch
+        searchPlaceholder="Buscar pelo nome"
+        emptySearchText="Nenhum insumo ativo com esse nome."
         options={insumos.filter((r) => !linhas.some((item) => item.insumoId === r.id)).map((r) => ({ value: r.id, label: r.nome }))} />
       <Button label="Adicionar insumo à compra" isDisabled={ocupado || !insumoId || linhas.length >= 50} onClick={adicionar} />
     </HStack>

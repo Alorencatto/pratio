@@ -2,73 +2,53 @@
 
 import type { ISODateString } from "@/lib/domain/datas"
 import { ComprasRegistradas } from "./compras-registradas"
+import { SeletorDeItemDeEstoque, type ItemDeEstoque } from "./seletor-de-item-de-estoque"
 import { useState } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Layout, LayoutContent } from "@astryxdesign/core/Layout"
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl"
 import { Selector } from "@astryxdesign/core/Selector"
 import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
-import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
-import { usePaginacaoPorCursor } from "@/components/comuns/use-paginacao-por-cursor"
+import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
 import { aplicarParcial, consultar, postar } from "@/lib/http/cliente"
-import type { listarEstoqueDeInsumos, listarMovimentacoesDeInsumo } from "@/lib/services/estoque-insumos"
+import type { listarMovimentacoesDeInsumo } from "@/lib/services/estoque-insumos"
 
-type Pagina = Awaited<ReturnType<typeof listarEstoqueDeInsumos>>
-type Item = Pagina["itens"][number] & { controlado?: boolean }
-type PaginaDeEstoque = Omit<Pagina, "itens"> & { itens: Item[] }
-type Compras = { hoje: ISODateString; fornecedores: { id: string; nome: string }[] }
+type TipoEstoque = "INSUMOS" | "PRODUTOS"
+type Compras = { hoje: ISODateString; fornecedores: { id: string; nome: string }[]; insumos: ItemDeEstoque[] }
 type Historico = Awaited<ReturnType<typeof listarMovimentacoesDeInsumo>>
-const rotulos = { ENTRADA: "Entrada", SAIDA: "Saída", AJUSTE: "Ajuste", PERDA: "Perda", PRODUCAO: "Produção" }
+const rotulos = { ENTRADA: "Entrada", SAIDA: "Saída", AJUSTE: "Ajuste", PERDA: "Perda", PRODUCAO: "Produção" } as const
 const formatar = (qtde: string) => Number(qtde).toLocaleString("pt-BR", { maximumFractionDigits: 3 })
 const normalizar = (qtde: string) => qtde.trim().replace(",", ".")
 const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" })
 
-export function EstoqueDeInsumos({ inicial, produtos, compras }: { inicial: Pagina; produtos: PaginaDeEstoque; compras?: Compras }) {
-  const [verProdutos, setVerProdutos] = useState(false)
-  const [filtroInsumos, setFiltroInsumos] = useState("")
-  const [filtroProdutos, setFiltroProdutos] = useState("")
-  return <Layout height="fill" contentWidth={960} content={<LayoutContent role="main" padding={0}>
-    <VStack padding={4} gap={4}>
-      <HStack gap={2} wrap="wrap">
-        <Button label="Insumos" variant={verProdutos ? "secondary" : "primary"} onClick={() => setVerProdutos(false)} />
-        <Button label="Produtos prontos" variant={verProdutos ? "primary" : "secondary"} onClick={() => setVerProdutos(true)} />
-      </HStack>
-      {verProdutos ? <PainelEstoque key="produtos" pagina={produtos} filtro={filtroProdutos} setFiltro={setFiltroProdutos} produto /> : <PainelEstoque key="insumos" pagina={inicial} filtro={filtroInsumos} setFiltro={setFiltroInsumos} compras={compras} />}
-    </VStack>
-  </LayoutContent>} />
+/** RF-801, RF-802, RF-804 e RF-805: estoque no padrão de formulário do painel do produtor. */
+export function EstoqueDeInsumos({ compras }: { compras?: Compras }) {
+  const [tipo, setTipo] = useState<TipoEstoque>("INSUMOS")
+  return <PainelEstoque key={tipo} tipo={tipo} aoMudarTipo={setTipo} compras={tipo === "INSUMOS" ? compras : undefined} />
 }
 
-function PainelEstoque({ pagina, filtro, setFiltro, produto = false, compras }: {
-  pagina: PaginaDeEstoque
-  filtro: string
-  setFiltro: (valor: string) => void
-  produto?: boolean
+function PainelEstoque({ tipo, aoMudarTipo, compras }: {
+  tipo: TipoEstoque
+  aoMudarTipo: (tipo: TipoEstoque) => void
   compras?: Compras
 }) {
+  const produto = tipo === "PRODUTOS"
   const rota = produto ? "/api/v1/estoque/produtos" : "/api/v1/estoque/insumos"
   const movimentos = produto ? `${rota}/movimentacoes` : "/api/v1/estoque/movimentacoes"
   const chave = produto ? "produtoId" : "insumoId"
-  const [mostrarCompras, setMostrarCompras] = useState(false)
-  const [busca, setBusca] = useState(filtro)
-  const [selecao, setSelecao] = useState<Item | null>(null)
+  const [selecionado, setSelecionado] = useState<ItemDeEstoque | null>(null)
   const [historico, setHistorico] = useState<Historico | null>(null)
-  const [tipo, setTipo] = useState("ENTRADA")
+  const [tipoMovimento, setTipoMovimento] = useState("ENTRADA")
   const [quantidade, setQuantidade] = useState("")
   const [motivo, setMotivo] = useState("")
   const [minimo, setMinimo] = useState("")
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState("")
   const [aviso, setAviso] = useState("")
-  const montarUrl = (cursor: string | null, limite: number) => {
-    const query = new URLSearchParams({ busca: filtro, limite: String(limite) })
-    if (cursor) query.set("cursor", cursor)
-    return `${rota}?${query}`
-  }
-  const paginacao = usePaginacaoPorCursor({ inicial: pagina, filtrosChave: filtro, limite: 50, montarUrl })
 
   async function executar(acao: () => Promise<void>) {
     setOcupado(true)
@@ -79,50 +59,61 @@ function PainelEstoque({ pagina, filtro, setFiltro, produto = false, compras }: 
     finally { setOcupado(false) }
   }
 
-  async function carregarPagina(texto: string) {
-    setFiltro(texto)
-  }
-
-  async function carregarHistorico(insumoId: string, cursor?: string) {
-    const query = new URLSearchParams({ [chave]: insumoId })
+  async function carregarHistorico(itemId: string, cursor?: string) {
+    const query = new URLSearchParams({ [chave]: itemId })
     if (cursor) query.set("cursor", cursor)
     const novo = await consultar<Historico>(`${movimentos}?${query}`)
-    setHistorico(cursor && historico ? { ...novo, itens: [...historico.itens, ...novo.itens] } : novo)
+    setHistorico((atual) => cursor && atual ? { ...novo, itens: [...atual.itens, ...novo.itens] } : novo)
   }
 
-  function selecionar(insumo: Item) {
-    setSelecao(insumo)
-    setMinimo(insumo.minimo)
+  async function selecionar(item: ItemDeEstoque | null) {
+    setSelecionado(item)
+    setMinimo(item?.minimo ?? "")
     setQuantidade("")
     setMotivo("")
     setHistorico(null)
-    return executar(() => carregarHistorico(insumo.id))
+    setErro("")
+    setAviso("")
+    if (item) await executar(() => carregarHistorico(item.id))
   }
 
-  function atualizarLinha(insumo: Item, saldo: string, minimo: string) {
-    const novo = { ...insumo, saldo, minimo, ...(produto ? { controlado: true } : {}), abaixoDoMinimo: Number(saldo) < Number(minimo) }
-    setSelecao(novo)
-  }
-
-  async function movimentar(insumo: Item) {
-    const resposta = await postar<{ saldoAtual: string }>(movimentos, {
-      [chave]: insumo.id, tipo, quantidade: normalizar(quantidade), motivo,
+  function atualizarLinha(item: ItemDeEstoque, saldo: string, novoMinimo: string) {
+    setSelecionado({
+      ...item, saldo, minimo: novoMinimo,
+      ...(produto ? { controlado: true } : {}),
+      abaixoDoMinimo: Number(saldo) < Number(novoMinimo),
     })
-    atualizarLinha(insumo, resposta.saldoAtual, insumo.minimo)
-    paginacao.recarregar()
+  }
+
+  async function salvarMinimo() {
+    if (!selecionado) return
+    const resposta = await aplicarParcial<{ minimo: string }>(rota, { [chave]: selecionado.id, minimo: normalizar(minimo) })
+    atualizarLinha(selecionado, selecionado.saldo, resposta.minimo)
+    setAviso("Estoque mínimo atualizado.")
+  }
+
+  async function movimentar() {
+    if (!selecionado) return
+    const resposta = await postar<{ saldoAtual: string }>(movimentos, {
+      [chave]: selecionado.id, tipo: tipoMovimento, quantidade: normalizar(quantidade), motivo,
+    })
+    atualizarLinha(selecionado, resposta.saldoAtual, selecionado.minimo)
     setQuantidade("")
     setMotivo("")
     setAviso("Movimentação registrada.")
-    await carregarHistorico(insumo.id)
+    await carregarHistorico(selecionado.id)
   }
 
-  const colunas: TableColumn<Item>[] = [
-    { key: "nome", header: produto ? "Produto" : "Insumo" },
-    { key: "saldo", header: "Saldo", renderCell: (r) => `${formatar(r.saldo)} ${r.unidadeBase.toLowerCase()}` },
-    { key: "minimo", header: "Mínimo", renderCell: (r) => formatar(r.minimo) },
-    { key: "abaixoDoMinimo", header: "Situação", renderCell: (r) => r.controlado === false ? "Sem controle" : r.abaixoDoMinimo ? "Abaixo do mínimo" : "OK" },
-    { key: "id", header: "Ações", renderCell: (r) => <Button label={`Gerenciar ${r.nome}`} variant="secondary" isDisabled={ocupado} onClick={() => selecionar(r)} /> },
-  ]
+  async function aoRegistrarCompra() {
+    if (!selecionado) return
+    const pagina = await consultar<{ itens: ItemDeEstoque[] }>(`${rota}?busca=${encodeURIComponent(selecionado.nome)}`)
+    const atualizado = pagina.itens.find((item) => item.id === selecionado.id)
+    if (!atualizado) return
+    setSelecionado(atualizado)
+    setMinimo(atualizado.minimo)
+    await carregarHistorico(atualizado.id)
+  }
+
   const colunasHistorico: TableColumn<Historico["itens"][number]>[] = [
     { key: "createdAt", header: "Data", renderCell: (r) => dataHora.format(new Date(r.createdAt)) },
     { key: "tipo", header: "Tipo", renderCell: (r) => rotulos[r.tipo] },
@@ -131,51 +122,102 @@ function PainelEstoque({ pagina, filtro, setFiltro, produto = false, compras }: 
     { key: "saldoAtual", header: "Depois", renderCell: (r) => formatar(r.saldoAtual) },
     { key: "motivo", header: "Motivo" },
   ]
+  const situacao = selecionado
+    ? produto && selecionado.controlado === false ? "Sem controle" : selecionado.abaixoDoMinimo ? "Abaixo do mínimo" : "OK"
+    : ""
+  const feedback = erro || aviso ? <VStack gap={2}>
+    {erro ? <Banner status="error" title={erro} collapsible={false} /> : null}
+    {aviso ? <Banner status="success" title={aviso} collapsible={false} /> : null}
+  </VStack> : null
+  const acoes = (
+    <SegmentedControl value={tipo} onChange={(valor) => aoMudarTipo(valor as TipoEstoque)} label="Tipo de estoque">
+      <SegmentedControlItem value="INSUMOS" label="Insumos" />
+      <SegmentedControlItem value="PRODUTOS" label="Produtos prontos" />
+    </SegmentedControl>
+  )
 
   return (
-    <VStack gap={8}>
-      <VStack gap={6} paddingBlockEnd={4}>
-        <Heading level={1}>{produto ? "Estoque de produtos prontos" : "Estoque de insumos"}</Heading>
-        {produto ? <Text>Registre uma movimentação ou salve o mínimo para ativar o controle do produto.</Text> : null}
-        {compras ? <Button label={mostrarCompras ? "Ocultar compras" : "Compras registradas"} variant="secondary" onClick={() => setMostrarCompras(!mostrarCompras)} /> : null}
-        <HStack gap={3} vAlign="end" wrap="wrap">
-          <TextInput label={produto ? "Buscar produto" : "Buscar insumo"} value={busca} onChange={setBusca} />
-          <Button label="Buscar" isDisabled={ocupado} onClick={() => executar(() => carregarPagina(busca))} />
-        </HStack>
-      </VStack>
-      <VStack gap={4}>
-        {erro ? <Banner status="error" title={erro} collapsible={false} /> : null}
-        {aviso ? <Banner status="success" title={aviso} collapsible={false} /> : null}
-        <Table columns={colunas} data={paginacao.itens} idKey="id" emptyState={false} />
-        {!paginacao.itens.length && !paginacao.carregando ? <Text>{produto ? "Nenhum produto ativo encontrado." : "Nenhum insumo ativo encontrado."}</Text> : null}
-        <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={ocupado || paginacao.carregando} rotulo={produto ? "Páginas de produtos em estoque" : "Páginas de insumos em estoque"} />
-      </VStack>
-      {compras && mostrarCompras ? <ComprasRegistradas {...compras} insumos={paginacao.itens} aoRegistrar={async () => {
-        setSelecao(null)
-        await carregarPagina(filtro)
-      }} /> : null}
-      {selecao ? <VStack gap={4}>
-        <Heading level={2}>{selecao.nome}</Heading>
-        <Text>Saldo: {formatar(selecao.saldo)} {selecao.unidadeBase.toLowerCase()}</Text>
-        <HStack gap={3} wrap="wrap" vAlign="end">
-          <TextInput label="Estoque mínimo" value={minimo} onChange={setMinimo} />
-          <Button label="Salvar mínimo" isDisabled={ocupado} onClick={() => executar(async () => {
-            const resposta = await aplicarParcial<{ minimo: string }>(rota, { [chave]: selecao.id, minimo: normalizar(minimo) })
-            atualizarLinha(selecao, selecao.saldo, resposta.minimo)
-            setAviso("Estoque mínimo atualizado.")
-          })} />
-        </HStack>
-        <HStack gap={3} wrap="wrap" vAlign="end">
-          <Selector label="Movimentação" value={tipo} onChange={(v) => v && setTipo(v)} options={Object.entries(rotulos).filter(([valor]) => valor !== "PRODUCAO").map(([value, label]) => ({ value, label }))} />
-          <TextInput label={tipo === "AJUSTE" ? "Novo saldo contado" : "Quantidade movimentada"} value={quantidade} onChange={setQuantidade} />
-          <TextInput label="Motivo" value={motivo} onChange={setMotivo} />
-          <Button label="Registrar movimentação" isDisabled={ocupado || !quantidade || !motivo.trim()} onClick={() => executar(() => movimentar(selecao))} />
-        </HStack>
-        <Heading level={3}>Histórico de movimentações</Heading>
-        {historico ? <Table columns={colunasHistorico} data={historico.itens} idKey="id" emptyState={false} /> : null}
-        {historico && !historico.itens.length ? <Text>Nenhuma movimentação registrada.</Text> : null}
-        {historico?.proximoCursor ? <Button label="Carregar mais movimentações" isDisabled={ocupado} onClick={() => executar(() => carregarHistorico(selecao.id, historico.proximoCursor!))} /> : null}
-      </VStack> : null}
-    </VStack>
+    <PainelDeFormulario
+      titulo={produto ? "Estoque de produtos prontos" : "Estoque de insumos"}
+      acoes={acoes}
+      erros={feedback}
+      usarAbas
+      rotuloDaIdentidade="Item"
+      identidade={
+        <>
+          <Heading level={2}>1. Item</Heading>
+          <SeletorDeItemDeEstoque tipo={tipo} selecionado={selecionado} aoSelecionar={(item) => void selecionar(item)} />
+          {selecionado ? (
+            <VStack gap={3}>
+              <Text>Saldo: {formatar(selecionado.saldo)} {selecionado.unidadeBase.toLowerCase()}</Text>
+              <Text>Situação: {situacao}</Text>
+              <HStack gap={3} wrap="wrap" vAlign="end">
+                <TextInput label="Estoque mínimo" value={minimo} onChange={setMinimo} />
+                <Button label="Salvar mínimo" isDisabled={ocupado} onClick={() => void executar(salvarMinimo)} />
+              </HStack>
+            </VStack>
+          ) : (
+            <Text color="secondary">Busque e selecione um item para ver o saldo e definir o mínimo.</Text>
+          )}
+        </>
+      }
+      rotuloDoTrabalho="Movimentação"
+      trabalho={
+        <>
+          <Heading level={2}>2. Movimentação</Heading>
+          {selecionado ? (
+            <VStack gap={3}>
+              <Text>{selecionado.nome} · saldo atual {formatar(selecionado.saldo)} {selecionado.unidadeBase.toLowerCase()}</Text>
+              <HStack gap={3} wrap="wrap" vAlign="end">
+                <Selector
+                  label="Movimentação"
+                  value={tipoMovimento}
+                  onChange={(valor) => valor && setTipoMovimento(valor)}
+                  options={Object.entries(rotulos).filter(([valor]) => valor !== "PRODUCAO").map(([value, label]) => ({ value, label }))}
+                />
+                <TextInput
+                  label={tipoMovimento === "AJUSTE" ? "Novo saldo contado" : "Quantidade movimentada"}
+                  value={quantidade}
+                  onChange={setQuantidade}
+                />
+                <TextInput label="Motivo" value={motivo} onChange={setMotivo} />
+                <Button
+                  label="Registrar movimentação"
+                  isDisabled={ocupado || !quantidade || !motivo.trim()}
+                  onClick={() => void executar(movimentar)}
+                />
+              </HStack>
+            </VStack>
+          ) : (
+            <Text color="secondary">Selecione um item na aba Item para registrar uma movimentação.</Text>
+          )}
+        </>
+      }
+      rotuloDoResumo="Histórico"
+      resumo={
+        <>
+          <Heading level={2}>3. Histórico</Heading>
+          {selecionado ? (
+            <VStack gap={3}>
+              {historico
+                ? <Table columns={colunasHistorico} data={historico.itens} idKey="id" emptyState={false} />
+                : <Text color="secondary">Carregando histórico...</Text>}
+              {historico && !historico.itens.length ? <Text>Nenhuma movimentação registrada.</Text> : null}
+              {historico?.proximoCursor ? (
+                <Button
+                  label="Carregar mais movimentações"
+                  isDisabled={ocupado}
+                  onClick={() => void executar(() => carregarHistorico(selecionado.id, historico.proximoCursor!))}
+                />
+              ) : null}
+            </VStack>
+          ) : (
+            <Text color="secondary">Selecione um item para ver o histórico.</Text>
+          )}
+        </>
+      }
+      rotuloDoCliente="Compras registradas"
+      cliente={compras ? <ComprasRegistradas {...compras} aoRegistrar={aoRegistrarCompra} /> : undefined}
+    />
   )
 }

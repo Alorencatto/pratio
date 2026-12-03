@@ -8,6 +8,8 @@ budget_tokens: 1000
 
 ## Done
 
+- Estoque (RF-801/802/804/805): tela `/estoque` no padrão de formulário com abas e autocomplete (`Typeahead`), compras restritas a Dono/Gerente. SDD `docs/sdd/2026-12-03-estoque-formulario-abas/`.
+
 - #24 (RF-007, parcial): resumo de uso, avisos e limite transacional de pedidos, produtos ativos e convites; vitrine e acompanhamento em suspensão. ADR 0033.
 
 - UX backoffice (RF-101, RF-201, RF-203, RF-301, RF-401, RF-601, RF-701, RF-702, RF-703, RF-004 e RF-005): listas com paginação/filtros e formulários internos com abas compartilhadas foram implementados na branch `feat/ux-backoffice-crud-formularios`; Tasks 7–9 permanecem parciais onde o estado transacional do insumo ainda não foi elevado. ADR 0040.
@@ -62,6 +64,9 @@ budget_tokens: 1000
 - Plano enriquecido nas seções 22.5.1–22.5.3 de `docs/produto-saas.md`: S6 detalhada, Pix estático/sinal propostos, assinaturas, PWA, validação comercial e nutrição futura. Novos RFs e mudanças de fase/preço continuam propostas sujeitas a formalização.
 - RF-008 implementado: convites por link com token hash, expiração de 7 dias, aceite por cadastro ou login, troca do tenant ativo na sessão, tela de equipe, alteração/remoção de membros, limite do plano, auditoria, slugs reservados e testes de isolamento/permissão. ADR 0019 e rastreabilidade atualizados. Validação: 793 testes, lint, typecheck, build e doctor Astryx (26 pass, 1 aviso preexistente).
 
+- IA assistiva (#106, RF-108/RF-1101): configuração centralizada para OpenRouter em texto e visão, `google/gemma-4-26b-a4b-it:free` como padrão, fallback multimodal via `models`, TokenRouter em `429`, alias `OPENROUTER_API_KEY`, OCR externo mantido como compatibilidade legada. O contrato de importação normaliza listas retornadas na raiz e o timeout padrão é 45s. A confirmação de insumos agora envia `ativo=true` e exibe erros de validação da API. ADRs 0044 e 0045, `.env.example`, produto, SDD e rastreabilidade atualizados. Validação: 831 testes unitários, 17 testes IA/isolamento, lint, typecheck e build verdes; chamada real ao OpenRouter validada com HTTP 200 em 3,1s.
+- UX da importação de insumos: enquanto a importação estiver aberta, a tabela, filtros e paginação ficam ocultos para concentrar a tela na revisão/importação; ao fechar, a listagem volta.
+
 ## Next
 
 - Worktree `feat/ux-backoffice-crud-formularios`: Task 3 de listas concluída, incluindo retorno atualizado após cadastro/preço rápido de insumos. E2E focado 16/16 desktop/mobile, typecheck e lint verdes. Relatório: `.superpowers/sdd/2026-12-03-ux-backoffice-crud-formularios/task-3-report.md`.
@@ -76,6 +81,8 @@ budget_tokens: 1000
 - S6 implementada na branch `feat/s6-producao-dominio` (épico #1, issues #2–#9), commitada e publicada em 3 commits (domínio, serviços/APIs/migration, telas), sem PR aberto (o hook husky exige `pnpm` no PATH; ver comando abaixo). Falta: PR com revisão humana, aplicar a migration `20261201090000_s6_lista_compras_snapshot` no banco de desenvolvimento (`pnpm db:deploy`; só o `pratio_test` a recebeu) e decidir sobre as falhas de E2E fora da S6 (autenticação/pedidos, ver relatório). `astryx doctor --built .` falha só em `theme-module` (astryx-themes.ts, fim de linha CRLF no Windows), sem relação com a S6.
 - Ambiente local: usar `npx -p node@22 -p pnpm@11.3.0 pnpm <cmd>` ou instalar Node 22+. Nova dependência: `decimal.js` 10.6.0 (aritmética decimal do domínio).
 - Avançar para S6 (produção e compras, RF-501–504 e RF-508). Onda 2 de UX mobile continua opcional conforme `docs/superpowers/plans/2026-11-30-ux-mobile-onda-2.md`.
+- UX transversal do backoffice aprovada em desenho e plano: `docs/superpowers/specs/2026-12-03-ux-backoffice-crud-formularios-design.md` e `docs/superpowers/plans/2026-12-03-ux-backoffice-crud-formularios.md`. Próximo passo: escolher execução e iniciar Task 1; escopo cobre o sistema interno, exceto vitrine pública, checkout, acompanhamento público e pagamento.
+- Suíte de integração completa: 38 arquivos e 183 testes passaram; permanece uma falha preexistente em `tests/integracao/recalculo-nutricional.test.ts` porque `sobrescreverNutrientesDoInsumo` recalcula dependentes imediatamente, deixando o estado `COMPLETO` antes da asserção `DESATUALIZADO`.
 
 ## Useful commands
 

@@ -58,7 +58,6 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
         fatorCoccao: insumo.fatorCoccao,
         ativo: insumo.ativo,
       }}
-      ajustesIniciais={{ fornecedorPadraoId: ajustes.fornecedorPadraoId, xicaraNaBase: ajustes.xicaraNaBase?.toString() ?? null, colherNaBase: ajustes.colherNaBase?.toString() ?? null }}
     />
     <Text>ID para importação: {insumo.id}</Text>
     {cadastroNutricional ? <FormularioNutricionalInsumo insumoId={id} cadastro={cadastroNutricional} /> : null}

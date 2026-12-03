@@ -48,11 +48,10 @@ interface Props {
   insumoId?: string
   inicial: DadosInsumo
   categoriasIniciais: CategoriaDeInsumo[]
-  ajustesIniciais?: { fornecedorPadraoId: string | null; xicaraNaBase: string | null; colherNaBase: string | null }
 }
 
 /** RF-101, RF-102, RF-103 e RF-104: cadastro e edição de insumo, com custo calculado ao digitar (seção 10.2). */
-export function FormularioInsumo({ insumoId, inicial, categoriasIniciais, ajustesIniciais = { fornecedorPadraoId: null, xicaraNaBase: null, colherNaBase: null } }: Props) {
+export function FormularioInsumo({ insumoId, inicial, categoriasIniciais }: Props) {
   const showToast = useToast()
   const [categorias, setCategorias] = useState(categoriasIniciais)
   const [erroGeral, setErroGeral] = useState("")
@@ -77,14 +76,14 @@ export function FormularioInsumo({ insumoId, inicial, categoriasIniciais, ajuste
     setErroGeral("")
     try {
       if (insumoId) {
-        const resultado = await atualizar<{ produtosImpactados?: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[] }>(`/api/v1/insumos/${insumoId}/formulario`, { cadastro: dados, ajustes: ajustesIniciais })
+        const resultado = await atualizar<{ produtosImpactados?: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[] }>(`/api/v1/insumos/${insumoId}`, dados)
         if (resultado.produtosImpactados?.length || resultado.alertas?.length) {
           showToast({ body: "Insumo atualizado e custos recalculados", uniqueID: "insumo-salvo" })
           setAlertas(resultado.alertas ?? []); setImpacto(resultado.produtosImpactados ?? [])
           return
         }
       } else {
-        await postar("/api/v1/insumos/formulario", { cadastro: dados, ajustes: ajustesIniciais })
+        await postar("/api/v1/insumos", dados)
       }
       showToast({ body: insumoId ? "Insumo atualizado" : "Insumo cadastrado", uniqueID: "insumo-salvo" })
       sessionStorage.setItem("insumos:toast", insumoId ? "Insumo atualizado" : "Insumo cadastrado")

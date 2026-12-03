@@ -10,6 +10,8 @@ budget_tokens: 1000
 
 - #24 (RF-007, parcial): resumo de uso, avisos e limite transacional de pedidos, produtos ativos e convites; vitrine e acompanhamento em suspensão. ADR 0033.
 
+- UX backoffice (RF-101, RF-201, RF-203, RF-301, RF-401, RF-601, RF-701, RF-702, RF-703, RF-004 e RF-005): listas com paginação/filtros e formulários internos com abas compartilhadas foram implementados na branch `feat/ux-backoffice-crud-formularios`; Tasks 7–9 permanecem parciais onde o estado transacional do insumo ainda não foi elevado. ADR 0040.
+
 - #22 (RF-006): cadastro em trial, consulta/expiração para Grátis e contratação/cancelamento do Essencial. A validação #21 foi considerada concluída; preço/gateway estão aprovados na ADR 0034.
 
 - Fase 1b #22–#26 (RF-006/RF-007/RF-010): Essencial aprovado a R$39,90/mês, Asaas sandbox via adapter, troca/cancelamento, webhook idempotente, carência/suspensão de inadimplência, limites transacionais, backoffice filtrável e APIs de operação. Migration `20261202130000_cobranca_asaas_fase_1b` aplicada localmente. ADR 0034.
@@ -63,6 +65,8 @@ budget_tokens: 1000
 ## Next
 
 - Worktree `feat/ux-backoffice-crud-formularios`: Task 3 de listas concluída, incluindo retorno atualizado após cadastro/preço rápido de insumos. E2E focado 16/16 desktop/mobile, typecheck e lint verdes. Relatório: `.superpowers/sdd/2026-12-03-ux-backoffice-crud-formularios/task-3-report.md`.
+
+- Worktree `feat/ux-backoffice-crud-formularios`: Tasks 1–6 concluídas; Task 9 aplicada para cliente, cardápio e configurações. Validação final: 818 testes unitários, typecheck, lint, build e Astryx Doctor sem falhas; Playwright bloqueado no cadastro, que permanece em `/cadastro` após erro inesperado da rota.
 
 - Fase 1b: homologar externamente o fluxo Asaas sandbox com credencial e URL pública de webhook; depois separar PRs por issue #22–#26 e fechar aceite com o piloto.
 

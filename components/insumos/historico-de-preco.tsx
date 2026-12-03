@@ -1,12 +1,12 @@
 "use client"
 
-import { useState } from "react"
-import { Button } from "@astryxdesign/core/Button"
 import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { Line, LineChart, ResponsiveContainer, YAxis } from "recharts"
-import { consultar } from "@/lib/http/cliente"
+import { useCallback } from "react"
+import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
+import { usePaginacaoPorCursor } from "@/components/comuns/use-paginacao-por-cursor"
 import type { listarHistoricoDeInsumo } from "@/lib/services/historico-de-insumo"
 import { formatarReais } from "./formatacao"
 
@@ -25,33 +25,25 @@ const colunas: TableColumn<Linha>[] = [
 ]
 
 export function HistoricoDePreco({ id, inicial }: { id: string; inicial: Pagina }) {
-  const [pagina, setPagina] = useState(inicial)
-  const [erro, setErro] = useState("")
-  const [carregando, setCarregando] = useState(false)
-  async function carregarMais() {
-    if (!pagina.proximoCursor) return
-    setCarregando(true)
-    setErro("")
-    try {
-      const nova = await consultar<Pagina>(`/api/v1/insumos/${id}/historico-preco?cursor=${encodeURIComponent(pagina.proximoCursor)}`)
-      setPagina({ ...nova, itens: [...pagina.itens, ...nova.itens] })
-    } catch {
-      setErro("Não foi possível carregar mais registros.")
-    } finally { setCarregando(false) }
-  }
-  const pontos = pagina.itens.filter((r) => r.unidadeBase === pagina.unidadeBase).reverse().map((r) => ({ custo: Number(r.custoPorUnidadeBaseCentavos) / 100 }))
+  const montarUrl = useCallback((cursor: string | null, limite: number) => {
+    const parametros = new URLSearchParams({ limite: String(limite) })
+    if (cursor) parametros.set("cursor", cursor)
+    return `/api/v1/insumos/${id}/historico-preco?${parametros}`
+  }, [id])
+  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: id, limite: 30, montarUrl })
+  const pontos = paginacao.itens.filter((r) => r.unidadeBase === inicial.unidadeBase).reverse().map((r) => ({ custo: Number(r.custoPorUnidadeBaseCentavos) / 100 }))
   return <VStack gap={3}>
     <Heading level={2}>Histórico de preço</Heading>
-    <Text>Custo por {pagina.unidadeBase.toLowerCase()}. A tabela mostra os registros do mais recente ao mais antigo.</Text>
+    <Text>Custo por {inicial.unidadeBase.toLowerCase()}. A tabela mostra os registros do mais recente ao mais antigo.</Text>
     {pontos.length > 1 ? <ResponsiveContainer width="100%" aspect={3}>
       <LineChart data={pontos} accessibilityLayer aria-label="Evolução do custo unitário">
         <YAxis domain={["auto", "auto"]} tickFormatter={(v) => numero.format(v)} />
         <Line type="linear" dataKey="custo" stroke="var(--color-accent)" isAnimationActive={false} />
       </LineChart>
     </ResponsiveContainer> : null}
-    <Table data={pagina.itens} columns={colunas} idKey="id" emptyState={false} />
-    {!pagina.itens.length ? <Text>Nenhum preço registrado.</Text> : null}
-    {erro ? <Text>{erro}</Text> : null}
-    {pagina.proximoCursor ? <Button label="Carregar mais preços" onClick={carregarMais} isLoading={carregando} /> : null}
+    <Table data={paginacao.itens} columns={colunas} idKey="id" emptyState={false} />
+    {!paginacao.itens.length && !paginacao.carregando ? <Text>Nenhum preço registrado.</Text> : null}
+    {paginacao.erro ? <Text>Não foi possível carregar o histórico.</Text> : null}
+    <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas do histórico de preços" />
   </VStack>
 }

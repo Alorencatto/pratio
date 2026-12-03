@@ -3,6 +3,8 @@ import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
 import { Heading } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import type { ReactNode } from "react"
+import { useState } from "react"
+import { AbasDeFormulario } from "@/components/comuns/abas-de-formulario"
 
 interface PainelDeFormularioProps {
   titulo: string
@@ -24,6 +26,8 @@ interface PainelDeFormularioProps {
   /** Layout alternativo para formulários que agrupam o conteúdo em abas. */
   abas?: ReactNode
   conteudo?: ReactNode
+  /** Exibe as quatro regiões semânticas em abas, mantendo um único comando de salvar. */
+  usarAbas?: boolean
 }
 
 /**
@@ -44,7 +48,15 @@ export function PainelDeFormulario({
   rotuloDoCliente = "O que o cliente vê",
   abas,
   conteudo,
+  usarAbas = false,
 }: PainelDeFormularioProps) {
+  const [abaAtiva, setAbaAtiva] = useState("identidade")
+  const regioes = [
+    { id: "identidade", label: "Identificação", conteudo: <VStack gap={3}>{identidade}</VStack> },
+    { id: "trabalho", label: rotuloDoTrabalho, conteudo: <VStack gap={3}>{trabalho}</VStack> },
+    { id: "resumo", label: rotuloDoResumo, conteudo: <VStack gap={3}>{resumo}</VStack> },
+    ...(cliente ? [{ id: "cliente", label: rotuloDoCliente, conteudo: <VStack gap={3}>{cliente}</VStack> }] : []),
+  ]
   return (
     <Layout
       header={
@@ -57,7 +69,9 @@ export function PainelDeFormulario({
       }
       content={
         <LayoutContent>
-          {abas && conteudo ? <VStack gap={4}>{erros}{abas}{conteudo}</VStack> : <section className="pratio-painel-form">
+          {abas && conteudo ? <VStack gap={4}>{erros}{abas}{conteudo}</VStack> : usarAbas ? <VStack gap={4}>
+              <AbasDeFormulario abas={regioes} ativa={abaAtiva} aoMudar={setAbaAtiva}>{regioes.find((regiao) => regiao.id === abaAtiva)?.conteudo}</AbasDeFormulario>
+            </VStack> : <section className="pratio-painel-form">
               {erros ? <section className="pratio-painel-form__erros">{erros}</section> : null}
               <section aria-label="Identificação" className="pratio-painel-form__identidade">
                 <VStack gap={3}>{identidade}</VStack>

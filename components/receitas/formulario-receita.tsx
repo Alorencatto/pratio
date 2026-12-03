@@ -102,6 +102,7 @@ export function FormularioReceita({
   return (
     <PainelDeFormulario
       titulo={id ? "Editar receita" : "Nova receita"}
+      usarAbas
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
       identidade={
         <>

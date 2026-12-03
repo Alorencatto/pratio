@@ -140,6 +140,7 @@ export function FormularioProduto({
   return (
     <PainelDeFormulario
       titulo={id ? "Editar produto" : "Novo produto"}
+      usarAbas
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
       identidade={
         <>

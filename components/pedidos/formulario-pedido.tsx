@@ -114,6 +114,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   return (
     <PainelDeFormulario
       titulo={id ? "Editar pedido" : "Novo pedido"}
+      usarAbas
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
       identidade={
         <>

@@ -255,6 +255,12 @@ enum CanalNotificacao {
   EMAIL
 }
 
+/** Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. */
+enum CanalAssistente {
+  TELEGRAM
+  WHATSAPP
+}
+
 enum StatusNotificacao {
   PENDENTE
   ENVIADA
@@ -361,6 +367,8 @@ model Tenant {
   notificacaoLogs        NotificacaoLog[]
   auditLogs              AuditLog[]
   eventosProduto         EventoProduto[]
+  codigosVinculo         CodigoVinculo[]
+  vinculosCanal          VinculoCanal[]
 
   @@map("tenants")
 }
@@ -1636,4 +1644,44 @@ model RateLimitJanela {
 
   @@index([chave, createdAt])
   @@map("RateLimitJanela")
+}
+
+/** Código de vínculo de uso único (6 dígitos, ~10 min) gerado no painel. Guardado só como hash. */
+model CodigoVinculo {
+  id         String    @id @default(cuid())
+  tenantId   String
+  userId     String
+  codigoHash String    @unique
+  expiraEm   DateTime
+  usadoEm    DateTime?
+  createdAt  DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+  @@map("codigos_vinculo")
+}
+
+/**
+ * Vínculo canal + usuário do canal → usuário/tenant do Pratio.
+ * O tenantId e o papel sempre vêm daqui; o n8n só manda a identidade do canal.
+ */
+model VinculoCanal {
+  id                String         @id @default(cuid())
+  tenantId          String
+  userId            String
+  canal             CanalAssistente
+  usuarioCanal      String
+  chatId            String
+  resumoDiarioAtivo Boolean        @default(false)
+  revogadoEm        DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([canal, usuarioCanal])
+  @@index([tenantId, userId])
+  @@index([canal, resumoDiarioAtivo, revogadoEm])
+  @@map("vinculos_canal")
 }

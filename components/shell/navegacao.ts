@@ -103,7 +103,7 @@ export function navegacaoDoTenant({
         !(item.href === "/producao" && papel !== undefined && !podeAcessarProducao(papel)) &&
         !(item.href === "/entregas" && papel !== undefined && !podeAcessarEntregas(papel)) &&
         !(item.href === "/clientes" && papel !== undefined && !podeAcessarClientes(papel)) &&
-        !((item.href === "/equipe" || item.href === "/configuracoes" || item.href === "/onboarding") && papel !== undefined && papel !== "DONO"),
+        !((item.href === "/equipe" || item.href === "/onboarding") && papel !== undefined && papel !== "DONO"),
     ),
   })).filter((secao) => secao.itens.length > 0)
 }

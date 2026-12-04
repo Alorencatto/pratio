@@ -67,3 +67,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0057](0057-geracao-de-pedidos-recorrentes.md) | Geração de pedidos recorrentes (RF-411) | aceita |
 | [0058](0058-alertas-inflacao-insumo.md) | Alertas de inflação de insumo | aceita |
 | [0059](0059-remocao-da-vitrine-publica.md) | Remoção da vitrine pública | aceita |
+| [0060](0060-assistente-api-prototipo-n8n.md) | API do assistente (protótipo n8n, só leitura) | aceita |

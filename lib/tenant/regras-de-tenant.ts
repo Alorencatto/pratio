@@ -16,6 +16,7 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "Cliente",
   "ClienteEndereco",
   "ClientePerfilNutricional",
+  "CodigoVinculo",
   "Compra",
   "CompraItem",
   "ConfigFinanceira",
@@ -50,6 +51,7 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "Receita",
   "ReceitaItem",
   "TenantModulo",
+  "VinculoCanal",
   "ZonaEntrega",
 ])
 

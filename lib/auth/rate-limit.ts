@@ -47,4 +47,7 @@ export const LIMITES = {
   refresh: { max: 120, janelaMs: 15 * 60_000 },
   uploadLogo: { max: 10, janelaMs: 15 * 60_000 },
   convite: { max: 30, janelaMs: 15 * 60_000 },
+  /** API do assistente (n8n → Pratio): por canal+usuário do canal. */
+  assistente: { max: 60, janelaMs: 60_000 },
+  assistentePorIp: { max: 180, janelaMs: 60_000 },
 } satisfies Record<string, RegraDeLimite>

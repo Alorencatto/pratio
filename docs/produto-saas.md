@@ -266,7 +266,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-803 | Baixa automática de insumos ao concluir a produção | F2 |
 | RF-804 | Registro de compras com atualização do custo do insumo (opcional por item) | F2 |
 | RF-805 | Estoque de produtos prontos (ex.: marmitas congeladas) | F2 |
-| RF-806 | Importação de compra por foto da nota (OCR assistido) | F3 |
+| RF-806 | Importação de compra por foto da nota, com revisão humana antes de registrar | F3 |
 
 ### 5.10 M9 — Financeiro leve
 
@@ -2474,9 +2474,31 @@ Regras:
 
 ## 14. Roadmap por fases
 
-As durações são **indicativas** (um desenvolvedor, tempo parcial a integral) e devem ser reestimadas após a Fase 0.
+### Situação dos módulos no workspace (2026-12-04)
+
+Este quadro resume o que foi encontrado no código e nas sessões OpenWolf até esta data. **Implementado** indica fluxo presente no workspace e evidência na [rastreabilidade](rastreabilidade.md); não afirma que a versão esteja publicada, migrada em todos os ambientes ou homologada com usuários. **Parcial** indica que há fluxo funcional, mas parte do requisito ou validação externa ainda falta. A documentação operacional está no [manual dos módulos](manual-de-modulos.md).
+
+| Módulo | Estado no workspace | Entregue / limite conhecido |
+| --- | --- | --- |
+| M0 · Conta, negócio, equipe e assinatura | Parcial | Conta, autenticação, onboarding, configuração, marca, módulos, convites e cobrança Essencial/Asaas sandbox implementados. RF-003 é parcial; RF-007 tem limites transacionais, mas cobertura de plano incompleta; RF-009 (exportação/exclusão de conta) pendente. Cobrança ainda requer homologação externa. |
+| M1 · Insumos | Implementado, com lacunas | CRUD, tipos/categorias, preço em lote, histórico/alerta, CSV, fornecedores, medidas, dados nutricionais e importação por foto de rótulo presentes. Catálogo nutricional usa dados versionados e fontes sintéticas; disponibilidade/licença de uma base abrangente segue limitada. |
+| M2 · Receitas e produtos | Implementado, com lacunas | Fichas, sub-receitas, custos, preço/margem, cascata, custos indiretos, nutrição, alergênicos, fichas e etiquetas presentes. RF-213 (variações/adicionais) pendente; conteúdo nutricional ainda depende de dados completos e revisão humana do rótulo. |
+| M3 · Cardápio e vitrine | Implementado | Gestão e publicação, QR/compartilhamento, checkout público, capacidade, pagamento manual, acompanhamento, cópia de cardápio e Pix estático presentes. Pix dinâmico, cupons e domínio próprio pendentes. |
+| M4 · Pedidos | Implementado, com pendência de validação | Pedido manual e da vitrine, lista/kanban, estados e timeline, pagamentos/estornos, recibo, WhatsApp assistido, desconto, repetição, sinal/saldo e aviso de novo pedido presentes. RF-414 e a homologação ponta a ponta do fluxo recente ainda precisam ser concluídos; envio automático e recorrência não existem. |
+| M5 · Produção e compras | Implementado | Hoje, planejamento e explosão de insumos, lista versionada/exportável/compartilhável, ordem diária e baixa de insumos presentes. Previsão de demanda e etiquetas por pedido pendentes. |
+| M6 · Entregas | Parcial | Taxa fixa e agenda por janela/bairro presentes. Zonas, atribuição de entregador, rotas e comprovantes pendentes. |
+| M7 · Clientes | Implementado, com lacunas | Cadastro, endereços, busca, histórico, consentimento, opt-in separado e anonimização auditada presentes. Segmentação/reativação e perfil nutricional do cliente pendentes. |
+| M8 · Estoque e compras registradas | Implementado | Saldos e mínimos de insumos/produtos prontos, histórico, compras, lista com abatimento do saldo e movimentos automáticos da produção/pedido presentes. Importação de nota por foto (RF-806) foi adicionada no workspace; depende de credencial de visão e validação operacional. |
+| M9 · Financeiro | Parcial | Painel por período e margem por pedido/produto presentes. Lançamentos avulsos, rankings e exportação CSV pendentes. |
+| M10 · Nutrição | Parcial, utilizável | Base/referências, macros por produto e receita, micronutrientes, recálculo, alergênicos, rótulos/fichas e selos comerciais presentes. Metas por cliente e sugestões de combinação pendentes; cobertura nutricional e revisão legal/humana limitam a publicação segura. |
+| M11 · IA assistiva | Parcial | OpenRouter para texto/visão, fallback de rate limit, importação assistida e leitura de rótulos/notas com revisão humana presentes. Sugestões de substituição, explicação de margem e resumo semanal seguem planejados. Chave de visão precisa estar configurada no ambiente. |
+| M12 · Fiscal | Planejado | Emissão fiscal e acompanhamento do limite do MEI não encontrados como fluxos implementados. |
+
+**Próximos recortes úteis para planejamento:** fechar RF-003/RF-007/RF-009 e a homologação de cobrança; completar as pendências de RF-414; decidir o escopo comercial e a fonte de dados nutricionais antes de ampliar M10; validar a importação RF-806 com chave de visão e notas reais; então priorizar recorrência, entregas avançadas, financeiro complementar e fiscal conforme uso do piloto.
 
 ### Fase 0 — Validação (2–4 semanas, sem código de SaaS)
+
+As durações são **indicativas** (um desenvolvedor, tempo parcial a integral) e devem ser reestimadas após a Fase 0.
 
 - Entrevistar de 5 a 10 produtores dos três perfis (fit, tradicional, doces).
 - Perguntas-chave: como cobram hoje, ferramentas atuais, tempo gasto com pedido e lista de compras, quanto pagariam, uso de WhatsApp, entrega.
@@ -2493,23 +2515,23 @@ Escopo: todos os itens marcados **MVP** na seção 5, entregues em duas etapas p
 
 Checklist da Fase 1 (1a + 1b):
 
-- [ ] Infra: repo, CI, Docker, Postgres, Sentry, storage de imagens
-- [ ] **Spike técnico do design system (2–3 dias, antes de qualquer tela):** validar Astryx + Next.js + Tailwind (ponte) + React Hook Form + SSR do tema + locale `pt-BR` + `DateInput` com `ISODateString` + override de token de cor por tenant + checkout da vitrine em Android de entrada. Critérios e checklist na [seção 21.10](#2110-spike-técnico-checklist)
-- [ ] Setup do Astryx conforme [seção 21.3](#213-instalação-e-configuração) (instalar, `init`, `theme add`, `globals.css`, `providers.tsx`) e regra do agente em `.cursor/rules/astryx.mdc` / `AGENTS.md`
-- [ ] Plataforma: cadastro, login, recuperação de senha, tenant, onboarding, configurações
-- [ ] Multi-tenant: extension do Prisma, contexto, teste de vazamento no CI
-- [ ] Insumos, receitas (com 1 nível de sub-receita) e produtos com cálculo de custo
-- [ ] Calculadora de preço com margem, taxas e impostos
-- [ ] Cardápio por dia/semana com publicação, link, QR e compartilhamento
-- [ ] Vitrine pública com checkout, capacidade e corte
-- [ ] Pedidos: criação manual, máquina de estados, timeline, pagamento manual, recibo, desconto
-- [ ] Mensagem WhatsApp por `wa.me` com modelos por evento
-- [ ] Tela **Hoje**, produção do dia e lista de compras
-- [ ] Agenda de entregas e taxa fixa
-- [ ] Clientes com consentimento LGPD
+- [x] Infra: repo, CI, Docker, Postgres, Sentry, storage de imagens
+- [x] **Spike técnico do design system:** Astryx + Next.js, tema SSR, locale `pt-BR`, datas ISO, marca por tenant e fluxo público. Critérios na [seção 21.10](#2110-spike-técnico-checklist)
+- [x] Setup do Astryx conforme [seção 21.3](#213-instalação-e-configuração)
+- [x] Plataforma: cadastro, login, recuperação de senha, tenant, onboarding e configurações (onboarding parcial)
+- [x] Multi-tenant: contexto de tenant, extensão Prisma e testes de isolamento
+- [x] Insumos, receitas (com 1 nível de sub-receita) e produtos com cálculo de custo
+- [x] Calculadora de preço com margem, taxas e impostos
+- [x] Cardápio por dia/semana com publicação, link, QR e compartilhamento
+- [x] Vitrine pública com checkout, capacidade e corte
+- [x] Pedidos: criação manual, estados, timeline, pagamento manual, recibo e desconto
+- [x] Mensagem WhatsApp por `wa.me` com modelos por evento
+- [x] Tela **Hoje**, produção do dia e lista de compras
+- [x] Agenda básica de entregas e taxa fixa
+- [x] Clientes com consentimento LGPD
 - [x] Backoffice mínimo da plataforma (convite de tenant do piloto, status, Pix manual e suporte auditado) — **1a**, implementação local.
 - [x] Planos, trial, assinatura, webhook Asaas sandbox e limites — **1b**, implementação local; falta homologação com a conta sandbox e URL pública do webhook.
-- [ ] Testes unitários do domínio e E2E do checkout
+- [x] Testes unitários do domínio e E2E do checkout (suítes implementadas; ver [rastreabilidade](rastreabilidade.md))
 
 **Critério de saída da Fase 1 (após a 1b):** 10 produtores ativos usando por 2 semanas, ≥ 60% criaram o primeiro pedido em até 7 dias (mesma meta de ativação da seção 17), pelo menos 3 pagantes.
 
@@ -2525,13 +2547,13 @@ Checklist da Fase 1 (1a + 1b):
 ### Fase 2 — Crescimento (10–14 semanas)
 
 - [ ] Pix dinâmico na vitrine com confirmação automática
-- [ ] Equipe e papéis — RF-008 implementado e em revisão. Integração de limites do RF-007 em #24.
+- [x] Equipe e papéis — RF-008 implementado; integração de limites de convite com RF-007 ainda parcial.
 - [ ] Assinaturas de cliente e geração automática de pedidos
 - [ ] Zonas de entrega, papel Entregador, rota simples
-- [ ] Base nutricional (TACO), macros por produto, etiqueta e ficha técnica em PDF
-- [ ] OCR de rótulo nutricional
+- [ ] Base nutricional ampla com fonte/licença validada — funções de referência, macros, micronutrientes, etiquetas e fichas já existem; cobertura e licença comercial seguem como pendências.
+- [x] Leitura assistida de rótulo nutricional por foto, com revisão humana; disponibilidade depende de provedor/chave de visão.
 - [x] Histórico de preço, importação CSV, fornecedores, custos indiretos e medidas caseiras — implementação local da #42, em revisão.
-- [ ] Custos indiretos e rateio
+- [x] Custos indiretos e rateio por volume estimado (RF-207).
 - [x] Estoque de insumos: saldo, mínimo, alerta e movimentações manuais (RF-801/802, #44).
 - [x] Registro de compras com entrada em estoque e atualização opcional de custo (RF-804).
 - [x] Ordem de produção diária e baixa automática de insumos (RF-505/803).
@@ -2549,7 +2571,7 @@ Checklist da Fase 1 (1a + 1b):
 - [ ] Previsão de produção; sugestões com IA (preço, substituição, resumo semanal)
 - [ ] Metas de macros por cliente e sugestão de combinação
 - [ ] Fiscal (NFC-e/NFS-e via provedor) e controle de limite do MEI
-- [ ] Importação de compra por foto da nota
+- [x] Importação de compra por foto da nota (RF-806, implementação no workspace; depende de chave de visão no ambiente e validação com notas reais)
 - [ ] Integrações com marketplaces e delivery
 - [ ] App instalável (PWA) com notificações push
 
@@ -2747,7 +2769,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D55 | Sinal e saldo (RF-413) | Percentual e arredondamento | Sinal para cardápio de encomenda, com percentual inteiro, snapshot em centavos e Pix por etapa ([ADR 0021](decisoes/0021-sinal-e-saldo.md)). |
 | D68 | Cobrança Fase 1b | Gateway e preço | **Asaas sandbox; Essencial R$ 39,90/mês; sem venda do Pro até completar F2** ([ADR 0034](decisoes/0034-cobranca-fase-1b-asaas.md)). |
 | D69 | UX transversal do backoffice | Paginação, filtros e formulários longos | **Listas grandes usam cursor e filtro na URL; formulários independentes usam abas com um único salvar; vitrine, checkout e novos fluxos de pagamento ficam fora deste escopo** ([ADR 0040](decisoes/0040-paginacao-e-formularios-do-backoffice.md)). Exemplo canônico e limite 15: D74 / [ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md). |
-| D70 | Tela de estoque (RF-801/802/804/805) | Tabela paginada com busca · formulário com abas e autocomplete | **Formulário com abas e `Typeahead` com busca no servidor; a tabela de visão geral sai e a paginação fica no histórico e nas compras** ([ADR 0041](decisoes/0041-estoque-com-autocomplete.md)). |
+| D70 | Tela de estoque (RF-801/802/804/805) | Tabela paginada com busca · formulário com abas e autocomplete | **Lista pesquisável de saldos (cursor 15, filtro abaixo do mínimo) como entrada; Gerenciar abre o formulário do item; compras e nota no cabeçalho** ([ADR 0054](decisoes/0054-lista-de-saldos-do-estoque.md); histórico/compras ainda paginados, ADR 0041). |
 | D71 | Provedor da IA assistiva (RF-108, RF-1101) | Serviço OCR separado · OpenRouter para texto e visão | **OpenRouter nos dois fluxos, com `google/gemma-4-26b-a4b-it:free` como padrão multimodal, fallback de modelos gratuitos e TokenRouter em `429`, `OPENROUTER_API_KEY`/`TOKENROUTER_API_KEY` no servidor e revisão humana obrigatória; `OCR_SERVICE_URL` permanece apenas como compatibilidade legada** ([ADR 0044](decisoes/0044-openrouter-ia-assistiva.md), [ADR 0045](decisoes/0045-tokenrouter-fallback-rate-limit.md)). |
 | D72 | Nutrição com g e ml misturados (RF-209) | Recusar · converter por densidade · somar por item com rendimento | **Com rendimento/peso final informado, cada item escala macros na própria base; sem rendimento, uma única base** ([ADR 0046](decisoes/0046-nutricao-massa-e-volume-misturados.md)). |
 | D73 | Design system no piloto de pedidos (RF-402) | Jota · shadcn/ui · Astryx | **Astryx também em `/pedidos`** (lista e kanban), conforme [ADR 0053](decisoes/0053-pedidos-no-padrao-do-painel.md). O piloto shadcn (ADR 0049) foi substituído. |
@@ -2755,6 +2777,9 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D75 | Identidade visual da etiqueta (RF-211) | Térmica · colorida | **Dois downloads individuais de 80 mm**. A versão colorida usa a marca do negócio e ajusta a altura ao conteúdo ([ADR 0051](decisoes/0051-etiqueta-colorida-com-marca.md)). |
 | D76 | Importação de insumo por foto (RF-108, RF-1101) | Cadastro pelo nome e rótulo | **Aba de foto em Importação**, com nutrientes estimados e preço inicial zerado ([ADR 0052](decisoes/0052-importacao-de-insumo-por-foto.md)). |
 | D77 | Exclusão em listagens do backoffice | Apenas edição · listagem e edição | **A ação por item aparece na listagem inicial e na edição, com confirmação antes de executar**, respeitando permissões e regras de domínio ([ADR 0053](decisoes/0053-exclusao-na-listagem.md)). |
+| D78 | Lista de saldos do estoque (RF-801/805) | Só Typeahead · lista + gerenciar | **Lista com busca e situação na URL; Gerenciar abre o item** ([ADR 0054](decisoes/0054-lista-de-saldos-do-estoque.md)). |
+| D79 | Importação de nota de compra (RF-806) | Digitação manual · foto com revisão | **Foto via visão multimodal; revisão humana vincula ou cria insumo; confirmação pela compra registrada; foto não é gravada** ([ADR 0055](decisoes/0055-importacao-de-nota-de-compra.md)). |
+| D80 | Seeds de tenants de demonstração no mesmo banco | Copiar catálogo · módulo reutilizável com IDs por slug | **Catálogo compartilhado em `seed-demo/geral.ts`; Cozinha Demo preserva os IDs históricos e os demais tenants derivam IDs de compra do slug** ([ADR 0056](decisoes/0056-seed-reutilizavel-e-ids-por-slug.md)). |
 
 ---
 
@@ -3151,7 +3176,7 @@ Consequências para o projeto:
 10. **Páginas finas, componentes ≤ 300 linhas** (máx. 500), funções com responsabilidade única.
 11. **Não reintroduzir** o nome "Smart Meals" em nenhum lugar.
 12. **Documente decisões** em `docs/decisoes/NNNN-titulo.md` (ADR curto) e atualize a seção 19 deste documento.
-13. **CRUD do painel.** Listas e formulários multi-etapa seguem o módulo de **receitas** como referência ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md), checklist em [`docs/padroes/backoffice-crud.md`](padroes/backoffice-crud.md)). Limite padrão de lista: `LIMITE_PADRAO_LISTA` (15). Listagem inicial e edição incluem excluir/desativar com confirmação quando o domínio permite remoção (D77). Exceções (kanban operacional de pedidos em Astryx, ADR 0053; estoque com Typeahead) têm ADR própria.
+13. **CRUD do painel.** Listas e formulários multi-etapa seguem o módulo de **receitas** como referência ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md), checklist em [`docs/padroes/backoffice-crud.md`](padroes/backoffice-crud.md)). Limite padrão de lista: `LIMITE_PADRAO_LISTA` (15). Listagem inicial e edição incluem excluir/desativar com confirmação quando o domínio permite remoção (D77). Exceções (kanban operacional de pedidos em Astryx, ADR 0053; estoque com lista de saldos, ADR 0054) têm ADR própria.
 
 ### 22.2 Convenções
 

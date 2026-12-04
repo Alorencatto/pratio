@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-04T14:06:59.371Z",
-    "fileCount": 167,
+    "lastScanned": "2026-12-04T14:56:42.590Z",
+    "fileCount": 202,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "24299f424cedc13d0b9f096fe2a509838ee36cf29ee43d5e37e38277dd4df96a",
-    "storeUpdatedAt": "2026-12-04T14:06:59.386Z",
-    "rootHash": "fddc372456178eec"
+    "renderedHash": "c801057bc8cce10a0342cb589aa3a4d6510fe2de0e0f34d6419830590ba9c9c0",
+    "storeUpdatedAt": "2026-12-04T14:56:42.595Z",
+    "rootHash": "e3aaab394877cf69"
   },
   "files": {
     "AGENTS.md": {
@@ -30,11 +30,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 48432,
-      "hash": "f825ddaa9b9f6832",
-      "size": 197957,
-      "mtimeMs": 1796392974760.7888,
-      "updatedAt": "2026-12-04T14:02:54.843Z",
+      "tokens": 48589,
+      "hash": "d292d23feac08b66",
+      "size": 198602,
+      "mtimeMs": 1796394385701.3154,
+      "updatedAt": "2026-12-04T14:26:25.768Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -309,20 +309,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 1427,
-      "hash": "6ca2ac58fc061c43",
-      "size": 5791,
-      "mtimeMs": 1796392956722.9788,
-      "updatedAt": "2026-12-04T14:02:36.780Z",
+      "tokens": 1479,
+      "hash": "58eb393379aabbf7",
+      "size": 5998,
+      "mtimeMs": 1796394386550.205,
+      "updatedAt": "2026-12-04T14:26:26.620Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 8376,
-      "hash": "6fb49b9a9268e56f",
-      "size": 33835,
-      "mtimeMs": 1796392966382.09,
-      "updatedAt": "2026-12-04T14:02:46.442Z",
+      "tokens": 8484,
+      "hash": "3ab3a5ec00e668d8",
+      "size": 34270,
+      "mtimeMs": 1796394389911.2793,
+      "updatedAt": "2026-12-04T14:26:29.970Z",
       "source": "hook"
     },
     "README.md": {
@@ -3755,6 +3755,997 @@
       "size": 1500,
       "mtimeMs": 1796393038161.0872,
       "updatedAt": "2026-12-04T14:03:58.222Z",
+      "source": "hook"
+    },
+    "lib/domain/producao.ts": {
+      "description": "Produção planejada (RF-502, seção 10.11, ADR 0014): é a NECESSIDADE a partir dos pedidos,",
+      "tokens": 1827,
+      "hash": "3205df9fb7ae0f29",
+      "size": 6430,
+      "mtimeMs": 1796393793208.075,
+      "updatedAt": "2026-12-04T14:16:33.262Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ItemDePedidoParaProducao",
+          "kind": "section",
+          "startLine": 18,
+          "endLine": 22,
+          "tokens": 25
+        },
+        {
+          "name": "PedidoParaProducao",
+          "kind": "section",
+          "startLine": 23,
+          "endLine": 30,
+          "tokens": 64
+        },
+        {
+          "name": "PeriodoDeProducao",
+          "kind": "section",
+          "startLine": 31,
+          "endLine": 37,
+          "tokens": 46
+        },
+        {
+          "name": "LinhaDeProducao",
+          "kind": "section",
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 29
+        },
+        {
+          "name": "TotalDeProducaoDoProduto",
+          "kind": "section",
+          "startLine": 44,
+          "endLine": 49,
+          "tokens": 42
+        },
+        {
+          "name": "PlanoDeProducao",
+          "kind": "section",
+          "startLine": 50,
+          "endLine": 62,
+          "tokens": 120
+        },
+        {
+          "name": "diasDoPeriodo",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 69,
+          "tokens": 112
+        },
+        {
+          "name": "datasIniciaisDaProducao",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 77,
+          "tokens": 117
+        },
+        {
+          "name": "validarPeriodo",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 85,
+          "tokens": 125
+        },
+        {
+          "name": "deduplicarPorId",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 100,
+          "tokens": 150
+        },
+        {
+          "name": "selecionarPedidosDoPeriodo",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 110,
+          "tokens": 156
+        },
+        {
+          "name": "agregarProducaoPorProdutoEData",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 129,
+          "tokens": 288
+        },
+        {
+          "name": "totalizarPorProduto",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 144,
+          "tokens": 195
+        },
+        {
+          "name": "planejarProducao",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 160,
+          "tokens": 148
+        }
+      ]
+    },
+    "lib/domain/producao.test.ts": {
+      "description": "PedidoParaProducao: pedido",
+      "tokens": 2414,
+      "hash": "b16f4958a29752c9",
+      "size": 8489,
+      "mtimeMs": 1796393806937.7285,
+      "updatedAt": "2026-12-04T14:16:47.025Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "pedido",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 164,
+          "tokens": 2304
+        }
+      ]
+    },
+    "app/(app)/producao/page.tsx": {
+      "description": "metadata",
+      "tokens": 1053,
+      "hash": "58753b3fe13041cc",
+      "size": 3689,
+      "mtimeMs": 1796393799093.2922,
+      "updatedAt": "2026-12-04T14:16:39.149Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PaginaDeProducao",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 33,
+          "tokens": 68
+        },
+        {
+          "name": "primeiro",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 35,
+          "tokens": 29
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 85,
+          "tokens": 614
+        }
+      ]
+    },
+    "tests/e2e/producao.spec.ts": {
+      "description": "Cria um pedido de 8 unidades pela tela de pedidos e o confirma, como o produtor faria (RF-401 a RF-4",
+      "tokens": 4298,
+      "hash": "0f1f3d6b07fca9e1",
+      "size": 15103,
+      "mtimeMs": 1796395263198.7827,
+      "updatedAt": "2026-12-04T14:41:03.265Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "criarEConfirmarPedido",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 26,
+          "tokens": 352
+        },
+        {
+          "name": "prepararDono",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 56
+        },
+        {
+          "name": "fotografar",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 267,
+          "tokens": 3793
+        }
+      ]
+    },
+    "lib/schemas/estoque.ts": {
+      "description": "Zod schemas: quantidade, esquemaMovimentacaoManual, esquemaMinimoEstoque, esquemaListaEstoque + 4 mo",
+      "tokens": 565,
+      "hash": "b9e612b5702c8f97",
+      "size": 1982,
+      "mtimeMs": 1796394227744.107,
+      "updatedAt": "2026-12-04T14:23:47.815Z",
+      "source": "hook"
+    },
+    "lib/services/estoque-insumos.ts": {
+      "description": "RF-801/RF-802: saldo e histórico mudam na mesma transação, com repetição em conflito concorrente.",
+      "tokens": 2205,
+      "hash": "cbccb94485e9a6bc",
+      "size": 7733,
+      "mtimeMs": 1796394238729.5103,
+      "updatedAt": "2026-12-04T14:23:58.787Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "listarEstoqueDeInsumos",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 54,
+          "tokens": 494
+        },
+        {
+          "name": "listarMovimentacoesDeInsumo",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 74,
+          "tokens": 362
+        },
+        {
+          "name": "registrarMovimentacaoManual",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 106,
+          "tokens": 649
+        },
+        {
+          "name": "salvarMinimoDeInsumo",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 127,
+          "tokens": 375
+        },
+        {
+          "name": "obterItemDeEstoqueInsumo",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 143,
+          "tokens": 177
+        }
+      ]
+    },
+    "lib/services/estoque-produtos.ts": {
+      "description": "Exports listarEstoqueDeProdutos, obterItemDeEstoqueProduto, listarHistoricoDeProduto, salvarMinimoDe",
+      "tokens": 2575,
+      "hash": "3aed6a72915be76f",
+      "size": 9022,
+      "mtimeMs": 1796394242503.331,
+      "updatedAt": "2026-12-04T14:24:02.560Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "listarEstoqueDeProdutos",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 57,
+          "tokens": 501
+        },
+        {
+          "name": "obterItemDeEstoqueProduto",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 75,
+          "tokens": 189
+        },
+        {
+          "name": "listarHistoricoDeProduto",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 92,
+          "tokens": 327
+        },
+        {
+          "name": "Movimento",
+          "kind": "section",
+          "startLine": 93,
+          "endLine": 102,
+          "tokens": 61
+        },
+        {
+          "name": "registrarSaldo",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 115,
+          "tokens": 238
+        },
+        {
+          "name": "exigirProduto",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 121,
+          "tokens": 74
+        },
+        {
+          "name": "salvarMinimoDeProduto",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 131,
+          "tokens": 124
+        },
+        {
+          "name": "movimentarProduto",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 143,
+          "tokens": 243
+        },
+        {
+          "name": "creditarProdutoDaOrdem",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 151,
+          "tokens": 163
+        },
+        {
+          "name": "movimentarProdutosDoPedido",
+          "kind": "fn",
+          "startLine": 152,
+          "endLine": 180,
+          "tokens": 509
+        }
+      ]
+    },
+    "components/estoque/lista-de-saldos.tsx": {
+      "description": "Lista pesquisável de saldos: entrada do painel de estoque (RF-801/805).",
+      "tokens": 2125,
+      "hash": "f9e898fde36966d3",
+      "size": 7456,
+      "mtimeMs": 1796395279826.9343,
+      "updatedAt": "2026-12-04T14:41:19.995Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "formatar",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 28,
+          "tokens": 30
+        },
+        {
+          "name": "situacaoDoItem",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 35,
+          "tokens": 106
+        },
+        {
+          "name": "ListaDeSaldos",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 207,
+          "tokens": 1616
+        }
+      ]
+    },
+    "components/estoque/gerenciar-item-de-estoque.tsx": {
+      "description": "Formulário de um item selecionado na lista: mínimo, movimentação e histórico.",
+      "tokens": 2895,
+      "hash": "ecacd1462226aed3",
+      "size": 10166,
+      "mtimeMs": 1796395257397.6326,
+      "updatedAt": "2026-12-04T14:40:57.465Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "formatar",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 37,
+          "tokens": 29
+        },
+        {
+          "name": "normalizar",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 41,
+          "tokens": 71
+        },
+        {
+          "name": "GerenciarItemDeEstoque",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 261,
+          "tokens": 2383
+        }
+      ]
+    },
+    "components/estoque/painel-de-estoque.tsx": {
+      "description": "Painel de estoque: lista de saldos, gestão do item, compras e importação da nota.",
+      "tokens": 1567,
+      "hash": "8e29df8a4932feea",
+      "size": 5487,
+      "mtimeMs": 1796394632759.114,
+      "updatedAt": "2026-12-04T14:30:32.851Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "lerTipo",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 24,
+          "tokens": 59
+        },
+        {
+          "name": "PainelDeEstoque",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 168,
+          "tokens": 1230
+        }
+      ]
+    },
+    "lib/domain/nota-de-compra.ts": {
+      "description": "Remove acentos e padroniza o nome para comparação.",
+      "tokens": 1057,
+      "hash": "85d1a48af3a6fac9",
+      "size": 3707,
+      "mtimeMs": 1796394287422.7405,
+      "updatedAt": "2026-12-04T14:24:47.487Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "normalizarNomeDaNota",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 18,
+          "tokens": 65
+        },
+        {
+          "name": "tokens",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 74
+        },
+        {
+          "name": "sugerirInsumoDaNota",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 51,
+          "tokens": 266
+        },
+        {
+          "name": "familiasCompativeis",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 60,
+          "tokens": 108
+        },
+        {
+          "name": "quantidadeNaBaseDaNota",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 73,
+          "tokens": 161
+        },
+        {
+          "name": "precoEmbalagemDaNota",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 94,
+          "tokens": 170
+        },
+        {
+          "name": "sugerirFornecedorDaNota",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 109,
+          "tokens": 161
+        }
+      ]
+    },
+    "lib/domain/nota-de-compra.test.ts": {
+      "description": "Declares insumos",
+      "tokens": 494,
+      "hash": "e3829ccb04ac6957",
+      "size": 1739,
+      "mtimeMs": 1796394290325.352,
+      "updatedAt": "2026-12-04T14:24:50.384Z",
+      "source": "hook"
+    },
+    "lib/integrations/ia/contratos.ts": {
+      "description": "Valores nutricionais extraídos por OCR.",
+      "tokens": 1118,
+      "hash": "b23b9bf95758bee8",
+      "size": 3913,
+      "mtimeMs": 1796394296583.824,
+      "updatedAt": "2026-12-04T14:24:56.639Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ErroIA",
+          "kind": "class",
+          "startLine": 103,
+          "endLine": 120,
+          "tokens": 94
+        }
+      ]
+    },
+    "lib/services/ia/importar-nota.ts": {
+      "description": "Modelos :free + visão: imagem comprimida + até 2 min.",
+      "tokens": 1636,
+      "hash": "7ab27d6ab3cd1dee",
+      "size": 5757,
+      "mtimeMs": 1796396202527.0327,
+      "updatedAt": "2026-12-04T14:56:42.589Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "extrairItensDaNota",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 161,
+          "tokens": 1392
+        }
+      ]
+    },
+    "app/api/v1/ia/importar-nota/route.ts": {
+      "description": "RF-806: leitura assistida de nota de compra por foto (proposta editável).",
+      "tokens": 485,
+      "hash": "fe858b01f7cf68cd",
+      "size": 1696,
+      "mtimeMs": 1796395866449.3826,
+      "updatedAt": "2026-12-04T14:51:06.889Z",
+      "source": "hook"
+    },
+    "lib/schemas/compra.ts": {
+      "description": "Confirmação da importação de nota (RF-806): vincula ou cria insumos e registra a compra.",
+      "tokens": 1010,
+      "hash": "31cd90a1e350398b",
+      "size": 3545,
+      "mtimeMs": 1796394310419.3794,
+      "updatedAt": "2026-12-04T14:25:10.484Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ateTresCasas",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 78,
+          "tokens": 718
+        }
+      ]
+    },
+    "lib/services/compras-por-nota.ts": {
+      "description": "RF-806: cria insumos novos da revisão e registra a compra no fluxo existente (ADR 0024).",
+      "tokens": 904,
+      "hash": "4221c70a3d0f9a2d",
+      "size": 3169,
+      "mtimeMs": 1796394320284.591,
+      "updatedAt": "2026-12-04T14:25:20.361Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "registrarCompraPorNota",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 104,
+          "tokens": 704
+        }
+      ]
+    },
+    "app/api/v1/compras/por-nota/route.ts": {
+      "description": "RF-806: confirma a revisão da nota — cria insumos novos e registra a compra.",
+      "tokens": 260,
+      "hash": "b67dcb84a8e5f89e",
+      "size": 913,
+      "mtimeMs": 1796394315028.8445,
+      "updatedAt": "2026-12-04T14:25:15.083Z",
+      "source": "hook"
+    },
+    "components/estoque/importacao-de-nota.tsx": {
+      "description": "RF-806: revisão humana da foto da nota antes de entrar no estoque.",
+      "tokens": 2782,
+      "hash": "9dd92874e323b41a",
+      "size": 9757,
+      "mtimeMs": 1796395865694.7888,
+      "updatedAt": "2026-12-04T14:51:06.137Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ImportacaoDeNota",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 239,
+          "tokens": 2332
+        }
+      ]
+    },
+    "app/(app)/estoque/page.tsx": {
+      "description": "metadata",
+      "tokens": 956,
+      "hash": "dd8df145bc391536",
+      "size": 3345,
+      "mtimeMs": 1796394349790.9712,
+      "updatedAt": "2026-12-04T14:25:49.953Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "EstoquePage",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 34,
+          "tokens": 74
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 104,
+          "tokens": 624
+        }
+      ]
+    },
+    "tests/e2e/estoque.spec.ts": {
+      "description": "API routes: PUT, POST (5 endpoints)",
+      "tokens": 1708,
+      "hash": "edc594ec55b871cf",
+      "size": 6001,
+      "mtimeMs": 1796395262248.7683,
+      "updatedAt": "2026-12-04T14:41:02.308Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0054-lista-de-saldos-do-estoque.md": {
+      "description": "ADR 0054 — Lista de saldos do estoque",
+      "tokens": 290,
+      "hash": "534334acabbd2cfa",
+      "size": 1192,
+      "mtimeMs": 1796394367880.3982,
+      "updatedAt": "2026-12-04T14:26:07.936Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0055-importacao-de-nota-de-compra.md": {
+      "description": "ADR 0055 — Importação de nota de compra por foto",
+      "tokens": 297,
+      "hash": "ecad2443ca2f6f04",
+      "size": 1208,
+      "mtimeMs": 1796394370097.822,
+      "updatedAt": "2026-12-04T14:26:10.156Z",
+      "source": "hook"
+    },
+    "lib/schemas/compra-por-nota.test.ts": {
+      "description": "Declares base",
+      "tokens": 567,
+      "hash": "c9731b1a36bd9086",
+      "size": 1987,
+      "mtimeMs": 1796394404361.0024,
+      "updatedAt": "2026-12-04T14:26:44.420Z",
+      "source": "hook"
+    },
+    "lib/schemas/paginacao-do-estoque.test.ts": {
+      "description": "",
+      "tokens": 210,
+      "hash": "e9a9eda3972de0cd",
+      "size": 736,
+      "mtimeMs": 1796394405771.2024,
+      "updatedAt": "2026-12-04T14:26:45.825Z",
+      "source": "hook"
+    },
+    "tests/integracao/compras-por-nota.test.ts": {
+      "description": "sessao: req",
+      "tokens": 1076,
+      "hash": "c4b3a8420ce11b9c",
+      "size": 3765,
+      "mtimeMs": 1796394412254.4866,
+      "updatedAt": "2026-12-04T14:26:52.310Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "req",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 101,
+          "tokens": 869
+        }
+      ]
+    },
+    "tests/integracao/estoque-insumos.test.ts": {
+      "description": "sessao: cenario, req",
+      "tokens": 1626,
+      "hash": "7462f46729137871",
+      "size": 5705,
+      "mtimeMs": 1796394414228.922,
+      "updatedAt": "2026-12-04T14:26:54.304Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "cenario",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 27,
+          "tokens": 78
+        },
+        {
+          "name": "req",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 78
+        },
+        {
+          "name": "movimentar",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 100,
+          "tokens": 1210
+        }
+      ]
+    },
+    "components/estoque/revisao-da-nota.ts": {
+      "description": "Exports InsumoDaRevisao, LinhaRevisao, UNIDADES_DA_NOTA, centavosDaNota + 2 more",
+      "tokens": 883,
+      "hash": "c2dddc9b2e16f698",
+      "size": 3089,
+      "mtimeMs": 1796394700789.2031,
+      "updatedAt": "2026-12-04T14:31:40.877Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "centavosDaNota",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 43,
+          "tokens": 90
+        },
+        {
+          "name": "reaisDeCentavosDaNota",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 50
+        },
+        {
+          "name": "montarLinhasDaNota",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 93,
+          "tokens": 497
+        }
+      ]
+    },
+    "components/estoque/linha-da-revisao-da-nota.tsx": {
+      "description": "LinhaDaRevisaoDaNota",
+      "tokens": 1169,
+      "hash": "2b4c54a6ea1a02eb",
+      "size": 4090,
+      "mtimeMs": 1796394705062.391,
+      "updatedAt": "2026-12-04T14:31:45.269Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "LinhaDaRevisaoDaNota",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 116,
+          "tokens": 985
+        }
+      ]
+    },
+    "lib/integrations/ia/provedor.ts": {
+      "description": "Adapter HTTP compatível com APIs de Chat Completions (ex.: OpenAI).",
+      "tokens": 2766,
+      "hash": "2b662b710493291a",
+      "size": 9692,
+      "mtimeMs": 1796395850552.7837,
+      "updatedAt": "2026-12-04T14:50:50.615Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "RequisicaoEstruturadaIA",
+          "kind": "section",
+          "startLine": 4,
+          "endLine": 10,
+          "tokens": 49
+        },
+        {
+          "name": "ResultadoEstruturadoIA",
+          "kind": "section",
+          "startLine": 11,
+          "endLine": 15,
+          "tokens": 24
+        },
+        {
+          "name": "ProvedorIA",
+          "kind": "section",
+          "startLine": 16,
+          "endLine": 29,
+          "tokens": 168
+        },
+        {
+          "name": "ConfiguracaoProvedorIA",
+          "kind": "section",
+          "startLine": 30,
+          "endLine": 37,
+          "tokens": 43
+        },
+        {
+          "name": "ConfiguracaoIA",
+          "kind": "section",
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 46
+        },
+        {
+          "name": "lerModelosFallback",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 50,
+          "tokens": 48
+        },
+        {
+          "name": "obterConfiguracaoIA",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 106,
+          "tokens": 564
+        },
+        {
+          "name": "obterRoteamentoIA",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 125,
+          "tokens": 192
+        },
+        {
+          "name": "consultarChatComFallbackIA",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 187,
+          "tokens": 544
+        },
+        {
+          "name": "obterHeadersIA",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 209,
+          "tokens": 188
+        },
+        {
+          "name": "ProvedorIACompativelOpenAI",
+          "kind": "class",
+          "startLine": 210,
+          "endLine": 305,
+          "tokens": 844
+        },
+        {
+          "name": "criarProvedorIA",
+          "kind": "fn",
+          "startLine": 306,
+          "endLine": 309,
+          "tokens": 27
+        }
+      ]
+    },
+    "components/estoque/metricas-do-item-de-estoque.tsx": {
+      "description": "rotulosDeMovimento",
+      "tokens": 661,
+      "hash": "c0ed728f7cead013",
+      "size": 2318,
+      "mtimeMs": 1796395247402.5908,
+      "updatedAt": "2026-12-04T14:40:47.471Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "BadgeDoTipoDeMovimento",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 48
+        },
+        {
+          "name": "statusDoTipoDeMovimento",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 41,
+          "tokens": 42
+        },
+        {
+          "name": "MetricasDoItemDeEstoque",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 81,
+          "tokens": 303
+        }
+      ]
+    },
+    "lib/domain/normalizar-proposta-da-nota.ts": {
+      "description": "Aceita centavos inteiros ou reais com decimais/vírgula.",
+      "tokens": 1770,
+      "hash": "c3170fe9351a2796",
+      "size": 6206,
+      "mtimeMs": 1796396201916.3076,
+      "updatedAt": "2026-12-04T14:56:41.972Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "textoOuNulo",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 37,
+          "tokens": 80
+        },
+        {
+          "name": "numeroOuNulo",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 49,
+          "tokens": 125
+        },
+        {
+          "name": "unidadeOuNulo",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 56,
+          "tokens": 81
+        },
+        {
+          "name": "centavosDaProposta",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 79,
+          "tokens": 263
+        },
+        {
+          "name": "dataDaProposta",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 91,
+          "tokens": 147
+        },
+        {
+          "name": "extrairJsonDaResposta",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 123,
+          "tokens": 221
+        },
+        {
+          "name": "campo",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 133,
+          "tokens": 80
+        },
+        {
+          "name": "normalizarItem",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 165,
+          "tokens": 407
+        },
+        {
+          "name": "normalizarPropostaDaNota",
+          "kind": "fn",
+          "startLine": 166,
+          "endLine": 189,
+          "tokens": 226
+        }
+      ]
+    },
+    "lib/domain/normalizar-proposta-da-nota.test.ts": {
+      "description": "",
+      "tokens": 700,
+      "hash": "489fd3c83f22c244",
+      "size": 2453,
+      "mtimeMs": 1796395586117.1455,
+      "updatedAt": "2026-12-04T14:46:26.313Z",
+      "source": "hook"
+    },
+    "lib/integrations/ia/imagem-para-visao.ts": {
+      "description": "Lado máximo suficiente para ler cupom sem estourar tokens/tempo em modelos :free.",
+      "tokens": 275,
+      "hash": "7b742e899065215c",
+      "size": 964,
+      "mtimeMs": 1796395864583.497,
+      "updatedAt": "2026-12-04T14:51:05.118Z",
+      "source": "hook"
+    },
+    "lib/integrations/ia/imagem-para-visao.test.ts": {
+      "description": "Declares original",
+      "tokens": 221,
+      "hash": "fdc2dec338271e0a",
+      "size": 771,
+      "mtimeMs": 1796395849208.9692,
+      "updatedAt": "2026-12-04T14:50:49.269Z",
       "source": "hook"
     }
   },

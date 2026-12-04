@@ -561,3 +561,114 @@ description: chronological action log per session, consolidated weekly
 | 11:06 | Created docs/decisoes/0053-pedidos-no-padrao-do-painel.md | — | ~415 |
 | 11:06 | Created docs/decisoes/0053-pedidos-no-padrao-do-painel.md | — | ~419 |
 | 11:06 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3760 |
+
+## Session: 2026-12-04 11:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:16 | Created lib/domain/producao.ts | — | ~1686 |
+| 11:16 | Created lib/domain/producao.ts | — | ~1827 |
+| 11:16 | Created lib/domain/producao.test.ts | — | ~2300 |
+| 11:16 | Created lib/domain/producao.test.ts | — | ~2414 |
+| 11:16 | Created app/(app)/producao/page.tsx | — | ~1039 |
+| 11:16 | Created app/(app)/producao/page.tsx | — | ~1053 |
+| 11:16 | Created app/(app)/producao/page.tsx | — | ~1053 |
+| 11:16 | Created tests/e2e/producao.spec.ts | — | ~4254 |
+| 11:16 | Created lib/domain/producao.test.ts | — | ~2414 |
+<!-- session:ZjFlOGIxNjktMWY3MC00YzVhLWJmNzYtODYxZWZjYzZjZTUy -->
+| 2026-12-04T14:16:55.282Z | Pedidos: kanban e lista no Astryx, período padrão de 7 dias. Produção: filtro inicial passa a ser a semana corrente (segunda a domingo). | app/(app)/producao/page.tsx,lib/domain/producao.ts,components/pedidos/lista-de-pedidos.tsx | Testes de domínio da produção passaram (14). Tela de produção não reaberta no navegador nesta alteração. |
+| 11:23 | Created lib/schemas/estoque.ts | — | ~565 |
+| 11:23 | Created lib/services/estoque-insumos.ts | — | ~2236 |
+| 11:23 | Created lib/services/estoque-insumos.ts | — | ~2205 |
+| 11:24 | Created lib/services/estoque-produtos.ts | — | ~2575 |
+| 11:24 | Created components/estoque/lista-de-saldos.tsx | — | ~2030 |
+| 11:24 | Created components/estoque/gerenciar-item-de-estoque.tsx | — | ~2635 |
+| 11:24 | Created components/estoque/painel-de-estoque.tsx | — | ~1621 |
+| 11:24 | Created lib/domain/nota-de-compra.ts | — | ~1262 |
+| 11:24 | Created lib/domain/nota-de-compra.ts | — | ~1057 |
+| 11:24 | Created lib/domain/nota-de-compra.test.ts | — | ~494 |
+| 11:24 | Created lib/integrations/ia/contratos.ts | — | ~879 |
+| 11:24 | Created lib/integrations/ia/contratos.ts | — | ~1118 |
+| 11:25 | Created lib/services/ia/importar-nota.ts | — | ~1268 |
+| 11:25 | Created app/api/v1/ia/importar-nota/route.ts | — | ~454 |
+| 11:25 | Created lib/schemas/compra.ts | — | ~1010 |
+| 11:25 | Created lib/services/compras-por-nota.ts | — | ~1112 |
+| 11:25 | Created app/api/v1/compras/por-nota/route.ts | — | ~260 |
+| 11:25 | Created lib/services/compras-por-nota.ts | — | ~904 |
+| 11:25 | Created components/estoque/importacao-de-nota.tsx | — | ~4717 |
+| 11:25 | Created components/estoque/painel-de-estoque.tsx | — | ~1508 |
+| 11:25 | Created app/(app)/estoque/page.tsx | — | ~956 |
+| 11:25 | Created components/estoque/importacao-de-nota.tsx | — | ~4711 |
+| 11:25 | Created components/estoque/importacao-de-nota.tsx | — | ~4635 |
+| 11:26 | Created tests/e2e/estoque.spec.ts | — | ~1716 |
+| 11:26 | Created docs/decisoes/0054-lista-de-saldos-do-estoque.md | — | ~310 |
+| 11:26 | Created docs/decisoes/0055-importacao-de-nota-de-compra.md | — | ~316 |
+| 11:26 | Created components/estoque/lista-de-saldos.tsx | — | ~2048 |
+| 11:26 | Created components/estoque/lista-de-saldos.tsx | — | ~2052 |
+| 11:26 | Created tests/e2e/estoque.spec.ts | — | ~1719 |
+| 11:26 | Created tests/e2e/estoque.spec.ts | — | ~1723 |
+| 11:26 | Created tests/e2e/producao.spec.ts | — | ~4272 |
+| 11:26 | Created docs/produto-saas.md | — | ~51677 |
+| 11:26 | Created docs/produto-saas.md | — | ~51806 |
+| 11:26 | Created docs/produto-saas.md | — | ~51824 |
+| 11:26 | Created docs/produto-saas.md | — | ~51828 |
+| 11:26 | Created docs/decisoes/README.md | — | ~1577 |
+| 11:26 | Created docs/rastreabilidade.md | — | ~9048 |
+| 11:26 | Created docs/rastreabilidade.md | — | ~9050 |
+| 11:26 | Created lib/schemas/compra-por-nota.test.ts | — | ~574 |
+| 11:26 | Created lib/schemas/compra-por-nota.test.ts | — | ~567 |
+| 11:26 | Created lib/schemas/paginacao-do-estoque.test.ts | — | ~210 |
+| 11:26 | Created tests/integracao/compras-por-nota.test.ts | — | ~1076 |
+| 11:26 | Created tests/integracao/estoque-insumos.test.ts | — | ~1626 |
+| 11:27 | Created components/estoque/importacao-de-nota.tsx | — | ~4638 |
+| 11:27 | Created components/estoque/importacao-de-nota.tsx | — | ~4686 |
+| 11:27 | Created tests/e2e/producao.spec.ts | — | ~4278 |
+| 11:30 | Created components/estoque/painel-de-estoque.tsx | — | ~1572 |
+| 11:30 | Created components/estoque/painel-de-estoque.tsx | — | ~1571 |
+| 11:30 | Created components/estoque/painel-de-estoque.tsx | — | ~1589 |
+| 11:30 | Created components/estoque/painel-de-estoque.tsx | — | ~1851 |
+| 11:30 | Created components/estoque/painel-de-estoque.tsx | — | ~1900 |
+| 11:30 | Created components/estoque/painel-de-estoque.tsx | — | ~1567 |
+| 11:31 | Created components/estoque/revisao-da-nota.ts | — | ~883 |
+| 11:31 | Created components/estoque/linha-da-revisao-da-nota.tsx | — | ~1169 |
+| 11:31 | Created components/estoque/importacao-de-nota.tsx | — | ~2650 |
+<!-- session:OWUxZmMyMWEtMDJmZS00ZWNjLWExMTMtYjdlYjEwNWU2ZmU1 -->
+| 2026-12-04T14:39:28.953Z | Painel /estoque com lista de saldos, Gerenciar item e importação de nota (RF-806) | app/(app)/estoque/page.tsx,components/estoque/,lib/domain/nota-de-compra.ts,lib/services/compras-por-nota.ts,lib/services/ia/importar-nota.ts,docs/decisoes/0054-lista-de-saldos-do-estoque.md,docs/decisoes/0055-importacao-de-nota-de-compra.md | typecheck/eslint/testes unitários e integração OK; UI verificada no browser |
+| 11:39 | Created components/estoque/lista-de-saldos.tsx | — | ~2034 |
+| 11:39 | Created components/estoque/lista-de-saldos.tsx | — | ~2030 |
+| 11:39 | Created lib/services/ia/importar-nota.ts | — | ~1300 |
+| 11:39 | Created lib/services/ia/importar-nota.ts | — | ~1323 |
+| 11:39 | Created lib/integrations/ia/provedor.ts | — | ~2691 |
+| 11:40 | Created components/estoque/importacao-de-nota.tsx | — | ~2764 |
+| 11:40 | Created components/estoque/gerenciar-item-de-estoque.tsx | — | ~3370 |
+| 11:40 | Created components/estoque/metricas-do-item-de-estoque.tsx | — | ~661 |
+| 11:40 | Created components/estoque/gerenciar-item-de-estoque.tsx | — | ~2895 |
+| 11:41 | Created tests/e2e/estoque.spec.ts | — | ~1716 |
+| 11:41 | Created tests/e2e/estoque.spec.ts | — | ~1708 |
+| 11:41 | Created tests/e2e/producao.spec.ts | — | ~4298 |
+| 11:41 | Created components/estoque/lista-de-saldos.tsx | — | ~2046 |
+| 11:41 | Created components/estoque/lista-de-saldos.tsx | — | ~2083 |
+| 11:41 | Created components/estoque/lista-de-saldos.tsx | — | ~2159 |
+| 11:41 | Created components/estoque/lista-de-saldos.tsx | — | ~2125 |
+<!-- session:OWUxZmMyMWEtMDJmZS00ZWNjLWExMTMtYjdlYjEwNWU2ZmU1 -->
+| 2026-12-04T14:41:22.796Z | Polimento UX estoque: FileInput dropzone na nota, timeout IA 90s + fallback, botão Gerenciar sem nome, cards/métricas no item, badges coloridos no histórico; produção já baixa insumos e credita produto ao concluir. | components/estoque/importacao-de-nota.tsx,components/estoque/gerenciar-item-de-estoque.tsx,components/estoque/metricas-do-item-de-estoque.tsx,components/estoque/lista-de-saldos.tsx,lib/services/ia/importar-nota.ts,lib/integrations/ia/provedor.ts,tests/e2e/estoque.spec.ts,tests/e2e/producao.spec.ts | typecheck ok; e2e selectors atualizados |
+| 11:46 | Created lib/domain/normalizar-proposta-da-nota.ts | — | ~1857 |
+| 11:46 | Created lib/domain/normalizar-proposta-da-nota.test.ts | — | ~700 |
+| 11:46 | Created lib/domain/normalizar-proposta-da-nota.ts | — | ~1740 |
+| 11:46 | Created lib/services/ia/importar-nota.ts | — | ~1355 |
+| 11:46 | Created lib/services/ia/importar-nota.ts | — | ~1482 |
+| 11:46 | Created app/api/v1/ia/importar-nota/route.ts | — | ~466 |
+| 11:46 | Created lib/services/ia/importar-nota.ts | — | ~1539 |
+| 11:50 | Created lib/integrations/ia/imagem-para-visao.ts | — | ~270 |
+| 11:50 | Created lib/integrations/ia/imagem-para-visao.test.ts | — | ~221 |
+| 11:50 | Created lib/integrations/ia/provedor.ts | — | ~2766 |
+| 11:50 | Created lib/services/ia/importar-nota.ts | — | ~1636 |
+| 11:51 | Created lib/integrations/ia/imagem-para-visao.ts | — | ~275 |
+| 11:51 | Created components/estoque/importacao-de-nota.tsx | — | ~2782 |
+| 11:51 | Created app/api/v1/ia/importar-nota/route.ts | — | ~485 |
+| 11:56 | Created lib/domain/normalizar-proposta-da-nota.ts | — | ~1754 |
+| 11:56 | Created lib/domain/normalizar-proposta-da-nota.ts | — | ~1761 |
+| 11:56 | Created lib/domain/normalizar-proposta-da-nota.ts | — | ~1769 |
+| 11:56 | Created lib/domain/normalizar-proposta-da-nota.ts | — | ~1770 |
+| 11:56 | Created lib/domain/normalizar-proposta-da-nota.ts | — | ~1770 |
+| 11:56 | Created lib/services/ia/importar-nota.ts | — | ~1636 |

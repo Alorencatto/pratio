@@ -158,6 +158,49 @@
         "ui",
         "validacao"
       ]
+    },
+    {
+      "id": "bug-013",
+      "timestamp": "2026-12-04T12:00:00Z",
+      "error_message": "Seed da Da Gabs criava só 2 compras: as compras extras do seed geral eram puladas por colisão de ID com o tenant Cozinha Demo.",
+      "file": "prisma/seed-demo/geral.ts",
+      "root_cause": "Os IDs fixos de Compra são globais (chave primária) e `semearComprasExtras` fazia `findUnique` por ID sem considerar o tenant; o segundo tenant no mesmo banco encontrava o ID já usado e pulava a compra.",
+      "fix": "IDs de compra derivados de `slug + idBase` para tenants diferentes da Cozinha Demo, preservando os IDs históricos do seed geral.",
+      "tags": [
+        "seed",
+        "tenant",
+        "idempotencia",
+        "compras"
+      ]
+    },
+    {
+      "id": "bug-014",
+      "timestamp": "2026-12-04T14:47:00Z",
+      "error_message": "Resposta de visão fora do contrato da nota.",
+      "file": "lib/services/ia/importar-nota.ts",
+      "root_cause": "O modelo devolvia JSON com aliases, unidades em minúsculo, preço em reais, data BR ou cercas markdown; o safeParse Zod rejeitava sem normalização.",
+      "fix": "normalizarPropostaDaNota + extrairJsonDaResposta antes do schema; prompt mais estrito; HTTP 422 para IA_RESPOSTA_INVALIDA.",
+      "tags": [
+        "ia",
+        "estoque",
+        "rf-806",
+        "visao"
+      ]
+    },
+    {
+      "id": "bug-015",
+      "timestamp": "2026-12-04T14:52:00Z",
+      "error_message": "Tempo limite excedido ao consultar o provedor de IA.",
+      "file": "lib/services/ia/importar-nota.ts",
+      "root_cause": "Foto grande + modelo OpenRouter :free em fila; AbortController cortava em ~90s e require_parameters=true restringia provedores.",
+      "fix": "Comprimir/redimensionar com sharp (1600px JPEG), timeout 120s, roteamento com sort=throughput e require_parameters=false, mensagem de timeout específica da nota.",
+      "tags": [
+        "ia",
+        "estoque",
+        "rf-806",
+        "timeout",
+        "openrouter"
+      ]
     }
   ]
 }

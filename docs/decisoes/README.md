@@ -61,3 +61,6 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0052](0052-importacao-de-insumo-por-foto.md) | Importação de insumo por foto | aceita |
 | [0053](0053-pedidos-no-padrao-do-painel.md) | Pedidos no padrão visual do painel (RF-402) | aceita |
 | [0053](0053-exclusao-na-listagem.md) | Exclusão com confirmação na listagem do backoffice | aceita |
+| [0054](0054-lista-de-saldos-do-estoque.md) | Lista de saldos do estoque (RF-801/805) | aceita |
+| [0055](0055-importacao-de-nota-de-compra.md) | Importação de nota de compra por foto (RF-806) | aceita |
+| [0056](0056-seed-reutilizavel-e-ids-por-slug.md) | Seed de tenant reutilizável e IDs de compra por slug | aceita |

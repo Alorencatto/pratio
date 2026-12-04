@@ -14,8 +14,11 @@ export const esquemaMovimentacaoManual = z.object({
 export const esquemaMinimoEstoque = z.object({ insumoId: z.string().min(1), minimo: quantidade })
 export const esquemaListaEstoque = z.object({
   busca: z.string().trim().max(80).optional(),
+  situacao: z.enum(["todos", "abaixo"]).default("todos"),
   cursor: z.string().min(1).optional(),
+  limite: z.coerce.number().int().min(1).max(100).default(LIMITE_PADRAO_LISTA),
 })
+export type FiltrosListaEstoque = z.infer<typeof esquemaListaEstoque>
 export const esquemaHistoricoEstoque = z.object({
   limite: z.coerce.number().int().min(1).max(100).default(LIMITE_PADRAO_LISTA),
   insumoId: z.string().min(1),

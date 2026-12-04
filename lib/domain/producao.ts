@@ -1,4 +1,5 @@
 import { ehDataValida, type ISODateString } from "@/lib/domain/datas"
+import { intervaloDaSemana } from "@/lib/domain/pendencias-nutricionais"
 import {
   explodirInsumos,
   type CatalogoDeProducao,
@@ -63,6 +64,15 @@ function diasDoPeriodo(de: string, ate: string): number {
   const [a1, m1, d1] = de.split("-").map(Number) as [number, number, number]
   const [a2, m2, d2] = ate.split("-").map(Number) as [number, number, number]
   return Math.round((Date.UTC(a2, m2 - 1, d2) - Date.UTC(a1, m1 - 1, d1)) / MS_POR_DIA) + 1
+}
+
+/** Sem `de` e `ate` na URL, a tela abre na semana corrente (segunda a domingo). */
+export function datasIniciaisDaProducao(hoje: ISODateString, consulta: { de?: string; ate?: string }): { de: ISODateString; ate?: ISODateString } {
+  if (!consulta.de && !consulta.ate) {
+    const semana = intervaloDaSemana(hoje)
+    return { de: semana.inicio, ate: semana.fim }
+  }
+  return { de: (consulta.de ?? hoje) as ISODateString, ...(consulta.ate ? { ate: consulta.ate as ISODateString } : {}) }
 }
 
 export function validarPeriodo({ de, ate }: Pick<PeriodoDeProducao, "de" | "ate">): void {

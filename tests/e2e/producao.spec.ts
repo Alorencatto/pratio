@@ -197,15 +197,17 @@ test("RF-505/803: conclui ordem do dia e exibe a baixa no estoque", async ({ pag
   expect(ativar.ok()).toBe(true)
   const consulta = await page.request.get("/api/v1/estoque/insumos")
   expect(consulta.ok()).toBe(true)
-  const { itens } = await consulta.json() as { itens: { id: string; unidadeBase: string }[] }
-  for (const item of itens) {
+  const { itens: estoque } = await consulta.json() as { itens: { id: string; unidadeBase: string }[] }
+  for (const item of estoque) {
     const entrada = await page.request.post("/api/v1/estoque/movimentacoes", {
       headers, data: { insumoId: item.id, tipo: "ENTRADA", quantidade: item.unidadeBase === "G" ? "2500" : "10", motivo: "Contagem inicial" },
     })
     expect(entrada.ok(), await entrada.text()).toBe(true)
   }
 
-  await page.goto("/producao")
+  const { itens: pedidos } = await (await page.request.get("/api/v1/pedidos?limite=15")).json() as { itens: { dataEntrega: string }[] }
+  const entrega = pedidos[0]?.dataEntrega
+  await page.goto(`/producao?de=${entrega}&ate=${entrega}`)
   await page.getByRole("button", { name: "Gerar ordem de produção" }).click()
   await page.getByLabel(`Quantidade produzida de ${PRODUTO_DE_PRODUCAO}`).fill("2")
   await page.getByRole("button", { name: "Concluir produção", exact: true }).click()
@@ -215,9 +217,11 @@ test("RF-505/803: conclui ordem do dia e exibe a baixa no estoque", async ({ pag
   await page.reload()
   await expect(page.locator("#astryx-app-shell-main").getByText("2 produzida(s)", { exact: true })).toBeVisible()
   await page.goto("/estoque")
-  await page.getByRole("button", { name: `Gerenciar ${INSUMO_FARINHA}` }).click()
-  await expect(page.getByText("Saldo: 2.000 g", { exact: true })).toBeVisible()
-  await expect(page.getByRole("cell", { name: "Produção", exact: true })).toBeVisible()
+  await page.getByPlaceholder("Buscar pelo nome do insumo").fill(INSUMO_FARINHA)
+  await page.getByRole("button", { name: "Gerenciar", exact: true }).click()
+  await expect(page.getByRole("heading", { name: "2.000 g" })).toBeVisible()
+  await page.getByRole("tab", { name: "3. Histórico" }).click()
+  await expect(page.getByText("Produção", { exact: true }).first()).toBeVisible()
 })
 
 test("#44: a lista de compras desconta o saldo e só marca os insumos que faltam", async ({ page }) => {

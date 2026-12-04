@@ -3,29 +3,53 @@ import Decimal from "decimal.js"
 import type { z } from "zod"
 import { calcularMovimentacaoEstoque, LIMITE_ESTOQUE } from "@/lib/domain/estoque-insumo"
 import { conflito, ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
-import type { esquemaMinimoEstoque, esquemaMovimentacaoManual } from "@/lib/schemas/estoque"
+import type { esquemaListaEstoque, esquemaMinimoEstoque, esquemaMovimentacaoManual } from "@/lib/schemas/estoque"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
-const TAMANHO_PAGINA = 50
+type FiltrosLista = z.infer<typeof esquemaListaEstoque>
 
-export async function listarEstoqueDeInsumos(tenantId: string, filtros: { busca?: string; cursor?: string } = {}) {
+export async function listarEstoqueDeInsumos(tenantId: string, filtros: Partial<FiltrosLista> = {}) {
   const db = prismaDoTenant(tenantId)
-  const where = { ativo: true, ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" as const } } : {}) }
+  const limite = filtros.limite ?? LIMITE_PADRAO_LISTA
+  const abaixo = filtros.situacao === "abaixo"
+  const where = {
+    ativo: true,
+    ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" as const } } : {}),
+    ...(abaixo ? { estoque: { isNot: null } } : {}),
+  }
   if (filtros.cursor && !await db.insumo.findFirst({ where: { ...where, id: filtros.cursor }, select: { id: true } })) {
     throw naoEncontrado("Insumo")
   }
-  const registros = await db.insumo.findMany({
-    where, orderBy: [{ nome: "asc" }, { id: "asc" }], take: TAMANHO_PAGINA + 1,
-    ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}),
-    select: { id: true, nome: true, unidadeBase: true, estoque: { select: { qtdeAtual: true, qtdeMinima: true } } },
-  })
-  const itens = registros.slice(0, TAMANHO_PAGINA).map(({ estoque, ...insumo }) => ({
-    ...insumo,
-    saldo: estoque?.qtdeAtual.toString() ?? "0",
-    minimo: estoque?.qtdeMinima.toString() ?? "0",
-    abaixoDoMinimo: estoque ? estoque.qtdeAtual.lt(estoque.qtdeMinima) : false,
-  }))
-  return { itens, proximoCursor: registros.length > TAMANHO_PAGINA ? itens.at(-1)!.id : null }
+
+  const itens = []
+  let cursor = filtros.cursor
+  let esgotou = false
+  while (itens.length < limite + 1 && !esgotou) {
+    const registros = await db.insumo.findMany({
+      where,
+      orderBy: [{ nome: "asc" }, { id: "asc" }],
+      take: abaixo ? 50 : limite + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      select: { id: true, nome: true, unidadeBase: true, estoque: { select: { qtdeAtual: true, qtdeMinima: true } } },
+    })
+    if (registros.length === 0) break
+    for (const { estoque, ...insumo } of registros) {
+      const abaixoDoMinimo = estoque ? estoque.qtdeAtual.lt(estoque.qtdeMinima) : false
+      if (abaixo && !abaixoDoMinimo) continue
+      itens.push({
+        ...insumo,
+        saldo: estoque?.qtdeAtual.toString() ?? "0",
+        minimo: estoque?.qtdeMinima.toString() ?? "0",
+        abaixoDoMinimo,
+      })
+      if (itens.length >= limite + 1) break
+    }
+    cursor = registros.at(-1)!.id
+    esgotou = !abaixo || registros.length < 50
+  }
+
+  const pagina = itens.slice(0, limite)
+  return { itens: pagina, proximoCursor: itens.length > limite ? pagina.at(-1)!.id : null }
 }
 
 export async function listarMovimentacoesDeInsumo(tenantId: string, insumoId: string, cursor?: string, limite = LIMITE_PADRAO_LISTA) {
@@ -99,4 +123,20 @@ export async function salvarMinimoDeInsumo(tenantId: string, userId: string, dad
     }
     throw erro
   })
+}
+
+export async function obterItemDeEstoqueInsumo(tenantId: string, id: string) {
+  const db = prismaDoTenant(tenantId)
+  const registro = await db.insumo.findFirst({
+    where: { id, ativo: true },
+    select: { id: true, nome: true, unidadeBase: true, estoque: { select: { qtdeAtual: true, qtdeMinima: true } } },
+  })
+  if (!registro) throw naoEncontrado("Insumo")
+  const { estoque, ...insumo } = registro
+  return {
+    ...insumo,
+    saldo: estoque?.qtdeAtual.toString() ?? "0",
+    minimo: estoque?.qtdeMinima.toString() ?? "0",
+    abaixoDoMinimo: estoque ? estoque.qtdeAtual.lt(estoque.qtdeMinima) : false,
+  }
 }

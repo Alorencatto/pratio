@@ -3,6 +3,7 @@ import { z } from "zod";
 export const FuncionalidadeIASchema = z.enum([
   "IMPORTACAO_INSUMOS",
   "OCR_ROTULO",
+  "IMPORTACAO_NOTA",
 ]);
 
 export type FuncionalidadeIA = z.infer<typeof FuncionalidadeIASchema>;
@@ -75,6 +76,29 @@ export const RespostaOCRIASchema = z.object({
 });
 
 export type RespostaOCRIA = z.infer<typeof RespostaOCRIASchema>;
+
+/** Item extraído de uma foto de nota de compra (RF-806). */
+export const ItemNotaIASchema = z.object({
+  descricao: z.string().trim().min(1).max(160),
+  quantidade: z.number().positive().nullable(),
+  unidade: z.enum(["G", "KG", "ML", "L", "UN"]).nullable(),
+  precoTotalCentavos: z.number().int().positive().max(100_000_000).nullable(),
+  embalagemQuantidade: z.number().positive().nullable(),
+  embalagemUnidade: z.enum(["G", "KG", "ML", "L", "UN"]).nullable(),
+});
+
+export type ItemNotaIA = z.infer<typeof ItemNotaIASchema>;
+
+export const RespostaNotaIASchema = z.object({
+  estabelecimento: z.string().trim().min(1).max(160).nullable(),
+  data: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable(),
+  itens: z.array(ItemNotaIASchema).max(50),
+});
+
+export type RespostaNotaIA = z.infer<typeof RespostaNotaIASchema>;
 
 export class ErroIA extends Error {
   readonly codigo:

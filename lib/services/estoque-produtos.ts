@@ -5,24 +5,72 @@ import { conflito, naoEncontrado } from "@/lib/http/erros"
 import type { esquemaMovimentacaoProduto } from "@/lib/schemas/estoque"
 import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
-const PAGINA = 50
 const LIMITE = 999999999
 
-export async function listarEstoqueDeProdutos(tenantId: string, filtros: { busca?: string; cursor?: string } = {}) {
+type FiltrosLista = { busca?: string; situacao?: "todos" | "abaixo"; cursor?: string; limite?: number }
+
+export async function listarEstoqueDeProdutos(tenantId: string, filtros: FiltrosLista = {}) {
   const db = prismaDoTenant(tenantId)
-  const where = { ativo: true, ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" as const } } : {}) }
-  if (filtros.cursor && !await db.produto.findFirst({ where: { ...where, id: filtros.cursor }, select: { id: true } })) throw naoEncontrado("Produto")
-  const linhas = await db.produto.findMany({
-    where, orderBy: [{ nome: "asc" }, { id: "asc" }], take: PAGINA + 1,
-    ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}),
+  const limite = filtros.limite ?? LIMITE_PADRAO_LISTA
+  const abaixo = filtros.situacao === "abaixo"
+  const where = {
+    ativo: true,
+    ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" as const } } : {}),
+    ...(abaixo ? { estoque: { isNot: null } } : {}),
+  }
+  if (filtros.cursor && !await db.produto.findFirst({ where: { ...where, id: filtros.cursor }, select: { id: true } })) {
+    throw naoEncontrado("Produto")
+  }
+
+  const itens = []
+  let cursor = filtros.cursor
+  let esgotou = false
+  while (itens.length < limite + 1 && !esgotou) {
+    const linhas = await db.produto.findMany({
+      where,
+      orderBy: [{ nome: "asc" }, { id: "asc" }],
+      take: abaixo ? 50 : limite + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      select: { id: true, nome: true, estoque: { select: { qtdeAtual: true, qtdeMinima: true } } },
+    })
+    if (linhas.length === 0) break
+    for (const { estoque, ...produto } of linhas) {
+      const abaixoDoMinimo = Boolean(estoque && estoque.qtdeAtual < estoque.qtdeMinima)
+      if (abaixo && !abaixoDoMinimo) continue
+      itens.push({
+        ...produto,
+        unidadeBase: "UN" as const,
+        saldo: String(estoque?.qtdeAtual ?? 0),
+        minimo: String(estoque?.qtdeMinima ?? 0),
+        abaixoDoMinimo,
+        controlado: estoque !== null,
+      })
+      if (itens.length >= limite + 1) break
+    }
+    cursor = linhas.at(-1)!.id
+    esgotou = !abaixo || linhas.length < 50
+  }
+
+  const pagina = itens.slice(0, limite)
+  return { itens: pagina, proximoCursor: itens.length > limite ? pagina.at(-1)!.id : null }
+}
+
+export async function obterItemDeEstoqueProduto(tenantId: string, id: string) {
+  const db = prismaDoTenant(tenantId)
+  const registro = await db.produto.findFirst({
+    where: { id, ativo: true },
     select: { id: true, nome: true, estoque: { select: { qtdeAtual: true, qtdeMinima: true } } },
   })
-  const itens = linhas.slice(0, PAGINA).map(({ estoque, ...produto }) => ({
-    ...produto, unidadeBase: "UN" as const, saldo: String(estoque?.qtdeAtual ?? 0),
-    minimo: String(estoque?.qtdeMinima ?? 0), abaixoDoMinimo: Boolean(estoque && estoque.qtdeAtual < estoque.qtdeMinima),
+  if (!registro) throw naoEncontrado("Produto")
+  const { estoque, ...produto } = registro
+  return {
+    ...produto,
+    unidadeBase: "UN" as const,
+    saldo: String(estoque?.qtdeAtual ?? 0),
+    minimo: String(estoque?.qtdeMinima ?? 0),
+    abaixoDoMinimo: Boolean(estoque && estoque.qtdeAtual < estoque.qtdeMinima),
     controlado: estoque !== null,
-  }))
-  return { itens, proximoCursor: linhas.length > PAGINA ? itens.at(-1)!.id : null }
+  }
 }
 
 export async function listarHistoricoDeProduto(tenantId: string, produtoId: string, cursor?: string, limite = LIMITE_PADRAO_LISTA) {

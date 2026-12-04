@@ -56,6 +56,20 @@ describe("RF-801/RF-802 estoque de insumos", () => {
     expect(lista.itens.map((item: { nome: string }) => item.nome)).toEqual(["Açúcar mascavo"])
   })
 
+  it("pagina em 15 e filtra itens abaixo do mínimo", async () => {
+    const { tenant, user, id } = await cenario()
+    expect((await movimentar(id, "AJUSTE", "100")).status).toBe(201)
+    expect((await PATCH(req("PATCH", "/api/v1/estoque/insumos", { insumoId: id, minimo: "200" }), params)).status).toBe(200)
+    for (let i = 0; i < 16; i++) {
+      await criarInsumo(tenant.id, user.id, { ...base, nome: `Insumo lista ${String(i).padStart(2, "0")}` })
+    }
+    const primeira = await (await GET(req("GET", "/api/v1/estoque/insumos"), params)).json()
+    expect(primeira.itens).toHaveLength(15)
+    expect(primeira.proximoCursor).toBeTruthy()
+    const abaixo = await (await GET(req("GET", "/api/v1/estoque/insumos?situacao=abaixo"), params)).json()
+    expect(abaixo.itens).toMatchObject([{ id, abaixoDoMinimo: true }])
+  })
+
   it("não perde saldo nem grava histórico inválido com saídas simultâneas", async () => {
     const { tenant, id } = await cenario()
     expect((await movimentar(id, "ENTRADA", "10")).status).toBe(201)

@@ -25,6 +25,7 @@ budget_tokens: 2000
 - [2026-12-04] Pedidos (ADR 0053): lista e kanban são Astryx. O quadro abre nos próximos 7 dias (o pedido novo nasce no dia seguinte) com até 100 cards; a lista pagina de 15. O piloto shadcn (ADR 0049) foi substituído.
 - [2026-12-04] Produto pode ter insumo `tipo = EMBALAGEM` em `ProdutoItem`: entra no custo (`custoEmbalagemCentavos`) e fica fora da nutrição e do rótulo. `recalcularProdutoNutricional` e `derivarAlergenicosDoProduto` ignoram esses itens; sem esse filtro o cálculo quebra em unidade `UN` sem peso.
 - [2026-12-04] Banco de produção é Neon (PostgreSQL 18) via integração Vercel; para scripts locais puxe as variáveis com `vercel env pull` e use `DATABASE_URL_UNPOOLED` (a URL com `-pooler` não serve para migrations/seed). `pnpm db:seed:geral` recusa host remoto sem `CONFIRMAR_SEED_NAO_LOCAL=cozinha-demo`.
+- [2026-12-04] Seeds de tenants diferentes compartilham o mesmo banco: IDs fixos de compra do seed geral colidem globalmente. O catálogo reutilizável em `prisma/seed-demo/geral.ts` deriva IDs de compra do slug (mantendo os IDs históricos da Cozinha Demo) e recebe a identidade do tenant por `ConfiguracaoSeedDemo`. `pnpm db:seed:da-gabs` usa a guarda `CONFIRMAR_SEED_NAO_LOCAL=da-gabs`.
 
 ## Do-Not-Repeat
 

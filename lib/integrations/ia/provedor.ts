@@ -106,6 +106,7 @@ export function obterConfiguracaoIA(opcoes?: {
 
 export function obterRoteamentoIA(
   configuracao: ConfiguracaoProvedorIA,
+  opcoes?: { exigirParametros?: boolean; priorizarVelocidade?: boolean },
 ): Record<string, unknown> {
   if (configuracao.provedor !== "openrouter") return {};
 
@@ -115,7 +116,9 @@ export function obterRoteamentoIA(
       : {}),
     provider: {
       allow_fallbacks: true,
-      require_parameters: true,
+      // Notas: false evita fila longa em provedores free sem json_object nativo.
+      require_parameters: opcoes?.exigirParametros ?? true,
+      ...(opcoes?.priorizarVelocidade ? { sort: "throughput" as const } : {}),
     },
   };
 }
@@ -163,6 +166,8 @@ export async function consultarChatComFallbackIA(params: {
     } catch (erro) {
       if (erro instanceof ErroIA) throw erro;
       if (erro instanceof Error && erro.name === "AbortError") {
+        const haProximo = indice < configuracoes.length - 1;
+        if (haProximo) continue;
         throw new ErroIA(
           "IA_TIMEOUT",
           "Tempo limite excedido ao consultar o provedor de IA.",

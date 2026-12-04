@@ -14,6 +14,7 @@
     "postinstall": "prisma generate",
     "db:seed": "prisma db seed",
     "db:seed:geral": "tsx prisma/seed-geral.ts",
+    "db:seed:da-gabs": "tsx prisma/seed-da-gabs.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "test": "vitest run",

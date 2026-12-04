@@ -8,6 +8,10 @@ budget_tokens: 1000
 
 ## Done
 
+- Revisão do estado dos módulos e sessões OpenWolf em `docs/produto-saas.md` (2026-12-04): quadro M0–M12 com entregas, lacunas e distinção entre código no workspace e validação/publicação; checklist da Fase 1/2 e RF-806 atualizados. Referências: `docs/rastreabilidade.md` e `docs/manual-de-modulos.md`.
+
+- Seed da **Da Gabs** (`pnpm db:seed:da-gabs`, tenant `da-gabs`, tipo `MARMITA_FIT`) validado localmente e replicado no Neon de produção: reaproveita o catálogo do seed geral (46 insumos, 13 receitas, 9 produtos, 4 compras, 3 clientes e 7 pedidos) e acrescenta 21 insumos fit, 9 receitas fit, 9 produtos fit, 1 compra fit, 3 clientes fit, 5 pedidos fit e 3 perfis nutricionais. Marca `#112C56`, logo em `public/marcas/da-gabs.webp` (passa a ser servido no próximo deploy; o S3 de produção não está configurado), entrega e Pix configurados; login `dagabs@pratio.local` / `pratio-dev-123` validado por HTTP 200. Duas execuções idempotentes; Cozinha Demo permaneceu com 46/13/9/3/7 e 4 compras.
+
 - Seed geral replicado no Neon de produção (projeto Vercel `pratio`, banco `neondb`): migration `20261204190000_pedido_visto` aplicada, tenant **Cozinha Demo** criado com 46 insumos, 13 receitas, 9 produtos, 4 compras, 3 clientes e 7 pedidos; duas execuções idempotentes. Login `demo@pratio.local` / `pratio-dev-123`. Backup lógico em `$TMPDIR/pratio-prod-backup-20261204-104146.sql`. O seed agora exige `CONFIRMAR_SEED_NAO_LOCAL=cozinha-demo` quando `DATABASE_URL` não é local e aceita `SEED_DEMO_SENHA`; procedimento no README.
 
 - Seed geral (`pnpm db:seed:geral`, tenant Cozinha Demo) ampliado para demonstração e testes: 46 insumos, 13 receitas (strogonoff, lasanha com molho branco, salada, suco, pudim), 9 produtos montados com N receitas e embalagens (marmita, sacola, copo, pote, etiqueta), 4 fornecedores, 4 compras, 3 clientes com endereço e 7 pedidos em status variados (PENDENTE a ENTREGUE, além de CANCELADO). Duas execuções sem duplicação; custo de embalagem e nutrição `COMPLETO` conferidos no banco. Nutrição e rótulo agora ignoram itens `EMBALAGEM` (testes de integração adicionados).
@@ -89,6 +93,8 @@ budget_tokens: 1000
 - UX da importação de insumos: enquanto a importação estiver aberta, a tabela, filtros e paginação ficam ocultos para concentrar a tela na revisão/importação; ao fechar, a listagem volta.
 
 ## Next
+
+- Da Gabs: fazer o próximo deploy para publicar `public/marcas/da-gabs.webp` (o S3 de produção não está configurado, então o upload de logo retorna 503). Até lá o avatar cai nas iniciais.
 
 - Pedidos: conferir o quadro com pedidos reais (Doces da Ana estava vazio) — arrasto, botão do próximo passo e a lista em `/pedidos?visao=lista`. Cozinha Demo no Neon tem 7 pedidos.
 

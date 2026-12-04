@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T14:06:59.371Z
-> Files: 167 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T14:56:42.590Z
+> Files: 202 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -41,6 +41,10 @@
 
 - `page.tsx` — RF-004 e RF-005: configuração do negócio e módulos. Só o Dono edita; os demais veem os campos bloque (~545 tok)
 
+## app/(app)/estoque/
+
+- `page.tsx` — metadata (~956 tok)
+
 ## app/(app)/insumos/[id]/
 
 - `page.tsx` — RF-101 e RF-103: edição. A embalagem volta na unidade base (g, ml ou un), que é o que o banco guarda (~970 tok)
@@ -52,6 +56,10 @@
 ## app/(app)/pedidos/
 
 - `page.tsx` — metadata (~544 tok)
+
+## app/(app)/producao/
+
+- `page.tsx` — metadata (~1053 tok)
 
 ## app/(app)/produtos/[id]/
 
@@ -93,6 +101,14 @@
 
 - `route.ts` — Next.js API route (~209 tok)
 
+## app/api/v1/compras/por-nota/
+
+- `route.ts` — RF-806: confirma a revisão da nota — cria insumos novos e registra a compra. (~260 tok)
+
+## app/api/v1/ia/importar-nota/
+
+- `route.ts` — RF-806: leitura assistida de nota de compra por foto (proposta editável). (~485 tok)
+
 ## app/api/v1/nutricao/ficha-semana-pdf/
 
 - `route.ts` — Next.js API route (~182 tok)
@@ -119,6 +135,16 @@
 ## components/configuracoes/
 
 - `secoes.tsx` — Dados do negócio: nome, endereço e tipo são somente leitura aqui (mudam só no onboarding). (~2026 tok)
+
+## components/estoque/
+
+- `gerenciar-item-de-estoque.tsx` — Formulário de um item selecionado na lista: mínimo, movimentação e histórico. (~2895 tok)
+- `importacao-de-nota.tsx` — RF-806: revisão humana da foto da nota antes de entrar no estoque. (~2782 tok)
+- `linha-da-revisao-da-nota.tsx` — LinhaDaRevisaoDaNota (~1169 tok)
+- `lista-de-saldos.tsx` — Lista pesquisável de saldos: entrada do painel de estoque (RF-801/805). (~2125 tok)
+- `metricas-do-item-de-estoque.tsx` — rotulosDeMovimento (~661 tok)
+- `painel-de-estoque.tsx` — Painel de estoque: lista de saldos, gestão do item, compras e importação da nota. (~1567 tok)
+- `revisao-da-nota.ts` — Exports InsumoDaRevisao, LinhaRevisao, UNIDADES_DA_NOTA, centavosDaNota + 2 more (~883 tok)
 
 ## components/hoje/
 
@@ -189,8 +215,8 @@
 ## docs/
 
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6355 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~48432 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~8376 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~48589 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~8484 tok)
 
 ## docs/decisoes/
 
@@ -203,8 +229,10 @@
 - `0049-shadcn-no-piloto-de-pedidos.md` — ADR 0049 — shadcn/ui no piloto de pedidos (RF-402) (~151 tok)
 - `0050-receitas-como-padrao-do-backoffice.md` — ADR 0050 — Receitas como módulo de referência do backoffice (~812 tok)
 - `0053-pedidos-no-padrao-do-painel.md` — ADR 0053 — Pedidos no padrão visual do painel (~392 tok)
+- `0054-lista-de-saldos-do-estoque.md` — ADR 0054 — Lista de saldos do estoque (~290 tok)
+- `0055-importacao-de-nota-de-compra.md` — ADR 0055 — Importação de nota de compra por foto (~297 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1931 tok)
-- `README.md` — Project documentation (~1427 tok)
+- `README.md` — Project documentation (~1479 tok)
 
 ## docs/padroes/
 
@@ -228,12 +256,18 @@
 ## lib/domain/
 
 - `catalogo-nutrientes.ts` — Exports CATALOGO_NUTRIENTES, ChaveDeNutriente, UnidadeDeCatalogo, metadadosDoNutriente (~987 tok)
+- `normalizar-proposta-da-nota.test.ts` (~700 tok)
+- `normalizar-proposta-da-nota.ts` — Aceita centavos inteiros ou reais com decimais/vírgula. (~1770 tok)
+- `nota-de-compra.test.ts` — Declares insumos (~494 tok)
+- `nota-de-compra.ts` — Remove acentos e padroniza o nome para comparação. (~1057 tok)
 - `nutricao.test.ts` — API routes: GET (15 endpoints) (~1622 tok)
 - `nutricao.ts` — Calcula nutrientes sem banco ou efeitos colaterais. RF-209/RF-1001. (~2509 tok)
 - `pendencias-nutricionais.test.ts` — Declares ordenadas (~355 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaOrdenavel, intervaloDaSemana, cardapioCobreSemana, ordenarPendencias (~294 tok)
 - `previa-nutricional.test.ts` — Declares linhas (~271 tok)
 - `previa-nutricional.ts` — Exports MACROS_DA_PREVIA, ValorDePrevia, LinhaDePrevia, compararMacros (~192 tok)
+- `producao.test.ts` — PedidoParaProducao: pedido (~2414 tok)
+- `producao.ts` — Produção planejada (RF-502, seção 10.11, ADR 0014): é a NECESSIDADE a partir dos pedidos, (~1827 tok)
 - `selos-nutricionais.test.ts` — Declares base (~369 tok)
 - `selos-nutricionais.ts` — 20% do VD de proteína da IN 75 (50 g). Selo comercial, não impresso no rótulo. (~385 tok)
 - `slug.ts` — Rotas e nomes que não podem virar slug de tenant (seção 7.4). (~498 tok)
@@ -244,15 +278,26 @@
 
 - `rota.ts` — Corpo JSON já lido (ou `undefined` quando não há corpo). (~1220 tok)
 
+## lib/integrations/ia/
+
+- `contratos.ts` — Valores nutricionais extraídos por OCR. (~1118 tok)
+- `imagem-para-visao.test.ts` — Declares original (~221 tok)
+- `imagem-para-visao.ts` — Lado máximo suficiente para ler cupom sem estourar tokens/tempo em modelos :free. (~275 tok)
+- `provedor.ts` — Adapter HTTP compatível com APIs de Chat Completions (ex.: OpenAI). (~2766 tok)
+
 ## lib/observabilidade/
 
 - `sentry-opcoes.ts` — Opções comuns do Sentry (cliente, servidor e edge). (~149 tok)
 
 ## lib/schemas/
 
+- `compra-por-nota.test.ts` — Declares base (~567 tok)
+- `compra.ts` — Confirmação da importação de nota (RF-806): vincula ou cria insumos e registra a compra. (~1010 tok)
+- `estoque.ts` — Zod schemas: quantidade, esquemaMovimentacaoManual, esquemaMinimoEstoque, esquemaListaEstoque + 4 mo (~565 tok)
 - `insumo.test.ts` — Declares base (~934 tok)
 - `insumo.ts` — Quantidade com no máximo 3 casas (o banco guarda Decimal(12,3)). Compara em milésimos para evitar ru (~1108 tok)
 - `nutricao.ts` — Zod schemas: valorNutricional, itemDePrevia, esquemaPreviaNutricional (~621 tok)
+- `paginacao-do-estoque.test.ts` (~210 tok)
 - `pedido-filtros.test.ts` (~99 tok)
 - `pedido.ts` — Zod schemas: endereco, desconto, base, esquemaStatusPedido + 7 more (~1227 tok)
 - `produto.ts` — Zod schemas: item, itens, esquemaProduto, esquemaFiltrosProdutos + 1 more (~634 tok)
@@ -261,6 +306,9 @@
 ## lib/services/
 
 - `cardapios.ts` — Exports listarCardapios, listarProdutosParaCardapio, obterCardapio, criarCardapio + 5 more (~2780 tok)
+- `compras-por-nota.ts` — RF-806: cria insumos novos da revisão e registra a compra no fluxo existente (ADR 0024). (~904 tok)
+- `estoque-insumos.ts` — RF-801/RF-802: saldo e histórico mudam na mesma transação, com repetição em conflito concorrente. (~2205 tok)
+- `estoque-produtos.ts` — Exports listarEstoqueDeProdutos, obterItemDeEstoqueProduto, listarHistoricoDeProduto, salvarMinimoDe (~2575 tok)
 - `explicacao-nutricional.ts` — Exports explicarNutricao, simularComposicao (~1688 tok)
 - `hash-entrada-nutricional.ts` — Exports hashEntradaNutricional (~399 tok)
 - `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~2313 tok)
@@ -273,6 +321,10 @@
 - `rotulagem.ts` — Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 3 more (~3513 tok)
 - `status-do-pedido.ts` — Exports transicionarStatus (~1097 tok)
 - `vitrine-publica.ts` — Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. (~3479 tok)
+
+## lib/services/ia/
+
+- `importar-nota.ts` — Modelos :free + visão: imagem comprimida + até 2 min. (~1636 tok)
 
 ## lib/services/plataforma/
 
@@ -308,11 +360,15 @@
 
 ## tests/e2e/
 
+- `estoque.spec.ts` — API routes: PUT, POST (5 endpoints) (~1708 tok)
 - `negocio.spec.ts` — Abre uma seção de Configurações. No celular a seção fica atrás do menu: o botão "Voltar" leva ao men (~1087 tok)
 - `pedidos.spec.ts` — API routes: GET (2 endpoints) (~2416 tok)
+- `producao.spec.ts` — Cria um pedido de 8 unidades pela tela de pedidos e o confirma, como o produtor faria (RF-401 a RF-4 (~4298 tok)
 
 ## tests/integracao/
 
+- `compras-por-nota.test.ts` — sessao: req (~1076 tok)
+- `estoque-insumos.test.ts` — sessao: cenario, req (~1626 tok)
 - `global-setup.ts` — Roda uma vez antes de toda a suíte de integração (DATABASE_URL já aponta para o banco de testes). (~110 tok)
 - `insumos.test.ts` — RF-101 a RF-104 e RF-110: insumos, categorias e preço em lote, com isolamento de tenant. (~3061 tok)
 - `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~2427 tok)

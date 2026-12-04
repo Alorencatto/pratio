@@ -10,6 +10,7 @@ import { FiltrosDeProducao } from "@/components/producao/filtros-de-producao"
 import { OrdemDoDia } from "@/components/producao/ordem-do-dia"
 import { TelaDeProducao } from "@/components/producao/tela-de-producao"
 import { hojeNoFuso } from "@/lib/domain/datas"
+import { datasIniciaisDaProducao } from "@/lib/domain/producao"
 import { podeAcessarProducao } from "@/lib/domain/permissoes"
 import { esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
 import { obterNegocio } from "@/lib/services/negocio"
@@ -38,9 +39,9 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   const [consulta, negocio] = await Promise.all([searchParams, obterNegocio(contexto.tenantId)])
   const hoje = hojeNoFuso(negocio?.timezone ?? "America/Sao_Paulo")
 
+  const datas = datasIniciaisDaProducao(hoje, { de: primeiro(consulta.de), ate: primeiro(consulta.ate) })
   const analise = esquemaPeriodoDeProducao.safeParse({
-    de: primeiro(consulta.de) ?? hoje,
-    ate: primeiro(consulta.ate),
+    ...datas,
     incluirPendentes: primeiro(consulta.incluirPendentes),
   })
   if (!analise.success) {
@@ -51,7 +52,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
           title="Período inválido"
           description={analise.error.issues[0]?.message ?? "Revise as datas informadas."}
           collapsible={false}
-          endContent={<Button label="Voltar para hoje" href="/producao" variant="secondary" size="sm" />}
+          endContent={<Button label="Ver a semana atual" href="/producao" variant="secondary" size="sm" />}
         />
         <FiltrosDeProducao periodo={{ de: hoje, ate: hoje, incluirPendentes: false }} />
       </VStack>

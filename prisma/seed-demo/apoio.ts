@@ -212,3 +212,14 @@ export async function salvarProduto(tenantId: string, userId: string, dados: Dad
   const existente = await prisma.produto.findFirst({ where: { tenantId, nome: dados.nome }, select: { id: true } })
   return existente ? atualizarProduto(tenantId, userId, existente.id, dados) : criarProduto(tenantId, userId, dados)
 }
+
+/** Só libera escrita sem confirmação quando o banco é local. */
+export function ehBancoLocal(url: string | undefined) {
+  if (!url) return false
+  try {
+    const host = new URL(url).hostname
+    return host === "localhost" || host === "127.0.0.1" || host === "::1"
+  } catch {
+    return false
+  }
+}

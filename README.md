@@ -13,6 +13,7 @@ docker compose up -d          # Postgres 16 e Mailpit (http://localhost:8025)
 pnpm db:migrate               # aplica as migrations
 pnpm db:seed                  # planos, dois tenants e catálogo de refeições
 pnpm db:seed:geral            # tenant Cozinha Demo com insumos, receitas, produtos, compras, clientes e pedidos
+pnpm db:seed:da-gabs          # tenant Da Gabs (fit): catálogo geral + insumos, receitas, produtos, clientes e pedidos fit
 pnpm dev
 ```
 
@@ -52,6 +53,14 @@ DATABASE_URL="$DATABASE_URL_UNPOOLED" CONFIRMAR_SEED_NAO_LOCAL=cozinha-demo pnpm
 ```
 
 Aplique as migrations antes (`pnpm db:deploy` com a mesma URL). **Não rode esse seed em banco com dados reais:** ele cria clientes e pedidos fictícios e um login de demonstração com a senha de desenvolvimento. Para definir outra senha na criação do login, use `SEED_DEMO_SENHA` na primeira execução.
+
+`pnpm db:seed:da-gabs` cria o tenant **Da Gabs** (marmitas fit) com a mesma base de insumos, receitas, produtos, compras, clientes e pedidos, mais um catálogo fit complementar (aveia, quinoa, grão-de-bico, salmão, tofu, bowls e sucos), marca própria e logo em `public/marcas/da-gabs.webp`. Ele também é idempotente e usa a guarda do próprio slug:
+
+```bash
+DATABASE_URL="$DATABASE_URL_UNPOOLED" CONFIRMAR_SEED_NAO_LOCAL=da-gabs pnpm db:seed:da-gabs
+```
+
+Login de demonstração: `dagabs@pratio.local` (senha de desenvolvimento ou `SEED_DEMO_SENHA`).
 
 ## Qualidade
 

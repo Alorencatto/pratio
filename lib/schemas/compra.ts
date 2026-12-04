@@ -20,6 +20,57 @@ export const esquemaCompra = z.object({
 
 export type DadosCompra = z.infer<typeof esquemaCompra>
 
+const ateTresCasas = (valor: number) => Math.abs(Math.round(valor * 1000) - valor * 1000) < 1e-6
+
+const itemExistenteDaNota = z.object({
+  modo: z.literal("existente"),
+  insumoId: z.string().min(1),
+  unidadeBase: z.enum(["G", "ML", "UN"]),
+  quantidade: z.string().regex(/^\d{1,9}(\.\d{1,3})?$/).refine((quantidade) => Number(quantidade) > 0),
+  precoTotalCentavos: z.number().int().min(1).max(100_000_000),
+  atualizaCusto: z.boolean(),
+})
+
+const itemNovoDaNota = z.object({
+  modo: z.literal("novo"),
+  nome: z.string().trim().min(2).max(80),
+  unidadeEntrada: z.enum(["G", "KG", "ML", "L", "UN"]),
+  embalagemQuantidade: z
+    .number()
+    .positive()
+    .max(999_999_999)
+    .refine(ateTresCasas, "Use no máximo 3 casas decimais."),
+  embalagemPrecoCentavos: z.number().int().min(1).max(100_000_000),
+  quantidade: z.string().regex(/^\d{1,9}(\.\d{1,3})?$/).refine((quantidade) => Number(quantidade) > 0),
+  precoTotalCentavos: z.number().int().min(1).max(100_000_000),
+  atualizaCusto: z.boolean(),
+}).refine((d) => d.unidadeEntrada !== "UN" || Number.isInteger(d.embalagemQuantidade), {
+  message: "Para unidades, use um número inteiro.",
+  path: ["embalagemQuantidade"],
+})
+
+/** Confirmação da importação de nota (RF-806): vincula ou cria insumos e registra a compra. */
+export const esquemaCompraPorNota = z.object({
+  id: z.uuid(),
+  data: z.string().refine(ehDataValida, "Informe uma data válida.").transform((data) => data as ISODateString),
+  fornecedorId: z.string().min(1).nullable(),
+  observacoes: z.string().trim().max(500),
+  itens: z.array(z.discriminatedUnion("modo", [itemExistenteDaNota, itemNovoDaNota]))
+    .min(1, "Inclua ao menos um item.")
+    .max(50),
+}).superRefine((dados, ctx) => {
+  const ids = dados.itens.flatMap((item) => (item.modo === "existente" ? [item.insumoId] : []))
+  if (new Set(ids).size !== ids.length) {
+    ctx.addIssue({ code: "custom", path: ["itens"], message: "Junte quantidade e valor em uma única linha por insumo." })
+  }
+  const nomes = dados.itens.flatMap((item) => (item.modo === "novo" ? [item.nome.trim().toLocaleLowerCase("pt-BR")] : []))
+  if (new Set(nomes).size !== nomes.length) {
+    ctx.addIssue({ code: "custom", path: ["itens"], message: "Há mais de um item novo com o mesmo nome." })
+  }
+})
+
+export type DadosCompraPorNota = z.infer<typeof esquemaCompraPorNota>
+
 export const esquemaListaComprasRegistradas = z.object({
   cursor: z.uuid().optional(),
   limite: z.coerce.number().int().min(1).max(100).default(LIMITE_PADRAO_LISTA),

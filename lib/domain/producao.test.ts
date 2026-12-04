@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { CatalogoDeProducao } from "@/lib/domain/explosao-insumos"
 import {
   agregarProducaoPorProdutoEData,
+  datasIniciaisDaProducao,
   planejarProducao,
   selecionarPedidosDoPeriodo,
   totalizarPorProduto,
@@ -13,6 +14,16 @@ const periodo = { de: "2026-12-10", ate: "2026-12-12" } as const
 function pedido(id: string, status: PedidoParaProducao["status"], dataEntrega: PedidoParaProducao["dataEntrega"], itens: [string, number][]): PedidoParaProducao {
   return { id, status, dataEntrega, itens: itens.map(([produtoId, quantidade]) => ({ produtoId, quantidade })) }
 }
+
+describe("filtro inicial da produção", () => {
+  it("abre na semana corrente, de segunda a domingo", () => {
+    expect(datasIniciaisDaProducao("2026-12-04", {})).toEqual({ de: "2026-11-30", ate: "2026-12-06" })
+  })
+
+  it("respeita um dia explícito, como o atalho vindo do Hoje", () => {
+    expect(datasIniciaisDaProducao("2026-12-04", { de: "2026-12-04" })).toEqual({ de: "2026-12-04" })
+  })
+})
 
 describe("seleção de pedidos da produção RF-502", () => {
   const todos: PedidoParaProducao[] = [

@@ -50,6 +50,7 @@ export function SecaoNegocio({
           />
         )}
       />
+      <CampoTexto control={control} name="documento" label="CPF ou CNPJ do produtor" />
       <CampoTexto control={control} name="email" label="E-mail de contato" type="email" />
       <CampoTexto control={control} name="telefone" label="Telefone" type="tel" placeholder="(11) 3333-4444" />
       <CampoTexto

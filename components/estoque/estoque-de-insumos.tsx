@@ -1,24 +1,28 @@
 "use client"
 
-import type { ISODateString } from "@/lib/domain/datas"
 import { ComprasRegistradas } from "./compras-registradas"
 import { SeletorDeItemDeEstoque, type ItemDeEstoque } from "./seletor-de-item-de-estoque"
-import { useState } from "react"
+import { useState, type ComponentProps } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl"
 import { Selector } from "@astryxdesign/core/Selector"
-import { Table, type TableColumn } from "@astryxdesign/core/Table"
-import { Heading, Text } from "@astryxdesign/core/Text"
+import { type TableColumn } from "@astryxdesign/core/Table"
+import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
 import { aplicarParcial, consultar, postar } from "@/lib/http/cliente"
 import type { listarMovimentacoesDeInsumo } from "@/lib/services/estoque-insumos"
 
+import { ListaDoEstoque } from "./lista-do-estoque"
+import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
+import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
+import { ehEtapaDoEstoque, etapaSeguinteDoEstoque, rotuloDaEtapa, rotuloDoContinuar, type EtapaDoEstoque } from "./etapas-do-estoque"
+
 type TipoEstoque = "INSUMOS" | "PRODUTOS"
-type Compras = { hoje: ISODateString; fornecedores: { id: string; nome: string }[]; insumos: ItemDeEstoque[] }
+type Compras = Omit<ComponentProps<typeof ComprasRegistradas>, "aoRegistrar" | "revisao">
 type Historico = Awaited<ReturnType<typeof listarMovimentacoesDeInsumo>>
 const rotulos = { ENTRADA: "Entrada", SAIDA: "Saída", AJUSTE: "Ajuste", PERDA: "Perda", PRODUCAO: "Produção" } as const
 const formatar = (qtde: string) => Number(qtde).toLocaleString("pt-BR", { maximumFractionDigits: 3 })
@@ -28,21 +32,29 @@ const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyl
 /** RF-801, RF-802, RF-804 e RF-805: estoque no padrão de formulário do painel do produtor. */
 export function EstoqueDeInsumos({ compras }: { compras?: Compras }) {
   const [tipo, setTipo] = useState<TipoEstoque>("INSUMOS")
-  return <PainelEstoque key={tipo} tipo={tipo} aoMudarTipo={setTipo} compras={tipo === "INSUMOS" ? compras : undefined} />
+  const [revisaoCompras, setRevisaoCompras] = useState(0)
+  return <PainelEstoque key={tipo} tipo={tipo} aoMudarTipo={setTipo}
+    compras={tipo === "INSUMOS" ? compras : undefined} revisaoCompras={revisaoCompras}
+    invalidarCompras={() => setRevisaoCompras((atual) => atual + 1)} />
 }
 
-function PainelEstoque({ tipo, aoMudarTipo, compras }: {
+function PainelEstoque({ tipo, aoMudarTipo, compras, revisaoCompras, invalidarCompras }: {
   tipo: TipoEstoque
   aoMudarTipo: (tipo: TipoEstoque) => void
   compras?: Compras
+  revisaoCompras: number
+  invalidarCompras: () => void
 }) {
   const produto = tipo === "PRODUTOS"
   const rota = produto ? "/api/v1/estoque/produtos" : "/api/v1/estoque/insumos"
   const movimentos = produto ? `${rota}/movimentacoes` : "/api/v1/estoque/movimentacoes"
   const chave = produto ? "produtoId" : "insumoId"
   const [selecionado, setSelecionado] = useState<ItemDeEstoque | null>(null)
-  const [historico, setHistorico] = useState<Historico | null>(null)
+  const [abaAtiva, setAbaAtiva] = useState<EtapaDoEstoque>("identidade")
+  const [revisao, setRevisao] = useState(0)
+  const [confirmarMovimento, setConfirmarMovimento] = useState(false)
   const [tipoMovimento, setTipoMovimento] = useState("ENTRADA")
+  const sensivel = ["PERDA", "AJUSTE", "SAIDA"].includes(tipoMovimento)
   const [quantidade, setQuantidade] = useState("")
   const [motivo, setMotivo] = useState("")
   const [minimo, setMinimo] = useState("")
@@ -59,22 +71,14 @@ function PainelEstoque({ tipo, aoMudarTipo, compras }: {
     finally { setOcupado(false) }
   }
 
-  async function carregarHistorico(itemId: string, cursor?: string) {
-    const query = new URLSearchParams({ [chave]: itemId })
-    if (cursor) query.set("cursor", cursor)
-    const novo = await consultar<Historico>(`${movimentos}?${query}`)
-    setHistorico((atual) => cursor && atual ? { ...novo, itens: [...atual.itens, ...novo.itens] } : novo)
-  }
-
-  async function selecionar(item: ItemDeEstoque | null) {
+  function selecionar(item: ItemDeEstoque | null) {
+    if (ocupado) return
     setSelecionado(item)
     setMinimo(item?.minimo ?? "")
     setQuantidade("")
     setMotivo("")
-    setHistorico(null)
     setErro("")
     setAviso("")
-    if (item) await executar(() => carregarHistorico(item.id))
   }
 
   function atualizarLinha(item: ItemDeEstoque, saldo: string, novoMinimo: string) {
@@ -101,17 +105,17 @@ function PainelEstoque({ tipo, aoMudarTipo, compras }: {
     setQuantidade("")
     setMotivo("")
     setAviso("Movimentação registrada.")
-    await carregarHistorico(selecionado.id)
+    setRevisao((atual) => atual + 1)
   }
 
   async function aoRegistrarCompra() {
+    invalidarCompras()
     if (!selecionado) return
     const pagina = await consultar<{ itens: ItemDeEstoque[] }>(`${rota}?busca=${encodeURIComponent(selecionado.nome)}`)
     const atualizado = pagina.itens.find((item) => item.id === selecionado.id)
     if (!atualizado) return
     setSelecionado(atualizado)
     setMinimo(atualizado.minimo)
-    await carregarHistorico(atualizado.id)
   }
 
   const colunasHistorico: TableColumn<Historico["itens"][number]>[] = [
@@ -136,17 +140,26 @@ function PainelEstoque({ tipo, aoMudarTipo, compras }: {
     </SegmentedControl>
   )
 
-  return (
+  function continuar(etapa: EtapaDoEstoque) {
+    const proxima = etapaSeguinteDoEstoque(etapa, Boolean(compras))
+    return proxima ? <Button label={rotuloDoContinuar(proxima)} variant="secondary"
+      isDisabled={ocupado} onClick={() => setAbaAtiva(proxima)} /> : null
+  }
+
+  return (<>
     <PainelDeFormulario
       titulo={produto ? "Estoque de produtos prontos" : "Estoque de insumos"}
       acoes={acoes}
       erros={feedback}
       usarAbas
-      rotuloDaIdentidade="Item"
+      abaAtiva={abaAtiva}
+      aoMudarAba={(id) => {
+        if (!ocupado && ehEtapaDoEstoque(id)) setAbaAtiva(id)
+      }}
+      rotuloDaIdentidade={rotuloDaEtapa("identidade")}
       identidade={
         <>
-          <Heading level={2}>1. Item</Heading>
-          <SeletorDeItemDeEstoque tipo={tipo} selecionado={selecionado} aoSelecionar={(item) => void selecionar(item)} />
+          <SeletorDeItemDeEstoque tipo={tipo} selecionado={selecionado} aoSelecionar={selecionar} />
           {selecionado ? (
             <VStack gap={3}>
               <Text>Saldo: {formatar(selecionado.saldo)} {selecionado.unidadeBase.toLowerCase()}</Text>
@@ -159,12 +172,12 @@ function PainelEstoque({ tipo, aoMudarTipo, compras }: {
           ) : (
             <Text color="secondary">Busque e selecione um item para ver o saldo e definir o mínimo.</Text>
           )}
+          {continuar("identidade")}
         </>
       }
-      rotuloDoTrabalho="Movimentação"
+      rotuloDoTrabalho={rotuloDaEtapa("trabalho")}
       trabalho={
         <>
-          <Heading level={2}>2. Movimentação</Heading>
           {selecionado ? (
             <VStack gap={3}>
               <Text>{selecionado.nome} · saldo atual {formatar(selecionado.saldo)} {selecionado.unidadeBase.toLowerCase()}</Text>
@@ -184,40 +197,45 @@ function PainelEstoque({ tipo, aoMudarTipo, compras }: {
                 <Button
                   label="Registrar movimentação"
                   isDisabled={ocupado || !quantidade || !motivo.trim()}
-                  onClick={() => void executar(movimentar)}
+                  variant={sensivel ? "destructive" : "primary"}
+                  onClick={() => sensivel ? setConfirmarMovimento(true) : void executar(movimentar)}
                 />
               </HStack>
             </VStack>
           ) : (
             <Text color="secondary">Selecione um item na aba Item para registrar uma movimentação.</Text>
           )}
+          {continuar("trabalho")}
         </>
       }
-      rotuloDoResumo="Histórico"
+      rotuloDoResumo={rotuloDaEtapa("resumo")}
       resumo={
         <>
-          <Heading level={2}>3. Histórico</Heading>
           {selecionado ? (
-            <VStack gap={3}>
-              {historico
-                ? <Table columns={colunasHistorico} data={historico.itens} idKey="id" emptyState={false} />
-                : <Text color="secondary">Carregando histórico...</Text>}
-              {historico && !historico.itens.length ? <Text>Nenhuma movimentação registrada.</Text> : null}
-              {historico?.proximoCursor ? (
-                <Button
-                  label="Carregar mais movimentações"
-                  isDisabled={ocupado}
-                  onClick={() => void executar(() => carregarHistorico(selecionado.id, historico.proximoCursor!))}
-                />
-              ) : null}
-            </VStack>
+            <ListaDoEstoque key={selecionado.id}
+              rota={`${movimentos}?${new URLSearchParams({ [chave]: selecionado.id })}`}
+              revisao={revisao} colunas={colunasHistorico}
+              rotulo="Páginas de movimentações" vazio="Nenhuma movimentação registrada."
+              cartao={(r) => <CartaoDeLista key={r.id} titulo={rotulos[r.tipo]}
+                subtitulo={dataHora.format(new Date(r.createdAt))} descricao={r.motivo ?? undefined}
+                valor={`${formatar(r.quantidade)} · saldo de ${formatar(r.saldoAnterior)} para ${formatar(r.saldoAtual)}`} />}
+            />
           ) : (
             <Text color="secondary">Selecione um item para ver o histórico.</Text>
           )}
+          {continuar("resumo")}
         </>
       }
-      rotuloDoCliente="Compras registradas"
-      cliente={compras ? <ComprasRegistradas {...compras} aoRegistrar={aoRegistrarCompra} /> : undefined}
+      rotuloDoCliente={rotuloDaEtapa("cliente")}
+      cliente={compras ? <ComprasRegistradas {...compras} revisao={revisaoCompras} aoRegistrar={aoRegistrarCompra} /> : undefined}
     />
-  )
+    <ConfirmacaoDestrutiva aberta={confirmarMovimento} aoFechar={() => setConfirmarMovimento(false)}
+      titulo={`Confirmar ${tipoMovimento.toLowerCase()}`}
+      descricao="Esta movimentação altera o saldo do item e fica registrada no histórico. Para corrigir o saldo depois, registre outra movimentação."
+      rotuloAcao="Confirmar movimentação" carregando={ocupado}
+      aoConfirmar={async () => {
+        await executar(movimentar)
+        setConfirmarMovimento(false)
+      }} />
+  </>)
 }

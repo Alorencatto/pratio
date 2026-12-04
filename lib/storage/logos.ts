@@ -1,5 +1,5 @@
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
-import { mkdir, rm, writeFile } from "node:fs/promises"
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { randomUUID } from "node:crypto"
 import sharp from "sharp"
@@ -112,4 +112,33 @@ export function caminhoLocalDoLogo(tenantId: string, nomeDoArquivo: string): str
   const chave = `logos/${tenantId}/${nomeDoArquivo}`
   if (!chaveValidaDoTenant(tenantId, chave)) return null
   return path.join(raizLocal(), chave)
+}
+
+/** Lê somente logos do negócio e prepara uma imagem com transparência para o PDF. */
+export async function lerLogoParaPdf(tenantId: string, chave: string | null) {
+  if (!chave || !chaveValidaDoTenant(tenantId, chave)) return null
+  try {
+    let bytes: Uint8Array | undefined
+    if (configuracaoS3Disponivel()) {
+      const cliente = clienteS3()
+      try {
+        const objeto = await cliente.send(new GetObjectCommand({ Bucket: env().S3_BUCKET, Key: chave }), {
+          abortSignal: AbortSignal.timeout(3000),
+        })
+        bytes = await objeto.Body?.transformToByteArray()
+      } finally {
+        cliente.destroy()
+      }
+    } else if (env().NODE_ENV !== "production") {
+      bytes = await readFile(path.join(raizLocal(), chave))
+    }
+    if (!bytes) return null
+    const { data, info } = await sharp(bytes, { limitInputPixels: 16_000_000 })
+      .resize(320, 320, { fit: "inside", withoutEnlargement: true })
+      .png()
+      .toBuffer({ resolveWithObject: true })
+    return { bytes: data, largura: info.width, altura: info.height }
+  } catch {
+    return null
+  }
 }

@@ -149,18 +149,23 @@ export function calcularNutricao(entrada: EntradaCalculoNutricional): ResultadoN
 
   const componentes = entrada.componentes.map(quantidadeDoComponente)
   const unidades = new Set(componentes.map((componente) => componente.unidade))
-  if (unidades.size !== 1) throw new Error("Os componentes têm unidades incompatíveis para o cálculo.")
-  const unidade = componentes[0]?.unidade ?? null
+  const rendimentoInformado = entrada.quantidadeFinal !== undefined && entrada.quantidadeFinal !== null && Boolean(entrada.unidadeFinal)
+  // Com rendimento (receita/produto) cada item escala macros na própria base (g ou ml).
+  // Sem rendimento, a soma das quantidades exige uma única base.
+  if (!rendimentoInformado && unidades.size !== 1) {
+    throw new Error("Os componentes têm unidades incompatíveis para o cálculo.")
+  }
+  const unidade = entrada.unidadeFinal ?? componentes[0]?.unidade ?? null
   if (!unidade) throw new Error("A unidade final do cálculo não foi determinada.")
+  if (!rendimentoInformado && entrada.unidadeFinal && unidades.size === 1 && !unidades.has(entrada.unidadeFinal)) {
+    throw new Error("A unidade final é incompatível com os componentes.")
+  }
 
   const quantidadeFinalCalculada = componentes.reduce((total, componente) => total.plus(componente.quantidadeFinal), zero())
   const quantidadeFinal = entrada.quantidadeFinal
     ? paraDecimal(entrada.quantidadeFinal, "A quantidade final")
     : quantidadeFinalCalculada
   if (quantidadeFinal.lte(0)) throw new Error("A quantidade final precisa ser maior que zero.")
-  if (entrada.unidadeFinal && entrada.unidadeFinal !== unidade) {
-    throw new Error("A unidade final é incompatível com os componentes.")
-  }
 
   const acumulado = new Map<string, Acumulado>()
   for (const componente of componentes) {

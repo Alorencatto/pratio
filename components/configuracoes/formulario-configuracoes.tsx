@@ -23,7 +23,7 @@ import { SecaoEntrega, SecaoLinguagem, SecaoMarca, SecaoModulos, SecaoNegocio, S
 type Secao = "negocio" | "marca" | "linguagem" | "pagamento" | "entrega" | "modulos"
 
 const SECOES: { id: Secao; titulo: string; campos: string[] }[] = [
-  { id: "negocio", titulo: "Negócio", campos: ["descricao", "email", "telefone", "whatsapp"] },
+  { id: "negocio", titulo: "Negócio", campos: ["documento", "descricao", "email", "telefone", "whatsapp"] },
   { id: "marca", titulo: "Marca", campos: ["corPrimaria", "politicasComerciais"] },
   { id: "linguagem", titulo: "Linguagem", campos: ["termos"] },
   { id: "pagamento", titulo: "Pagamento", campos: ["chavePix", "pixNomeRecebedor", "pixCidadeRecebedor", "sinalPadraoPercentual"] },

@@ -114,3 +114,8 @@ describe("esquemaModulos", () => {
     expect(esquemaModulos.safeParse({ NUTRICAO: true }).success).toBe(false)
   })
 })
+
+it("valida o CPF ou CNPJ do produtor", () => {
+  expect(esquemaConfiguracaoDoNegocio.parse({ ...configuracaoValida, documento: "529.982.247-25" }).documento).toBe("529.982.247-25")
+  expect(esquemaConfiguracaoDoNegocio.safeParse({ ...configuracaoValida, documento: "123" }).success).toBe(false)
+})

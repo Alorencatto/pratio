@@ -4,9 +4,26 @@ budget_tokens: 1000
 ---
 # STATUS — pratio
 
-> Last updated: 2026-12-03
+> Last updated: 2026-12-04
 
 ## Done
+
+- Seed geral (`pnpm db:seed:geral`, tenant Cozinha Demo) ampliado para demonstração e testes: 46 insumos, 13 receitas (strogonoff, lasanha com molho branco, salada, suco, pudim), 9 produtos montados com N receitas e embalagens (marmita, sacola, copo, pote, etiqueta), 4 fornecedores, 4 compras, 3 clientes com endereço e 7 pedidos em status variados (PENDENTE a ENTREGUE, além de CANCELADO). Duas execuções sem duplicação; custo de embalagem e nutrição `COMPLETO` conferidos no banco. Nutrição e rótulo agora ignoram itens `EMBALAGEM` (testes de integração adicionados).
+
+- RF-108 / RF-1101: Importação de insumos com abas CSV, Lista de texto e Foto do rótulo. A foto cadastra pelo nome e preenche nutrientes via OCR. ADR 0052.
+
+- RF-211: downloads individuais térmico e colorido de 80 mm. A versão colorida usa logo e cor do negócio com altura conforme o conteúdo. ADR 0051.
+
+- RF-212: tela do produto permite derivar e revisar ingredientes e alergênicos; o produto de exemplo ainda precisa de identificação do produtor e revisão humana para liberar a etiqueta.
+
+- Alinhamento de estoque (RF-801/802/804/805): abas numeradas, cursor de 15 no histórico e nas compras, confirmações para alterações de saldo sensíveis e compras. A verificação manual em `/estoque` depende de acesso ao navegador local.
+
+
+- #100: pedido manual com repetição, aviso de pedido da vitrine e autocomplete nos formulários de operação. Ficha em `docs/sdd/2026-12-04-pedidos-dia-a-dia/spec.md`. Homologação ponta a ponta e aplicação da migração no ambiente de destino pendentes.
+
+- SDD simplificado para uma ficha por mudança de comportamento, com registro na tarefa ou no PR para correções pontuais. Guia em `docs/sdd/README.md`.
+
+- Piloto shadcn/ui (RF-402): tabela, busca e cartões do Kanban em `/pedidos`, com estilos locais e tokens do Pratio. ADR 0049 substitui a proposta Jota. Lint, typecheck, build e 13 testes focados passaram.
 
 - Cadastro de fornecedores (RF-109): `/fornecedores` com lista paginada por cursor, filtros na URL, tabela/lista responsiva, formulários `/novo` e `/[id]/editar`, permissão de catálogo, navegação e serviço tenant-aware. SDD `docs/sdd/2026-12-03-cadastro-fornecedores/`. Validação: lint, typecheck, unitários 831/831, foco fornecedores 4/4, build e Astryx Doctor 26/26; integração completa 185/186 com 1 falha preexistente em recálculo nutricional.
 
@@ -70,6 +87,8 @@ budget_tokens: 1000
 - UX da importação de insumos: enquanto a importação estiver aberta, a tabela, filtros e paginação ficam ocultos para concentrar a tela na revisão/importação; ao fechar, a listagem volta.
 
 ## Next
+
+- **Piloto Jota de pedidos (RF-402):** contexto recuperado da aba Orca. O escopo aprovado é lista, filtros, Kanban e shell visual; pacote `@jota-ds/lib-react@1.0.7` é MIT, mas declara peer `next: ^11` e entrypoint Next sem SSR. ADR 0048 e D73 registram a decisão pendente. Próximo passo: escolher entre adapter local com base MIT (recomendado), pacote sem SSR/peer override ou manter Astryx; depois criar SDD `docs/sdd/<data>-redesign-pedidos/` e implementar. Árvore contém mudanças não relacionadas em receitas, nutrição e seeds — preservar.
 
 - Fazer revisão humana da tela `/fornecedores` e dos formulários `/novo` e `/[id]/editar` em desktop/mobile.
 

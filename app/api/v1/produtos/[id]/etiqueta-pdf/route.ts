@@ -1,12 +1,18 @@
+import { MENSAGEM_QUANTIDADE_ETIQUETAS, quantidadeDeEtiquetas } from "@/lib/domain/quantidade-etiquetas"
+import { ErroDeNegocio } from "@/lib/http/erros"
 import { rota } from "@/lib/http/rota"
 import { gerarEtiquetaPdf } from "@/lib/services/rotulagem"
 import { exigirNutricaoNaApi } from "@/lib/tenant/guard-nutricao"
 
 interface Params extends Record<string, string> { id: string }
 
-export const GET = rota<Params>(async ({ params }) => {
+export const GET = rota<Params>(async ({ params, request }) => {
   const contexto = await exigirNutricaoNaApi()
-  const { nomeDoArquivo, pdf } = await gerarEtiquetaPdf(contexto.tenantId, params.id)
+  const consulta = new URL(request.url).searchParams
+  const quantidade = quantidadeDeEtiquetas(consulta.get("quantidade"))
+  if (quantidade === null) throw new ErroDeNegocio(422, "QUANTIDADE_ETIQUETAS_INVALIDA", MENSAGEM_QUANTIDADE_ETIQUETAS)
+  const formato = consulta.get("formato") === "colorida" ? "colorida" : "termica"
+  const { nomeDoArquivo, pdf } = await gerarEtiquetaPdf(contexto.tenantId, params.id, formato, quantidade)
   const conteudo = pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer
   return new Response(conteudo, {
     headers: {

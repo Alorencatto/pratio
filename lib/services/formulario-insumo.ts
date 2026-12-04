@@ -91,7 +91,7 @@ async function salvar(tenantId: string, userId: string, id: string | undefined, 
     const insumo = id ? await tx.insumo.update({ where: { id }, data: campos, select: { id: true } }) : await tx.insumo.create({ data: { tenantId, ...campos }, select: { id: true } })
     const precoMudou = !antes || antes.unidadeBase !== unidadeBase || antes.embalagemPrecoCentavos !== dados.cadastro.embalagemPrecoCentavos || antes.embalagemQtde.toNumber() !== embalagemQtde
     const nutricaoMudou = Boolean(dados.nutricao) || !antes || antes.unidadeBase !== unidadeBase || antes.fatorCorrecao.toNumber() !== dados.cadastro.fatorCorrecao || antes.fatorCoccao.toNumber() !== dados.cadastro.fatorCoccao
-    if (precoMudou) await tx.insumoPrecoHistorico.create({ data: { tenantId, insumoId: insumo.id, unidadeBase, embalagemQtde: embalagemQtde.toFixed(3), embalagemPrecoCentavos: dados.cadastro.embalagemPrecoCentavos, custoPorUnidadeBaseCentavos: custo.toFixed(6), origem: "MANUAL" } })
+    if (precoMudou && dados.cadastro.embalagemPrecoCentavos > 0) await tx.insumoPrecoHistorico.create({ data: { tenantId, insumoId: insumo.id, unidadeBase, embalagemQtde: embalagemQtde.toFixed(3), embalagemPrecoCentavos: dados.cadastro.embalagemPrecoCentavos, custoPorUnidadeBaseCentavos: custo.toFixed(6), origem: "MANUAL" } })
     if (dados.nutricao) await persistirNutricional(tx as unknown as Prisma.TransactionClient, tenantId, insumo.id, dados.nutricao)
     if (precoMudou) {
       const produtosImpactados = await recalcularCascata(tx as unknown as Prisma.TransactionClient, tenantId, [insumo.id])
@@ -103,7 +103,7 @@ async function salvar(tenantId: string, userId: string, id: string | undefined, 
     await tx.auditLog.create({ data: { tenantId, userId, entidade: "Insumo", entidadeId: insumo.id, acao: id ? "ATUALIZAR" : "CRIAR", depois: { fornecedorId, ajustes: dados.ajustes } as unknown as Prisma.InputJsonValue } })
     return { id: insumo.id, produtosImpactados: [], alerta: null, fornecedor: fornecedorPersistido }
   })
-  if (dados.nutricao) await recalcularDependentesDoInsumo(tenantId, [resultado.id])
+  if (id && dados.nutricao) await recalcularDependentesDoInsumo(tenantId, [resultado.id])
   return { ...resultado, alertas: resultado.alerta?.alerta ? [{ nome: dados.cadastro.nome, percentual: resultado.alerta.percentual }] : [] }
 }
 

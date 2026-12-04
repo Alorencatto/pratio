@@ -19,6 +19,7 @@ export interface ContextoDaRota<P extends Record<string, string> = Record<string
 }
 
 interface OpcoesDaRota {
+  corpo?: "multipart"
   /** Exige Origin igual ao APP_URL (proteção CSRF). Padrão: verdadeiro para métodos que alteram estado. */
   csrf?: boolean
   limite?: { nome: string; regra: RegraDeLimite; chave?: (ctx: ContextoDaRota) => string }
@@ -57,7 +58,7 @@ export function rota<P extends Record<string, string> = Record<string, string>>(
 
       const ip = ipDaRequisicao(request)
       let corpo: unknown
-      if (muda) {
+      if (muda && opcoes.corpo !== "multipart") {
         const texto = await request.text()
         if (texto) {
           try {

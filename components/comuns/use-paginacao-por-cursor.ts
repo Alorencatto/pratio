@@ -14,6 +14,7 @@ export type PaginaComCursor<T> = { itens: T[]; proximoCursor: string | null }
 type OpcoesPaginacao<T> = {
   inicial: PaginaComCursor<T>
   filtrosChave: string
+  filtrosIniciais?: string
   limite: number
   montarUrl: (cursor: string | null, limite: number) => string
 }
@@ -21,6 +22,7 @@ type OpcoesPaginacao<T> = {
 export function usePaginacaoPorCursor<T>({
   inicial,
   filtrosChave,
+  filtrosIniciais = filtrosChave,
   limite,
   montarUrl,
 }: OpcoesPaginacao<T>) {
@@ -34,8 +36,8 @@ export function usePaginacaoPorCursor<T>({
       ? resetarConsulta()
       : registrarCursorDaPagina(resetarConsulta(), 2, inicial.proximoCursor),
   )
-  const [filtrosDosDados, setFiltrosDosDados] = useState(filtrosChave)
-  const [filtrosSolicitados, setFiltrosSolicitados] = useState(filtrosChave)
+  const [filtrosDosDados, setFiltrosDosDados] = useState(filtrosIniciais)
+  const [filtrosSolicitados, setFiltrosSolicitados] = useState(filtrosIniciais)
   const requisicao = useRef(0)
 
   const consultar = useCallback(async (pagina: number, cursor: string | null, chaveDaConsulta: string) => {

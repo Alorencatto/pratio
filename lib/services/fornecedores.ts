@@ -1,3 +1,4 @@
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import type { FornecedorParaLista } from "@/lib/domain/fornecedores"
 import type { FiltrosFornecedores } from "@/lib/schemas/fornecedor"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -15,7 +16,7 @@ export type FornecedorData = FornecedorParaLista
 /** RF-109: lista fornecedores do tenant em ordem alfabética. */
 export async function listarFornecedores(
   tenantId: string,
-  filtros: FiltrosFornecedores = { ativo: "true", limite: 50 },
+  filtros: FiltrosFornecedores = { ativo: "true", limite: LIMITE_PADRAO_LISTA },
 ) {
   const filtroAtivo = filtros.ativo === "todos" ? {} : { ativo: filtros.ativo === "false" ? false : true }
   const linhas = await prismaDoTenant(tenantId).fornecedor.findMany({

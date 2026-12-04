@@ -13,11 +13,12 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 
 import { errosDaApi, idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
 import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
 import { ROTULO_TIPO_PRODUTO } from "@/lib/domain/rotulos"
 import type { TipoProduto } from "@/lib/generated/prisma/enums"
-import { atualizar, postar } from "@/lib/http/cliente"
+import { ErroApi, atualizar, excluir, postar } from "@/lib/http/cliente"
 
 import type { ItemDeComposicao, OpcaoDeComposicao } from "./composicao"
 import { ComposicaoDoProduto } from "./composicao-do-produto"
@@ -80,6 +81,8 @@ export function FormularioProduto({
   const [erros, setErros] = useState<ErroDeCampo[]>([])
   const [geral, setGeral] = useState("")
   const [avisoSimulacao, setAvisoSimulacao] = useState("")
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
   const [salvando, setSalvando] = useState(false)
 
   const set = (v: Partial<Form>) => setForm((f) => ({ ...f, ...v }))
@@ -130,14 +133,34 @@ export function FormularioProduto({
     }
   }
 
+  async function excluirProduto() {
+    if (!id || excluindo) return
+    setExcluindo(true)
+    setGeral("")
+    try {
+      await excluir(`/api/v1/produtos/${id}`)
+      router.push("/produtos")
+      router.refresh()
+    } catch (erro) {
+      setConfirmandoExclusao(false)
+      setGeral(erro instanceof ErroApi ? erro.message : "Não foi possível excluir o produto.")
+      setExcluindo(false)
+    }
+  }
+
   const acoes = (
     <VStack gap={2}>
-      <Button label={id ? "Salvar alterações" : "Salvar produto"} variant="primary" width="100%" isLoading={salvando} onClick={salvar} />
+      <Button label={id ? "Salvar alterações" : "Salvar produto"} variant="primary" width="100%" isLoading={salvando} isDisabled={excluindo} onClick={salvar} />
+      {id ? <Button label="Excluir produto" variant="destructive" width="100%"
+        isDisabled={salvando || excluindo} onClick={() => setConfirmandoExclusao(true)} /> : null}
       <Button label="Cancelar" variant="ghost" width="100%" href="/produtos" />
     </VStack>
   )
 
-  return (
+  return (<>
+    <ConfirmacaoDestrutiva aberta={confirmandoExclusao} aoFechar={() => setConfirmandoExclusao(false)}
+      titulo="Excluir este produto?" descricao="O produto será desativado e sairá das listas ativas. Seu histórico será preservado."
+      rotuloAcao="Excluir produto" carregando={excluindo} aoConfirmar={excluirProduto} />
     <PainelDeFormulario
       titulo={id ? "Editar produto" : "Novo produto"}
       usarAbas
@@ -236,9 +259,9 @@ export function FormularioProduto({
             status={statusDoCampo(erros, "descricao")}
           />
           <Banner status="info" title="Foto do produto" description="O envio de foto chega com a vitrine com fotos (#102)." collapsible={false} />
-          {id ? <ResumoAlergenicos dados={resumoAlergenicos ?? null} /> : null}
+          {id ? <ResumoAlergenicos produtoId={id} dados={resumoAlergenicos ?? null} /> : null}
         </>
       }
     />
-  )
+  </>)
 }

@@ -36,6 +36,7 @@ async function ConteudoDeInsumos({ searchParams }: { searchParams: Consulta }) {
       categorias={categorias}
       podeEditar={podeEditarCatalogo(contexto.papel)}
       verCusto={verCusto}
+      permiteNutricao={contexto.modulos.includes("NUTRICAO")}
     />
   )
 }

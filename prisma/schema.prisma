@@ -1106,6 +1106,7 @@ model ClientePerfilNutricional {
 // ============================================================
 
 model Pedido {
+  vistoNoPainel Boolean @default(false)
   sinalPercentual     Int                   @default(0)
   sinalCentavos       Int                   @default(0)
   id                  String                @id @default(cuid())

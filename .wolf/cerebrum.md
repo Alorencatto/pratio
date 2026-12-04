@@ -20,6 +20,9 @@ budget_tokens: 2000
 - Dados de negócio só via `prismaDoTenant`; model novo com `tenantId` entra em `MODELOS_COM_TENANT`.
 - Divergências do documento vão para `docs/decisoes/` antes de seguir.
 - E2E: Astryx duplica texto em região aria-live e no dialog mobile; use `exact: true` e roles específicas. No celular o menu do usuário é uma folha (itens `button`, não `menuitem`).
+- [2026-12-03] Nutrição RF-209 (ADR 0046): com rendimento/peso final, misturar g e ml é ok — cada item escala macros na própria base. Sem rendimento, uma única base. Densidade só se a unidade do item não bater com a base do insumo.
+- [2026-12-04] CRUD do painel: receitas é o módulo canônico (ADR 0050, `docs/padroes/backoffice-crud.md`). Listas usam `LIMITE_PADRAO_LISTA` (15); formulários multi-etapa com abas numeradas, “salvar e continuar” sem voltar à aba 1, e exclusão na edição via `ConfirmacaoDestrutiva` + DELETE (soft delete quando for a regra).
+- [2026-12-04] Produto pode ter insumo `tipo = EMBALAGEM` em `ProdutoItem`: entra no custo (`custoEmbalagemCentavos`) e fica fora da nutrição e do rótulo. `recalcularProdutoNutricional` e `derivarAlergenicosDoProduto` ignoram esses itens; sem esse filtro o cálculo quebra em unidade `UN` sem peso.
 
 ## Do-Not-Repeat
 
@@ -42,5 +45,6 @@ budget_tokens: 2000
 ## Decision Log
 
 <!-- Significant technical decisions with rationale. Why X was chosen over Y. -->
+- [2026-12-04] ADR 0050: receitas como padrão de CRUD do backoffice; D74 na seção 19.
 - [2026-11-30] ADRs 0001-0005 em `docs/decisoes/` (bootstrap, Prisma 7, Sentry 11, auth S0, isolamento de tenant).
 - [2026-11-30] ADR 0006 (S1): onboarding marcado no AuditLog (sem coluna); configurações em duas chamadas PUT; RF-003 parcial; slug só no onboarding.

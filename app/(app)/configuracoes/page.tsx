@@ -32,6 +32,7 @@ async function ConteudoDasConfiguracoes() {
   if (!negocio) notFound()
   const { nome, slug, tipoOperacao, onboardingConcluido } = negocio
   const valores = {
+    documento: negocio.documento ?? "",
     descricao: negocio.descricao ?? "",
     email: negocio.email ?? "",
     telefone: formatarTelefoneBR(negocio.telefone),

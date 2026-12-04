@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-03T20:47:28.321Z
-> Files: 113 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T13:41:41.959Z
+> Files: 142 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -9,7 +9,7 @@
 
 ## ./
 
-- `AGENTS.md` — OpenWolf (~1953 tok)
+- `AGENTS.md` — OpenWolf (~2305 tok)
 - `CLAUDE.md` — OpenWolf (~1029 tok)
 - `docker-compose.yml` — Docker Compose services (~196 tok)
 - `eslint.config.mjs` — Quem pode importar o client Prisma bruto (sem tenant). Ver lib/prisma.ts e seção 8.1. (~994 tok)
@@ -33,7 +33,7 @@
 ## app/
 
 - `global-error.tsx` — GlobalError (~222 tok)
-- `globals.css` — Styles: 10 rules, 2 vars (~2346 tok)
+- `globals.css` — Styles: 10 rules, 2 vars (~2384 tok)
 - `layout.tsx` — Deve ser o primeiro import: declara a ordem das camadas CSS (seção 21.3). (~154 tok)
 - `page.tsx` — Page (~70 tok)
 
@@ -55,7 +55,11 @@
 
 ## app/(app)/receitas/[id]/
 
-- `page.tsx` — metadata — renders form (~788 tok)
+- `page.tsx` — metadata — renders form (~882 tok)
+
+## app/(app)/receitas/nova/
+
+- `page.tsx` — metadata — renders form (~390 tok)
 
 ## app/(plataforma)/admin/
 
@@ -99,7 +103,9 @@
 
 ## components/comuns/
 
-- `painel-de-formulario.tsx` — Ações secundárias do cabeçalho (ex.: Voltar). (~1340 tok)
+- `confirmacao-destrutiva.tsx` — Confirmação modal para excluir/desativar/anonimizar (padrão do formulário canônico). (~252 tok)
+- `painel-de-formulario.tsx` — Ações secundárias do cabeçalho (ex.: Voltar). (~1426 tok)
+- `tabela-paginada.tsx` — Tabela com fatiamento local e Pagination do Astryx (bloco PaginationWithTable). (~392 tok)
 
 ## components/configuracoes/
 
@@ -111,8 +117,10 @@
 
 ## components/insumos/
 
-- `formulario-insumo.tsx` — Presente na edição; ausente no cadastro. (~4028 tok)
+- `campos-do-insumo.tsx` — Aba Cadastro: nome, tipo, categoria e criação rápida de categoria. (~1922 tok)
+- `formulario-insumo.tsx` — Presente na edição; ausente no cadastro. (~2846 tok)
 - `formulario-nutricional.tsx` — UNIDADE (~1190 tok)
+- `lista-de-insumos.tsx` — A tabela genérica exige linhas com índice de string; o item tipado continua sendo a fonte. (~2756 tok)
 
 ## components/nutricao/
 
@@ -126,12 +134,23 @@
 ## components/produtos/
 
 - `formulario-produto.tsx` — Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038: (~2809 tok)
-- `resumo-nutricional-produto.tsx` — UNIDADE (~1004 tok)
+- `resumo-nutricional-produto.tsx` — UNIDADE (~2341 tok)
 - `secao-nutricional-produto.tsx` — SecaoNutricionalProduto (~919 tok)
 
 ## components/receitas/
 
-- `formulario-receita.tsx` — Cadastro e edição de receita (RF-203, RF-204), no painel desktop do ADR 0038: (~2380 tok)
+- `custo-da-receita.test.ts` — Declares farinha (~1288 tok)
+- `custo-da-receita.ts` — Rendimento útil (descontada a perda) na unidade base: g, ml ou un. (~2254 tok)
+- `etapas-da-receita.test.ts` (~328 tok)
+- `etapas-da-receita.ts` — Ordem das abas do formulário de receita (ADR 0038 + nutrição). (~429 tok)
+- `formulario-receita.tsx` — Cadastro e edição de receita (RF-203, RF-204), no painel desktop do ADR 0038: (~3533 tok)
+- `itens-da-receita.tsx` — Passo 2: itens da receita, com medida caseira, quantidade bruta e ordem; a lista rola na própria reg (~2491 tok)
+- `lista-de-receitas.tsx` — ListaDeReceitas — renders table (~1898 tok)
+- `resumo-da-receita.tsx` — Passo 3: custo da receita ao vivo, ao lado dos itens, com Salvar sempre à vista no desktop (ADR 0038 (~650 tok)
+- `secao-nutricao-receita.tsx` — Etapa 3: resumo nutricional persistido e prévia opcional ao editar itens. (~711 tok)
+- `secao-trabalho-receita.tsx` — Etapa 2: itens da receita, rendimento derivado e salvar para continuar. (~1252 tok)
+- `usar-persistencia-da-receita.ts` — Persiste a receita na etapa de itens e atualiza custo/nutrição sem sair da tela. (~1016 tok)
+- `use-persistencia-da-receita.ts` — Persiste a receita na etapa de itens e atualiza custo/nutrição sem sair da tela. (~1114 tok)
 
 ## components/shell/
 
@@ -143,21 +162,34 @@
 
 ## docs/
 
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~47615 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~7318 tok)
+- `manual-de-modulos.md` — Pratio — Manual dos módulos (~6355 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~48202 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~7985 tok)
 
 ## docs/decisoes/
 
+- `0004-autenticacao-s0.md` — 0004 — Autenticação da S0: tokens, CSRF, rate limit (~646 tok)
 - `0006-s1-onboarding-configuracoes.md` — 0006 — S1: onboarding, configurações e módulos (RF-003 a RF-005) (~862 tok)
 - `0038-selos-comerciais-nutricionais.md` — ADR 0038 — Selos comerciais de nutrição na vitrine (~255 tok)
 - `0039-selos-comerciais-nutricionais.md` — ADR 0039 — Selos comerciais de nutrição na vitrine (~255 tok)
 - `0042-kanban-padrao-e-transicoes-livres.md` — 0042 — Kanban padrão e transições livres de status (~383 tok)
+- `0046-nutricao-massa-e-volume-misturados.md` — ADR 0046 — Nutrição com itens em massa e volume (~212 tok)
+- `0050-receitas-como-padrao-do-backoffice.md` — ADR 0050 — Receitas como módulo de referência do backoffice (~812 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1931 tok)
-- `README.md` — Project documentation (~1124 tok)
+- `README.md` — Project documentation (~1348 tok)
+
+## docs/padroes/
+
+- `backoffice-crud.md` — Padrão de CRUD do backoffice (referência: receitas) (~1247 tok)
+- `prompt-alinhar-modulo-ao-crud.md` — Prompt — alinhar módulo ao CRUD canônico (receitas) (~3387 tok)
 
 ## lib/
 
 - `prisma.ts` — Client Prisma BRUTO (sem isolamento de tenant). (~274 tok)
+
+## lib/auth/
+
+- `tokens.ts` — userId (~1242 tok)
 
 ## lib/config/
 
@@ -168,8 +200,8 @@
 ## lib/domain/
 
 - `catalogo-nutrientes.ts` — Exports CATALOGO_NUTRIENTES, ChaveDeNutriente, UnidadeDeCatalogo, metadadosDoNutriente (~987 tok)
-- `nutricao.test.ts` — API routes: GET (13 endpoints) (~1384 tok)
-- `nutricao.ts` — Calcula nutrientes sem banco ou efeitos colaterais. RF-209/RF-1001. (~2394 tok)
+- `nutricao.test.ts` — API routes: GET (15 endpoints) (~1622 tok)
+- `nutricao.ts` — Calcula nutrientes sem banco ou efeitos colaterais. RF-209/RF-1001. (~2509 tok)
 - `pendencias-nutricionais.test.ts` — Declares ordenadas (~355 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaOrdenavel, intervaloDaSemana, cardapioCobreSemana, ordenarPendencias (~294 tok)
 - `previa-nutricional.test.ts` — Declares linhas (~271 tok)
@@ -190,8 +222,11 @@
 
 ## lib/schemas/
 
+- `insumo.test.ts` — Declares base (~934 tok)
+- `insumo.ts` — Quantidade com no máximo 3 casas (o banco guarda Decimal(12,3)). Compara em milésimos para evitar ru (~1108 tok)
 - `nutricao.ts` — Zod schemas: valorNutricional, itemDePrevia, esquemaPreviaNutricional (~621 tok)
 - `produto.ts` — Zod schemas: item, itens, esquemaProduto, esquemaFiltrosProdutos + 1 more (~634 tok)
+- `receita.ts` — Zod schemas: quantidade, item, esquemaReceita, esquemaFiltrosReceitas (~441 tok)
 
 ## lib/services/
 
@@ -200,9 +235,10 @@
 - `hash-entrada-nutricional.ts` — Exports hashEntradaNutricional (~399 tok)
 - `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~2313 tok)
 - `insumos-nutricao.ts` — Exports LinhaNutricionalDoInsumo, obterCadastroNutricional, sobrescreverNutrientesDoInsumo (~1904 tok)
-- `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4736 tok)
+- `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4839 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaNutricional, listarPendenciasNutricionais, listarPendenciasDeHoje (~743 tok)
 - `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto + 3 more (~4124 tok)
+- `receitas.ts` — RF-202: opções de sub-receita válidas para inclusão no editor. (~3547 tok)
 - `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1457 tok)
 - `rotulagem.ts` — Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 3 more (~3513 tok)
 - `status-do-pedido.ts` — Exports transicionarStatus (~1097 tok)
@@ -215,6 +251,10 @@
 - `importacao-nutricional.ts` — Importa uma fonte global somente depois do gate de termos e checksum. RF-105. (~3299 tok)
 - `saude.ts` — Verifica as dependências críticas. Usado por `GET /api/health` (healthcheck do deploy). (~157 tok)
 
+## lib/ui/
+
+- `limites-de-lista.ts` — Tamanho de página padrão das listas CRUD do backoffice (ADR 0050). (~59 tok)
+
 ## prisma/
 
 - `seed.ts` — Planos (seção 13). Idempotente: pode ser executado várias vezes. (~310 tok)
@@ -226,6 +266,10 @@
 ## prisma/migrations/20261202220100_alimentos_referencia_nulos/
 
 - `migration.sql` — A migration de nutrição passou a permitir macro ausente na projeção compatível. (~110 tok)
+
+## scripts/
+
+- `repro-nutricao-receita.mjs` — Declares receitaId (~177 tok)
 
 ## tests/
 

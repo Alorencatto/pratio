@@ -1,3 +1,4 @@
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import { z } from "zod"
 
 export const esquemaFornecedor = z.object({
@@ -11,7 +12,7 @@ export const esquemaFiltrosFornecedores = z.object({
   busca: z.string().trim().max(100).optional(),
   ativo: z.enum(["true", "false", "todos"]).default("true"),
   cursor: z.string().min(1).optional(),
-  limite: z.coerce.number().int().min(1).max(200).default(50),
+  limite: z.coerce.number().int().min(1).max(200).default(LIMITE_PADRAO_LISTA),
 })
 
 export type DadosFornecedor = z.infer<typeof esquemaFornecedor>

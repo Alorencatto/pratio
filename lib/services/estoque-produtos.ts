@@ -1,3 +1,4 @@
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import type { z } from "zod"
 import { calcularMovimentacaoEstoque } from "@/lib/domain/estoque-insumo"
 import { conflito, naoEncontrado } from "@/lib/http/erros"
@@ -24,21 +25,21 @@ export async function listarEstoqueDeProdutos(tenantId: string, filtros: { busca
   return { itens, proximoCursor: linhas.length > PAGINA ? itens.at(-1)!.id : null }
 }
 
-export async function listarHistoricoDeProduto(tenantId: string, produtoId: string, cursor?: string) {
+export async function listarHistoricoDeProduto(tenantId: string, produtoId: string, cursor?: string, limite = LIMITE_PADRAO_LISTA) {
   const db = prismaDoTenant(tenantId)
   if (!await db.produto.findFirst({ where: { id: produtoId }, select: { id: true } })) throw naoEncontrado("Produto")
   const where = { produtoId, tipoItem: "PRODUTO" as const }
   if (cursor && !await db.movimentacaoEstoque.findFirst({ where: { ...where, id: cursor }, select: { id: true } })) throw naoEncontrado("Movimentação")
   const linhas = await db.movimentacaoEstoque.findMany({
-    where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: PAGINA + 1,
+    where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: limite + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     select: { id: true, tipo: true, motivo: true, quantidade: true, saldoAnterior: true, saldoAtual: true, createdAt: true },
   })
-  const itens = linhas.slice(0, PAGINA).map((m) => ({
+  const itens = linhas.slice(0, limite).map((m) => ({
     ...m, quantidade: m.quantidade.toString(), saldoAnterior: m.saldoAnterior.toString(),
     saldoAtual: m.saldoAtual.toString(), createdAt: m.createdAt.toISOString(),
   }))
-  return { itens, proximoCursor: linhas.length > PAGINA ? itens.at(-1)!.id : null }
+  return { itens, proximoCursor: linhas.length > limite ? itens.at(-1)!.id : null }
 }
 
 interface Movimento {

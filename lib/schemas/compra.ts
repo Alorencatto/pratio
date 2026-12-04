@@ -1,3 +1,4 @@
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import { z } from "zod"
 import { ehDataValida, type ISODateString } from "@/lib/domain/datas"
 
@@ -18,3 +19,8 @@ export const esquemaCompra = z.object({
 })
 
 export type DadosCompra = z.infer<typeof esquemaCompra>
+
+export const esquemaListaComprasRegistradas = z.object({
+  cursor: z.uuid().optional(),
+  limite: z.coerce.number().int().min(1).max(100).default(LIMITE_PADRAO_LISTA),
+})

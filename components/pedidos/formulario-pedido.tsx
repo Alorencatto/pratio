@@ -12,7 +12,7 @@ import { useState } from "react"
 import { errosDaApi, idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
 import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
-import { atualizar, postar } from "@/lib/http/cliente"
+import { atualizar, consultar, postar } from "@/lib/http/cliente"
 
 import { ClienteDoPedido, type ClienteDoPedido as Cliente, type EnderecoSalvo } from "./cliente-do-pedido"
 import { EntregaDoPedido, type EnderecoDoPedido } from "./entrega-do-pedido"
@@ -41,7 +41,7 @@ function enderecoInicial(inicial: InicialPedido | undefined, padrao: EnderecoSal
  * Pedido manual do painel (RF-401), no layout desktop do ADR 0038:
  * 1 cliente, forma e data; 2 produtos; 3 valores ao lado com Criar/Salvar; 4 entrega e observações abaixo.
  */
-export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial, id }: { produtos: ProdutoDoPedido[]; taxaPadrao: number; inicial?: InicialPedido; clienteInicial?: Cliente; id?: string }) {
+export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial, id, dataPadrao, dataMinima }: { produtos: ProdutoDoPedido[]; taxaPadrao: number; inicial?: InicialPedido; clienteInicial?: Cliente; id?: string; dataPadrao?: string; dataMinima?: string }) {
   const router = useRouter()
   const clienteBase = inicial?.cliente ?? clienteInicial ?? null
   const padrao = clienteBase?.enderecos?.find((e) => e.padrao) ?? clienteBase?.enderecos?.[0] ?? clienteBase?.enderecoPadrao ?? null
@@ -50,7 +50,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   const [enderecosSalvos, setEnderecosSalvos] = useState<EnderecoSalvo[]>(clienteBase?.enderecos ?? (padrao ? [padrao] : []))
   const [itens, setItens] = useState<ItemDoPedido[]>(inicial?.itens ?? [])
   const [tipoEntrega, setTipoEntrega] = useState(inicial?.tipoEntrega ?? "RETIRADA")
-  const [dataEntrega, setDataEntrega] = useState(inicial?.dataEntrega ?? hojeLocal())
+  const [dataEntrega, setDataEntrega] = useState(inicial?.dataEntrega ?? dataPadrao ?? hojeLocal())
   const [janela, setJanela] = useState({ inicio: inicial?.janelaInicio ?? "", fim: inicial?.janelaFim ?? "" })
   const [endereco, setEndereco] = useState<EnderecoDoPedido>(enderecoInicial(inicial, padrao))
   const [taxa, setTaxa] = useState(inicial?.taxaEntregaCentavos ?? taxaPadrao)
@@ -70,6 +70,30 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
     setEnderecosSalvos(enderecos)
     const p = enderecos.find((e) => e.padrao) ?? enderecos[0]
     if (p) setEndereco({ logradouro: p.logradouro, numero: p.numero ?? "", bairro: p.bairro, cidade: p.cidade, uf: p.uf })
+  }
+
+  const [repetindo, setRepetindo] = useState(false)
+  const [avisoRepeticao, setAvisoRepeticao] = useState("")
+
+  async function repetir(clienteId: string) {
+    setRepetindo(true)
+    setAvisoRepeticao("")
+    try {
+      const anterior = await consultar<{ itens: ItemDoPedido[] } | null>(
+        `/api/v1/clientes/${encodeURIComponent(clienteId)}/ultimo-pedido`,
+      )
+      const ativos = anterior?.itens.filter((item) => produtos.some((p) => p.ativo && p.id === item.produtoId)) ?? []
+      if (ativos.length) {
+        setItens(ativos)
+        if (dataPadrao) setDataEntrega(dataPadrao)
+      }
+      if (!ativos.length) setAvisoRepeticao("Não há itens disponíveis para repetir.")
+      else if (ativos.length !== anterior?.itens.length) setAvisoRepeticao("Alguns produtos do pedido anterior estão indisponíveis.")
+    } catch {
+      setAvisoRepeticao("Não foi possível buscar o último pedido. Tente novamente.")
+    } finally {
+      setRepetindo(false)
+    }
   }
 
   async function salvar() {
@@ -106,7 +130,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
 
   const acoes = (
     <VStack gap={2}>
-      <Button label={id ? "Salvar alterações" : "Criar pedido"} variant="primary" width="100%" isLoading={salvando} onClick={() => void salvar()} />
+      <Button label={id ? "Salvar alterações" : "Criar pedido"} variant="primary" width="100%" isLoading={salvando} isDisabled={repetindo} onClick={() => void salvar()} />
       <Button label="Cancelar" variant="ghost" width="100%" href={id ? `/pedidos/${id}` : "/pedidos"} />
     </VStack>
   )
@@ -114,12 +138,15 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   return (
     <PainelDeFormulario
       titulo={id ? "Editar pedido" : "Novo pedido"}
+      acoes={id ? undefined : acoes}
       usarAbas
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
       identidade={
         <>
           <Heading level={2}>1. Cliente e entrega</Heading>
-          <ClienteDoPedido cliente={cliente} fixo={Boolean(id)} onSelecionar={selecionarCliente} erros={erros} />
+          <ClienteDoPedido cliente={cliente} fixo={Boolean(id) || repetindo} onSelecionar={selecionarCliente} erros={erros} />
+          {!id && cliente && <Button label="Repetir último pedido" variant="secondary" isLoading={repetindo} onClick={() => void repetir(cliente.id)} />}
+          {avisoRepeticao && <Banner status="info" title={avisoRepeticao} collapsible={false} />}
           <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-3">
             <Selector
               label="Forma"
@@ -132,7 +159,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
               label="Data de entrega"
               value={dataEntrega as DataAstryx}
               onChange={(v) => v && setDataEntrega(v)}
-              min={hojeLocal() as DataAstryx}
+              min={(dataMinima ?? hojeLocal()) as DataAstryx}
               presentation="adaptive-bottom-sheet"
               status={statusDoCampo(erros, "dataEntrega")}
             />
@@ -156,10 +183,10 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
           onDescontoMotivo={setDescontoMotivo}
           confirmar={id ? undefined : { valor: confirmar, onChange: setConfirmar }}
           erros={erros}
-          acoes={acoes}
+          acoes={id ? acoes : undefined}
         />
       }
-      rotuloDoCliente="Entrega e observações"
+      rotuloDoCliente={id ? "Entrega e observações" : "Mais opções"}
       cliente={
         <>
           <EntregaDoPedido

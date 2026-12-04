@@ -11,6 +11,7 @@ import { DateInput } from "@astryxdesign/core/DateInput"
 import { HStack } from "@astryxdesign/core/HStack"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Selector } from "@astryxdesign/core/Selector"
+import { AutocompleteDeReferencia } from "@/components/comuns/autocomplete-de-referencia"
 import { TextArea } from "@astryxdesign/core/TextArea"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
@@ -111,7 +112,7 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
           const produto = produtos.find((linha) => linha.id === item.produtoId)
           return <Card key={`${indice}:${item.produtoId}`} variant="muted"><VStack gap={3}>
             <HStack gap={3} wrap="wrap" vAlign="end">
-              <Selector label="Produto" value={item.produtoId} onChange={(valor) => atualizarItem(indice, { produtoId: valor ?? "" })} options={produtos.map((p) => ({ value: p.id, label: `${p.nome} · R$ ${(p.precoVendaCentavos / 100).toFixed(2).replace(".", ",")}` }))} />
+              <AutocompleteDeReferencia label="Produto" value={item.produtoId} onChange={(valor) => atualizarItem(indice, { produtoId: valor ?? "" })} options={produtos.map((p) => ({ value: p.id, label: `${p.nome} · R$ ${(p.precoVendaCentavos / 100).toFixed(2).replace(".", ",")}` }))} />
               <Selector label="Disponível em" value={item.data ?? "*"} onChange={(valor) => atualizarItem(indice, { data: !valor || valor === "*" ? null : valor })} options={opcoesData} />
               <CheckboxInput label="Usar preço do produto" value={item.precoCentavos === null} onChange={(valor) => atualizarItem(indice, { precoCentavos: valor ? null : produto?.precoVendaCentavos ?? 0 })} />
               {item.precoCentavos !== null ? <CampoMoeda label="Preço neste cardápio" value={item.precoCentavos} onChange={(valor) => atualizarItem(indice, { precoCentavos: valor })} /> : null}

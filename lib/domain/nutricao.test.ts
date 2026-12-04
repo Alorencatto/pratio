@@ -90,13 +90,32 @@ describe("calcularNutricao (RF-209/RF-1001)", () => {
     expect(resultado.faltantes).toEqual(["fibras"])
   })
 
-  it("recusa misturar massa e volume sem conversão explícita", () => {
+  it("recusa misturar massa e volume quando o rendimento final não foi informado", () => {
     expect(() =>
       calcularNutricao({
         componentes: [componente(), componente({ id: "leite", unidade: "ML", quantidade: 50 })],
         porcoes: 1,
       }),
     ).toThrow("unidades incompatíveis")
+  })
+
+  it("aceita misturar massa e volume quando o rendimento final é informado", () => {
+    const resultado = calcularNutricao({
+      componentes: [
+        componente({ id: "chocolate", quantidade: 200, nutrientes: [nutriente("calorias", 400)] }),
+        componente({ id: "azeite", unidade: "ML", quantidade: 10, nutrientes: [nutriente("calorias", 900)] }),
+      ],
+      porcoes: 1,
+      quantidadeFinal: 300,
+      unidadeFinal: "G",
+    })
+
+    // 200g × 400/100 + 10ml × 900/100 = 800 + 90
+    expect(resultado.porPorcao.get("calorias")?.valor?.toString()).toBe("890")
+    expect(resultado.por100.get("calorias")?.valor?.toFixed(3)).toBe("296.667")
+    expect(resultado.quantidadeFinal?.toString()).toBe("300")
+    expect(resultado.unidadeFinal).toBe("G")
+    expect(resultado.estado).toBe("COMPLETO")
   })
 
   it("converte unidades de massa de micronutrientes antes de agregar", () => {

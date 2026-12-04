@@ -1,3 +1,4 @@
+import { listarComprasRegistradas } from "@/lib/services/compras-registradas"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
@@ -20,10 +21,11 @@ async function Conteudo() {
   if (!contexto.modulos.includes("ESTOQUE") || !podeAcessarEstoque(contexto.papel)) redirect("/hoje")
   if (!podeVerCusto(contexto.papel)) return <EstoqueDeInsumos />
   const db = prismaDoTenant(contexto.tenantId)
-  const [negocio, fornecedores, insumos] = await Promise.all([
+  const [negocio, fornecedores, insumos, inicial] = await Promise.all([
     db.tenant.findUniqueOrThrow({ where: { id: contexto.tenantId }, select: { timezone: true } }),
     db.fornecedor.findMany({ where: { ativo: true }, orderBy: { nome: "asc" }, select: { id: true, nome: true } }),
     listarEstoqueDeInsumos(contexto.tenantId),
+    listarComprasRegistradas(contexto.tenantId),
   ])
-  return <EstoqueDeInsumos compras={{ hoje: hojeNoFuso(negocio.timezone), fornecedores, insumos: insumos.itens }} />
+  return <EstoqueDeInsumos compras={{ hoje: hojeNoFuso(negocio.timezone), fornecedores, inicial, insumos: insumos.itens }} />
 }

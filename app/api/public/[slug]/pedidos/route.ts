@@ -5,6 +5,7 @@ import { verificarRateLimitOuLancar } from "@/lib/http/rate-limit-postgres-helpe
 import { esquemaCheckoutPublico } from "@/lib/schemas/cardapio"
 import { criarPedidoDaVitrine } from "@/lib/services/pedidos"
 import { buscarCardapioPublico } from "@/lib/services/vitrine-publica"
+import { avisarPedidoDaVitrine } from "@/lib/services/aviso-de-pedido"
 import { registrarEvento } from "@/lib/services/eventos"
 
 interface Params extends Record<string, string> { slug: string }
@@ -20,6 +21,7 @@ export const POST = rota<Params>(async ({ corpo, params, request, ip }) => {
   const resultado = await criarPedidoDaVitrine(cardapio.tenantId, cardapio.cardapioId, chave, dados)
   
   if (!resultado.repetido) {
+    after(() => avisarPedidoDaVitrine(cardapio.tenantId, resultado.pedido))
     after(() => registrarEvento(cardapio.tenantId, "pedido_criado"))
   }
   

@@ -12,6 +12,7 @@ import * as Sentry from "@sentry/nextjs"
 
 const CAMPOS_DE_CONFIGURACAO = {
   nome: true,
+  documento: true,
   slug: true,
   tipoOperacao: true,
   status: true,
@@ -61,6 +62,7 @@ export async function obterConfiguracaoDoNegocio(tenantId: string) {
 function paraGravacao(dados: DadosConfiguracaoDoNegocio) {
   const textoOuNulo = (v: string) => (v === "" ? null : v)
   return {
+    ...(dados.documento === undefined ? {} : { documento: dados.documento === "" ? null : normalizarChavePix(dados.documento)?.valor ?? null }),
     descricao: textoOuNulo(dados.descricao),
     email: textoOuNulo(dados.email),
     telefone: dados.telefone === "" ? null : normalizarTelefoneBR(dados.telefone),
@@ -107,7 +109,7 @@ export async function atualizarConfiguracaoDoNegocio(tenantId: string, userId: s
 
   const alterados = Object.keys(novo).filter((k) => !valoresIguais((antes as Record<string, unknown>)[k], (novo as Record<string, unknown>)[k]))
   if (alterados.length > 0) {
-    const mascarar = (campo: string, valor: unknown) => (campo === "chavePix" ? "[alterada]" : valor ?? null)
+    const mascarar = (campo: string, valor: unknown) => ((campo === "chavePix" || campo === "documento") ? "[alterada]" : valor ?? null)
     await registrarAuditoria({
       tenantId,
       userId,

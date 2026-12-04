@@ -5,7 +5,7 @@ import { jwtVerify, SignJWT } from "jose"
 import { env } from "@/lib/config/env"
 
 const EMISSOR = "pratio"
-export const DURACAO_ACESSO_SEGUNDOS = 15 * 60
+export const DURACAO_ACESSO_SEGUNDOS = 24 * 60 * 60
 export const DURACAO_REFRESH_SEGUNDOS = 30 * 24 * 60 * 60
 export const DURACAO_TOKEN_EMAIL_SEGUNDOS = 24 * 60 * 60
 export const DURACAO_TOKEN_RESET_SEGUNDOS = 60 * 60

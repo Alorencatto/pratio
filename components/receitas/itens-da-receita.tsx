@@ -4,6 +4,7 @@ import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Selector } from "@astryxdesign/core/Selector"
+import { AutocompleteDeReferencia } from "@/components/comuns/autocomplete-de-referencia"
 import { Switch } from "@astryxdesign/core/Switch"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -96,10 +97,8 @@ export function ItensDaReceita({ insumos, subReceitas, itens, onChange, erros }:
     <>
       <Heading level={2}>2. Itens da receita</Heading>
       <section className="pratio-linha-de-campos pratio-linha-de-campos--adicionar" id={idDoCampo("itens")}>
-        <Selector
+        <AutocompleteDeReferencia
           label="Insumo ou sub-receita"
-          hasSearch
-          searchPlaceholder="Buscar pelo nome"
           emptySearchText="Nada com esse nome. Cadastre em Insumos."
           value={novoId}
           onChange={(v) => {
@@ -118,7 +117,8 @@ export function ItensDaReceita({ insumos, subReceitas, itens, onChange, erros }:
       </section>
       {!sub ? (
         <Switch
-          label="Quantidade bruta (antes de limpar e descascar)"
+          label="Novo item em quantidade bruta"
+          description="Antes de limpar e descascar; aplica FC no rendimento."
           value={bruta}
           onChange={setBruta}
           size="sm"
@@ -126,23 +126,34 @@ export function ItensDaReceita({ insumos, subReceitas, itens, onChange, erros }:
       ) : null}
       {itens.length ? (
         <ul className="pratio-lista-de-itens pratio-lista-rolavel" aria-label={`Itens da receita (${itens.length})`}>
-          <li className="pratio-linha-item pratio-linha-item--cabecalho" aria-hidden="true">
+          <li className="pratio-linha-item pratio-linha-item--receita pratio-linha-item--cabecalho" aria-hidden="true">
             <Text size="sm" color="secondary">Item ({itens.length})</Text>
-            <Text size="sm" color="secondary">Quantidade</Text>
-            <Text size="sm" color="secondary">Unidade</Text>
-            <Text size="sm" color="secondary">Ordem e ação</Text>
+            <Text size="sm" color="secondary">Bruta</Text>
+            <Text size="sm" color="secondary">Qtde</Text>
+            <Text size="sm" color="secondary">Un.</Text>
+            <Text size="sm" color="secondary">Ações</Text>
           </li>
           {itens.map((item, indice) => {
             const nome = nomeDe(item)
             const baseDoItem = insumos.find((i) => i.id === item.insumoId)?.unidadeBase ?? subReceitas.find((r) => r.id === item.subReceitaId)?.rendimentoUnidade ?? item.unidade
             return (
-              <li key={`${item.insumoId ?? item.subReceitaId}-${indice}`} className="pratio-linha-item" id={idDoCampo(`itens.${indice}`)}>
+              <li key={`${item.insumoId ?? item.subReceitaId}-${indice}`} className="pratio-linha-item pratio-linha-item--receita" id={idDoCampo(`itens.${indice}`)}>
                 <VStack gap={0}>
                   <Text>{nome}</Text>
-                  <Text size="sm" color="secondary">
-                    {item.subReceitaId ? "sub-receita" : item.quantidadeEhBruta ? "quantidade bruta" : "quantidade líquida"}
-                  </Text>
+                  {item.subReceitaId ? <Text size="sm" color="secondary">sub-receita</Text> : null}
                 </VStack>
+                {item.subReceitaId ? (
+                  <Text size="sm" color="secondary">—</Text>
+                ) : (
+                  <Switch
+                    label={`Quantidade bruta de ${nome}`}
+                    isLabelHidden
+                    labelTooltip="Ligada: limpa com FC e aplica cocção. Desligada: já líquida, só cocção."
+                    value={item.quantidadeEhBruta}
+                    onChange={(quantidadeEhBruta) => alterar(indice, { quantidadeEhBruta })}
+                    size="sm"
+                  />
+                )}
                 <NumberInput
                   id={idDoCampo(`itens.${indice}.quantidade`)}
                   label={`Quantidade de ${nome}`}

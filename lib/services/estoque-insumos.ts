@@ -1,3 +1,4 @@
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import Decimal from "decimal.js"
 import type { z } from "zod"
 import { calcularMovimentacaoEstoque, LIMITE_ESTOQUE } from "@/lib/domain/estoque-insumo"
@@ -27,7 +28,7 @@ export async function listarEstoqueDeInsumos(tenantId: string, filtros: { busca?
   return { itens, proximoCursor: registros.length > TAMANHO_PAGINA ? itens.at(-1)!.id : null }
 }
 
-export async function listarMovimentacoesDeInsumo(tenantId: string, insumoId: string, cursor?: string) {
+export async function listarMovimentacoesDeInsumo(tenantId: string, insumoId: string, cursor?: string, limite = LIMITE_PADRAO_LISTA) {
   const db = prismaDoTenant(tenantId)
   if (!await db.insumo.findFirst({ where: { id: insumoId }, select: { id: true } })) throw naoEncontrado("Insumo")
   const where = { insumoId, tipoItem: "INSUMO" as const }
@@ -35,15 +36,15 @@ export async function listarMovimentacoesDeInsumo(tenantId: string, insumoId: st
     throw naoEncontrado("Movimentação")
   }
   const registros = await db.movimentacaoEstoque.findMany({
-    where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: TAMANHO_PAGINA + 1,
+    where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: limite + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     select: { id: true, tipo: true, motivo: true, quantidade: true, saldoAnterior: true, saldoAtual: true, createdAt: true },
   })
-  const itens = registros.slice(0, TAMANHO_PAGINA).map((m) => ({
+  const itens = registros.slice(0, limite).map((m) => ({
     ...m, createdAt: m.createdAt.toISOString(), quantidade: m.quantidade.toString(),
     saldoAnterior: m.saldoAnterior.toString(), saldoAtual: m.saldoAtual.toString(),
   }))
-  return { itens, proximoCursor: registros.length > TAMANHO_PAGINA ? itens.at(-1)!.id : null }
+  return { itens, proximoCursor: registros.length > limite ? itens.at(-1)!.id : null }
 }
 
 /** RF-801/RF-802: saldo e histórico mudam na mesma transação, com repetição em conflito concorrente. */

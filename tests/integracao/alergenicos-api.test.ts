@@ -49,6 +49,26 @@ describe("API de ingredientes e alergênicos (RF-212)", () => {
     await expect((await GET(requisicao("GET", `/api/v1/produtos/${produtoA}/alergenicos`), produtoParams)).json()).resolves.toMatchObject({ estado: "PENDENTE" })
   })
 
+  it("não trata embalagem como ingrediente do rótulo", async () => {
+    const embalagem = await prisma.insumo.create({
+      data: {
+        tenantId: tenantA,
+        nome: "Caixa de bolo",
+        tipo: "EMBALAGEM",
+        unidadeBase: "UN",
+        embalagemQtde: 1,
+        embalagemPrecoCentavos: 250,
+        custoPorUnidadeBaseCentavos: 250,
+      },
+    })
+    await prisma.produtoItem.create({ data: { tenantId: tenantA, produtoId: produtoA, insumoId: embalagem.id, quantidade: 1, unidade: "UN" } })
+
+    const derivado = await POST(requisicao("POST", `/api/v1/produtos/${produtoA}/alergenicos`), { params: Promise.resolve({ id: produtoA }) })
+    const corpo = await derivado.json()
+    expect(corpo.ingredientes).toContain("Farinha")
+    expect(corpo.ingredientes).not.toContain("Caixa de bolo")
+  })
+
   it("isola tenant e bloqueia mutação para papel sem edição", async () => {
     const params = { params: Promise.resolve({ id: insumoA }) }
     sessao.tenantId = tenantB

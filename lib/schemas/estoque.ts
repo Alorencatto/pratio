@@ -1,3 +1,4 @@
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import { z } from "zod"
 import { TIPOS_MANUAIS_ESTOQUE } from "@/lib/domain/estoque-insumo"
 
@@ -16,6 +17,7 @@ export const esquemaListaEstoque = z.object({
   cursor: z.string().min(1).optional(),
 })
 export const esquemaHistoricoEstoque = z.object({
+  limite: z.coerce.number().int().min(1).max(100).default(LIMITE_PADRAO_LISTA),
   insumoId: z.string().min(1),
   cursor: z.string().min(1).optional(),
 })

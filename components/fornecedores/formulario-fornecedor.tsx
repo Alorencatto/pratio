@@ -15,6 +15,7 @@ import { Controller, useForm } from "react-hook-form"
 import { useState } from "react"
 
 import { errosDaApi, idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
 import type { FornecedorParaLista } from "@/lib/domain/fornecedores"
 import { postar } from "@/lib/http/cliente"
@@ -26,6 +27,8 @@ export function FormularioFornecedor({ inicial }: { inicial?: FornecedorParaList
   const editando = Boolean(inicial)
   const [errosApi, setErrosApi] = useState<ErroDeCampo[]>([])
   const [geral, setGeral] = useState("")
+  const [confirmacao, setConfirmacao] = useState(false)
+  const [dadosPendentes, setDadosPendentes] = useState<DadosFornecedor | null>(null)
   const { control, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<DadosFornecedor>({
     resolver: zodResolver(esquemaFornecedor),
     defaultValues: {
@@ -57,10 +60,27 @@ export function FormularioFornecedor({ inicial }: { inicial?: FornecedorParaList
     }
   }
 
+  function solicitarSalvamento(dados: DadosFornecedor) {
+    if (inicial?.ativo && !dados.ativo) {
+      setDadosPendentes(dados)
+      setConfirmacao(true)
+      return
+    }
+    void salvar(dados)
+  }
+
   const titulo = editando ? "Editar fornecedor" : "Novo fornecedor"
 
   return (
-    <form onSubmit={handleSubmit(salvar)} noValidate>
+    <form onSubmit={handleSubmit(solicitarSalvamento)} noValidate>
+      <ConfirmacaoDestrutiva aberta={confirmacao} aoFechar={() => setConfirmacao(false)}
+        titulo="Desativar fornecedor?"
+        descricao="O fornecedor deixará de aparecer nas seleções e permanecerá no histórico. Ele poderá ser reativado depois."
+        rotuloAcao="Desativar fornecedor"
+        aoConfirmar={async () => {
+          setConfirmacao(false)
+          if (dadosPendentes) await salvar(dadosPendentes)
+        }} />
       <Layout
         contentWidth={640}
         header={
@@ -101,6 +121,9 @@ export function FormularioFornecedor({ inicial }: { inicial?: FornecedorParaList
         footer={
           <LayoutFooter hasDivider>
             <HStack gap={3} hAlign="end">
+              {inicial?.ativo ? <Button label="Desativar fornecedor" variant="destructive"
+                isDisabled={isSubmitting}
+                onClick={() => void handleSubmit((dados) => solicitarSalvamento({ ...dados, ativo: false }))()} /> : null}
               <Button label="Cancelar" variant="secondary" href="/fornecedores" />
               <Button label={editando ? "Salvar alterações" : "Cadastrar fornecedor"} type="submit" variant="primary" isLoading={isSubmitting} />
             </HStack>

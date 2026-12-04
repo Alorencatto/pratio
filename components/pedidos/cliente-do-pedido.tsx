@@ -2,12 +2,12 @@
 
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
-import { List, ListItem } from "@astryxdesign/core/List"
+import { Typeahead, TypeaheadItem } from "@astryxdesign/core/Typeahead"
 import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
-import { useEffect, useState } from "react"
+import { useMemo, useState } from "react"
 
-import { idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
 import { consultar, ErroApi, postar } from "@/lib/http/cliente"
 
 export interface EnderecoSalvo { id: string; apelido: string | null; logradouro: string; numero: string | null; complemento: string | null; bairro: string; cidade: string; uf: string; cep: string | null; referencia: string | null; padrao: boolean }
@@ -23,28 +23,28 @@ interface Props {
 
 /** Passo 1 do pedido: quem é o cliente. Busca por nome ou telefone, ou cadastro rápido na mesma linha. */
 export function ClienteDoPedido({ cliente, fixo, onSelecionar, erros }: Props) {
-  const [busca, setBusca] = useState(cliente?.nome ?? "")
-  const [clientes, setClientes] = useState<ClienteDoPedido[]>([])
   const [novoNome, setNovoNome] = useState("")
   const [novoTelefone, setNovoTelefone] = useState("")
   const [aviso, setAviso] = useState("")
   const [criando, setCriando] = useState(false)
 
-  useEffect(() => {
-    if (fixo || cliente) return
-    const timer = setTimeout(async () => {
+  const fonte = useMemo(() => ({
+    bootstrap: async () => [],
+    async search(busca: string) {
       try {
-        const r = await consultar<{ itens: ClienteDoPedido[] }>(`/api/v1/clientes?limite=20${busca ? `&busca=${encodeURIComponent(busca)}` : ""}`)
-        setClientes(r.itens)
+        const query = new URLSearchParams({ limite: "20", ativo: "true" })
+        if (busca.trim()) query.set("busca", busca.trim().slice(0, 80))
+        const pagina = await consultar<{ itens: ClienteDoPedido[] }>(`/api/v1/clientes?${query}`)
+        setAviso("")
+        return pagina.itens.map((c) => ({ ...c, label: c.nome }))
       } catch {
         setAviso("Não foi possível buscar clientes. Tente de novo.")
+        return []
       }
-    }, 250)
-    return () => clearTimeout(timer)
-  }, [busca, fixo, cliente])
+    },
+  }), [])
 
   async function selecionar(c: ClienteDoPedido) {
-    setBusca(c.nome)
     try {
       const detalhe = await consultar<ClienteDoPedido>(`/api/v1/clientes/${c.id}`)
       onSelecionar(c, detalhe.enderecos ?? [])
@@ -60,8 +60,7 @@ export function ClienteDoPedido({ cliente, fixo, onSelecionar, erros }: Props) {
     setCriando(true)
     try {
       const c = await postar<ClienteDoPedido>("/api/v1/clientes", { nome: novoNome, telefone: novoTelefone })
-      setBusca(c.nome)
-      onSelecionar(c, [])
+        onSelecionar(c, [])
       setNovoNome("")
       setNovoTelefone("")
     } catch (e) {
@@ -85,7 +84,7 @@ export function ClienteDoPedido({ cliente, fixo, onSelecionar, erros }: Props) {
     return (
       <HStack gap={3} vAlign="center" wrap="wrap">
         <Text weight="semibold">Selecionado: {cliente.nome} · {cliente.telefone}</Text>
-        <Button label="Trocar cliente" variant="ghost" size="sm" onClick={() => { setBusca(""); onSelecionar(null, []) }} />
+        <Button label="Trocar cliente" variant="ghost" size="sm" onClick={() => onSelecionar(null, [])} />
         {aviso ? <Text size="sm" color="secondary">{aviso}</Text> : null}
       </HStack>
     )
@@ -93,25 +92,16 @@ export function ClienteDoPedido({ cliente, fixo, onSelecionar, erros }: Props) {
 
   return (
     <>
-      <TextInput
-        id={idDoCampo("clienteId")}
+      <Typeahead
         label="Cliente"
-        description="Busque por nome ou telefone."
-        type="search"
-        autoComplete="off"
-        value={busca}
-        onChange={setBusca}
+        placeholder="Busque por nome ou telefone"
+        searchSource={fonte}
+        value={null}
+        onChange={(c) => { if (c) void selecionar(c) }}
         status={statusDoCampo(erros, "clienteId")}
+        emptySearchText="Nenhum cliente encontrado."
+        renderItem={(item) => <TypeaheadItem item={item} description={item.telefone} />}
       />
-      {clientes.length ? (
-        <section className="pratio-lista-rolavel pratio-lista-rolavel--curta" aria-label="Clientes encontrados">
-          <List hasDividers>
-            {clientes.map((c) => <ListItem key={c.id} label={c.nome} description={c.telefone} onClick={() => void selecionar(c)} />)}
-          </List>
-        </section>
-      ) : busca.length > 1 ? (
-        <Text size="sm" color="secondary">Nenhum cliente com essa busca. Cadastre abaixo.</Text>
-      ) : null}
       <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-3" aria-label="Cadastrar cliente novo">
         <TextInput label="Nome do novo cliente" autoComplete="off" value={novoNome} onChange={setNovoNome} />
         <TextInput label="Telefone com DDD" type="tel" autoComplete="off" value={novoTelefone} onChange={setNovoTelefone} />

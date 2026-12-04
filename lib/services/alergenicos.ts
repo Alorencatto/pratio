@@ -45,8 +45,11 @@ export async function derivarAlergenicosDoProduto(tenantId: string, produtoId: s
   if (produto.estadoAlergenico === "REVISADO") return obterAlergenicosDoProduto(tenantId, produtoId)
   const componentes: ComponenteAlergenico[] = []
   for (const item of produto.itens) {
-    if (item.insumo) componentes.push({ id: item.insumo.id, nome: item.insumo.nome, alergenicos: registrosDoInsumo(item.insumo) })
-    else if (item.receitaId) componentes.push(...(await expandirReceita(db, item.receitaId)))
+    if (item.insumo) {
+      // Embalagem é item de custo, não ingrediente do rótulo.
+      if (item.insumo.tipo === "EMBALAGEM") continue
+      componentes.push({ id: item.insumo.id, nome: item.insumo.nome, alergenicos: registrosDoInsumo(item.insumo) })
+    } else if (item.receitaId) componentes.push(...(await expandirReceita(db, item.receitaId)))
   }
   const resultado = derivarAlergenicos({ componentes })
   const hash = hashEntrada(componentes)

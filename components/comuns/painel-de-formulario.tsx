@@ -33,6 +33,9 @@ interface PainelDeFormularioProps {
   conteudo?: ReactNode
   /** Exibe as quatro regiões semânticas em abas, mantendo um único comando de salvar. */
   usarAbas?: boolean
+  /** Aba controlada pelo formulário (jornada guiada). Sem isso, começa em identificação. */
+  abaAtiva?: string
+  aoMudarAba?: (id: string) => void
 }
 
 /**
@@ -57,12 +60,16 @@ export function PainelDeFormulario({
   abas,
   conteudo,
   usarAbas = false,
+  abaAtiva: abaControlada,
+  aoMudarAba,
 }: PainelDeFormularioProps) {
-  const [abaAtiva, setAbaAtiva] = useState("identidade")
+  const [abaInterna, setAbaInterna] = useState(abaControlada ?? "identidade")
+  const abaAtiva = abaControlada ?? abaInterna
+  const mudarAba = aoMudarAba ?? setAbaInterna
   const regioes = [
     { id: "identidade", label: rotuloDaIdentidade, conteudo: <VStack gap={3}>{identidade}</VStack> },
-    ...(nutricao ? [{ id: "nutricao", label: rotuloDaNutricao, conteudo: <VStack gap={3}>{nutricao}</VStack> }] : []),
     { id: "trabalho", label: rotuloDoTrabalho, conteudo: <VStack gap={3}>{trabalho}</VStack> },
+    ...(nutricao ? [{ id: "nutricao", label: rotuloDaNutricao, conteudo: <VStack gap={3}>{nutricao}</VStack> }] : []),
     { id: "resumo", label: rotuloDoResumo, conteudo: <VStack gap={3}>{resumo}</VStack> },
     ...(cliente ? [{ id: "cliente", label: rotuloDoCliente, conteudo: <VStack gap={3}>{cliente}</VStack> }] : []),
   ]
@@ -83,7 +90,7 @@ export function PainelDeFormulario({
           ) : usarAbas ? (
             <VStack gap={4}>
               {erros}
-              <AbasDeFormulario abas={regioes} ativa={abaAtiva} aoMudar={setAbaAtiva}>
+              <AbasDeFormulario abas={regioes} ativa={abaAtiva} aoMudar={mudarAba}>
                 {regioes.find((regiao) => regiao.id === abaAtiva)?.conteudo}
               </AbasDeFormulario>
             </VStack>
@@ -93,14 +100,14 @@ export function PainelDeFormulario({
               <section aria-label={rotuloDaIdentidade} className="pratio-painel-form__identidade">
                 <VStack gap={3}>{identidade}</VStack>
               </section>
+              <section aria-label={rotuloDoTrabalho} className="pratio-painel-form__trabalho">
+                <VStack gap={3}>{trabalho}</VStack>
+              </section>
               {nutricao ? (
                 <section aria-label={rotuloDaNutricao} className="pratio-painel-form__nutricao">
                   <VStack gap={3}>{nutricao}</VStack>
                 </section>
               ) : null}
-              <section aria-label={rotuloDoTrabalho} className="pratio-painel-form__trabalho">
-                <VStack gap={3}>{trabalho}</VStack>
-              </section>
               <aside aria-label={rotuloDoResumo} className="pratio-painel-form__resumo">
                 <VStack gap={3}>{resumo}</VStack>
               </aside>

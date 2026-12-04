@@ -5,6 +5,7 @@ import { Button } from "@astryxdesign/core/Button"
 import { Grid } from "@astryxdesign/core/Grid"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Selector } from "@astryxdesign/core/Selector"
+import { AutocompleteDeReferencia } from "@/components/comuns/autocomplete-de-referencia"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -42,7 +43,7 @@ export function AjustesDoInsumo({ id, unidadeBase, fornecedoresIniciais, fornece
   return <VStack gap={4}>
     <Heading level={2}>Fornecedor e medidas caseiras</Heading>
     <Grid columns={{ minWidth: 240 }} gap={4}>
-      <Selector label="Fornecedor padrão" value={fornecedor} onChange={(id) => {
+      <AutocompleteDeReferencia label="Fornecedor padrão" value={fornecedor} onChange={(id) => {
         setFornecedor(id ?? "")
         const atual = fornecedores.find((f) => f.id === id)
         setForm({ nome: atual?.nome ?? "", telefone: atual?.telefone ?? "", observacoes: atual?.observacoes ?? "" })

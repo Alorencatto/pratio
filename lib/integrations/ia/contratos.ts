@@ -64,6 +64,10 @@ export const MacrosOCRSchema = z.object({
 export type MacrosOCR = z.infer<typeof MacrosOCRSchema>;
 
 export const RespostaOCRIASchema = z.object({
+  embalagem: z.object({
+    quantidade: z.number().positive(),
+    unidade: z.enum(["G", "KG", "ML", "L"]),
+  }).nullish(),
   por100g: MacrosOCRSchema,
   porPorcao: MacrosOCRSchema.nullable(),
   confiancaPorCampo: z.record(z.string(), z.number().min(0).max(1)).default({}),

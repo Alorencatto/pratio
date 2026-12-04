@@ -3,6 +3,7 @@
 import { Button } from "@astryxdesign/core/Button"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Selector } from "@astryxdesign/core/Selector"
+import { AutocompleteDeReferencia } from "@/components/comuns/autocomplete-de-referencia"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { useState } from "react"
 
@@ -60,10 +61,8 @@ export function ComposicaoDoProduto({ opcoes, itens, onChange, tempoPreparoMin, 
     <>
       <Heading level={2}>2. Composição</Heading>
       <section className="pratio-linha-de-campos pratio-linha-de-campos--adicionar" id={idDoCampo("itens")}>
-        <Selector
+        <AutocompleteDeReferencia
           label="Insumo ou receita"
-          hasSearch
-          searchPlaceholder="Buscar pelo nome"
           emptySearchText="Nada com esse nome. Cadastre em Insumos ou Receitas."
           value={novoId}
           onChange={(v) => {

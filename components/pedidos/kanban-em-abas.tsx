@@ -1,7 +1,6 @@
 "use client"
 
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
 import { Dialog } from "@astryxdesign/core/Dialog"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -21,6 +20,8 @@ import type { PapelMembro, StatusPedido, TipoEntrega } from "@/lib/generated/pri
 import { postar } from "@/lib/http/cliente"
 
 import { REAIS, rotuloDaMudanca, type PedidoLinha } from "./pedido-linha"
+
+import { Card, CardContent } from "./ui/card"
 
 const COLUNAS: StatusPedido[] = [
   "PENDENTE",
@@ -143,37 +144,39 @@ export function KanbanEmAbas({ pedidos, papel, hoje, onAtualizar }: KanbanEmAbas
           {daAba.map((pedido) => {
             const destinos = destinosPossiveis(pedido.status, pedido.tipoEntrega as TipoEntrega, papel)
             return (
-              <Card key={pedido.id} padding={3}>
-                <VStack gap={2}>
-                  <HStack gap={2} vAlign="center">
-                    <StackItem size="fill">
-                      <Button
-                        label={`#${pedido.numero} · ${pedido.cliente.nome}`}
-                        variant="ghost"
-                        size="lg"
-                        href={`/pedidos/${pedido.id}`}
-                      />
-                    </StackItem>
-                    {destinos.length ? (
-                      <MoreMenu
-                        label={`Ações do pedido #${pedido.numero}`}
-                        alignment="end"
-                        items={destinos.map((para) => ({
-                          label: rotuloDaMudanca(pedido.status, para),
-                          variant: para === "CANCELADO" ? ("destructive" as const) : undefined,
-                          onClick: () => void mover(pedido, para),
-                        }))}
-                      />
-                    ) : null}
-                  </HStack>
-                  <HStack gap={2} hAlign="between" vAlign="center">
-                    <Text color="secondary">
-                      {dataAmigavel(pedido.dataEntrega as ISODateString, hoje)} ·{" "}
-                      {ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento] ?? pedido.statusPagamento}
-                    </Text>
-                    <Text weight="semibold">{REAIS(pedido.totalCentavos)}</Text>
-                  </HStack>
-                </VStack>
+              <Card key={pedido.id}>
+                <CardContent>
+                  <VStack gap={2}>
+                    <HStack gap={2} vAlign="center">
+                      <StackItem size="fill">
+                        <Button
+                          label={`#${pedido.numero} · ${pedido.cliente.nome}`}
+                          variant="ghost"
+                          size="lg"
+                          href={`/pedidos/${pedido.id}`}
+                        />
+                      </StackItem>
+                      {destinos.length ? (
+                        <MoreMenu
+                          label={`Ações do pedido #${pedido.numero}`}
+                          alignment="end"
+                          items={destinos.map((para) => ({
+                            label: rotuloDaMudanca(pedido.status, para),
+                            variant: para === "CANCELADO" ? ("destructive" as const) : undefined,
+                            onClick: () => void mover(pedido, para),
+                          }))}
+                        />
+                      ) : null}
+                    </HStack>
+                    <HStack gap={2} hAlign="between" vAlign="center">
+                      <Text color="secondary">
+                        {dataAmigavel(pedido.dataEntrega as ISODateString, hoje)} ·{" "}
+                        {ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento] ?? pedido.statusPagamento}
+                      </Text>
+                      <Text weight="semibold">{REAIS(pedido.totalCentavos)}</Text>
+                    </HStack>
+                  </VStack>
+                </CardContent>
               </Card>
             )
           })}

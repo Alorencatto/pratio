@@ -42,4 +42,4 @@ export const POST = rota(async ({ request }) => {
     }
     throw erro;
   }
-});
+}, { corpo: "multipart" });

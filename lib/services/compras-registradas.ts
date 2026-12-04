@@ -1,3 +1,4 @@
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import Decimal from "decimal.js"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { daDataDoBanco, paraDataDoBanco } from "@/lib/domain/datas"
@@ -23,15 +24,15 @@ function resumir(compra: Prisma.CompraGetPayload<{ select: typeof SELECAO }>) {
   })) }
 }
 
-export async function listarComprasRegistradas(tenantId: string, cursor?: string) {
+export async function listarComprasRegistradas(tenantId: string, cursor?: string, limite = LIMITE_PADRAO_LISTA) {
   const db = prismaDoTenant(tenantId)
   if (cursor && !await db.compra.findFirst({ where: { id: cursor }, select: { id: true } })) throw naoEncontrado("Compra")
   const compras = await db.compra.findMany({
-    orderBy: [{ data: "desc" }, { id: "desc" }], take: 21, select: SELECAO,
+    orderBy: [{ data: "desc" }, { id: "desc" }], take: limite + 1, select: SELECAO,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
   })
-  const itens = compras.slice(0, 20).map(resumir)
-  return { itens, proximoCursor: compras.length > 20 ? itens.at(-1)!.id : null }
+  const itens = compras.slice(0, limite).map(resumir)
+  return { itens, proximoCursor: compras.length > limite ? itens.at(-1)!.id : null }
 }
 
 export async function registrarCompra(tenantId: string, userId: string, dados: DadosCompra) {

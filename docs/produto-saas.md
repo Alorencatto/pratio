@@ -151,6 +151,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-008 | Convite de membros por link e papéis (Dono, Gerente, Cozinha, Atendente, Entregador) | F2 |
 | RF-009 | Exportação dos dados do tenant (CSV/JSON) e exclusão de conta (LGPD) | F2 |
 | RF-010 | Backoffice da plataforma: listar tenants, planos, status, métricas, suporte com impersonação auditada | MVP (mínimo) |
+| RF-011 | Autocomplete por nome para referências entre cadastros | MVP |
 
 ### 5.2 M1 — Insumos
 
@@ -219,7 +220,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-411 | Pedido recorrente gerado automaticamente a partir de assinatura de cliente | F2 (ASSINATURAS) |
 | RF-412 | Reabrir/duplicar pedido ("repetir último pedido") | MVP |
 | RF-413 | Sinal e saldo para encomendas, com percentual padrão e ajuste por cardápio, snapshot no pedido e Pix do valor da etapa | MVP |
-
+| RF-414 | Aviso de novo pedido da vitrine por e-mail e contador no painel, com atualização periódica | MVP |
 
 ### 5.6 M5 — Produção e compras
 
@@ -2727,7 +2728,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D48 | Quantidade bruta na S6 | Reaplicar FC no produto · respeitar D30 | **Insumo direto já é bruto; receita/sub-receita aplicam FC só quando `quantidadeEhBruta = false`** (ADR 0014). |
 | D49 | Lista de compras repetida | Recalcular a existente · versionar | **Snapshot imutável; abrir a versão mais recente ou gerar nova lista explicitamente**, preservando versões e marcações (ADR 0014). |
 | D50 | Custos de compras por papel | Todos veem · limitar | **Dono/Gerente veem custos; Cozinha vê e marca quantidades sem custos; Atendente/Entregador não acessam**. Texto e PDF seguem a mesma regra (ADR 0014). |
-| D51 | E2E na entrega de funcionalidades | Exigir · dispensar | **E2E fora do gate de entrega; o dono do produto valida manualmente**. Unidade, integração, isolamento, `lint`, `typecheck` e `build` seguem obrigatórios (ADR 0017). |
+| D51 | E2E na entrega de funcionalidades | Exigir · dispensar | **E2E fora do gate de entrega; o dono do produto valida manualmente**. A validação local segue a seção 22.7. Os checks do CI seguem o workflow do repositório (ADR 0017). |
 | D56 | Convites RF-008 | Link sem expiração · link com token e expiração | **Token aleatório com hash no banco, uso único e validade de 7 dias; convites pendentes contam no limite do plano; tenant de piloto sem assinatura não recebe limite artificial** (ADR 0019). |
 | D57 | Saldo manual de insumos (RF-801/802) | Unidade, ajuste e negativo | Unidade base, ajuste pela contagem física, motivo obrigatório e saldo não negativo ([ADR 0023](decisoes/0023-estoque-manual-de-insumos.md)). |
 | D58 | Compras registradas (RF-804) | Entrada em estoque e custo por item | Entrada transacional com atualização opcional do custo e do preço equivalente da embalagem, preservando seu tamanho ([ADR 0024](decisoes/0024-compras-registradas.md)). |
@@ -2745,9 +2746,14 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D54 | Histórico e CSV (RF-106, RF-107) | Limiar, formato e confirmação | Alta acima de 10% no custo unitário; CSV até 500 linhas, prévia obrigatória e gravação integral ([ADR 0020](decisoes/0020-historico-e-csv-de-insumos.md)). |
 | D55 | Sinal e saldo (RF-413) | Percentual e arredondamento | Sinal para cardápio de encomenda, com percentual inteiro, snapshot em centavos e Pix por etapa ([ADR 0021](decisoes/0021-sinal-e-saldo.md)). |
 | D68 | Cobrança Fase 1b | Gateway e preço | **Asaas sandbox; Essencial R$ 39,90/mês; sem venda do Pro até completar F2** ([ADR 0034](decisoes/0034-cobranca-fase-1b-asaas.md)). |
-| D69 | UX transversal do backoffice | Paginação, filtros e formulários longos | **Listas grandes usam cursor e filtro na URL; formulários independentes usam abas com um único salvar; vitrine, checkout e novos fluxos de pagamento ficam fora deste escopo** ([ADR 0040](decisoes/0040-paginacao-e-formularios-do-backoffice.md)). |
+| D69 | UX transversal do backoffice | Paginação, filtros e formulários longos | **Listas grandes usam cursor e filtro na URL; formulários independentes usam abas com um único salvar; vitrine, checkout e novos fluxos de pagamento ficam fora deste escopo** ([ADR 0040](decisoes/0040-paginacao-e-formularios-do-backoffice.md)). Exemplo canônico e limite 15: D74 / [ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md). |
 | D70 | Tela de estoque (RF-801/802/804/805) | Tabela paginada com busca · formulário com abas e autocomplete | **Formulário com abas e `Typeahead` com busca no servidor; a tabela de visão geral sai e a paginação fica no histórico e nas compras** ([ADR 0041](decisoes/0041-estoque-com-autocomplete.md)). |
 | D71 | Provedor da IA assistiva (RF-108, RF-1101) | Serviço OCR separado · OpenRouter para texto e visão | **OpenRouter nos dois fluxos, com `google/gemma-4-26b-a4b-it:free` como padrão multimodal, fallback de modelos gratuitos e TokenRouter em `429`, `OPENROUTER_API_KEY`/`TOKENROUTER_API_KEY` no servidor e revisão humana obrigatória; `OCR_SERVICE_URL` permanece apenas como compatibilidade legada** ([ADR 0044](decisoes/0044-openrouter-ia-assistiva.md), [ADR 0045](decisoes/0045-tokenrouter-fallback-rate-limit.md)). |
+| D72 | Nutrição com g e ml misturados (RF-209) | Recusar · converter por densidade · somar por item com rendimento | **Com rendimento/peso final informado, cada item escala macros na própria base; sem rendimento, uma única base** ([ADR 0046](decisoes/0046-nutricao-massa-e-volume-misturados.md)). |
+| D73 | Design system no piloto de pedidos (RF-402) | Jota · shadcn/ui · Astryx | **shadcn/ui no conteúdo de `/pedidos`**, conforme [ADR 0049](decisoes/0049-shadcn-no-piloto-de-pedidos.md). |
+| D74 | Padrão visual/CRUD do backoffice | Espalhado · módulo canônico | **Receitas é a referência** de lista (cursor, limite 15, Table/Cartao) e formulário multi-etapa (abas numeradas, salvar e continuar, excluir com confirmação); guia em [`docs/padroes/backoffice-crud.md`](padroes/backoffice-crud.md) ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md)). |
+| D75 | Identidade visual da etiqueta (RF-211) | Térmica · colorida | **Dois downloads individuais de 80 mm**. A versão colorida usa a marca do negócio e ajusta a altura ao conteúdo ([ADR 0051](decisoes/0051-etiqueta-colorida-com-marca.md)). |
+| D76 | Importação de insumo por foto (RF-108, RF-1101) | Cadastro pelo nome e rótulo | **Aba de foto em Importação**, com nutrientes estimados e preço inicial zerado ([ADR 0052](decisoes/0052-importacao-de-insumo-por-foto.md)). |
 
 ---
 
@@ -2777,6 +2783,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 ---
 
 ## 21. Design System (Astryx)
+
+**Exceção do piloto RF-402:** o conteúdo de `/pedidos` pode usar shadcn/ui conforme o ADR 0049. A exceção vale para as regras de UI desta seção.
 
 > **Obrigatório para toda UI do projeto.** Fonte: [astryx.atmeta.com](https://astryx.atmeta.com/components) e a CLI oficial `@astryxdesign/cli` (versão verificada na criação deste documento: **0.7.17**). A documentação do site é renderizada no cliente; **a fonte confiável para o agente é a CLI** (`npx @astryxdesign/cli ...`) ou o servidor MCP oficial, que respondem para a versão instalada.
 
@@ -3130,10 +3138,10 @@ Consequências para o projeto:
 
 ### 22.1 Regras de ouro
 
-1. **Este documento é a fonte da verdade.** Antes de implementar algo, localize o `RF-xxx` correspondente (seção 5), o modelo (seção 9), as regras (seção 10), a API (seção 11) e a UI (seção 21). Cite o ID no PR e nos testes.
-2. **Escopo:** implemente **somente** o que está na fase vigente (seção 14). Nada de "para o futuro" (YAGNI). Itens `F2`/`F3` não entram no MVP.
-3. **Sem decisões silenciosas.** Para itens da seção 19 com recomendação, siga a recomendação; para os sem recomendação, **pergunte ao dono do produto** antes de seguir.
-4. **Tenant primeiro.** Nenhuma query de negócio sem `tenantId` vindo da sessão (seção 8). Nenhum endpoint novo sem teste de isolamento.
+1. **Escopo da entrega.** Use a issue indicada pelo usuário e consulte neste documento as regras aplicáveis. Cite os RFs existentes. Se faltar RF, use o número da issue e prossiga.
+2. **Fase vigente.** Respeite a seção 14 e o escopo pedido.
+3. **Decisões.** Siga as recomendações da seção 19 quando aplicáveis. Resolva detalhes técnicos reversíveis pelos padrões do projeto. Consulte o dono do produto quando uma decisão indispensável impedir o avanço e prossiga nas partes independentes.
+4. **Tenant primeiro.** Nenhuma query de negócio sem `tenantId` vindo da sessão (seção 8). Em endpoint novo, verifique em teste unitário que o serviço recebe o tenant da sessão.
 5. **Cálculos puros e testados** em `lib/domain/` (seção 10), sem acesso a banco.
 6. **UI só com Astryx** e seguindo a seção 21. Nunca inventar props: ler `astryx component <Nome>`.
 7. **Português do Brasil** em UI, mensagens de erro, commits de documentação e nomes de domínio. Código em inglês ou português seguindo a convenção abaixo.
@@ -3142,6 +3150,7 @@ Consequências para o projeto:
 10. **Páginas finas, componentes ≤ 300 linhas** (máx. 500), funções com responsabilidade única.
 11. **Não reintroduzir** o nome "Smart Meals" em nenhum lugar.
 12. **Documente decisões** em `docs/decisoes/NNNN-titulo.md` (ADR curto) e atualize a seção 19 deste documento.
+13. **CRUD do painel.** Listas e formulários multi-etapa seguem o módulo de **receitas** como referência ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md), checklist em [`docs/padroes/backoffice-crud.md`](padroes/backoffice-crud.md)). Limite padrão de lista: `LIMITE_PADRAO_LISTA` (15). Edição inclui excluir/desativar com confirmação. Exceções (Kanban/shadcn em pedidos, estoque com Typeahead) têm ADR própria.
 
 ### 22.2 Convenções
 
@@ -3258,7 +3267,7 @@ Cada fatia entrega **tela + API + dados + testes** de ponta a ponta e termina de
 
 Depois do MVP, seguir a Fase 2 e a Fase 3 na ordem definida na seção 14.
 
-**Detalhamento de cada fatia (checklist):** para cada `RF-xxx` da fatia: (a) models e migration; (b) schema Zod compartilhado; (c) service em `lib/services/` + regra pura em `lib/domain/` quando houver cálculo; (d) rota em `app/api/v1/...` com `requireAuth`, contexto de tenant e papel; (e) tela a partir do template; (f) estados de carregando/vazio/erro; (g) testes unitários e de isolamento/integração conforme o risco; E2E somente para jornadas críticas ou quando solicitado; (h) linha na `docs/rastreabilidade.md`.
+**Detalhamento de cada fatia (checklist):** para cada `RF-xxx` da fatia: (a) models e migration; (b) schema Zod compartilhado; (c) service em `lib/services/` + regra pura em `lib/domain/` quando houver cálculo; (d) rota em `app/api/v1/...` com `requireAuth`, contexto de tenant e papel; (e) tela a partir do template; (f) estados de carregando/vazio/erro; (g) testes unitários focados conforme a seção 22.7; (h) linha na `docs/rastreabilidade.md`.
 
 ### 22.5.1 Plano detalhado a partir da S6
 
@@ -3363,34 +3372,29 @@ Não antecipar chatbot/IA no WhatsApp, Pix dinâmico/webhook antes do gateway, p
 
 ### 22.6 Definição de pronto (por requisito)
 
-Um `RF-xxx` só está pronto quando **todos** os itens abaixo são verdadeiros:
+Use a issue ou o pedido como escopo e os critérios de aceite como definição de pronto. Um `RF-xxx` está pronto quando cumpre todos os itens aplicáveis abaixo:
 
 - [ ] Comportamento descrito na seção 5 e nas regras da seção 10 implementado.
 - [ ] Endpoint(s) conforme a seção 11, validação com Zod, erros em português no formato `{ error, code, details }`.
-- [ ] **Isolamento de tenant** testado (dados de outro tenant inacessíveis).
+- [ ] **Isolamento de tenant** coberto pelo CI. Em endpoints novos, o teste unitário verifica o uso do tenant da sessão.
 - [ ] **Autorização por papel** conforme a seção 8.4 validada no servidor.
 - [ ] Ações sensíveis com `AuditLog` (desconto, cancelamento, preço, status de pagamento).
 - [ ] UI feita com Astryx a partir de um template; sem anti-padrões da seção 21.4; estados de carregando, vazio e erro.
 - [ ] **Mobile** (320–430 px) e desktop verificados; alvos de toque ≥ 44 px.
-- [ ] Testes: unidade nos cálculos e integração na API. E2E não é gate de entrega (D51, ADR 0017); o dono do produto valida os fluxos críticos (cadastro, publicar cardápio, checkout, status do pedido).
+- [ ] Testes unitários focados no comportamento alterado. O dono do produto valida os fluxos críticos (D51, ADR 0017).
 - [ ] `lint`, `typecheck`, testes e `build` verdes no CI.
 - [ ] Sem segredos, sem `console.log` de dados pessoais; erros inesperados vão ao Sentry.
 - [ ] `docs/rastreabilidade.md` atualizado; ADR criado se houve decisão.
 
 ### 22.7 Estratégia de testes
 
-E2E é uma validação complementar e sob demanda, não o caminho padrão nem o gate de merge. Priorize unidade, integração de API e isolamento de tenant; acione Playwright para autenticação, vitrine, checkout ou regressões de jornada.
+Na implementação local, rode apenas os arquivos de teste unitário afetados com `pnpm test:unit <caminho-do-teste>`. Reaproveite os casos existentes e adicione um caso simples quando faltar cobertura para o comportamento alterado ou para a regressão corrigida.
 
-| Tipo | Ferramenta | Cobertura mínima |
-| --- | --- | --- |
-| Unidade (domínio) | Vitest | `lib/domain/*`: custo, preço, margem, nutrição, conversão de unidades, explosão de insumos, máquina de estados — casos numéricos fixos e bordas (divisão por zero, `somaPercentuais ≥ 100`, FC < 1 rejeitado, ciclos de sub-receita) |
-| Integração (API) | Vitest + banco de teste | Rotas `v1` críticas; **teste de vazamento entre tenants** em todas as rotas de leitura e escrita |
-| Contrato da vitrine | Vitest | Checkout valida corte, mínimo, capacidade e **idempotência**; nenhuma resposta pública expõe custo/margem |
-| E2E | Playwright | Cadastro → onboarding → publicar cardápio → pedido pela vitrine → confirmar → produção → entregue → pago. Rodar em viewport mobile e desktop |
-| Visual/UX | Playwright (screenshots) | Telas-chave em claro e escuro |
-| Webhooks | Vitest | Idempotência por `EventoWebhook`; assinatura inválida rejeitada |
+- Domínio: teste a entrada e o resultado da regra alterada.
+- Interface: teste a lógica da interação alterada, como filtros, validação ou estado de formulário.
+- API: use dependências simuladas para verificar a lógica alterada. Em endpoint novo, confira que o serviço recebe o tenant da sessão.
 
-Dados de teste: `seed` determinístico com dois tenants.
+A suíte completa, integração, E2E e build local ficam sob demanda. O CI executa os checks configurados no workflow.
 
 ### 22.8 O que decidir sozinho × o que perguntar
 

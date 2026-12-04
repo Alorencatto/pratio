@@ -4,6 +4,7 @@ import { paraUnidadeBase, unidadeBaseDe, type UnidadeBase, type UnidadeDeEntrada
 import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import type { DadosReceita, FiltrosReceitas } from "@/lib/schemas/receita"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { recalcularReceitaNutricional } from "@/lib/services/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 const INCLUDE = { itens: { orderBy: { ordem: "asc" as const }, include: { insumo: { select: { id: true, nome: true, tipo: true, unidadeBase: true, custoPorUnidadeBaseCentavos: true, fatorCorrecao: true, ativo: true } }, subReceita: { select: { id: true, nome: true, rendimentoUnidade: true, custoPorRendimentoCentavos: true, ativo: true, itens: { where: { subReceitaId: { not: null } }, select: { id: true } } } } } } }
@@ -97,6 +98,10 @@ async function gravarReceita(tenantId: string, userId: string, id: string | null
     return receita.id
   })
   await registrarAuditoria({ tenantId, userId, entidade: "Receita", entidadeId: receitaId, acao: id ? "ATUALIZAR" : "CRIAR" })
+  const nutricaoAtiva = await db.tenantModulo.findFirst({ where: { modulo: "NUTRICAO", ativo: true }, select: { id: true } })
+  if (nutricaoAtiva) {
+    try { await recalcularReceitaNutricional(tenantId, receitaId) } catch { /* rendimento em UN ou sem itens: cache fica ausente */ }
+  }
   return receitaId
 }
 

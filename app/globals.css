@@ -137,7 +137,7 @@
     display: grid;
     gap: 1.25rem 1.5rem;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "erros" "identidade" "nutricao" "trabalho" "resumo" "cliente";
+    grid-template-areas: "erros" "identidade" "trabalho" "nutricao" "resumo" "cliente";
   }
 
   .pratio-painel-form__erros { grid-area: erros; }
@@ -166,6 +166,10 @@
     gap: 0.5rem;
     grid-template-columns: minmax(0, 2.4fr) minmax(4.5rem, 1fr) minmax(4.5rem, 1fr) auto;
     align-items: center;
+  }
+
+  .pratio-linha-item--receita {
+    grid-template-columns: minmax(0, 2fr) auto minmax(4.5rem, 1fr) minmax(3.5rem, 0.8fr) auto;
   }
 
   .pratio-linha-item--cabecalho {
@@ -261,8 +265,8 @@
       grid-template-areas:
         "erros erros"
         "identidade resumo"
-        "nutricao resumo"
         "trabalho resumo"
+        "nutricao resumo"
         "cliente resumo";
       grid-template-rows: auto auto auto auto 1fr;
       align-items: start;

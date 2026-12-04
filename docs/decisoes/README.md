@@ -53,3 +53,9 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0043](0043-provedor-ia-e-registro-uso.md) | Provedor de IA, registro de uso e guardrails (Fase 2) | aceita |
 | [0044](0044-openrouter-ia-assistiva.md) | OpenRouter para importação assistida e OCR por visão (RF-108, RF-1101) | aceita |
 | [0045](0045-tokenrouter-fallback-rate-limit.md) | TokenRouter como fallback de rate limit da IA | aceita |
+| [0046](0046-nutricao-massa-e-volume-misturados.md) | Nutrição com itens em massa e volume | aceita |
+| [0047](0047-dados-nutricionais-do-seed-demo.md) | Origem dos dados nutricionais do seed de demonstração | aceita |
+| [0048](0048-viabilidade-jota-no-next-16.md) | Viabilidade do Jota no Next.js 16 (RF-402) | substituída pelo ADR 0049 |
+| [0049](0049-shadcn-no-piloto-de-pedidos.md) | shadcn/ui no piloto de pedidos (RF-402) | aceita |
+| [0050](0050-receitas-como-padrao-do-backoffice.md) | Receitas como padrão de CRUD do backoffice | aceita |
+| [0052](0052-importacao-de-insumo-por-foto.md) | Importação de insumo por foto | aceita |

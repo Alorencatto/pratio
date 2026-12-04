@@ -13,5 +13,5 @@ async function Conteudo() {
   const c = await exigirContextoDoTenantNaPagina()
   if (!podeEditarCatalogo(c.papel)) redirect("/receitas")
   const [pagina, subReceitas] = await Promise.all([listarInsumos(c.tenantId, { ativo: "true", limite: 200 }, podeVerCusto(c.papel)), listarSubReceitas(c.tenantId, undefined, podeVerCusto(c.papel))])
-  return <FormularioReceita subReceitas={subReceitas} insumos={pagina.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidadeBase: i.unidadeBase, xicaraNaBase: i.xicaraNaBase, colherNaBase: i.colherNaBase, custoPorUnidadeBaseCentavos: i.custoPorUnidadeBaseCentavos, fatorCorrecao: i.fatorCorrecao }))} />
+  return <FormularioReceita subReceitas={subReceitas} insumos={pagina.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidadeBase: i.unidadeBase, xicaraNaBase: i.xicaraNaBase, colherNaBase: i.colherNaBase, custoPorUnidadeBaseCentavos: i.custoPorUnidadeBaseCentavos, fatorCorrecao: i.fatorCorrecao, fatorCoccao: i.fatorCoccao }))} />
 }

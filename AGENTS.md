@@ -6,14 +6,15 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 # Pratio — instruções para agentes
 
-Fonte de verdade: `docs/produto-saas.md`. Todo trabalho referencia um `RF-xxx`.
+`docs/produto-saas.md` define as regras do produto. A issue indicada pelo usuário define o escopo da entrega. Cite os RFs existentes quando aplicáveis.
 Ordem de leitura antes de codar: seção 22 (guia de execução), 21 (Astryx), 8 e 9 (multi-tenancy e schema), 10 (regras de negócio).
+CRUD de lista/formulário do painel: espelhe **receitas** ([ADR 0050](docs/decisoes/0050-receitas-como-padrao-do-backoffice.md), checklist [`docs/padroes/backoffice-crud.md`](docs/padroes/backoffice-crud.md)).
 
 ## Regras de ouro (seção 22.1)
-1. O documento é a fonte da verdade. Localize o `RF-xxx` (seção 5), o modelo (9), as regras (10), a API (11) e a UI (21). Cite o ID no PR e nos testes.
-2. Escopo = fase vigente (seção 14). YAGNI. Itens `F2`/`F3` não entram no MVP.
-3. Sem decisões silenciosas: itens da seção 19 com recomendação seguem a recomendação; sem recomendação, perguntar ao dono do produto. Divergência entre o documento e a realidade (versão de pacote, API, comando): parar, registrar em `docs/decisoes/` e perguntar.
-4. Tenant primeiro: nenhuma query de negócio sem `tenantId` da sessão. Nenhum endpoint novo sem teste de isolamento.
+1. Use os critérios de aceite da issue e consulte as regras de produto aplicáveis. Se faltar RF, use o número da issue como referência e siga com a implementação.
+2. Respeite a fase vigente (seção 14) e o escopo pedido.
+3. Resolva detalhes técnicos reversíveis com os padrões do projeto e informe as premissas relevantes. Pergunte quando houver uma decisão de produto indispensável, uma ação irreversível ou um bloqueio que impeça avançar. Em caso de bloqueio parcial, prossiga nas partes independentes.
+4. Tenant primeiro: nenhuma query de negócio sem `tenantId` da sessão. Para endpoints novos, cubra em teste unitário o uso do tenant da sessão.
 5. Cálculos puros e testados em `lib/domain/` (sem banco).
 6. UI só com Astryx (seção 21). Nunca inventar props: ler `pnpm astryx component <Nome>`.
 7. Português do Brasil em UI, mensagens de erro, commits de documentação e nomes de domínio.
@@ -22,20 +23,15 @@ Ordem de leitura antes de codar: seção 22 (guia de execução), 21 (Astryx), 8
 10. Páginas finas, componentes ≤ 300 linhas (máx. 500), funções com responsabilidade única.
 11. Não reintroduzir o nome "Smart Meals".
 12. Documente decisões em `docs/decisoes/NNNN-titulo.md` (ADR curto) e atualize a seção 19.
+13. CRUD do painel segue o módulo de receitas (ADR 0050): cursor com `LIMITE_PADRAO_LISTA` (15), Table/Cartao, abas numeradas, “salvar e continuar” sem voltar à primeira aba, e exclusão/desativação na edição com `ConfirmacaoDestrutiva`.
 
-## Processo de execução — SDD simplificado
+## Processo de execução
 
-Para trabalho novo, use `docs/sdd/<aaaa-mm-dd>-<slug>/` com apenas três arquivos: `spec.md`, `plan.md` e `tasks.md`. Os modelos estão em `docs/sdd/templates/`.
+A issue ou o pedido do usuário define o escopo da entrega. Leia o pedido, verifique dependências no código e implemente diretamente na branch atual. No mesmo turno, avance da leitura para o código e a validação até concluir o escopo ou encontrar um bloqueio concreto. Se houver dependências ou entregas em fases, siga essa ordem naturalmente, sem criar documentos intermediários.
 
-1. `spec.md`: problema, escopo, RFs, critérios de aceite e fora de escopo.
-2. `plan.md`: arquivos/módulos afetados, dados/API/UI, riscos e ordem técnica.
-3. `tasks.md`: tarefas pequenas e ordenadas, com uma linha de validação por tarefa.
-4. Implemente diretamente na branch da feature, sem subagentes, worktrees ou gates intermediários, salvo pedido explícito.
-5. Validação padrão: testes unitários relevantes, integração/isolamento quando houver API ou banco, `pnpm lint`, `pnpm typecheck` e `pnpm build`.
-6. E2E não é padrão nem gate de merge. Rode `pnpm test:e2e` somente quando solicitado ou em mudanças de autenticação, vitrine pública, checkout ou jornada crítica.
-7. Ao terminar, atualize `docs/rastreabilidade.md` e crie ADR somente se houver decisão nova.
+Não é exigido criar `spec.md`, `plan.md`, `tasks.md` nem ficha em `docs/sdd/`. Use Spec Kit, subagentes, worktrees ou gates intermediários somente sob pedido explícito. Fichas e planos existentes em `docs/sdd/` são referência histórica.
 
-O material legado em `docs/superpowers/` é histórico; não crie novos planos nesse formato.
+Na validação local, rode apenas os testes unitários dos arquivos afetados, conforme a seção 22.7. Atualize a rastreabilidade dos RFs afetados e registre ADR quando houver decisão nova.
 
 ## Convenções (seção 22.2)
 | Item | Padrão |

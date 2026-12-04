@@ -5,19 +5,21 @@ import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { DateInput } from "@astryxdesign/core/DateInput"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Selector } from "@astryxdesign/core/Selector"
+import { AutocompleteDeReferencia } from "@/components/comuns/autocomplete-de-referencia"
 import { Switch } from "@astryxdesign/core/Switch"
-import { Table, type TableColumn } from "@astryxdesign/core/Table"
+import { type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import type { ISODateString } from "@/lib/domain/datas"
 import { formatarReais } from "@/lib/domain/rotulos"
-import { consultar, postar } from "@/lib/http/cliente"
+import { postar } from "@/lib/http/cliente"
 import type { listarComprasRegistradas, registrarCompra } from "@/lib/services/compras-registradas"
 import type { listarEstoqueDeInsumos } from "@/lib/services/estoque-insumos"
 import { DialogoDeImpacto } from "@/components/insumos/dialogo-de-impacto"
-import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
+import { ListaDoEstoque } from "./lista-do-estoque"
+import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
+import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 
 type Pagina = Awaited<ReturnType<typeof listarComprasRegistradas>>
 type Compra = Pagina["itens"][number]
@@ -33,10 +35,12 @@ function centavos(valor: string) {
   return total > 0 ? total : null
 }
 
-export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }: {
+export function ComprasRegistradas({ hoje, insumos, fornecedores, inicial, revisao, aoRegistrar }: {
   hoje: ISODateString
   insumos: Insumo[]
   fornecedores: { id: string; nome: string }[]
+  inicial: Pagina
+  revisao: number
   aoRegistrar: () => Promise<void>
 }) {
   const [data, setData] = useState(hoje as NonNullable<ComponentProps<typeof DateInput>["value"]>)
@@ -48,9 +52,7 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState("")
   const [aviso, setAviso] = useState("")
-  const [pagina, setPagina] = useState<Pagina | null>(null)
-  const [paginaAtual, setPaginaAtual] = useState(1)
-  const [cursores, setCursores] = useState<Record<number, string | null>>({ 1: null })
+  const [confirmar, setConfirmar] = useState(false)
   const [detalhe, setDetalhe] = useState<Compra | null>(null)
   const [impacto, setImpacto] = useState<Resultado | null>(null)
   const total = linhas.reduce((soma, item) => soma + (centavos(item.valor) ?? 0), 0)
@@ -63,13 +65,6 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
     if (!insumo || linhas.some((item) => item.insumoId === insumo.id) || linhas.length >= 50) return
     setLinhas([...linhas, { insumoId: insumo.id, nome: insumo.nome, unidade: insumo.unidadeBase, quantidade: "", valor: "", atualizaCusto: false }])
     setInsumoId("")
-  }
-  async function carregar(numero = 1) {
-    const cursor = cursores[numero]
-    const nova = await consultar<Pagina>(`/api/v1/compras${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`)
-    setPagina(nova)
-    setPaginaAtual(numero)
-    if (nova.proximoCursor) setCursores((atual) => ({ ...atual, [numero + 1]: nova.proximoCursor }))
   }
   async function executar(acao: () => Promise<void>) {
     setOcupado(true)
@@ -99,8 +94,7 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
     setAviso("Compra registrada e estoque atualizado.")
     setDetalhe(resultado.compra)
     if (resultado.produtosImpactados.length || resultado.alertas.length) setImpacto(resultado)
-    setCursores({ 1: null })
-    await Promise.all([aoRegistrar(), carregar(1)])
+    await aoRegistrar()
   }
   const colunas: TableColumn<Compra>[] = [
     { key: "data", header: "Data", renderCell: (r) => r.data.split("-").reverse().join("/") },
@@ -115,15 +109,13 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
     {aviso ? <Banner status="success" title={aviso} collapsible={false} /> : null}
     <HStack gap={3} wrap="wrap" vAlign="end">
       <DateInput label="Data da compra" value={data} onChange={(valor) => valor && setData(valor)} isDisabled={ocupado} />
-      <Selector label="Fornecedor da compra" value={fornecedor} onChange={(valor) => setFornecedor(valor ?? "")} isDisabled={ocupado}
+      <AutocompleteDeReferencia label="Fornecedor da compra" value={fornecedor} onChange={(valor) => setFornecedor(valor ?? "")} isDisabled={ocupado}
         options={[{ value: "", label: "Sem fornecedor" }, ...fornecedores.map((f) => ({ label: f.nome, value: f.id }))]} />
       <TextInput label="Observações da compra" value={observacoes} onChange={setObservacoes} isDisabled={ocupado} />
     </HStack>
     <Text>Selecione os insumos comprados e informe a quantidade total na unidade exibida.</Text>
     <HStack gap={3} wrap="wrap" vAlign="end">
-      <Selector label="Insumo comprado" value={insumoId} onChange={(valor) => setInsumoId(valor ?? "")} isDisabled={ocupado}
-        hasSearch
-        searchPlaceholder="Buscar pelo nome"
+      <AutocompleteDeReferencia label="Insumo comprado" value={insumoId} onChange={(valor) => setInsumoId(valor ?? "")} isDisabled={ocupado}
         emptySearchText="Nenhum insumo ativo com esse nome."
         options={insumos.filter((r) => !linhas.some((item) => item.insumoId === r.id)).map((r) => ({ value: r.id, label: r.nome }))} />
       <Button label="Adicionar insumo à compra" isDisabled={ocupado || !insumoId || linhas.length >= 50} onClick={adicionar} />
@@ -140,12 +132,21 @@ export function ComprasRegistradas({ hoje, insumos, fornecedores, aoRegistrar }:
       </HStack>
     </VStack>)}
     <Text>Total da compra: {formatarReais(total)}</Text>
-    <Button label="Confirmar compra" variant="primary" isLoading={ocupado} isDisabled={!linhas.length || ocupado} onClick={() => executar(salvar)} />
+    <Button label="Confirmar compra" variant="destructive" isDisabled={!linhas.length || ocupado} onClick={() => setConfirmar(true)} />
+    <ConfirmacaoDestrutiva aberta={confirmar} aoFechar={() => setConfirmar(false)}
+      titulo="Registrar esta compra?"
+      descricao="O registro dá entrada nos saldos e recalcula os custos dos insumos marcados. A compra registrada não pode ser desfeita por esta tela."
+      rotuloAcao="Registrar compra" carregando={ocupado}
+      aoConfirmar={async () => {
+        await executar(salvar)
+        setConfirmar(false)
+      }} />
     <Heading level={2}>Compras registradas</Heading>
-    {pagina ? <Table data={pagina.itens} columns={colunas} idKey="id" emptyState={false} /> : null}
-    {pagina && !pagina.itens.length ? <Text>Nenhuma compra registrada.</Text> : null}
-    {!pagina ? <Button label="Consultar histórico de compras" isDisabled={ocupado} onClick={() => executar(() => carregar(1))} /> : null}
-    {pagina ? <PaginacaoDeLista paginaAtual={paginaAtual} temAnterior={paginaAtual > 1} temProxima={pagina.proximoCursor !== null} aoMudarPagina={(numero) => void executar(() => carregar(numero))} desabilitada={ocupado} rotulo="Páginas de compras" /> : null}
+    <ListaDoEstoque rota="/api/v1/compras" inicial={inicial} revisao={revisao} colunas={colunas}
+      rotulo="Páginas de compras" vazio="Nenhuma compra registrada."
+      cartao={(r) => <CartaoDeLista key={r.id} titulo={r.data.split("-").reverse().join("/")}
+        subtitulo={r.fornecedor?.nome ?? "Sem fornecedor"} valor={formatarReais(r.totalCentavos)}
+        descricao={`Ver ${r.itens.length} item(ns)`} onClick={() => setDetalhe(r)} />} />
     {detalhe ? <VStack gap={2}>
       <Heading level={3}>Itens da compra de {detalhe.data.split("-").reverse().join("/")}</Heading>
       {detalhe.observacoes ? <Text>{detalhe.observacoes}</Text> : null}

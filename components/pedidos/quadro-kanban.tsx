@@ -1,7 +1,6 @@
 "use client"
 
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
 import { Dialog } from "@astryxdesign/core/Dialog"
 import { HStack } from "@astryxdesign/core/HStack"
 import { MoreMenu } from "@astryxdesign/core/MoreMenu"
@@ -20,8 +19,9 @@ import type { PapelMembro, StatusPedido, TipoEntrega } from "@/lib/generated/pri
 import { REAIS, ROTULO_DO_PAGAMENTO, rotuloDaMudanca, rotuloDoStatus, STATUS_DO_PEDIDO, varianteDoStatus, type PedidoLinha } from "./pedido-linha"
 
 /** Distância (px) que o ponteiro precisa percorrer para um clique virar arrasto. */
+import { Card, CardContent } from "./ui/card"
+
 const LIMITE_DO_ARRASTO = 5
-const LARGURA_DA_COLUNA = 280
 const ELEMENTOS_INTERATIVOS = "a, button, [role='menuitem'], [role='menu']"
 
 interface Arrasto {
@@ -158,10 +158,10 @@ export function QuadroKanban({ pedidos, papel, hoje, onAtualizar }: QuadroKanban
   }
 
   function variantDaColuna(status: StatusPedido) {
-    if (!arrasto || !origem) return "muted" as const
+    if (!arrasto || !origem) return ""
     const permitido = podeTransicionar(statusDe(origem), status, origem.tipoEntrega as TipoEntrega, papel).ok
-    if (arrasto.sobre === status) return permitido ? ("green" as const) : ("red" as const)
-    return permitido ? ("blue" as const) : ("muted" as const)
+    if (arrasto.sobre === status) return permitido ? "ring-2 ring-green-600" : "ring-2 ring-red-600"
+    return permitido ? "ring-1 ring-blue-500" : ""
   }
 
   return (
@@ -176,28 +176,30 @@ export function QuadroKanban({ pedidos, papel, hoje, onAtualizar }: QuadroKanban
           const cards = pedidos.filter((p) => statusDe(p) === coluna.value)
           return (
             <StackItem key={coluna.value} crossAlignSelf="stretch">
-              <Card ref={registrarColuna(coluna.value)} variant={variantDaColuna(coluna.value)} width={LARGURA_DA_COLUNA} height="100%" padding={3}>
-                <VStack gap={3}>
-                  <HStack gap={2} vAlign="center" hAlign="between">
-                    <HStack gap={2} vAlign="center">
-                      <StatusDot label={coluna.label} variant={varianteDoStatus(coluna.value)} />
-                      <Heading level={3}>{coluna.label}</Heading>
+              <Card ref={registrarColuna(coluna.value)} className={`h-full w-70 ${variantDaColuna(coluna.value)}`}>
+                <CardContent>
+                  <VStack gap={3}>
+                    <HStack gap={2} vAlign="center" hAlign="between">
+                      <HStack gap={2} vAlign="center">
+                        <StatusDot label={coluna.label} variant={varianteDoStatus(coluna.value)} />
+                        <Heading level={3}>{coluna.label}</Heading>
+                      </HStack>
+                      <Text type="supporting" hasTabularNumbers>{cards.length}</Text>
                     </HStack>
-                    <Text type="supporting" hasTabularNumbers>{cards.length}</Text>
-                  </HStack>
-                  {cards.length ? cards.map((p) => (
-                    <CardDoPedido
-                      key={p.id}
-                      pedido={p}
-                      status={statusDe(p)}
-                      papel={papel}
-                      hoje={hoje}
-                      emArrasto={arrasto?.id === p.id}
-                      onPointerDown={(e) => iniciarArrasto(e, p)}
-                      onMover={(para) => void mover(p, para)}
-                    />
-                  )) : <Text type="supporting">Nenhum pedido</Text>}
-                </VStack>
+                    {cards.length ? cards.map((p) => (
+                      <CardDoPedido
+                        key={p.id}
+                        pedido={p}
+                        status={statusDe(p)}
+                        papel={papel}
+                        hoje={hoje}
+                        emArrasto={arrasto?.id === p.id}
+                        onPointerDown={(e) => iniciarArrasto(e, p)}
+                        onMover={(para) => void mover(p, para)}
+                      />
+                    )) : <Text type="supporting">Nenhum pedido</Text>}
+                  </VStack>
+                </CardContent>
               </Card>
             </StackItem>
           )
@@ -232,27 +234,29 @@ interface CardDoPedidoProps {
 function CardDoPedido({ pedido, status, papel, hoje, emArrasto, onPointerDown, onMover }: CardDoPedidoProps) {
   const destinos = destinosPossiveis(status, pedido.tipoEntrega as TipoEntrega, papel)
   return (
-    <Card variant={emArrasto ? "blue" : "default"} padding={3} onPointerDown={onPointerDown}>
-      <VStack gap={1}>
-        <HStack gap={1} vAlign="center" hAlign="between">
-          <Button label={`#${pedido.numero}`} variant="ghost" size="sm" href={`/pedidos/${pedido.id}`} />
-          {destinos.length ? (
-            <MoreMenu
-              label={`Ações do pedido #${pedido.numero}`}
-              size="sm"
-              alignment="end"
-              items={destinos.map((para) => ({
-                label: rotuloDaMudanca(status, para),
-                variant: para === "CANCELADO" ? ("destructive" as const) : undefined,
-                onClick: () => onMover(para),
-              }))}
-            />
-          ) : null}
-        </HStack>
-        <Text maxLines={1}>{pedido.cliente.nome}</Text>
-        <Text type="supporting">{dataAmigavel(pedido.dataEntrega as ISODateString, hoje)} · {REAIS(pedido.totalCentavos)}</Text>
-        <Text type="supporting">{pedido.tipoEntrega === "ENTREGA" ? "Entrega" : "Retirada"} · {ROTULO_DO_PAGAMENTO[pedido.statusPagamento] ?? pedido.statusPagamento}</Text>
-      </VStack>
+    <Card className={emArrasto ? "ring-2 ring-blue-500" : undefined} onPointerDown={onPointerDown}>
+      <CardContent>
+        <VStack gap={1}>
+          <HStack gap={1} vAlign="center" hAlign="between">
+            <Button label={`#${pedido.numero}`} variant="ghost" size="sm" href={`/pedidos/${pedido.id}`} />
+            {destinos.length ? (
+              <MoreMenu
+                label={`Ações do pedido #${pedido.numero}`}
+                size="sm"
+                alignment="end"
+                items={destinos.map((para) => ({
+                  label: rotuloDaMudanca(status, para),
+                  variant: para === "CANCELADO" ? ("destructive" as const) : undefined,
+                  onClick: () => onMover(para),
+                }))}
+              />
+            ) : null}
+          </HStack>
+          <Text maxLines={1}>{pedido.cliente.nome}</Text>
+          <Text type="supporting">{dataAmigavel(pedido.dataEntrega as ISODateString, hoje)} · {REAIS(pedido.totalCentavos)}</Text>
+          <Text type="supporting">{pedido.tipoEntrega === "ENTREGA" ? "Entrega" : "Retirada"} · {ROTULO_DO_PAGAMENTO[pedido.statusPagamento] ?? pedido.statusPagamento}</Text>
+        </VStack>
+      </CardContent>
     </Card>
   )
 }

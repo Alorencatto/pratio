@@ -9,7 +9,7 @@ import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav
 import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter, usePathname } from "next/navigation"
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 
 import { postar } from "@/lib/http/cliente"
 import { LogoDoNegocio } from "@/components/marca/logo-do-negocio"
@@ -20,6 +20,7 @@ import { ICONES_DE_NAVEGACAO } from "./icones-de-navegacao"
 import { NavegacaoInferior } from "./navegacao-inferior"
 
 interface ShellDoAppProps {
+  pedidosNovos?: number
   nomeDoNegocio: string
   logoUrl?: string | null
   usuario: { nome: string; email: string; superAdmin: boolean; emailVerificado: boolean }
@@ -40,6 +41,7 @@ function salvarPreferenciaDoMenu(recolhido: boolean) {
 const SETE_DIAS_EM_SEGUNDOS = 60 * 60 * 24 * 7
 
 export function ShellDoApp({
+  pedidosNovos = 0,
   nomeDoNegocio,
   logoUrl,
   usuario,
@@ -53,6 +55,21 @@ export function ShellDoApp({
   const celular = useMediaQuery("(max-width: 768px)", false)
   const [reenviado, setReenviado] = useState(false)
   const [bannerDispensado, setBannerDispensado] = useState(bannerEmailDispensado)
+
+  const atualizavel = caminho === "/hoje" || caminho === "/pedidos"
+
+  useEffect(() => {
+    const atualizar = () => {
+      if (document.visibilityState === "visible") router.refresh()
+    }
+    const intervalo = window.setInterval(atualizar, 60_000)
+    const detalhe = /^\/pedidos\/[^/]+$/.test(caminho) && caminho !== "/pedidos/novo"
+    const leitura = detalhe ? window.setTimeout(atualizar, 1500) : undefined
+    return () => {
+      window.clearInterval(intervalo)
+      window.clearTimeout(leitura)
+    }
+  }, [caminho, router])
 
   async function sair() {
     await postar("/api/auth/logout").catch(() => undefined)
@@ -129,7 +146,7 @@ export function ShellDoApp({
               {secao.itens.map((item) => (
                 <SideNavItem
                   key={item.href}
-                  label={item.label}
+                  label={item.href === "/pedidos" && pedidosNovos ? `Pedidos (${pedidosNovos})` : item.label}
                   href={item.href}
                   icon={ICONES_DE_NAVEGACAO[item.icone]}
                   isDisabled={item.emBreve}
@@ -142,9 +159,10 @@ export function ShellDoApp({
       }
       >
       <main id="main-content" className={celular ? "pratio-conteudo-com-nav" : undefined}>
+        {celular && atualizavel && <Button label="Atualizar" variant="secondary" onClick={() => router.refresh()} />}
         {children}
       </main>
-      <NavegacaoInferior caminho={caminho} />
+      <NavegacaoInferior caminho={caminho} pedidosNovos={pedidosNovos} />
       </AppShell>
     </VStack>
   )

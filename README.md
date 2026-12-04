@@ -11,7 +11,8 @@ pnpm install
 cp .env.example .env          # preencha JWT_SECRET, JWT_REFRESH_SECRET e CRON_SECRET (openssl rand -base64 48)
 docker compose up -d          # Postgres 16 e Mailpit (http://localhost:8025)
 pnpm db:migrate               # aplica as migrations
-pnpm db:seed                  # planos e dados de desenvolvimento (dois tenants)
+pnpm db:seed                  # planos, dois tenants e catálogo de refeições
+pnpm db:seed:geral            # tenant Cozinha Demo com insumos, receitas, produtos, compras, clientes e pedidos
 pnpm dev
 ```
 
@@ -54,6 +55,6 @@ pnpm build                    # verificação de produção
 
 ## Processo de desenvolvimento
 
-O projeto usa SDD simplificado: cada feature nova tem `spec.md`, `plan.md` e `tasks.md` em [`docs/sdd/`](docs/sdd/). O fluxo curto e os modelos estão em [`docs/sdd/README.md`](docs/sdd/README.md). Planos em `docs/superpowers/` são históricos.
+A issue ou o pedido define o escopo; implemente diretamente na branch atual e valide com os testes unitários dos arquivos afetados. Não há exigência de ficha SDD — os documentos em [`docs/sdd/`](docs/sdd/) são referência histórica.
 
 Decisões de arquitetura: [`docs/decisoes/`](docs/decisoes/). Rastreabilidade `RF-xxx → arquivos → testes`: [`docs/rastreabilidade.md`](docs/rastreabilidade.md).

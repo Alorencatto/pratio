@@ -1,0 +1,90 @@
+# Padrão de CRUD do backoffice (referência: receitas)
+
+Fonte de decisão: [ADR 0050](../decisoes/0050-receitas-como-padrao-do-backoffice.md).  
+Código canônico: `components/receitas/`.
+
+Use este guia ao criar um módulo novo ou ao alinhar um módulo existente (insumos, produtos, clientes, fornecedores, etc.). Exceções documentadas (Kanban/shadcn em pedidos, estoque com Typeahead) não substituem este padrão em listas e formulários clássicos.
+
+## 1. Lista
+
+### Comportamento
+
+1. Página Server Component carrega a **primeira página** com o mesmo schema de filtros da API.
+2. Cliente: `useFiltrosDaUrl` (busca, situação, etc. na query string).
+3. Cliente: `usePaginacaoPorCursor` + `PaginacaoDeLista` (prev/next; sem inventar total).
+4. Limite: `LIMITE_PADRAO_LISTA` (`lib/ui/limites-de-lista.ts`) = **15** no schema Zod (`.default`) e no hook.
+5. Desktop: `Table` com `idKey`, link no nome quando editável, custo só se `podeVerCusto`.
+6. Mobile (`max-width: 768px`): `CartaoDeLista` com a mesma consulta.
+7. Estados: carregando textual; `EmptyState` “sem cadastro” vs “filtro sem resultado” + limpar filtros; `Banner` de erro com “Tentar de novo” (`collapsible={false}`).
+8. Ação primária no header (“Nova …”); ações de linha secundárias (`size="sm"`).
+
+### Arquivos a espelhar
+
+- `components/receitas/lista-de-receitas.tsx`
+- `app/(app)/receitas/page.tsx`
+- `lib/schemas/receita.ts` → `esquemaFiltrosReceitas`
+- `lib/services/receitas.ts` → `listarReceitas` (`take: limite + 1`, cursor por `id`)
+
+## 2. Formulário multi-etapa
+
+### Comportamento
+
+1. `PainelDeFormulario` com `usarAbas`, `abaAtiva` / `aoMudarAba` controlados pelo formulário.
+2. Abas **numeradas** na ordem da tarefa (identidade → trabalho → … → resumo → cliente). Ver `etapas-da-receita.ts`.
+3. Em cada etapa (exceto a última): botão secundário **Continuar para \<próxima\>**.
+4. Etapa que grava dados necessários às seguintes: botão **Salvar … e continuar para \<próxima\>**; após sucesso, avançar a aba. Em criação, `router.replace(/recurso/id?etapa=proxima)` — **nunca** voltar para a primeira aba.
+5. Autosave silencioso (se houver) **não** troca de etapa.
+6. “Salvar e sair” (primário) no resumo/custo; Cancelar → lista.
+7. **Excluir / desativar** (só na edição, com `id`): botão `variant="destructive"` no mesmo bloco de ações do resumo; confirmação com `ConfirmacaoDestrutiva` (`AlertDialog`). Chama o `DELETE` da API do recurso; em sucesso volta à lista. Erros de negócio (ex.: `EM_USO`) aparecem no `ResumoDeErros` / mensagem geral — **não** excluir sem confirmação e **não** esconder a ação só porque o soft delete usa `ativo: false`.
+8. Erros: `ResumoDeErros` no topo; mensagens nos campos; pt-BR.
+9. Página em `<Suspense>`; `useSearchParams` só no client do formulário.
+
+### Arquivos a espelhar
+
+- `components/receitas/formulario-receita.tsx`
+- `components/receitas/etapas-da-receita.ts`
+- `components/receitas/use-persistencia-da-receita.ts`
+- `components/comuns/painel-de-formulario.tsx`
+- `components/comuns/confirmacao-destrutiva.tsx`
+
+Formulários curtos (um bloco só) não precisam de abas artificiais (ADR 0040), mas a ação destrutiva com confirmação continua obrigatória na edição quando o domínio tiver remoção.
+
+### Remoção (excluir / desativar / anonimizar)
+
+| Caso | UI | API |
+| --- | --- | --- |
+| Soft delete (receita, produto…) | Botão “Excluir …” + diálogo explicando desativação | `DELETE` → desativa / `ativo: false` |
+| Bloqueio por uso | Diálogo fecha; mensagem geral (ex.: em uso) | `409 EM_USO` |
+| Anonimização (cliente) | Mesmo padrão de confirmação; rótulo do domínio | conforme RF |
+
+Não colocar exclusão na lista como única forma de remover o cadastro: a ação vive no **formulário de edição**, junto de Salvar/Cancelar.
+
+## 3. Checklist (PR / issue)
+
+Copie e marque:
+
+**Lista**
+
+- [ ] Filtros na URL e na query da API
+- [ ] Cursor + `LIMITE_PADRAO_LISTA` (15) alinhados schema/hook/SSR
+- [ ] Table desktop + CartaoDeLista mobile
+- [ ] EmptyState cadastro vs filtro; Banner de erro com retry
+- [ ] Tenant só da sessão; custo atrás de permissão
+
+**Formulário**
+
+- [ ] Ordem das abas = ordem da tarefa; rótulos numerados
+- [ ] Continuar / Salvar e continuar apontam para a **próxima** etapa
+- [ ] Criação não remonta na aba 1 após “continuar”
+- [ ] Uma ação primária de saída; Astryx; sem tags cruas
+- [ ] Na edição: **Excluir/desativar** com `ConfirmacaoDestrutiva` + `DELETE`; sucesso → lista; `EM_USO` (ou equivalente) visível
+- [ ] Validação local + details 422; testes da lógica de etapa/filtro quando houver
+
+## 4. O que não fazer
+
+- Limite 50 (ou maior) em lista nova: a paginação some em tenants pequenos.
+- “Continuar” que só salva e recarrega a primeira aba.
+- Paginar só no client com o conjunto inteiro baixado.
+- Inventar contagem total quando a API só tem cursor.
+- Misturar padrões de layout (painel denso ADR 0038 vs formulário 640) na mesma tela sem ADR.
+- Excluir sem confirmação, ou omitir a ação destrutiva no formulário de edição quando o domínio permite remoção.

@@ -14,16 +14,14 @@ import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useCallback, useEffect, useState } from "react"
 
-import { ImportarCsv } from "./importar-csv"
-import { ImportacaoAssistidaIA } from "@/components/estoque/importacao-assistida-ia"
+import { AbasDeImportacao } from "./abas-de-importacao"
 
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
 import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
 import { usePaginacaoPorCursor, type PaginaComCursor } from "@/components/comuns/use-paginacao-por-cursor"
 import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 import type { ItemDeInsumo } from "@/lib/services/insumos"
-import { montarDadosInsumoDaImportacao } from "@/lib/domain/importacao-ia"
-import { postar } from "@/lib/http/cliente"
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 
 import { formatarQuantidade, formatarReais, ROTULO_UNIDADE_BASE, textoDoCusto } from "./formatacao"
@@ -36,10 +34,11 @@ interface Props {
   categorias: { id: string; nome: string }[]
   podeEditar: boolean
   verCusto: boolean
+  permiteNutricao: boolean
 }
 
 /** RF-101 e RF-104: lista de insumos com busca, categoria e situação. */
-export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Props) {
+export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, permiteNutricao }: Props) {
   const showToast = useToast()
   useEffect(() => {
     const mensagem = sessionStorage.getItem("insumos:toast")
@@ -59,7 +58,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
     if (cursor) p.set("cursor", cursor)
     return `/api/v1/insumos?${p}`
   }, [filtros.busca, filtros.ativo, categoriaId])
-  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: 50, montarUrl })
+  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: LIMITE_PADRAO_LISTA, montarUrl })
   const itens = paginacao.itens
   const filtrando = filtros.busca.trim() !== "" || categoriaId !== null || filtros.ativo !== "true"
 
@@ -116,17 +115,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto }: Pr
         <LayoutContent role="main">
           <VStack gap={5}>
             {podeEditar && importando ? (
-              <VStack gap={4}>
-                <ImportarCsv aoImportar={paginacao.recarregar} />
-                <ImportacaoAssistidaIA
-                  onConfirmar={async (itens) => {
-                    for (const item of itens) {
-                      await postar("/api/v1/insumos", montarDadosInsumoDaImportacao(item))
-                    }
-                    paginacao.recarregar()
-                  }}
-                />
-              </VStack>
+              <AbasDeImportacao aoImportar={paginacao.recarregar} permiteNutricao={permiteNutricao} />
             ) : null}
             {!importando ? (
               <>

@@ -1,12 +1,14 @@
 "use client"
 
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
+
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
 import { Link } from "@astryxdesign/core/Link"
-import { List, ListItem } from "@astryxdesign/core/List"
+import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
 import { Selector } from "@astryxdesign/core/Selector"
 import { StatusDot } from "@astryxdesign/core/StatusDot"
 import { Table, type TableColumn } from "@astryxdesign/core/Table"
@@ -33,7 +35,7 @@ export function ListaDeFornecedores({ inicial }: { inicial: PaginaComCursor<Forn
     if (cursor) parametros.set("cursor", cursor)
     return `/api/v1/fornecedores?${parametros}`
   }, [filtros.ativo, filtros.busca])
-  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: 50, montarUrl })
+  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: LIMITE_PADRAO_LISTA, montarUrl })
   const itens = paginacao.itens
   const filtrando = filtros.busca.trim() !== "" || filtros.ativo !== "true"
 
@@ -100,7 +102,7 @@ export function ListaDeFornecedores({ inicial }: { inicial: PaginaComCursor<Forn
 
             {paginacao.carregando ? <Text color="secondary">Atualizando lista…</Text> : null}
 
-            {itens.length === 0 ? (
+            {paginacao.erro ? null : itens.length === 0 ? (
               paginacao.carregando ? null : (
                 <EmptyState
                   title={filtrando ? "Nenhum fornecedor encontrado" : "Nenhum fornecedor cadastrado"}
@@ -109,17 +111,15 @@ export function ListaDeFornecedores({ inicial }: { inicial: PaginaComCursor<Forn
                 />
               )
             ) : celular ? (
-              <List hasDividers>
+              <VStack gap={3}>
                 {itens.map((fornecedor) => (
-                  <ListItem
-                    key={fornecedor.id}
+                  <CartaoDeLista key={fornecedor.id} titulo={fornecedor.nome}
                     href={`/fornecedores/${fornecedor.id}/editar`}
-                    label={fornecedor.nome}
-                    description={[fornecedor.telefone || "Telefone não informado", fornecedor.observacoes || undefined].filter(Boolean).join(" · ")}
-                    endContent={<StatusDot variant={fornecedor.ativo ? "success" : "neutral"} label={fornecedor.ativo ? "Ativo" : "Inativo"} />}
-                  />
+                    subtitulo={fornecedor.telefone || "Telefone não informado"}
+                    descricao={fornecedor.observacoes || undefined}
+                    status={{ variant: fornecedor.ativo ? "success" : "neutral", label: fornecedor.ativo ? "Ativo" : "Inativo" }} />
                 ))}
-              </List>
+              </VStack>
             ) : (
               <Table data={itens as Linha[]} columns={colunas} idKey="id" hasHover />
             )}

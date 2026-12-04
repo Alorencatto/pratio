@@ -72,7 +72,9 @@ Referência nutricional e OCR de rótulo (RF-105 e RF-108) permanecem planejados
 
 **RF-201–214 · Entradas:** **Receitas**, **Produtos** e **Configurações → Preços e margem**.
 
-1. Em **Receitas**, informe rendimento, unidade, perdas e itens. Indique se uma quantidade de insumo é bruta ou líquida. No seletor de itens, escolha um insumo ou uma sub-receita. A composição aceita um nível de sub-receita e rejeita ciclos.
+O módulo de **Receitas** é a referência de UX de lista e formulário multi-etapa do painel ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md), [guia](padroes/backoffice-crud.md)).
+
+1. Em **Receitas**, avance pelas abas (identificação → itens → nutrição → custo → preparo). Salve os itens para criar a ficha e seguir. Informe rendimento, unidade, perdas e se a quantidade é bruta ou líquida. No seletor, escolha insumo ou sub-receita (um nível; ciclos rejeitados).
 2. Em **Produtos**, componha o item vendável com insumos, embalagens e receitas. Um preparo pode alimentar vários produtos. A unidade de cada item precisa ser compatível com a sua origem.
 3. Na calculadora, simule custo, preço sugerido, margem e lucro unitário. Confira as taxas, a margem alvo e o arredondamento. Defina o preço praticado e salve.
 4. Quando o preço de um insumo muda, confira a cascata sobre receitas e produtos. O preço praticado só muda quando o produtor aplica a alteração.
@@ -145,6 +147,8 @@ Segmentação, reativação em lote e perfil nutricional do cliente seguem plane
 
 ## M8 · Estoque e compras registradas
 
+Em `/estoque`, siga as abas numeradas com **Continuar para…**. O histórico e as compras exibem até 15 registros por página. Perdas, saídas, ajustes e compras pedem confirmação antes de gravar. A busca por item continua no autocomplete. [ADR 0041](decisoes/0041-estoque-com-autocomplete.md) e [ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md)
+
 **RF-801/802 · Estoque manual de insumos.** Em Configurações, o Dono ativa o módulo Estoque. Dono, Gerente e Cozinha podem abrir **Estoque**, buscar um insumo e gerenciar seu saldo:
 
 1. Use **Ajuste** para informar a contagem física inicial ou corrigir o saldo.
@@ -161,7 +165,7 @@ O sistema bloqueia saldo negativo. Com Estoque ativo, a lista de compras descont
 3. Lance uma linha por insumo com a quantidade total em g, ml ou un e o valor total pago pela linha em reais. Confira o total da compra.
 4. Marque **Atualizar custo** apenas nas linhas que devem substituir a referência de compra atual. A opção começa desligada. O sistema calcula o custo unitário pelo total pago e mantém a quantidade da embalagem cadastrada. Por exemplo, uma compra de 10 kg a R$ 100 atualiza uma embalagem cadastrada de 1 kg para R$ 10. As próximas listas continuam calculando quantas embalagens de 1 kg são necessárias.
 5. Confirme a compra. O estoque e os registros de todos os itens são gravados juntos. Se o custo unitário mudar, confira os produtos recalculados e decida se quer aplicar o preço sugerido.
-6. Em **Consultar histórico de compras**, confira data, fornecedor, total e itens. Se a confirmação não responder, verifique o histórico antes de lançar novamente, especialmente após fechar o painel ou recarregar.
+6. Na lista **Compras registradas**, confira data, fornecedor, total e itens. Se a confirmação não responder, verifique o histórico antes de lançar novamente, especialmente após fechar o painel ou recarregar.
 
 O lançamento dá entrada na confirmação, mesmo com data retroativa. Compras confirmadas ficam disponíveis para consulta. Um ajuste manual pode corrigir a contagem física, mas não reverte a compra ou o preço registrado. Veja [ADR 0024](decisoes/0024-compras-registradas.md) e [revisão de estoque e compras](revisao-estoque-e-compras.md).
 

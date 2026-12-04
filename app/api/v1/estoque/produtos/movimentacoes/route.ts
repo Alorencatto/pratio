@@ -6,8 +6,8 @@ import { exigirEstoqueNaApi } from "@/lib/tenant/guard-estoque"
 
 export const GET = rota(async ({ request }) => {
   const { tenantId } = await exigirEstoqueNaApi()
-  const { produtoId, cursor } = esquemaHistoricoProduto.parse(Object.fromEntries(new URL(request.url).searchParams))
-  return NextResponse.json(await listarHistoricoDeProduto(tenantId, produtoId, cursor))
+  const { produtoId, cursor, limite } = esquemaHistoricoProduto.parse(Object.fromEntries(new URL(request.url).searchParams))
+  return NextResponse.json(await listarHistoricoDeProduto(tenantId, produtoId, cursor, limite))
 })
 export const POST = rota(async ({ corpo }) => {
   const { tenantId, userId } = await exigirEstoqueNaApi()

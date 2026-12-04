@@ -6,9 +6,10 @@ import { PLANOS_SAAS } from "../lib/config/planos"
 import { prisma } from "../lib/prisma"
 import { aplicarPadroesDoTenant } from "../lib/services/onboarding"
 import type { TipoOperacao } from "../lib/generated/prisma/enums"
+import { SENHA_DE_DESENVOLVIMENTO } from "./seed-demo/apoio"
+import { semearRefeicoesDemo } from "./seed-refeicoes"
 
-/** Senha única dos usuários de desenvolvimento. Nunca use fora do ambiente local. */
-export const SENHA_DE_DESENVOLVIMENTO = "pratio-dev-123"
+export { SENHA_DE_DESENVOLVIMENTO }
 
 /** Planos (seção 13). Idempotente: pode ser executado várias vezes. */
 async function semearPlanos() {
@@ -34,6 +35,7 @@ async function semearPlanos() {
 async function semearUsuariosDeDesenvolvimento() {
   const passwordHash = hashSync(SENHA_DE_DESENVOLVIMENTO, 10)
   const agora = new Date()
+  const criados: Array<{ email: string; userId: string; tenantId: string }> = []
 
   await prisma.user.upsert({
     where: { email: "admin@pratio.local" },
@@ -69,7 +71,9 @@ async function semearUsuariosDeDesenvolvimento() {
     await prisma.configFinanceira.upsert({ where: { tenantId: tenant.id }, create: { tenantId: tenant.id }, update: {} })
     // Padrões do tipo (módulos, categorias, modelos). Sem marcar o onboarding como concluído: o fluxo da tela ainda é testado.
     await aplicarPadroesDoTenant(tenant.id, negocio.tipo)
+    criados.push({ email: negocio.email, userId: user.id, tenantId: tenant.id })
   }
+  return criados
 }
 
 async function main() {
@@ -77,7 +81,12 @@ async function main() {
     throw new Error("O seed não deve ser executado em produção.")
   }
   await semearPlanos()
-  await semearUsuariosDeDesenvolvimento()
+  const negocios = await semearUsuariosDeDesenvolvimento()
+  const bruno = negocios.find((negocio) => negocio.email === "bruno@pratio.local")
+  if (bruno) {
+    const exemplo = await semearRefeicoesDemo(bruno.tenantId, bruno.userId)
+    console.info(`Seed de refeições (Salgados do Bruno): ${exemplo.insumos} insumos, ${exemplo.receitas} receitas e ${exemplo.produtos} produtos.`)
+  }
   console.info(
     `Seed concluído: ${PLANOS_SAAS.length} planos, equipe (admin@pratio.local) e 2 tenants (ana@/bruno@pratio.local). Senha: ${SENHA_DE_DESENVOLVIMENTO}`,
   )

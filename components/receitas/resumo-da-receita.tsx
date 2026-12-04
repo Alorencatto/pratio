@@ -25,6 +25,14 @@ export function ResumoDaReceita({
     <>
       <Heading level={2}>3. Custo</Heading>
       <VStack gap={1} aria-live="polite">
+        {estimativa?.itens.map((item, indice) => (
+          <LinhaDeValor
+            key={`${item.chave}-${indice}`}
+            rotulo={item.nome}
+            valor={formatarReais(Math.round(item.custoCentavos))}
+          />
+        ))}
+        {estimativa?.itens.length ? <Divider /> : null}
         <LinhaDeValor rotulo="Custo total" valor={estimativa ? formatarReais(Math.round(estimativa.custoTotalCentavos)) : "—"} destaque />
         <LinhaDeValor rotulo="Rendimento útil" valor={estimativa ? rendimentoLegivel(estimativa) : "—"} />
         <LinhaDeValor rotulo={porUnidade?.rotulo ?? "Custo por unidade"} valor={porUnidade ? formatarReais(Math.round(porUnidade.centavos)) : "—"} />

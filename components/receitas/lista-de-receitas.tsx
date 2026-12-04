@@ -18,6 +18,7 @@ import { usePaginacaoPorCursor, type PaginaComCursor } from "@/components/comuns
 import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 
 interface Linha { id: string; nome: string; rendimentoQtde: number; rendimentoUnidade: string; quantidadeItens: number; custoPorRendimentoCentavos: number | null; ativo: boolean }
 
@@ -35,7 +36,7 @@ export function ListaDeReceitas({ inicial, podeEditar, verCusto }: Props) {
     if (cursor) q.set("cursor", cursor)
     return `/api/v1/receitas?${q}`
   }, [filtros.busca, filtros.ativo])
-  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: 50, montarUrl })
+  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: LIMITE_PADRAO_LISTA, montarUrl })
   const linhas = paginacao.itens
   const filtrando = filtros.busca.trim() !== "" || filtros.ativo !== "true"
   const duplicar = async (id: string) => {

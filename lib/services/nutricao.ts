@@ -2,7 +2,7 @@ import Decimal from "decimal.js"
 
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { calcularNutricao, type ComponenteNutricional, type EntradaNutriente } from "@/lib/domain/nutricao"
-import { naoEncontrado } from "@/lib/http/erros"
+import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import { hashEntradaNutricional } from "@/lib/services/hash-entrada-nutricional"
 import { serializarCalculoNutricional } from "@/lib/services/calculos-nutricionais"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -208,15 +208,17 @@ export async function recalcularReceitaNutricional(tenantId: string, receitaId: 
   const db = prismaDoTenant(tenantId)
   const receita = await db.receita.findFirst({ where: { id: receitaId }, select: { id: true, rendimentoQtde: true, rendimentoUnidade: true } })
   if (!receita) throw naoEncontrado("Receita")
-  if (receita.rendimentoUnidade === "UN") throw new Error("Receitas em unidade precisam de peso por unidade para calcular nutrição.")
+  if (receita.rendimentoUnidade === "UN") throw new ErroDeNegocio(422, "RENDIMENTO_EM_UNIDADE", "O rendimento precisa estar em g, kg, ml ou l para calcular a nutrição.")
   const nutrientes = await db.nutriente.findMany({ orderBy: { ordem: "asc" }, select: { id: true, chave: true, unidade: true } })
   const unidadeFinal = unidadeNutricional(receita.rendimentoUnidade)
-  if (unidadeFinal.unidade === "UN") throw new Error("Receitas em unidade precisam de peso por unidade para calcular nutrição.")
+  if (unidadeFinal.unidade === "UN") throw new ErroDeNegocio(422, "RENDIMENTO_EM_UNIDADE", "O rendimento precisa estar em g, kg, ml ou l para calcular a nutrição.")
   const itens = await expandirReceita(db, receita.id, nutrientes, receita.rendimentoQtde, new Set())
-  if (itens.length === 0) throw new Error("A receita precisa ter ao menos um ingrediente ou subreceita para calcular nutrição.")
-  const resultado = calcularNutricao({ componentes: itens.map((item) => item.componente), porcoes: 1, quantidadeFinal: new Decimal(receita.rendimentoQtde.toString()).mul(unidadeFinal.fator).toString(), unidadeFinal: unidadeFinal.unidade })
+  if (itens.length === 0) throw new ErroDeNegocio(422, "RECEITA_SEM_ITENS", "A receita precisa ter ao menos um ingrediente ou subreceita para calcular a nutrição.")
+  let resultado
+  try { resultado = calcularNutricao({ componentes: itens.map((item) => item.componente), porcoes: 1, quantidadeFinal: new Decimal(receita.rendimentoQtde.toString()).mul(unidadeFinal.fator).toString(), unidadeFinal: unidadeFinal.unidade }) }
+  catch (erro) { throw new ErroDeNegocio(422, "CALCULO_NUTRICIONAL_INVALIDO", erro instanceof Error ? erro.message : "Não foi possível calcular a nutrição desta receita.") }
   const quantidadeFinal = resultado.quantidadeFinal
-  if (!quantidadeFinal) throw new Error("O cálculo nutricional não determinou a quantidade final.")
+  if (!quantidadeFinal) throw new ErroDeNegocio(422, "CALCULO_NUTRICIONAL_INVALIDO", "O cálculo nutricional não determinou a quantidade final.")
   const hash = hashEntradaNutricional({ produtoId: receita.id, porcoes: new Decimal(1), quantidadeFinal, itens })
   const porChave = new Map(nutrientes.map((nutriente) => [nutriente.chave, nutriente]))
   const linhas = [...resultado.porPorcao.entries()].map(([chave, valor]) => ({ chave, valor, nutriente: porChave.get(chave) })).filter((item) => item.nutriente)
@@ -249,6 +251,8 @@ export async function recalcularProdutoNutricional(tenantId: string, produtoId: 
   const itens: Array<{ id: string; quantidade: { toString(): string }; unidade: "G" | "KG" | "ML" | "L" | "UN"; componente: ComponenteNutricional }> = []
   for (const item of produto.itens as ItemNutricional[]) {
     if (item.insumo) {
+      // Embalagem compõe custo do produto, não a nutrição: não entra em macros nem no rótulo.
+      if (item.insumo.tipo === "EMBALAGEM") continue
       itens.push({ id: item.id, quantidade: item.quantidade, unidade: item.unidade, componente: componenteDoInsumo(item.insumo, nutrientes, item.quantidade, item.unidade) })
     } else if (item.receita) {
       itens.push(...(await expandirReceita(db, item.receita.id, nutrientes, item.quantidade, new Set())))

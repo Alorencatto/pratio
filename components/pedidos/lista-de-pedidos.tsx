@@ -10,9 +10,7 @@ import { useMediaQuery } from "@astryxdesign/core/hooks"
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
 import { Selector } from "@astryxdesign/core/Selector"
 import { StatusDot } from "@astryxdesign/core/StatusDot"
-import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
-import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useCallback, useState } from "react"
 
@@ -30,12 +28,13 @@ import {
   STATUS_DO_PEDIDO,
   varianteDoStatus,
   type PaginaDePedidos,
-  type PedidoLinha,
 } from "./pedido-linha"
 import { QuadroKanban } from "./quadro-kanban"
+import { Card, CardContent } from "./ui/card"
+import { Input } from "./ui/input"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table"
 
 type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
-type LinhaTabela = PedidoLinha & Record<string, unknown>
 type Visao = "lista" | "kanban"
 
 const PAGAMENTOS = (["PENDENTE", "PARCIAL", "PAGO", "ESTORNADO"] as const).map((value) => ({
@@ -74,27 +73,6 @@ export function ListaDePedidos({
   const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: 50, montarUrl })
   const carregar = async () => { paginacao.recarregar() }
 
-  const colunas: TableColumn<LinhaTabela>[] = [
-    {
-      key: "numero",
-      header: "Pedido",
-      renderCell: (p) => <Button label={`#${p.numero}`} variant="ghost" href={`/pedidos/${p.id}`} />,
-    },
-    { key: "cliente", header: "Cliente", renderCell: (p) => p.cliente.nome },
-    { key: "data", header: "Entrega", renderCell: (p) => dataAmigavel(p.dataEntrega as ISODateString, hoje) },
-    {
-      key: "status",
-      header: "Status",
-      renderCell: (p) => <StatusDot label={rotuloDoStatus(p.status)} variant={varianteDoStatus(p.status)} />,
-    },
-    {
-      key: "pagamento",
-      header: "Pagamento",
-      renderCell: (p) => ROTULO_STATUS_PAGAMENTO[p.statusPagamento] ?? p.statusPagamento,
-    },
-    { key: "total", header: "Total", renderCell: (p) => REAIS(p.totalCentavos) },
-  ]
-
   const permitido =
     papel !== "ENTREGADOR"
       ? paginacao.itens
@@ -122,14 +100,15 @@ export function ListaDePedidos({
   const LinhaFiltros = celular ? VStack : HStack
   const camposDeFiltro = (
     <LinhaFiltros gap={3} wrap={celular ? undefined : "wrap"} vAlign={celular ? undefined : "end"}>
-      <TextInput
-        label="Buscar pedido ou cliente"
-        isLabelHidden
-        placeholder="Número ou nome do cliente"
-        startIcon="search"
-        value={busca}
-        onChange={(valor) => filtros.alterar("busca", valor)}
-      />
+      <label className="grid gap-1.5 text-sm font-medium">
+        Buscar pedido ou cliente
+        <Input
+          type="search"
+          placeholder="Número ou nome do cliente"
+          value={busca}
+          onChange={(evento) => filtros.alterar("busca", evento.target.value)}
+        />
+      </label>
       <Selector label="Status" value={status} hasClear onChange={(v) => filtros.alterar("status", v)} options={STATUS_DO_PEDIDO} />
       <Selector label="Pagamento" value={pagamento} hasClear onChange={(v) => filtros.alterar("pagamento", v)} options={PAGAMENTOS} />
       <DateInput
@@ -156,13 +135,31 @@ export function ListaDePedidos({
       actions={<Button label="Criar pedido" variant="primary" size="lg" href="/pedidos/novo" />}
     />
   ) : visao === "lista" ? (
-    <Table
-      data={permitido as LinhaTabela[]}
-      columns={colunas}
-      idKey="id"
-      hasHover
-      emptyState={<Text>Carregando pedidos…</Text>}
-    />
+    <Card>
+      <CardContent>
+        <Table aria-label="Pedidos">
+          <TableHeader>
+            <TableRow>
+              {["Pedido", "Cliente", "Entrega", "Status", "Pagamento", "Total"].map((titulo) => (
+                <TableHead key={titulo} scope="col">{titulo}</TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {permitido.map((pedido) => (
+              <TableRow key={pedido.id}>
+                <TableCell><Button label={`#${pedido.numero}`} variant="ghost" href={`/pedidos/${pedido.id}`} /></TableCell>
+                <TableCell>{pedido.cliente.nome}</TableCell>
+                <TableCell>{dataAmigavel(pedido.dataEntrega as ISODateString, hoje)}</TableCell>
+                <TableCell><StatusDot label={rotuloDoStatus(pedido.status)} variant={varianteDoStatus(pedido.status)} /></TableCell>
+                <TableCell>{ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento] ?? pedido.statusPagamento}</TableCell>
+                <TableCell className="tabular-nums">{REAIS(pedido.totalCentavos)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
   ) : celular ? (
     <KanbanEmAbas pedidos={permitido} papel={papel} hoje={hoje} onAtualizar={carregar} />
   ) : (

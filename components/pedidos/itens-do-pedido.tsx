@@ -2,7 +2,7 @@
 
 import { Button } from "@astryxdesign/core/Button"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
-import { Selector } from "@astryxdesign/core/Selector"
+import { AutocompleteDeReferencia } from "@/components/comuns/autocomplete-de-referencia"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { useState } from "react"
 
@@ -51,11 +51,8 @@ export function ItensDoPedido({ produtos, itens, onChange, erros }: Props) {
     <>
       <Heading level={2}>2. Produtos</Heading>
       <section className="pratio-linha-de-campos pratio-linha-de-campos--adicionar" id={idDoCampo("itens")}>
-        <Selector
+        <AutocompleteDeReferencia
           label="Produto"
-          hasSearch
-          searchPlaceholder="Buscar pelo nome"
-          emptyText="Cadastre e ative produtos antes de criar pedidos."
           emptySearchText="Nenhum produto com esse nome."
           value={produtoId}
           onChange={(v) => setProdutoId(v ?? "")}

@@ -40,6 +40,7 @@ export const esquemaOnboarding = z.object({
 /** Configurações do negócio (RF-005). O logo usa endpoint multipart separado. */
 export const esquemaConfiguracaoDoNegocio = z
   .object({
+    documento: z.string().trim().refine((valor) => { const resultado = normalizarChavePix(valor); return valor === "" || resultado?.tipo === "CPF" || resultado?.tipo === "CNPJ" }, "Informe um CPF ou CNPJ válido.").optional(),
     descricao: z.string().trim().max(300, "A descrição pode ter no máximo 300 caracteres."),
     email: TEXTO_OPCIONAL_EMAIL,
     telefone: TELEFONE_OPCIONAL,

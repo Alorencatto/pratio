@@ -151,6 +151,26 @@ describe("recálculo nutricional de produto", () => {
     expect(resultado.nutrientes.find((n) => n.chave === "calorias")?.valorPorPorcao).toBe("100.000")
   })
 
+  it("ignora embalagem na composição nutricional", async () => {
+    const { tenant, produto } = await cenario()
+    const embalagem = await prisma.insumo.create({
+      data: {
+        tenantId: tenant.id,
+        nome: "Marmita",
+        tipo: "EMBALAGEM",
+        unidadeBase: "UN",
+        embalagemQtde: 100,
+        embalagemPrecoCentavos: 12000,
+        custoPorUnidadeBaseCentavos: 120,
+      },
+    })
+    await prisma.produtoItem.create({ data: { tenantId: tenant.id, produtoId: produto.id, insumoId: embalagem.id, quantidade: 1, unidade: "UN" } })
+
+    const resultado = await recalcularProdutoNutricional(tenant.id, produto.id)
+    expect(resultado.estado).toBe("COMPLETO")
+    expect(resultado.nutrientes.find((n) => n.chave === "calorias")?.valorPorPorcao).toBe("100.000")
+  })
+
   it("marca o cálculo como desatualizado ao alterar um override", async () => {
     const { tenant, user, insumo, produto } = await cenario()
     await recalcularProdutoNutricional(tenant.id, produto.id)

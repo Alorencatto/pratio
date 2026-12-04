@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { UNIDADES_DE_ENTRADA } from "@/lib/domain/conversao-unidades"
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 
 const TIPOS_DE_INSUMO = ["INGREDIENTE", "EMBALAGEM", "OUTRO"] as const
 
@@ -79,7 +80,7 @@ export const esquemaFiltrosInsumos = z.object({
   tipo: z.enum(TIPOS_DE_INSUMO).optional(),
   ativo: z.enum(["true", "false", "todos"]).default("true"),
   cursor: z.string().min(1).optional(),
-  limite: z.coerce.number().int().min(1).max(200).default(50),
+  limite: z.coerce.number().int().min(1).max(200).default(LIMITE_PADRAO_LISTA),
 })
 
 export type DadosInsumo = z.infer<typeof esquemaInsumo>

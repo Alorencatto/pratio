@@ -76,6 +76,10 @@ describe("esquemaFiltrosInsumos", () => {
     expect(f).toEqual({ ativo: "true", limite: 20 })
   })
 
+  it("usa o limite padrão de lista (15) quando a query omite limite", () => {
+    expect(esquemaFiltrosInsumos.parse({})).toMatchObject({ ativo: "true", limite: 15 })
+  })
+
   it("recusa limite acima de 200", () => {
     expect(esquemaFiltrosInsumos.safeParse({ limite: "500" }).success).toBe(false)
   })

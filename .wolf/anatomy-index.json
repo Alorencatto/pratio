@@ -1,22 +1,22 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-03T20:47:28.321Z",
-    "fileCount": 113,
+    "lastScanned": "2026-12-04T13:41:41.959Z",
+    "fileCount": 142,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d25c5da817998a32d8085bc852d4b9fac853883362106a079e8d18812533fd4e",
-    "storeUpdatedAt": "2026-12-03T20:47:28.331Z",
-    "rootHash": "4604dae7bbab8e78"
+    "renderedHash": "583f6e2707c203e70aef45777eb242722f1323c26841b9b8b8e05787fe635484",
+    "storeUpdatedAt": "2026-12-04T13:41:41.965Z",
+    "rootHash": "64c729b35c068a23"
   },
   "files": {
     "AGENTS.md": {
       "description": "OpenWolf",
-      "tokens": 1953,
-      "hash": "91ac392cd153dba5",
-      "size": 7910,
-      "mtimeMs": 1796033511582.4888,
-      "updatedAt": "2026-11-30T10:11:51.638Z",
+      "tokens": 2305,
+      "hash": "092d3dad2a9460b7",
+      "size": 9358,
+      "mtimeMs": 1796378531554.841,
+      "updatedAt": "2026-12-04T10:02:11.670Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -30,11 +30,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 47615,
-      "hash": "fa7f896cd7ed8908",
-      "size": 194648,
-      "mtimeMs": 1796304023785.0166,
-      "updatedAt": "2026-12-03T13:20:23.911Z",
+      "tokens": 48202,
+      "hash": "d6df07c4f91f698c",
+      "size": 197009,
+      "mtimeMs": 1796378540415.1401,
+      "updatedAt": "2026-12-04T10:02:20.492Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -57,11 +57,11 @@
     },
     "app/globals.css": {
       "description": "Styles: 10 rules, 2 vars",
-      "tokens": 2346,
-      "hash": "ad4ebfe562a7589d",
-      "size": 8244,
-      "mtimeMs": 1796330848213.0017,
-      "updatedAt": "2026-12-03T20:47:28.320Z",
+      "tokens": 2384,
+      "hash": "f3f96545b5712f1f",
+      "size": 8376,
+      "mtimeMs": 1796338046684.054,
+      "updatedAt": "2026-12-03T22:47:26.759Z",
       "source": "hook"
     },
     "providers.tsx": {
@@ -309,20 +309,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 1124,
-      "hash": "463d7df19a8f6dec",
-      "size": 4563,
-      "mtimeMs": 1796304024591.5745,
-      "updatedAt": "2026-12-03T13:20:24.656Z",
+      "tokens": 1348,
+      "hash": "6b73ebde718a7d12",
+      "size": 5468,
+      "mtimeMs": 1796378120626.2595,
+      "updatedAt": "2026-12-04T09:55:20.824Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 7318,
-      "hash": "8e67ae04615cb970",
-      "size": 29544,
-      "mtimeMs": 1796304027107.7844,
-      "updatedAt": "2026-12-03T13:20:27.173Z",
+      "tokens": 7985,
+      "hash": "35c0a4ca51763256",
+      "size": 32249,
+      "mtimeMs": 1796378527032.4211,
+      "updatedAt": "2026-12-04T10:02:07.097Z",
       "source": "hook"
     },
     "README.md": {
@@ -571,11 +571,11 @@
     },
     "lib/domain/nutricao.ts": {
       "description": "Calcula nutrientes sem banco ou efeitos colaterais. RF-209/RF-1001.",
-      "tokens": 2394,
-      "hash": "cd98fa450fb1e22f",
-      "size": 8402,
-      "mtimeMs": 1796245390082.8916,
-      "updatedAt": "2026-12-02T21:03:10.143Z",
+      "tokens": 2509,
+      "hash": "6bafec7836da68e4",
+      "size": 8804,
+      "mtimeMs": 1796332323523.1633,
+      "updatedAt": "2026-12-03T21:12:03.583Z",
       "source": "hook",
       "symbols": [
         {
@@ -652,8 +652,8 @@
           "name": "calcularNutricao",
           "kind": "fn",
           "startLine": 145,
-          "endLine": 222,
-          "tokens": 1054
+          "endLine": 227,
+          "tokens": 1168
         }
       ]
     },
@@ -721,12 +721,12 @@
       "source": "hook"
     },
     "lib/domain/nutricao.test.ts": {
-      "description": "API routes: GET (13 endpoints)",
-      "tokens": 1384,
-      "hash": "f78b2b35b04b9a5c",
-      "size": 4861,
-      "mtimeMs": 1796245422436.2632,
-      "updatedAt": "2026-12-02T21:03:42.505Z",
+      "description": "API routes: GET (15 endpoints)",
+      "tokens": 1622,
+      "hash": "e3ce4f6d831a0b55",
+      "size": 5697,
+      "mtimeMs": 1796332318088.209,
+      "updatedAt": "2026-12-03T21:11:58.152Z",
       "source": "hook",
       "symbols": [
         {
@@ -740,8 +740,8 @@
           "name": "componente",
           "kind": "fn",
           "startLine": 9,
-          "endLine": 122,
-          "tokens": 1265
+          "endLine": 141,
+          "tokens": 1503
         }
       ]
     },
@@ -830,11 +830,11 @@
     },
     "lib/services/nutricao.ts": {
       "description": "Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209",
-      "tokens": 4736,
-      "hash": "71cd0c4ef3e3ff1a",
-      "size": 16597,
-      "mtimeMs": 1796248597303.3562,
-      "updatedAt": "2026-12-02T21:56:37.363Z",
+      "tokens": 4839,
+      "hash": "67b6a6ef7c787845",
+      "size": 16961,
+      "mtimeMs": 1796332325318.6665,
+      "updatedAt": "2026-12-03T21:12:05.503Z",
       "source": "hook",
       "symbols": [
         {
@@ -925,14 +925,14 @@
           "name": "recalcularReceitaNutricional",
           "kind": "fn",
           "startLine": 207,
-          "endLine": 236,
-          "tokens": 951
+          "endLine": 238,
+          "tokens": 1050
         },
         {
           "name": "recalcularProdutoNutricional",
           "kind": "fn",
-          "startLine": 237,
-          "endLine": 322,
+          "startLine": 239,
+          "endLine": 324,
           "tokens": 1227
         }
       ]
@@ -1021,75 +1021,110 @@
     },
     "components/produtos/resumo-nutricional-produto.tsx": {
       "description": "UNIDADE",
-      "tokens": 1004,
-      "hash": "39f1abeddcf8e287",
-      "size": 3520,
-      "mtimeMs": 1796245546429.9507,
-      "updatedAt": "2026-12-02T21:05:46.499Z",
+      "tokens": 2341,
+      "hash": "3534cb3d88b3f580",
+      "size": 8212,
+      "mtimeMs": 1796339751470.787,
+      "updatedAt": "2026-12-03T23:15:53.012Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CalculoNutricionalProduto",
           "kind": "section",
-          "startLine": 7,
-          "endLine": 14,
-          "tokens": 137
+          "startLine": 18,
+          "endLine": 33,
+          "tokens": 144
         },
         {
           "name": "ExplicacaoNutricional",
           "kind": "section",
-          "startLine": 15,
-          "endLine": 22,
-          "tokens": 140
+          "startLine": 34,
+          "endLine": 38,
+          "tokens": 60
+        },
+        {
+          "name": "LinhaNutriente",
+          "kind": "section",
+          "startLine": 39,
+          "endLine": 55,
+          "tokens": 151
         },
         {
           "name": "textoValor",
           "kind": "fn",
-          "startLine": 23,
-          "endLine": 28,
-          "tokens": 80
+          "startLine": 56,
+          "endLine": 61,
+          "tokens": 73
+        },
+        {
+          "name": "rotuloDasChaves",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 74,
+          "tokens": 226
+        },
+        {
+          "name": "GatilhoColapsavel",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 84,
+          "tokens": 116
+        },
+        {
+          "name": "SecaoColapsavel",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 108,
+          "tokens": 148
         },
         {
           "name": "ResumoNutricionalProduto",
           "kind": "fn",
-          "startLine": 29,
-          "endLine": 65,
-          "tokens": 574
+          "startLine": 109,
+          "endLine": 221,
+          "tokens": 1209
         }
       ]
     },
     "components/receitas/formulario-receita.tsx": {
       "description": "Cadastro e edição de receita (RF-203, RF-204), no painel desktop do ADR 0038:",
-      "tokens": 2380,
-      "hash": "1373b73ede16a4ca",
-      "size": 8345,
-      "mtimeMs": 1796327284477.382,
-      "updatedAt": "2026-12-03T19:48:04.624Z",
+      "tokens": 3533,
+      "hash": "9d9aec519e5354ac",
+      "size": 12385,
+      "mtimeMs": 1796391693896.979,
+      "updatedAt": "2026-12-04T13:41:33.956Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Receita",
           "kind": "section",
-          "startLine": 27,
-          "endLine": 45,
-          "tokens": 147
+          "startLine": 35,
+          "endLine": 50,
+          "tokens": 141
+        },
+        {
+          "name": "basePreferidaDoRendimento",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 61,
+          "tokens": 126
         },
         {
           "name": "FormularioReceita",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 202,
-          "tokens": 1818
+          "startLine": 62,
+          "endLine": 306,
+          "tokens": 2801
         }
       ]
     },
     "app/(app)/receitas/[id]/page.tsx": {
       "description": "metadata — renders form",
-      "tokens": 788,
-      "hash": "8da129dc2342ce42",
-      "size": 2755,
-      "mtimeMs": 1796253690977.104,
-      "updatedAt": "2026-12-02T23:21:31.036Z",
+      "tokens": 882,
+      "hash": "5c9168ce6a4ea460",
+      "size": 3087,
+      "mtimeMs": 1796337877279.6514,
+      "updatedAt": "2026-12-03T22:44:37.709Z",
       "source": "hook",
       "symbols": [
         {
@@ -1103,8 +1138,8 @@
           "name": "Conteudo",
           "kind": "fn",
           "startLine": 16,
-          "endLine": 26,
-          "tokens": 489
+          "endLine": 34,
+          "tokens": 576
         }
       ]
     },
@@ -2390,65 +2425,774 @@
     },
     "components/comuns/painel-de-formulario.tsx": {
       "description": "Ações secundárias do cabeçalho (ex.: Voltar).",
-      "tokens": 1340,
-      "hash": "8e3e1ceb8989422d",
-      "size": 4723,
-      "mtimeMs": 1796327275568.6304,
-      "updatedAt": "2026-12-03T19:47:55.632Z",
+      "tokens": 1426,
+      "hash": "d5d6403ed970e5e2",
+      "size": 5029,
+      "mtimeMs": 1796377516114.1184,
+      "updatedAt": "2026-12-04T09:45:16.169Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PainelDeFormularioProps",
           "kind": "section",
           "startLine": 9,
-          "endLine": 42,
-          "tokens": 414
+          "endLine": 45,
+          "tokens": 456
         },
         {
           "name": "PainelDeFormulario",
           "kind": "fn",
-          "startLine": 43,
-          "endLine": 119,
-          "tokens": 818
+          "startLine": 46,
+          "endLine": 126,
+          "tokens": 862
         }
       ]
     },
     "components/insumos/formulario-insumo.tsx": {
       "description": "Presente na edição; ausente no cadastro.",
-      "tokens": 4028,
-      "hash": "2f36b4da52a49a16",
-      "size": 14124,
-      "mtimeMs": 1796329859936.4368,
-      "updatedAt": "2026-12-03T20:31:00.013Z",
+      "tokens": 2846,
+      "hash": "accd996e707093e8",
+      "size": 9983,
+      "mtimeMs": 1796391678331.5315,
+      "updatedAt": "2026-12-04T13:41:18.399Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "CategoriaDeInsumo",
-          "kind": "section",
-          "startLine": 41,
-          "endLine": 45,
-          "tokens": 20
-        },
-        {
           "name": "Props",
           "kind": "section",
-          "startLine": 46,
-          "endLine": 56,
+          "startLine": 29,
+          "endLine": 39,
           "tokens": 104
         },
         {
           "name": "FormularioInsumo",
           "kind": "fn",
-          "startLine": 57,
-          "endLine": 311,
-          "tokens": 3219
+          "startLine": 40,
+          "endLine": 200,
+          "tokens": 2204
         },
         {
           "name": "calcularCustoPrevisto",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 320,
+          "startLine": 201,
+          "endLine": 209,
           "tokens": 116
+        }
+      ]
+    },
+    "lib/services/receitas.ts": {
+      "description": "RF-202: opções de sub-receita válidas para inclusão no editor.",
+      "tokens": 3547,
+      "hash": "fb0a77db0e1c264f",
+      "size": 12432,
+      "mtimeMs": 1796332011305.785,
+      "updatedAt": "2026-12-03T21:06:51.428Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "n",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 13,
+          "tokens": 51
+        },
+        {
+          "name": "calcularEValidar",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 49,
+          "tokens": 919
+        },
+        {
+          "name": "listarReceitas",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 58,
+          "tokens": 326
+        },
+        {
+          "name": "listarSubReceitas",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 67,
+          "tokens": 166
+        },
+        {
+          "name": "obterReceita",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 73,
+          "tokens": 285
+        },
+        {
+          "name": "calcularReceita",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 80,
+          "tokens": 249
+        },
+        {
+          "name": "criarReceita",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 81,
+          "tokens": 42
+        },
+        {
+          "name": "atualizarReceita",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 83,
+          "tokens": 46
+        },
+        {
+          "name": "gravarReceita",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 107,
+          "tokens": 672
+        },
+        {
+          "name": "desativarReceita",
+          "kind": "fn",
+          "startLine": 108,
+          "endLine": 116,
+          "tokens": 243
+        },
+        {
+          "name": "duplicarReceita",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 122,
+          "tokens": 244
+        }
+      ]
+    },
+    "scripts/repro-nutricao-receita.mjs": {
+      "description": "Declares receitaId",
+      "tokens": 177,
+      "hash": "bb1f31b863fa1e4e",
+      "size": 662,
+      "mtimeMs": 1796332157226.6812,
+      "updatedAt": "2026-12-03T21:09:17.370Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0046-nutricao-massa-e-volume-misturados.md": {
+      "description": "ADR 0046 — Nutrição com itens em massa e volume",
+      "tokens": 212,
+      "hash": "a2223087849ce63e",
+      "size": 868,
+      "mtimeMs": 1796332327034.9336,
+      "updatedAt": "2026-12-03T21:12:07.149Z",
+      "source": "hook"
+    },
+    "components/receitas/custo-da-receita.test.ts": {
+      "description": "Declares farinha",
+      "tokens": 1288,
+      "hash": "8e00c01d8dd14077",
+      "size": 4525,
+      "mtimeMs": 1796337876383.0386,
+      "updatedAt": "2026-12-03T22:44:36.448Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "item",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 97,
+          "tokens": 1008
+        }
+      ]
+    },
+    "components/receitas/custo-da-receita.ts": {
+      "description": "Rendimento útil (descontada a perda) na unidade base: g, ml ou un.",
+      "tokens": 2254,
+      "hash": "a67aff69eb7014f4",
+      "size": 7911,
+      "mtimeMs": 1796337872908.4814,
+      "updatedAt": "2026-12-03T22:44:32.981Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ItemDaReceita",
+          "kind": "section",
+          "startLine": 4,
+          "endLine": 12,
+          "tokens": 53
+        },
+        {
+          "name": "InsumoComCusto",
+          "kind": "section",
+          "startLine": 13,
+          "endLine": 21,
+          "tokens": 54
+        },
+        {
+          "name": "SubReceitaComCusto",
+          "kind": "section",
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 44
+        },
+        {
+          "name": "CustoDoItemEstimado",
+          "kind": "section",
+          "startLine": 29,
+          "endLine": 34,
+          "tokens": 28
+        },
+        {
+          "name": "EstimativaDeCusto",
+          "kind": "section",
+          "startLine": 35,
+          "endLine": 43,
+          "tokens": 77
+        },
+        {
+          "name": "RendimentoSugerido",
+          "kind": "section",
+          "startLine": 44,
+          "endLine": 54,
+          "tokens": 99
+        },
+        {
+          "name": "quantidadeProntaDoItem",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 79,
+          "tokens": 350
+        },
+        {
+          "name": "converterParaBase",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 85,
+          "tokens": 69
+        },
+        {
+          "name": "basePreferida",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 97,
+          "tokens": 140
+        },
+        {
+          "name": "estimarRendimentoDosItens",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 132,
+          "tokens": 377
+        },
+        {
+          "name": "estimarCustoDaReceita",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 174,
+          "tokens": 630
+        },
+        {
+          "name": "custoPorUnidadeDeVenda",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 181,
+          "tokens": 133
+        },
+        {
+          "name": "rendimentoLegivel",
+          "kind": "fn",
+          "startLine": 182,
+          "endLine": 188,
+          "tokens": 138
+        }
+      ]
+    },
+    "components/receitas/resumo-da-receita.tsx": {
+      "description": "Passo 3: custo da receita ao vivo, ao lado dos itens, com Salvar sempre à vista no desktop (ADR 0038",
+      "tokens": 650,
+      "hash": "b4de54612ef7f884",
+      "size": 2284,
+      "mtimeMs": 1796334739268.8093,
+      "updatedAt": "2026-12-03T21:52:19.483Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ResumoDaReceita",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 57,
+          "tokens": 497
+        }
+      ]
+    },
+    "components/receitas/usar-persistencia-da-receita.ts": {
+      "description": "Persiste a receita na etapa de itens e atualiza custo/nutrição sem sair da tela.",
+      "tokens": 1016,
+      "hash": "d79ecba287662968",
+      "size": 3573,
+      "mtimeMs": 1796335515223.0515,
+      "updatedAt": "2026-12-03T22:05:15.526Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ReceitaPersistivel",
+          "kind": "section",
+          "startLine": 12,
+          "endLine": 24,
+          "tokens": 81
+        },
+        {
+          "name": "assinaturaDosCalculos",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 34,
+          "tokens": 94
+        },
+        {
+          "name": "usarPersistenciaDaReceita",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 104,
+          "tokens": 732
+        }
+      ]
+    },
+    "components/receitas/use-persistencia-da-receita.ts": {
+      "description": "Persiste a receita na etapa de itens e atualiza custo/nutrição sem sair da tela.",
+      "tokens": 1114,
+      "hash": "ed7c785869b201a0",
+      "size": 3918,
+      "mtimeMs": 1796377524777.303,
+      "updatedAt": "2026-12-04T09:45:24.849Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ReceitaPersistivel",
+          "kind": "section",
+          "startLine": 12,
+          "endLine": 24,
+          "tokens": 81
+        },
+        {
+          "name": "assinaturaDosCalculos",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 34,
+          "tokens": 94
+        },
+        {
+          "name": "usePersistenciaDaReceita",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 110,
+          "tokens": 832
+        }
+      ]
+    },
+    "app/(app)/receitas/nova/page.tsx": {
+      "description": "metadata — renders form",
+      "tokens": 390,
+      "hash": "76e2f6bf716d2c62",
+      "size": 1364,
+      "mtimeMs": 1796337880612.8396,
+      "updatedAt": "2026-12-03T22:44:40.696Z",
+      "source": "hook"
+    },
+    "components/receitas/itens-da-receita.tsx": {
+      "description": "Passo 2: itens da receita, com medida caseira, quantidade bruta e ordem; a lista rola na própria reg",
+      "tokens": 2491,
+      "hash": "f0d61a9976bff1e4",
+      "size": 8731,
+      "mtimeMs": 1796338045882.777,
+      "updatedAt": "2026-12-03T22:47:25.952Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "InsumoDaReceita",
+          "kind": "section",
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 50
+        },
+        {
+          "name": "SubReceitaDaLista",
+          "kind": "section",
+          "startLine": 26,
+          "endLine": 33,
+          "tokens": 43
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 34,
+          "endLine": 42,
+          "tokens": 83
+        },
+        {
+          "name": "ItensDaReceita",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 190,
+          "tokens": 2095
+        }
+      ]
+    },
+    "lib/auth/tokens.ts": {
+      "description": "userId",
+      "tokens": 1242,
+      "hash": "a84df8885ac30d89",
+      "size": 4357,
+      "mtimeMs": 1796338974152.005,
+      "updatedAt": "2026-12-03T23:02:54.246Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "chave",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 14,
+          "tokens": 19
+        },
+        {
+          "name": "ClaimsAcesso",
+          "kind": "section",
+          "startLine": 15,
+          "endLine": 25,
+          "tokens": 68
+        },
+        {
+          "name": "assinarAcesso",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 36,
+          "tokens": 112
+        },
+        {
+          "name": "verificarAcesso",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 55,
+          "tokens": 156
+        },
+        {
+          "name": "ClaimsRefresh",
+          "kind": "section",
+          "startLine": 56,
+          "endLine": 60,
+          "tokens": 18
+        },
+        {
+          "name": "assinarRefresh",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 72,
+          "tokens": 130
+        },
+        {
+          "name": "verificarRefresh",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 89,
+          "tokens": 173
+        },
+        {
+          "name": "impressao",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 98,
+          "tokens": 108
+        },
+        {
+          "name": "assinarTokenEmail",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 114,
+          "tokens": 149
+        },
+        {
+          "name": "verificarTokenEmail",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 132,
+          "tokens": 170
+        },
+        {
+          "name": "hashToken",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 136,
+          "tokens": 32
+        }
+      ]
+    },
+    "docs/decisoes/0004-autenticacao-s0.md": {
+      "description": "0004 — Autenticação da S0: tokens, CSRF, rate limit",
+      "tokens": 646,
+      "hash": "ef89c770e922ae6b",
+      "size": 2646,
+      "mtimeMs": 1796338976742.9211,
+      "updatedAt": "2026-12-03T23:02:56.888Z",
+      "source": "hook"
+    },
+    "components/comuns/tabela-paginada.tsx": {
+      "description": "Tabela com fatiamento local e Pagination do Astryx (bloco PaginationWithTable).",
+      "tokens": 392,
+      "hash": "62dabb48c7efd520",
+      "size": 1370,
+      "mtimeMs": 1796339774098.0444,
+      "updatedAt": "2026-12-03T23:16:14.187Z",
+      "source": "hook"
+    },
+    "components/insumos/lista-de-insumos.tsx": {
+      "description": "A tabela genérica exige linhas com índice de string; o item tipado continua sendo a fonte.",
+      "tokens": 2756,
+      "hash": "755113dc9fc2b198",
+      "size": 9680,
+      "mtimeMs": 1796378109334.7651,
+      "updatedAt": "2026-12-04T09:55:09.465Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 35,
+          "endLine": 42,
+          "tokens": 64
+        },
+        {
+          "name": "ListaDeInsumos",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 206,
+          "tokens": 2189
+        }
+      ]
+    },
+    "lib/schemas/insumo.ts": {
+      "description": "Quantidade com no máximo 3 casas (o banco guarda Decimal(12,3)). Compara em milésimos para evitar ru",
+      "tokens": 1108,
+      "hash": "5e4c1b4fe5478e29",
+      "size": 3919,
+      "mtimeMs": 1796378105284.2646,
+      "updatedAt": "2026-12-04T09:55:05.460Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ateTresCasas",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 89,
+          "tokens": 1004
+        }
+      ]
+    },
+    "lib/schemas/insumo.test.ts": {
+      "description": "Declares base",
+      "tokens": 934,
+      "hash": "f92eb7aba63704cc",
+      "size": 3284,
+      "mtimeMs": 1796378106990.554,
+      "updatedAt": "2026-12-04T09:55:07.133Z",
+      "source": "hook"
+    },
+    "components/receitas/etapas-da-receita.ts": {
+      "description": "Ordem das abas do formulário de receita (ADR 0038 + nutrição).",
+      "tokens": 429,
+      "hash": "91c95b06e47b1259",
+      "size": 1513,
+      "mtimeMs": 1796377502893.8867,
+      "updatedAt": "2026-12-04T09:45:02.950Z",
+      "source": "hook"
+    },
+    "components/receitas/etapas-da-receita.test.ts": {
+      "description": "",
+      "tokens": 328,
+      "hash": "6a115dfbd572fe96",
+      "size": 1170,
+      "mtimeMs": 1796377506656.4045,
+      "updatedAt": "2026-12-04T09:45:06.713Z",
+      "source": "hook"
+    },
+    "lib/ui/limites-de-lista.ts": {
+      "description": "Tamanho de página padrão das listas CRUD do backoffice (ADR 0050).",
+      "tokens": 59,
+      "hash": "7e28cfb52fc7f661",
+      "size": 209,
+      "mtimeMs": 1796378065686.3765,
+      "updatedAt": "2026-12-04T09:54:25.743Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0050-receitas-como-padrao-do-backoffice.md": {
+      "description": "ADR 0050 — Receitas como módulo de referência do backoffice",
+      "tokens": 812,
+      "hash": "c3898243479317c6",
+      "size": 3364,
+      "mtimeMs": 1796378524571.5608,
+      "updatedAt": "2026-12-04T10:02:04.639Z",
+      "source": "hook"
+    },
+    "docs/padroes/backoffice-crud.md": {
+      "description": "Padrão de CRUD do backoffice (referência: receitas)",
+      "tokens": 1247,
+      "hash": "d9a308364d10d63e",
+      "size": 5184,
+      "mtimeMs": 1796378511628.1345,
+      "updatedAt": "2026-12-04T10:01:51.761Z",
+      "source": "hook"
+    },
+    "lib/schemas/receita.ts": {
+      "description": "Zod schemas: quantidade, item, esquemaReceita, esquemaFiltrosReceitas",
+      "tokens": 441,
+      "hash": "328daf07a17f3e9d",
+      "size": 1542,
+      "mtimeMs": 1796378099345.4683,
+      "updatedAt": "2026-12-04T09:54:59.408Z",
+      "source": "hook"
+    },
+    "components/receitas/lista-de-receitas.tsx": {
+      "description": "ListaDeReceitas — renders table",
+      "tokens": 1898,
+      "hash": "14994608b8780480",
+      "size": 6657,
+      "mtimeMs": 1796378101788.213,
+      "updatedAt": "2026-12-04T09:55:01.896Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Linha",
+          "kind": "section",
+          "startLine": 23,
+          "endLine": 25,
+          "tokens": 66
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 26,
+          "endLine": 27,
+          "tokens": 27
+        },
+        {
+          "name": "ListaDeReceitas",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 86,
+          "tokens": 1470
+        }
+      ]
+    },
+    "docs/manual-de-modulos.md": {
+      "description": "Pratio — Manual dos módulos",
+      "tokens": 6355,
+      "hash": "3f2329af9bb763e7",
+      "size": 26120,
+      "mtimeMs": 1796378130424.1316,
+      "updatedAt": "2026-12-04T09:55:30.613Z",
+      "source": "hook"
+    },
+    "docs/padroes/prompt-alinhar-modulo-ao-crud.md": {
+      "description": "Prompt — alinhar módulo ao CRUD canônico (receitas)",
+      "tokens": 3387,
+      "hash": "a81ebae5cdc7948a",
+      "size": 13983,
+      "mtimeMs": 1796378520397.8867,
+      "updatedAt": "2026-12-04T10:02:00.554Z",
+      "source": "hook"
+    },
+    "components/comuns/confirmacao-destrutiva.tsx": {
+      "description": "Confirmação modal para excluir/desativar/anonimizar (padrão do formulário canônico).",
+      "tokens": 252,
+      "hash": "da000654de13f44f",
+      "size": 886,
+      "mtimeMs": 1796378480786.8086,
+      "updatedAt": "2026-12-04T10:01:20.852Z",
+      "source": "hook"
+    },
+    "components/insumos/campos-do-insumo.tsx": {
+      "description": "Aba Cadastro: nome, tipo, categoria e criação rápida de categoria.",
+      "tokens": 1922,
+      "hash": "a5f5013bc5a8c595",
+      "size": 6741,
+      "mtimeMs": 1796391678900.8992,
+      "updatedAt": "2026-12-04T13:41:18.975Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CategoriaDeInsumo",
+          "kind": "section",
+          "startLine": 17,
+          "endLine": 33,
+          "tokens": 155
+        },
+        {
+          "name": "CamposComuns",
+          "kind": "section",
+          "startLine": 34,
+          "endLine": 39,
+          "tokens": 46
+        },
+        {
+          "name": "CamposCadastroInsumo",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 114,
+          "tokens": 660
+        },
+        {
+          "name": "CamposEmbalagemInsumo",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 159,
+          "tokens": 424
+        },
+        {
+          "name": "CamposPreparoInsumo",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 210,
+          "tokens": 434
+        }
+      ]
+    },
+    "components/receitas/secao-trabalho-receita.tsx": {
+      "description": "Etapa 2: itens da receita, rendimento derivado e salvar para continuar.",
+      "tokens": 1252,
+      "hash": "aaffbb84a0623406",
+      "size": 4390,
+      "mtimeMs": 1796391701895.8547,
+      "updatedAt": "2026-12-04T13:41:41.959Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "RendimentoSugerido",
+          "kind": "section",
+          "startLine": 17,
+          "endLine": 22,
+          "tokens": 48
+        },
+        {
+          "name": "SecaoTrabalhoReceita",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 126,
+          "tokens": 1009
+        }
+      ]
+    },
+    "components/receitas/secao-nutricao-receita.tsx": {
+      "description": "Etapa 3: resumo nutricional persistido e prévia opcional ao editar itens.",
+      "tokens": 711,
+      "hash": "c8a91dc96f1f67a4",
+      "size": 2499,
+      "mtimeMs": 1796391666914.605,
+      "updatedAt": "2026-12-04T13:41:06.972Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SecaoNutricaoReceita",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 69,
+          "tokens": 495
         }
       ]
     }

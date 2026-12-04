@@ -1,4 +1,4 @@
-import { daDataDoBanco, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
+import { daDataDoBanco, paraDataDoBanco, somarDias, type ISODateString } from "@/lib/domain/datas"
 import type { UnidadeDaLista } from "@/lib/domain/lista-compras-texto"
 import { podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
@@ -18,6 +18,20 @@ const LIMITE_DE_ACOES = 20
 const LIMITE_DE_COMPRAS = 8
 
 const PAPEIS_FINANCEIROS: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
+
+export type DadosDoAlertaDeInflacao = {
+  insumos: Array<{ insumoId: string; nome: string; percentual: number }>
+  produtos: Array<{
+    id: string
+    nome: string
+    lucroAntesCentavos: number
+    lucroDepoisCentavos: number
+    diferencaLucroCentavos: number
+    margemAntesPercent: number
+    margemDepoisPercent: number
+    diferencaMargemPontosPercentuais: number
+  }>
+}
 
 export interface PedidoDoDia {
   id: string
@@ -67,6 +81,8 @@ export interface PainelDeHoje {
   financeiro?: PainelFinanceiro
   /** Dono e Gerente, com o módulo Nutrição ativo. */
   pendenciasNutricionais?: PendenciaNutricional[] | null
+  alertasInflacao?: { id: string; criadoEm: string; dados: DadosDoAlertaDeInflacao }[]
+  previsaoProducao?: { data: ISODateString; producao: PainelDeProducao }[]
 }
 
 function janelaDoPedido(inicio: string | null, fim: string | null): string | null {
@@ -74,9 +90,9 @@ function janelaDoPedido(inicio: string | null, fim: string | null): string | nul
   return inicio ?? fim ?? null
 }
 
-async function montarProducao(tenantId: string, papel: PapelMembro, data: ISODateString): Promise<PainelDeProducao> {
+async function montarProducao(tenantId: string, papel: PapelMembro, de: ISODateString, ate: ISODateString = de, incluirPendentes = false): Promise<PainelDeProducao> {
   const verCusto = podeVerCusto(papel)
-  const calculado = await calcularPlanoDoPeriodo(tenantId, { de: data, ate: data, incluirPendentes: false })
+  const calculado = await calcularPlanoDoPeriodo(tenantId, { de, ate, incluirPendentes })
   const producao = projetarProducao(calculado, verCusto)
   const necessidades = projetarNecessidades(calculado, verCusto)
   const compras = necessidades.necessidades.filter((n) => n.embalagens > 0)
@@ -205,7 +221,27 @@ export async function obterPainelDeHoje(tenantId: string, papel: PapelMembro, da
     entregas,
   }
   if (podeAcessarProducao(papel)) painel.producao = await montarProducao(tenantId, papel, data)
+  if (podeAcessarProducao(papel)) {
+    const previsao: { data: ISODateString; producao: PainelDeProducao }[] = []
+    for (let dia = 1; dia <= 7; dia++) {
+      const dataPrevisao = somarDias(data, dia)
+      previsao.push({ data: dataPrevisao, producao: await montarProducao(tenantId, papel, dataPrevisao, dataPrevisao, true) })
+    }
+    painel.previsaoProducao = previsao.filter((item) => item.producao.produtos.length > 0)
+  }
   if (verFinanceiro) painel.financeiro = totalizarFinanceiro(doDia)
   if (papel === "DONO" || papel === "GERENTE") painel.pendenciasNutricionais = await listarPendenciasDeHoje(tenantId)
+  if (papel === "DONO" || papel === "GERENTE") {
+    painel.alertasInflacao = await prismaDoTenant(tenantId).alertaInflacaoInsumo.findMany({
+      where: { dispensadoEm: null },
+      orderBy: [{ criadoEm: "desc" }, { id: "desc" }],
+      take: 15,
+      select: { id: true, criadoEm: true, dados: true },
+    }).then((itens) => itens.map((item) => ({
+      id: item.id,
+      criadoEm: item.criadoEm.toISOString(),
+      dados: item.dados as DadosDoAlertaDeInflacao,
+    })))
+  }
   return painel
 }

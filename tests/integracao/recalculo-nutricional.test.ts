@@ -3,7 +3,9 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import { prisma } from "@/lib/prisma"
 import { importarLoteNutricional } from "@/lib/services/plataforma/importacao-nutricional"
 import { sobrescreverNutrientesDoInsumo } from "@/lib/services/insumos-nutricao"
+import { garantirCalculoNutricionalDoProduto } from "@/lib/services/garantir-calculo-nutricional"
 import { recalcularProdutoNutricional } from "@/lib/services/nutricao"
+import { atualizarProduto } from "@/lib/services/produtos"
 
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 
@@ -180,5 +182,33 @@ describe("recálculo nutricional de produto", () => {
     })
     const calculo = await prisma.calculoNutricional.findUniqueOrThrow({ where: { produtoId: produto.id } })
     expect(calculo.estado).toBe("DESATUALIZADO")
+  })
+
+  it("recalcula o cache ao salvar o produto com o módulo NUTRICAO ativo", async () => {
+    const { tenant, user, insumo, produto } = await cenario()
+    await prisma.tenantModulo.create({ data: { tenantId: tenant.id, modulo: "NUTRICAO", ativo: true } })
+    await recalcularProdutoNutricional(tenant.id, produto.id)
+    await atualizarProduto(tenant.id, user.id, produto.id, {
+      nome: "Produto",
+      tipo: "OUTRO",
+      categoriaId: null,
+      rotuloUnidadeVenda: "un",
+      ativo: true,
+      pesoLiquidoG: 100,
+      porcoesPorEmbalagem: 1,
+      itens: [{ insumoId: insumo.id, receitaId: null, quantidade: 100, unidade: "G", ordem: 0 }],
+    })
+    const calculo = await prisma.calculoNutricional.findUniqueOrThrow({ where: { produtoId: produto.id } })
+    expect(calculo.estado).not.toBe("DESATUALIZADO")
+  })
+
+  it("cura DESATUALIZADO ao garantir o cálculo do produto", async () => {
+    const { tenant, produto } = await cenario()
+    await recalcularProdutoNutricional(tenant.id, produto.id)
+    await prisma.calculoNutricional.update({ where: { produtoId: produto.id }, data: { estado: "DESATUALIZADO" } })
+    const atualizado = await garantirCalculoNutricionalDoProduto(tenant.id, produto.id)
+    expect(atualizado?.estado).toBe("COMPLETO")
+    const persistido = await prisma.calculoNutricional.findUniqueOrThrow({ where: { produtoId: produto.id } })
+    expect(persistido.estado).toBe("COMPLETO")
   })
 })

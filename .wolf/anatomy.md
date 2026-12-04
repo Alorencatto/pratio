@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T15:59:35.891Z
-> Files: 207 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T19:42:21.003Z
+> Files: 210 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -63,7 +63,7 @@
 
 ## app/(app)/produtos/[id]/
 
-- `page.tsx` — metadata — renders form (~1136 tok)
+- `page.tsx` — metadata — renders form (~1174 tok)
 
 ## app/(app)/produtos/novo/
 
@@ -148,6 +148,7 @@
 
 ## components/hoje/
 
+- `alertas-de-inflacao.tsx` — reais (~530 tok)
 - `painel-de-hoje.tsx` — Painel "Hoje" (RF-501). Hierarquia no celular: produzir, comprar, exigem ação, entregas e pagamentos (~1399 tok)
 
 ## components/insumos/
@@ -314,15 +315,16 @@
 - `estoque-insumos.ts` — RF-801/RF-802: saldo e histórico mudam na mesma transação, com repetição em conflito concorrente. (~2205 tok)
 - `estoque-produtos.ts` — Exports listarEstoqueDeProdutos, obterItemDeEstoqueProduto, listarHistoricoDeProduto, salvarMinimoDe (~2575 tok)
 - `explicacao-nutricional.ts` — Exports explicarNutricao, simularComposicao (~1688 tok)
+- `garantir-calculo-nutricional.ts` — Se o cache do produto está DESATUALIZADO, tenta recalcular antes de exibir ou validar o rótulo. (~154 tok)
 - `hash-entrada-nutricional.ts` — Exports hashEntradaNutricional (~399 tok)
-- `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~2313 tok)
+- `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~2712 tok)
 - `insumos-nutricao.ts` — Exports LinhaNutricionalDoInsumo, obterCadastroNutricional, sobrescreverNutrientesDoInsumo (~1904 tok)
-- `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4839 tok)
+- `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4881 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaNutricional, listarPendenciasNutricionais, listarPendenciasDeHoje (~743 tok)
-- `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto (~5047 tok)
+- `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto (~5367 tok)
 - `receitas.ts` — RF-202: opções de sub-receita válidas para inclusão no editor. (~3547 tok)
 - `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1457 tok)
-- `rotulagem.ts` — Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 3 more (~3513 tok)
+- `rotulagem.ts` — Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 2 more (~4144 tok)
 - `status-do-pedido.ts` — Exports transicionarStatus (~1097 tok)
 - `vitrine-publica.ts` — Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. (~3479 tok)
 
@@ -379,5 +381,6 @@
 - `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~2427 tok)
 - `nutricao-usavel.test.ts` — sessao: requisicao (~3241 tok)
 - `pedidos.test.ts` — Declares cliente (~2928 tok)
+- `recalculo-nutricional.test.ts` — loteCompleto: cenario (~3234 tok)
 - `receitas-produtos.test.ts` — Declares dadosInsumo (~3352 tok)
 - `vitrine-nutricao.test.ts` — Declares loteCompleto (~976 tok)

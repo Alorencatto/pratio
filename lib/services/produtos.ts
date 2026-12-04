@@ -11,7 +11,7 @@ import { obterConfigFinanceira, validarCategoriaProduto } from "@/lib/services/c
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { assinaturaDaComposicaoDoProduto } from "@/lib/domain/alergenicos"
 import { marcarAlergenicosDesatualizadosPorProduto } from "@/lib/services/alergenicos"
-import { marcarCalculosNutricionaisDesatualizados } from "@/lib/services/nutricao"
+import { marcarCalculosNutricionaisDesatualizados, recalcularProdutoNutricional } from "@/lib/services/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 const n = (value: Prisma.Decimal | number | null | undefined): number => value === null || value === undefined ? 0 : typeof value === "number" ? value : value.toNumber()
@@ -128,19 +128,21 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
     }
     const decimal = (valor: number | null | undefined) => valor === undefined ? undefined : valor === null ? null : valor.toFixed(3)
     const input = { nome: dados.nome, descricao: dados.descricao, tipo: dados.tipo, categoriaId: dados.categoriaId, rotuloUnidadeVenda: dados.rotuloUnidadeVenda, tempoPreparoMin: dados.tempoPreparoMin, validadeDias: dados.validadeDias, margemAlvoPercent: c.margemAlvoPercent.toFixed(2), precoVendaCentavos: dados.precoVendaCentavos ?? c.precoSugeridoCentavos, precoManual: dados.precoVendaCentavos !== undefined, ativo: dados.ativo, custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, custoCalculadoEm: new Date(), ...(decimal(dados.pesoLiquidoG) !== undefined ? { pesoLiquidoG: decimal(dados.pesoLiquidoG) } : {}), ...(decimal(dados.porcaoQuantidade) !== undefined ? { porcaoQuantidade: decimal(dados.porcaoQuantidade) } : {}), ...(dados.porcaoUnidade !== undefined ? { porcaoUnidade: dados.porcaoUnidade } : {}), ...(decimal(dados.porcoesPorEmbalagem) !== undefined ? { porcoesPorEmbalagem: decimal(dados.porcoesPorEmbalagem) } : {}), ...(dados.medidaCaseira !== undefined ? { medidaCaseira: dados.medidaCaseira } : {}), ...(dados.exibirNutricional !== undefined ? { exibirNutricional: dados.exibirNutricional } : {}) }
-    const composicaoAnterior = id
-      ? await tx.produtoItem.findMany({
-        where: { produtoId: id },
-        select: { insumoId: true, receitaId: true, quantidade: true, unidade: true },
+    const anteriorNutricao = id
+      ? await tx.produto.findFirstOrThrow({
+        where: { id },
+        select: {
+          pesoLiquidoG: true,
+          porcoesPorEmbalagem: true,
+          itens: { select: { insumoId: true, receitaId: true, quantidade: true, unidade: true } },
+        },
       })
-      : []
+      : null
     const p = id ? await tx.produto.update({ where: { id }, data: input, select: { id: true } }) : await tx.produto.create({ data: { ...input, tenantId }, select: { id: true } })
     if (id) await tx.produtoItem.deleteMany({ where: { produtoId: id } })
     await tx.produtoItem.createMany({ data: dados.itens.map((item) => ({ tenantId, produtoId: p.id, insumoId: "insumoId" in item ? item.insumoId ?? null : null, receitaId: "receitaId" in item ? item.receitaId ?? null : null, quantidade: item.quantidade.toFixed(3), unidade: item.unidade, ordem: item.ordem })) })
-    if (id) {
-      await marcarCalculosNutricionaisDesatualizados(tx as unknown as Prisma.TransactionClient, tenantId, [p.id])
-      // Só invalida a revisão humana quando a composição muda; porção/validade/preço não pedem nova revisão.
-      const mudouComposicao = assinaturaDaComposicaoDoProduto(composicaoAnterior.map((item) => ({
+    if (id && anteriorNutricao) {
+      const mudouComposicao = assinaturaDaComposicaoDoProduto(anteriorNutricao.itens.map((item) => ({
         insumoId: item.insumoId,
         receitaId: item.receitaId,
         quantidade: item.quantidade.toString(),
@@ -151,6 +153,16 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
         quantidade: item.quantidade,
         unidade: item.unidade,
       })))
+      const textoDecimal = (valor: { toString(): string } | number | null | undefined) =>
+        valor === null || valor === undefined ? null : Number(valor.toString()).toFixed(3)
+      const mudouEntradaNutricional = mudouComposicao
+        || textoDecimal(anteriorNutricao.pesoLiquidoG) !== textoDecimal(dados.pesoLiquidoG)
+        || textoDecimal(anteriorNutricao.porcoesPorEmbalagem) !== textoDecimal(dados.porcoesPorEmbalagem)
+      // Marca só quando a entrada do cálculo muda; o recálculo fora da transação limpa o estado.
+      if (mudouEntradaNutricional) {
+        await marcarCalculosNutricionaisDesatualizados(tx as unknown as Prisma.TransactionClient, tenantId, [p.id])
+      }
+      // Só invalida a revisão humana quando a composição muda; porção/validade/preço não pedem nova revisão.
       if (mudouComposicao) {
         await marcarAlergenicosDesatualizadosPorProduto(tx as unknown as Prisma.TransactionClient, tenantId, p.id)
       }
@@ -158,6 +170,11 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
     return p.id
   })
   await registrarAuditoria({ tenantId, userId, entidade: "Produto", entidadeId: novoId, acao: id ? "ATUALIZAR" : "CRIAR", depois: id ? undefined : { eventoProduto: "produto_criado", canal: "PAINEL" } })
+  // Espelha receitas: após gravar, recalcula o cache nutricional quando o módulo está ativo.
+  const nutricaoAtiva = await db.tenantModulo.findFirst({ where: { modulo: "NUTRICAO", ativo: true }, select: { id: true } })
+  if (nutricaoAtiva) {
+    try { await recalcularProdutoNutricional(tenantId, novoId) } catch { /* sem itens/rendimento: permanece ausente ou desatualizado */ }
+  }
   return novoId
 }
 

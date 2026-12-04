@@ -5,6 +5,7 @@ import { validarProntidaParaEtiqueta, type EntradaRotulagem, type ResultadoPront
 import { naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import { normalizarHex } from "@/lib/domain/cor"
 import { criarEtiquetaColorida } from "@/lib/services/etiqueta-colorida"
+import { garantirCalculoNutricionalDoProduto } from "@/lib/services/garantir-calculo-nutricional"
 import { lerLogoParaPdf } from "@/lib/storage/logos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -37,19 +38,12 @@ const VALORES_DIARIOS: Record<string, number | null> = {
 
 type CalculoRotulagem = NonNullable<EntradaRotulagem["calculo"]>
 
-function decimalParaNumero(valor: { toString(): string } | null) {
-  return valor === null ? null : Number(valor.toString())
-}
-
-function unidadeRotulagem(unidade: string | null): "G" | "ML" | "UN" | null {
-  return unidade === "G" || unidade === "ML" || unidade === "UN" ? unidade : null
-}
-
-function ingredientesDoTexto(texto: string | null) {
-  return texto?.split(",").map((item) => item.trim()).filter(Boolean) ?? []
-}
+const decimalParaNumero = (valor: { toString(): string } | null) => valor === null ? null : Number(valor.toString())
+const unidadeRotulagem = (unidade: string | null): "G" | "ML" | "UN" | null => unidade === "G" || unidade === "ML" || unidade === "UN" ? unidade : null
+const ingredientesDoTexto = (texto: string | null) => texto?.split(",").map((item) => item.trim()).filter(Boolean) ?? []
 
 export async function carregarDados(tenantId: string, produtoId: string) {
+  await garantirCalculoNutricionalDoProduto(tenantId, produtoId)
   const produto = await prismaDoTenant(tenantId).produto.findFirst({
     where: { id: produtoId },
     select: {

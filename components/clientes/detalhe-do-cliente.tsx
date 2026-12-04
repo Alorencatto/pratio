@@ -17,6 +17,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { formatarEnderecoResumo, linkMapaEndereco } from "@/lib/domain/cliente"
 import type { ISODateString } from "@/lib/domain/datas"
 import { clienteFoiAnonimizado } from "@/lib/domain/privacidade-do-cliente"
+import { formatarTelefoneBR } from "@/lib/domain/telefone"
 import { ROTULO_ORIGEM_CLIENTE } from "@/lib/domain/rotulos"
 import type { OrigemCliente } from "@/lib/generated/prisma/enums"
 import { atualizar, consultar, excluir } from "@/lib/http/cliente"
@@ -178,7 +179,7 @@ export function DetalheDoCliente({
             <Card>
               <VStack gap={2}>
                 <Heading level={2}>Resumo e contato</Heading>
-                {anonimizado ? <Text>Dados de contato removidos.</Text> : <Text>Telefone: {cliente.telefone}</Text>}
+                {anonimizado ? <Text>Dados de contato removidos.</Text> : <Text>Telefone: {formatarTelefoneBR(cliente.telefone)}</Text>}
                 {cliente.email ? <Text>E-mail: {cliente.email}</Text> : null}
                 {cliente.documento ? <Text>Documento: {cliente.documento}</Text> : null}
                 <Text>Origem: {ROTULO_ORIGEM_CLIENTE[cliente.origem]}</Text>

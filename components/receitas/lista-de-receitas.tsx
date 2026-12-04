@@ -59,7 +59,7 @@ export function ListaDeReceitas({ inicial, podeEditar, verCusto }: Props) {
     { key: "nome", header: "Nome", renderCell: (item) => podeEditar ? <Link href={`/receitas/${item.id}`}>{item.nome}</Link> : item.nome, sortable: true },
     { key: "rendimento", header: "Rendimento", renderCell: (item) => `${item.rendimentoQtde} ${item.rendimentoUnidade.toLowerCase()}`, sortable: true },
     { key: "itens", header: "Itens", renderCell: (item) => item.quantidadeItens, sortable: true },
-    ...(verCusto ? [{ key: "custo", header: "Custo por rendimento", renderCell: (item: LinhaTabela) => item.custoPorRendimentoCentavos === null ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(item.custoPorRendimentoCentavos / 100), sortable: true }] : []),
+    ...(verCusto ? [{ key: "custo", header: "Custo por rendimento", renderCell: (item: LinhaTabela) => item.custoPorRendimentoCentavos === null ? "—" : `${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(item.custoPorRendimentoCentavos * (item.rendimentoUnidade === "UN" ? 1 : 1000) / 100)} por ${item.rendimentoUnidade === "G" ? "kg" : item.rendimentoUnidade === "ML" ? "litro" : "unidade"}`, sortable: true }] : []),
     { key: "situacao", header: "Situação", renderCell: (item) => item.ativo ? "Ativa" : "Inativa" },
     ...(podeEditar ? [{ key: "duplicar", header: "Ações", renderCell: (item: LinhaTabela) => <Button label="Duplicar" variant="secondary" size="sm" onClick={() => void duplicar(item.id)} /> }] : []),
   ]
@@ -94,7 +94,7 @@ export function ListaDeReceitas({ inicial, podeEditar, verCusto }: Props) {
                       key={r.id}
                       titulo={r.nome}
                       subtitulo={`Rende ${r.rendimentoQtde} ${r.rendimentoUnidade.toLowerCase()} · ${r.quantidadeItens} ${r.quantidadeItens === 1 ? "item" : "itens"}`}
-                      descricao={verCusto && r.custoPorRendimentoCentavos ? `Custo: ${formatarDinheiro(r.custoPorRendimentoCentavos)} por ${r.rendimentoUnidade.toLowerCase()}` : undefined}
+                      descricao={verCusto && r.custoPorRendimentoCentavos !== null ? `Custo: ${formatarDinheiro(r.custoPorRendimentoCentavos * (r.rendimentoUnidade === "UN" ? 1 : 1000))} por ${r.rendimentoUnidade === "G" ? "kg" : r.rendimentoUnidade === "ML" ? "litro" : "unidade"}` : undefined}
                       status={r.ativo ? undefined : { variant: "neutral", label: "Inativa" }}
                       href={podeEditar ? `/receitas/${r.id}` : undefined}
                       acoes={podeEditar ? [{ id: "duplicar", label: "Duplicar", onClick: () => void duplicar(r.id) }] : undefined}

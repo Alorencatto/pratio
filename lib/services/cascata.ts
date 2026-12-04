@@ -5,6 +5,7 @@ import { custoDoProduto } from "@/lib/domain/produto"
 import { margemReal, precoSugerido } from "@/lib/domain/preco"
 import { paraUnidadeBase, unidadeBaseDe, type UnidadeBase, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
 import { ErroDeNegocio } from "@/lib/http/erros"
+import { avaliarAltaDeCusto, compararMargemDoProduto } from "@/lib/domain/alerta-inflacao"
 
 const numero = (v: Prisma.Decimal | number | null | undefined): number => v === null || v === undefined ? 0 : typeof v === "number" ? v : v.toNumber()
 
@@ -75,6 +76,23 @@ export async function recalcularCascata(tx: Prisma.TransactionClient, tenantId: 
     const margemDepois = margemReal(produto.precoVendaCentavos, novo.custoTotal, taxa, numero(config.impostoPercent))
     await tx.produto.update({ where: { id: produto.id }, data: { custoIngredientesCentavos: novo.custoIngredientes.toFixed(6), custoEmbalagemCentavos: novo.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: novo.custoMaoDeObra.toFixed(6), custoIndiretoCentavos: novo.custoIndireto.toFixed(6), custoTotalCentavos: novo.custoTotal.toFixed(6), precoSugeridoCentavos: novoSugerido, custoCalculadoEm: new Date() } })
     produtosImpactados.push({ id: produto.id, nome: produto.nome, custoAntesCentavos: custoAntes, custoDepoisCentavos: novo.custoTotal, margemAntesPercent: margemAntes, margemDepoisPercent: margemDepois, precoAtualCentavos: produto.precoVendaCentavos, precoSugeridoCentavos: novoSugerido, precoManual: produto.precoManual })
+  }
+  if (insumoIds.length) {
+    const aumentos = []
+    for (const id of insumoIds) {
+      const historico = await tx.insumoPrecoHistorico.findMany({ where: { insumoId: id }, orderBy: [{ registradoEm: "desc" }, { id: "desc" }], take: 2, include: { insumo: { select: { nome: true, unidadeBase: true } } } })
+      const atual = historico[0]
+      const anterior = historico[1]
+      if (!atual || !anterior || atual.unidadeBase !== anterior.unidadeBase) continue
+      if (avaliarAltaDeCusto(anterior.custoPorUnidadeBaseCentavos.toString(), atual.custoPorUnidadeBaseCentavos.toString(), numero(config.limiteAlertaInflacaoPercent), atual.unidadeBase === anterior.unidadeBase)) {
+        aumentos.push({ insumoId: id, nome: atual.insumo.nome, percentual: Number(atual.custoPorUnidadeBaseCentavos.minus(anterior.custoPorUnidadeBaseCentavos).div(anterior.custoPorUnidadeBaseCentavos).times(100).toFixed(2)), antes: anterior.custoPorUnidadeBaseCentavos.toString(), depois: atual.custoPorUnidadeBaseCentavos.toString(), unidadeBase: atual.unidadeBase })
+      }
+    }
+    if (aumentos.length) {
+      const taxaAlerta = Math.max(numero(config.taxaPixPercent), numero(config.taxaCartaoPercent))
+      const produtos = produtosImpactados.map((produto) => ({ ...produto, ...compararMargemDoProduto(produto.precoAtualCentavos, produto.custoAntesCentavos, produto.custoDepoisCentavos, taxaAlerta, numero(config.impostoPercent)) }))
+      await tx.alertaInflacaoInsumo.create({ data: { tenantId, dados: { limitePercent: numero(config.limiteAlertaInflacaoPercent), insumos: aumentos, produtos } } })
+    }
   }
   return produtosImpactados
 }

@@ -60,11 +60,11 @@ export function SecaoDeCompras({ producao }: { producao: PainelDeProducao }) {
             <ListItem
               key={compra.insumoId}
               label={compra.nome}
-              description={descreverEmbalagens({
+                description={`${compra.embalagens} ${compra.embalagens === 1 ? "embalagem" : "embalagens"} · ${descreverEmbalagens({
                 embalagens: compra.embalagens,
                 embalagem: { quantidade: compra.embalagemQuantidade },
                 unidade: compra.unidade,
-              })}
+                })}`}
               endContent={<Text weight="semibold">{formatarQuantidade(compra.quantidadeNecessaria, compra.unidade)}</Text>}
             />
           ))}

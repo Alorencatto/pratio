@@ -109,6 +109,10 @@ export function dataAmigavel(iso: ISODateString, hoje: ISODateString): string {
   return dataCurta.format(paraDataDoBanco(iso))
 }
 
+export function formatarPercentual(percentual: number, casasDecimais = 1): string {
+  return `${new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casasDecimais, maximumFractionDigits: casasDecimais }).format(percentual)}%`
+}
+
 export function formatarReais(centavos: number): string {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(centavos / 100)
 }

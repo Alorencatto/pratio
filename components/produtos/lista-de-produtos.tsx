@@ -18,6 +18,7 @@ import { usePaginacaoPorCursor, type PaginaComCursor } from "@/components/comuns
 import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
 import { LegendaDeStatus } from "@/components/comuns/legenda-de-status"
+import { formatarPercentual } from "@/lib/domain/rotulos"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 
 interface Produto { id: string; nome: string; categoria: { nome: string } | null; precoVendaCentavos: number; custoTotalCentavos: number | null; margemAlvoPercent: number | null; margemRealPercent: number | null; ativo: boolean }
@@ -62,7 +63,7 @@ export function ListaDeProdutos({ inicial, podeEditar, verCusto }: { inicial: Pa
     { key: "preco", header: "Preço", renderCell: (p) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.precoVendaCentavos / 100), sortable: true },
     ...(verCusto ? [
       { key: "custo", header: "Custo", renderCell: (p: Linha) => p.custoTotalCentavos === null ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.custoTotalCentavos / 100), sortable: true },
-      { key: "margem", header: "Margem real", renderCell: (p: Linha) => { const margem = p.margemRealPercent ?? 0; const variant = margem < 0 ? "error" : margem < (p.margemAlvoPercent ?? 40) / 2 ? "warning" : "success"; return <HStack gap={2} vAlign="center"><StatusDot variant={variant} label={margem < 0 ? "Negativa" : variant === "warning" ? "Atenção" : "OK"} /><Text>{margem.toFixed(1)}%</Text></HStack> }, sortable: true },
+      { key: "margem", header: "Margem real", renderCell: (p: Linha) => { const margem = p.margemRealPercent ?? 0; const variant = margem < 0 ? "error" : margem < (p.margemAlvoPercent ?? 40) / 2 ? "warning" : "success"; return <HStack gap={2} vAlign="center"><StatusDot variant={variant} label={margem < 0 ? "Negativa" : variant === "warning" ? "Atenção" : "OK"} /><Text>{formatarPercentual(margem)}</Text></HStack> }, sortable: true },
     ] : []),
     { key: "situacao", header: "Situação", renderCell: (p) => p.ativo ? "Ativo" : "Inativo" },
     ...(podeEditar ? [{ key: "duplicar", header: "Ações", renderCell: (p: Linha) => <Button label="Duplicar" variant="secondary" size="sm" onClick={() => void duplicar(p.id)} /> }] : []),

@@ -8,6 +8,8 @@ budget_tokens: 1000
 
 ## Done
 
+- Documentação consolidada do sistema em `docs/documentacao-do-sistema.md` (módulos M0–M12, funcionalidades, regras, APIs, dados, operação e pendências), com README, manual e seção 14 do plano apontando para ela. Manual teve os estados de M0–M11 atualizados. Versão de produto para análise e apresentação ao PM em `docs/modulos-e-funcionalidades.md`, sem códigos de RF, com status, lacunas, roadmap, decisões e roteiro de demonstração.
+
 - RF-411 implementado no workspace. Painel Recorrências, cron diário e histórico de ocorrências. Ver ADR 0057, rastreabilidade e migração 20261205100000_recorrencia.
 
 - Revisão do estado dos módulos e sessões OpenWolf em `docs/produto-saas.md` (2026-12-04): quadro M0–M12 com entregas, lacunas e distinção entre código no workspace e validação/publicação; checklist da Fase 1/2 e RF-806 atualizados. Referências: `docs/rastreabilidade.md` e `docs/manual-de-modulos.md`.

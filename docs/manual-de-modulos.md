@@ -2,6 +2,8 @@
 
 Guia para quem opera o Pratio e para quem precisa revisar uma entrega. O [plano do produto](produto-saas.md) define os requisitos, fases e regras. A [rastreabilidade](rastreabilidade.md) liga requisitos a código e testes. Os estados abaixo descrevem o produto e a situação das entregas identificadas no workspace, sem pressupor publicação em um ambiente de clientes.
 
+> Para a visão completa e consolidada de todos os módulos, funcionalidades, regras de negócio e APIs, consulte a [documentação do sistema](documentacao-do-sistema.md). Este manual é o passo a passo operacional; em caso de divergência de situação, prevalece a documentação do sistema.
+
 - **Disponível no código:** há fluxo de uso implementado. A disponibilidade em cada ambiente depende da versão instalada.
 - **Em revisão:** há implementação em PR. Use uma versão que inclua o PR para experimentar a funcionalidade.
 - **Planejado:** consta no plano. Uma opção de configuração ou uma tabela no banco, por si só, não torna o módulo utilizável.
@@ -10,18 +12,18 @@ Guia para quem opera o Pratio e para quem precisa revisar uma entrega. O [plano 
 
 | Módulo | Situação |
 | --- | --- |
-| [M0 · Conta, negócio, equipe e assinatura](#m0--conta-negócio-equipe-e-assinatura) | Conta e configuração disponíveis no código. Equipe em revisão. Cobrança SaaS adiada. |
-| [M1 · Insumos](#m1--insumos) | Cadastro e preço rápido disponíveis. Histórico, CSV, fornecedores e medidas em revisão. |
-| [M2 · Receitas e produtos](#m2--receitas-e-produtos) | Ficha técnica e precificação disponíveis. Custos indiretos em revisão. |
-| [M3 · Cardápio e vitrine](#m3--cardápio-e-vitrine) | Publicação, checkout e acompanhamento disponíveis. QR Pix estático em revisão. |
-| [M4 · Pedidos](#m4--pedidos) | Operação do pedido disponível. Sinal e saldo em revisão. Recorrência planejada. |
-| [M5 · Produção e compras planejadas](#m5--produção-e-compras-planejadas) | Painel Hoje, necessidade de produção e lista de compras disponíveis. |
+| [M0 · Conta, negócio, equipe e assinatura](#m0--conta-negócio-equipe-e-assinatura) | Conta, configuração, equipe e assinatura disponíveis. RF-003/RF-007 parciais; RF-009 pendente. |
+| [M1 · Insumos](#m1--insumos) | Cadastro, preço rápido, histórico, CSV, fornecedores, medidas e importação por foto disponíveis. |
+| [M2 · Receitas e produtos](#m2--receitas-e-produtos) | Ficha técnica, precificação, custos indiretos, nutrição, alergênicos, fichas e etiquetas disponíveis. |
+| [M3 · Cardápio e vitrine](#m3--cardápio-e-vitrine) | Publicação, checkout, acompanhamento e Pix estático disponíveis. |
+| [M4 · Pedidos](#m4--pedidos) | Operação, sinal/saldo e recorrências disponíveis. Aviso de novo pedido aguarda homologação. |
+| [M5 · Produção e compras planejadas](#m5--produção-e-compras-planejadas) | Painel Hoje, necessidade de produção, lista versionada e ordem diária disponíveis. |
 | [M6 · Entregas](#m6--entregas) | Taxa fixa e agenda disponíveis. Zonas e rotas planejadas. |
-| [M7 · Clientes](#m7--clientes) | Cadastro, endereços, histórico e consentimento disponíveis. |
-| [M8 · Estoque e compras registradas](#m8--estoque-e-compras-registradas) | Estoque de insumos e produtos prontos, compras registradas e movimentos automáticos de produção e pedidos. |
+| [M7 · Clientes](#m7--clientes) | Cadastro, endereços, histórico, consentimento e anonimização disponíveis. |
+| [M8 · Estoque e compras registradas](#m8--estoque-e-compras-registradas) | Estoque de insumos e produtos prontos, compras, ordem de produção e importação de nota disponíveis. |
 | [M9 · Financeiro](#m9--financeiro) | Painel por período e margens por pedido e produto. Lançamentos, rankings e CSV planejados. |
-| [M10 · Nutrição](#m10--nutrição) | Planejado. |
-| [M11 · IA assistiva](#m11--ia-assistiva) | Planejado. |
+| [M10 · Nutrição](#m10--nutrição) | Parcial e utilizável: macros, micronutrientes, alergênicos, rótulos e selos. Metas por cliente pendentes. |
+| [M11 · IA assistiva](#m11--ia-assistiva) | Parcial: importação de insumos, nota e rótulo com revisão humana. Sugestões e resumo semanal pendentes. |
 | [M12 · Fiscal](#m12--fiscal) | Planejado para Fase 3. |
 
 ## Comece pela operação principal
@@ -41,7 +43,7 @@ Guia para quem opera o Pratio e para quem precisa revisar uma entrega. O [plano 
 - O Dono configura identidade pública, contatos, condições comerciais, módulos e dados de pagamento. As opções de preço e margem incluem taxas, imposto, mão de obra, margem alvo e volume mensal estimado.
 - O backoffice interno em `/admin` lista negócios, gera convites em cortesia, registra e consulta o histórico de Pix manual por negócio e mostra métricas. Operadores da plataforma podem iniciar suporte temporário de leitura com motivo e encerramento auditados.
 
-**Equipe e convites — RF-008, em revisão.** Em **Equipe**, escolha e-mail e papel e compartilhe o link gerado. Ele dura sete dias e funciona uma vez. O convidado usa o e-mail informado, com conta existente ou cadastro pelo convite. O Dono pode alterar papéis e remover membros, mantendo pelo menos um Dono ativo. Convites pendentes contam para o limite quando há plano configurado. A revisão em navegador cobriu o papel Cozinha. [PR #65](https://github.com/Alorencatto/pratio/pull/65) · [ADR 0019](decisoes/0019-rf-008-convites-equipe.md)
+**Equipe e convites — RF-008.** Em **Equipe**, escolha e-mail e papel e compartilhe o link gerado. Ele dura sete dias e funciona uma vez. O convidado usa o e-mail informado, com conta existente ou cadastro pelo convite. O Dono pode alterar papéis e remover membros, mantendo pelo menos um Dono ativo. Convites pendentes contam para o limite quando há plano configurado. A revisão em navegador cobriu o papel Cozinha. [PR #65](https://github.com/Alorencatto/pratio/pull/65) · [ADR 0019](decisoes/0019-rf-008-convites-equipe.md)
 
 **Assinatura do Pratio — RF-006/007.** O cadastro começa com 14 dias de recursos Pro. Em **Assinatura**, o Dono pode contratar o Essencial por R$ 39,90/mês no Asaas sandbox, acompanhar uso e cancelar para voltar ao Grátis sem perder dados. Pagamentos e inadimplência chegam pelo webhook autenticado; após três dias de carência, somente novas criações ficam suspensas. O backoffice em `/admin` exibe plano/status e oferece operações auditadas; credenciais e URL do Asaas ficam apenas no ambiente. A exportação ampla dos dados e exclusão de conta do RF-009 seguem planejadas. [ADR 0034](decisoes/0034-cobranca-fase-1b-asaas.md)
 
@@ -59,14 +61,14 @@ Guia para quem opera o Pratio e para quem precisa revisar uma entrega. O [plano 
 
 Em **Preço rápido**, ajuste preços de várias embalagens e salve em lote. A alteração registra histórico e recalcula fichas afetadas. Confira o diálogo de impacto antes de decidir se aplica os preços sugeridos.
 
-**Insumos avançados — em revisão no [PR #64](https://github.com/Alorencatto/pratio/pull/64).**
+**Insumos avançados — RF-106, RF-107, RF-109 e D12.**
 
 - **Histórico (RF-106):** gráfico e tabela de custo unitário, preço da embalagem, quantidade, data e origem. Uma alta de mais de 10% entre custos comparáveis gera alerta. O impacto mostra produtos que perderam margem. Registros legados sem unidade conhecida aparecem na tabela sem comparação percentual.
 - **CSV (RF-107):** baixe o modelo em **Importar CSV**, preencha até 500 linhas e gere a prévia. Corrija as linhas inválidas antes de confirmar. Ações: `criar`, `atualizar` e `ignorar`. Para atualizar, use o ID do insumo do próprio negócio e preserve sua unidade base. A gravação é integral e registra origem de importação.
 - **Fornecedores (RF-109):** no detalhe, cadastre ou edite um fornecedor e escolha o fornecedor padrão. Salve os ajustes para vincular.
 - **Medidas caseiras (D12):** informe a equivalência de uma xícara e de uma colher na unidade base do insumo. O editor de receitas oferece as medidas cadastradas e salva a quantidade convertida.
 
-Referência nutricional e OCR de rótulo (RF-105 e RF-108) permanecem planejados. [ADR 0020](decisoes/0020-historico-e-csv-de-insumos.md) · [ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md)
+A referência nutricional (RF-105) e a importação por foto do rótulo (RF-108) estão disponíveis, com revisão humana e dependência de chave de visão. [ADR 0020](decisoes/0020-historico-e-csv-de-insumos.md) · [ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md) · [ADR 0052](decisoes/0052-importacao-de-insumo-por-foto.md)
 
 ## M2 · Receitas e produtos
 
@@ -81,7 +83,7 @@ O módulo de **Receitas** é a referência de UX de lista e formulário multi-et
 
 O custo soma ingredientes, embalagem e mão de obra calculada pelo tempo de preparo. O **RF-207** acrescenta despesas mensais ativas divididas pelo volume mensal estimado. O Dono edita esses valores em **Configurações → Custos indiretos**. Alterar a despesa ou o volume atualiza custo e preço sugerido dos produtos ativos. [PR #64](https://github.com/Alorencatto/pratio/pull/64)
 
-Fichas técnicas e etiquetas nutricionais, cálculo de macros, alergênicos e variações com adicionais seguem no plano. Consulte os RF-209 a RF-213 no [plano do produto](produto-saas.md#53-m2--receitas-e-produtos-ficha-técnica-e-precificação).
+Fichas técnicas, cálculo de macros, alergênicos e etiquetas nutricionais estão disponíveis. Variações (P/M/G) e adicionais (RF-213) seguem no plano. Consulte os RF-209 a RF-213 no [plano do produto](produto-saas.md#53-m2--receitas-e-produtos-ficha-técnica-e-precificação).
 
 ## M3 · Cardápio e vitrine
 
@@ -107,7 +109,7 @@ Pix dinâmico com confirmação automática, cupons e domínio próprio seguem o
 - Preços e custos dos itens são registrados no pedido. Alterar a ficha atual do produto não reescreve os registros anteriores. Ao duplicar, revise data, itens e condições do novo pedido.
 - Gere recibo ou abra o WhatsApp com a mensagem preparada. O envio depende da ação de quem opera.
 
-**Sinal e saldo — RF-413, em revisão.** Defina o sinal padrão em **Configurações → Pagamento**. No cardápio de encomenda, vazio herda o padrão e 0% dispensa sinal. O pedido nasce pendente e guarda o sinal combinado. Pagamentos confirmados abatem primeiro o sinal. O Pix cobra o restante dessa etapa e, depois, o saldo. Estornos voltam a compor o valor devido. [PR #66](https://github.com/Alorencatto/pratio/pull/66) · [ADR 0021](decisoes/0021-sinal-e-saldo.md)
+**Sinal e saldo — RF-413.** Defina o sinal padrão em **Configurações → Pagamento**. No cardápio de encomenda, vazio herda o padrão e 0% dispensa sinal. O pedido nasce pendente e guarda o sinal combinado. Pagamentos confirmados abatem primeiro o sinal. O Pix cobra o restante dessa etapa e, depois, o saldo. Estornos voltam a compor o valor devido. [PR #66](https://github.com/Alorencatto/pratio/pull/66) · [ADR 0021](decisoes/0021-sinal-e-saldo.md)
 
 **Recorrências de pedidos — RF-411.** Ative Assinaturas em Configurações e abra **Recorrências** para escolher cliente, produtos, quantidades, período e modalidade. A rotina diária gera pedidos pendentes com preço vigente. A tela permite pausar, retomar, pular a próxima data, encerrar e consultar avisos de indisponibilidade. A cobrança segue o fluxo normal do pedido.
 
@@ -120,7 +122,7 @@ Pix dinâmico com confirmação automática, cupons e domínio próprio seguem o
 - Gere a lista de compras para o período. O cálculo percorre receitas e sub-receitas, consolida quantidades e arredonda para embalagens inteiras. Dono e Gerente veem o custo estimado. Cozinha opera a lista sem custo.
 - Abra a lista, marque o que foi comprado e compartilhe por texto ou PDF. Cada versão guarda um retrato da necessidade no momento da geração. Gere nova versão para refletir alterações posteriores dos pedidos.
 
-A marcação de comprado ajuda a equipe a acompanhar a lista. Registro de compras, movimentação de estoque, ordens de produção com baixa automática, etiquetas por pedido e previsão permanecem nas fases seguintes.
+A marcação de comprado ajuda a equipe a acompanhar a lista. Registro de compras, movimentação de estoque e ordens de produção com baixa automática estão disponíveis no módulo Estoque. Etiquetas por pedido e previsão de produção permanecem nas fases seguintes.
 
 ## M6 · Entregas
 
@@ -197,11 +199,11 @@ Lançamentos avulsos, rankings, segmentos de clientes e CSV seguem na [issue #45
 
 ## M10 · Nutrição
 
-**RF-1001–1004 · Planejado.** A proposta liga cada insumo a uma referência nutricional e calcula os macros do produto e da porção. Prevê tabela nutricional na vitrine ou etiqueta, metas por cliente e sugestões de combinação em etapa posterior. Depende de dados de insumos, composição e rendimento confiáveis. [Issue #43](https://github.com/Alorencatto/pratio/issues/43)
+**RF-1001–1005, RF-209 e RF-212 · Parcial e utilizável.** O módulo liga cada insumo a uma referência nutricional e calcula macros do produto e da porção, além de micronutrientes. A tabela nutricional aparece na vitrine ou etiqueta quando liberada, com fichas técnicas, etiquetas térmica/colorida, lote e ficha da semana. Alergênicos são derivados e revisáveis. Metas por cliente (RF-1003) e sugestões de combinação (RF-1004) seguem planejadas. A cobertura nutricional ampla e a licença comercial da base ainda limitam a publicação segura. [Issue #43](https://github.com/Alorencatto/pratio/issues/43)
 
 ## M11 · IA assistiva
 
-**RF-1101–1104 · Planejado.** O plano inclui leitura de rótulos, explicação de margem, sugestões de substituição e resumo semanal. Propostas complementares cobrem importação assistida e rascunhos de ficha técnica. A direção é apresentar sugestões para revisão do produtor, com os cálculos oficiais de preço e custo permanecendo no domínio do Pratio. A importação CSV em revisão usa validação determinística. [Épico #49](https://github.com/Alorencatto/pratio/issues/49)
+**RF-108, RF-806 e RF-1101–1104 · Parcial.** A fundação usa OpenRouter para texto e visão, com fallback TokenRouter em `429`, guardrails, limite mensal e revisão humana. Estão disponíveis a importação assistida de insumos, a leitura de nota de compra e o OCR de rótulo. Sugestão de preço/alerta de margem (RF-1102), substituição de insumo (RF-1103) e resumo semanal (RF-1104) seguem planejados. Os cálculos oficiais de preço, custo e nutrição permanecem no domínio do Pratio. [Épico #49](https://github.com/Alorencatto/pratio/issues/49)
 
 ## M12 · Fiscal
 
@@ -240,7 +242,9 @@ Veja métodos, contratos e regras de erro na [seção de API](produto-saas.md#11
 | A lista de compras parece desatualizada | Confira período, inclusão de pendentes e data da versão. Gere nova versão após alterar os pedidos relevantes. |
 | Um convidado não vê uma ação | Confira o papel e o negócio ativo da sessão. Consulte a matriz antes de trocar o papel. |
 
-## Situação das entregas em revisão
+## Histórico de entregas e validações
+
+Registro das validações das entregas que entraram no piloto. Para a situação atual de cada módulo, consulte a [documentação do sistema](documentacao-do-sistema.md).
 
 | Ordem | Entrega | Verificação registrada e ponto de atenção |
 | --- | --- | --- |

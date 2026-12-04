@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-04T15:59:35.891Z",
-    "fileCount": 207,
+    "lastScanned": "2026-12-04T19:42:21.003Z",
+    "fileCount": 210,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "535974dcc238cfd5aaebfcaadc989e941f4fef034655e56bc56b6ed3783bed26",
-    "storeUpdatedAt": "2026-12-04T15:59:35.905Z",
-    "rootHash": "63e7678c0920ead2"
+    "renderedHash": "743566b2789e70d9a2886fad80a114571168feb339ea08ab2af69715e2962375",
+    "storeUpdatedAt": "2026-12-04T19:42:21.008Z",
+    "rootHash": "f3a2fc9591f1a173"
   },
   "files": {
     "AGENTS.md": {
@@ -830,11 +830,11 @@
     },
     "lib/services/nutricao.ts": {
       "description": "Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209",
-      "tokens": 4839,
-      "hash": "67b6a6ef7c787845",
-      "size": 16961,
-      "mtimeMs": 1796332325318.6665,
-      "updatedAt": "2026-12-03T21:12:05.503Z",
+      "tokens": 4881,
+      "hash": "8afd9974d0d9803e",
+      "size": 17115,
+      "mtimeMs": 1796413309735.814,
+      "updatedAt": "2026-12-04T19:41:49.807Z",
       "source": "hook",
       "symbols": [
         {
@@ -932,8 +932,8 @@
           "name": "recalcularProdutoNutricional",
           "kind": "fn",
           "startLine": 239,
-          "endLine": 324,
-          "tokens": 1227
+          "endLine": 326,
+          "tokens": 1269
         }
       ]
     },
@@ -1163,11 +1163,11 @@
     },
     "lib/services/produtos.ts": {
       "description": "Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto",
-      "tokens": 5047,
-      "hash": "54d5e3c953a58505",
-      "size": 17681,
-      "mtimeMs": 1796398246232.4126,
-      "updatedAt": "2026-12-04T15:30:46.291Z",
+      "tokens": 5367,
+      "hash": "53a6f5c4f28f1ae7",
+      "size": 18808,
+      "mtimeMs": 1796413311796.8,
+      "updatedAt": "2026-12-04T19:41:51.896Z",
       "source": "hook",
       "symbols": [
         {
@@ -1216,28 +1216,28 @@
           "name": "gravarProduto",
           "kind": "fn",
           "startLine": 116,
-          "endLine": 163,
-          "tokens": 1263
+          "endLine": 180,
+          "tokens": 1574
         },
         {
           "name": "desativarProduto",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 164,
+          "startLine": 181,
+          "endLine": 181,
           "tokens": 81
         },
         {
           "name": "duplicarProduto",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 169,
+          "startLine": 182,
+          "endLine": 186,
           "tokens": 328
         },
         {
           "name": "recalcularProduto",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 181,
+          "startLine": 187,
+          "endLine": 198,
           "tokens": 473
         }
       ]
@@ -1326,11 +1326,11 @@
     },
     "app/(app)/produtos/[id]/page.tsx": {
       "description": "metadata — renders form",
-      "tokens": 1136,
-      "hash": "bf46598f4113cd36",
-      "size": 3973,
-      "mtimeMs": 1796393039032.2812,
-      "updatedAt": "2026-12-04T14:03:59.088Z",
+      "tokens": 1174,
+      "hash": "25abf7a1d269ca16",
+      "size": 4110,
+      "mtimeMs": 1796413311421.8955,
+      "updatedAt": "2026-12-04T19:41:51.528Z",
       "source": "hook",
       "symbols": [
         {
@@ -1344,124 +1344,124 @@
           "name": "Conteudo",
           "kind": "fn",
           "startLine": 21,
-          "endLine": 33,
-          "tokens": 734
+          "endLine": 35,
+          "tokens": 763
         }
       ]
     },
     "lib/services/rotulagem.ts": {
-      "description": "Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 3 more",
-      "tokens": 3513,
-      "hash": "b2c9ac001a22d0a8",
-      "size": 12347,
-      "mtimeMs": 1796248531705.0884,
-      "updatedAt": "2026-12-02T21:55:31.784Z",
+      "description": "Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 2 more",
+      "tokens": 4144,
+      "hash": "0d6210394b9fb0a3",
+      "size": 14561,
+      "mtimeMs": 1796413311173.1675,
+      "updatedAt": "2026-12-04T19:41:51.280Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "decimalParaNumero",
-          "kind": "fn",
-          "startLine": 37,
-          "endLine": 40,
-          "tokens": 37
-        },
-        {
-          "name": "unidadeRotulagem",
-          "kind": "fn",
-          "startLine": 41,
-          "endLine": 44,
-          "tokens": 47
-        },
-        {
           "name": "ingredientesDoTexto",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 48,
-          "tokens": 38
+          "startLine": 43,
+          "endLine": 44,
+          "tokens": 35
         },
         {
           "name": "carregarDados",
           "kind": "fn",
-          "startLine": 49,
-          "endLine": 121,
-          "tokens": 747
+          "startLine": 45,
+          "endLine": 118,
+          "tokens": 791
         },
         {
           "name": "obterProntidaoRotulo",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 125,
+          "startLine": 119,
+          "endLine": 122,
           "tokens": 53
         },
         {
           "name": "obterFichaTecnica",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 150,
+          "startLine": 123,
+          "endLine": 147,
           "tokens": 272
         },
         {
           "name": "textoUnidade",
           "kind": "fn",
-          "startLine": 151,
-          "endLine": 154,
+          "startLine": 148,
+          "endLine": 151,
           "tokens": 36
         },
         {
           "name": "textoValor",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 160,
+          "startLine": 152,
+          "endLine": 157,
           "tokens": 99
         },
         {
           "name": "linhasNutricao",
           "kind": "fn",
-          "startLine": 161,
-          "endLine": 170,
+          "startLine": 158,
+          "endLine": 167,
           "tokens": 196
         },
         {
           "name": "alertasFrontais",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 179,
+          "startLine": 168,
+          "endLine": 176,
           "tokens": 170
         },
         {
           "name": "textoAlergenicos",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 185,
+          "startLine": 177,
+          "endLine": 182,
           "tokens": 109
         },
         {
           "name": "criarCabecalho",
           "kind": "fn",
-          "startLine": 186,
-          "endLine": 198,
+          "startLine": 183,
+          "endLine": 195,
           "tokens": 134
         },
         {
           "name": "gerarFichaTecnicaPdf",
           "kind": "fn",
-          "startLine": 199,
-          "endLine": 236,
+          "startLine": 196,
+          "endLine": 233,
           "tokens": 505
         },
         {
           "name": "desenharEtiqueta",
           "kind": "fn",
-          "startLine": 237,
-          "endLine": 278,
-          "tokens": 595
+          "startLine": 234,
+          "endLine": 259,
+          "tokens": 340
+        },
+        {
+          "name": "desenharTabelaDaEtiqueta",
+          "kind": "fn",
+          "startLine": 260,
+          "endLine": 280,
+          "tokens": 264
+        },
+        {
+          "name": "textoRodapeEtiqueta",
+          "kind": "fn",
+          "startLine": 281,
+          "endLine": 284,
+          "tokens": 87
         },
         {
           "name": "gerarEtiquetaPdf",
           "kind": "fn",
-          "startLine": 279,
-          "endLine": 288,
-          "tokens": 156
+          "startLine": 285,
+          "endLine": 319,
+          "tokens": 578
         }
       ]
     },
@@ -1609,82 +1609,82 @@
     },
     "lib/services/hoje.ts": {
       "description": "Painel \"Hoje\" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio.",
-      "tokens": 2313,
-      "hash": "2bcd13cc009b690b",
-      "size": 8112,
-      "mtimeMs": 1796246539347.0027,
-      "updatedAt": "2026-12-02T21:22:19.414Z",
+      "tokens": 2712,
+      "hash": "da70a342f0ce07b0",
+      "size": 9508,
+      "mtimeMs": 1796413340946.9026,
+      "updatedAt": "2026-12-04T19:42:21.002Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PedidoDoDia",
           "kind": "section",
-          "startLine": 22,
-          "endLine": 30,
+          "startLine": 36,
+          "endLine": 44,
           "tokens": 48
         },
         {
           "name": "PedidoQueExigeAcao",
           "kind": "section",
-          "startLine": 31,
-          "endLine": 38,
+          "startLine": 45,
+          "endLine": 52,
           "tokens": 39
         },
         {
           "name": "PainelDeProducao",
           "kind": "section",
-          "startLine": 39,
-          "endLine": 47,
+          "startLine": 53,
+          "endLine": 61,
           "tokens": 105
         },
         {
           "name": "PainelFinanceiro",
           "kind": "section",
-          "startLine": 48,
-          "endLine": 56,
+          "startLine": 62,
+          "endLine": 70,
           "tokens": 48
         },
         {
           "name": "PainelDeHoje",
           "kind": "section",
-          "startLine": 57,
-          "endLine": 71,
-          "tokens": 131
+          "startLine": 71,
+          "endLine": 87,
+          "tokens": 177
         },
         {
           "name": "janelaDoPedido",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 76,
+          "startLine": 88,
+          "endLine": 92,
           "tokens": 48
         },
         {
           "name": "montarProducao",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 104,
-          "tokens": 394
+          "startLine": 93,
+          "endLine": 120,
+          "tokens": 403
         },
         {
           "name": "totalizarFinanceiro",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 132,
-          "tokens": 253
+          "startLine": 121,
+          "endLine": 147,
+          "tokens": 224
         },
         {
           "name": "sobreOPedido",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 137,
+          "startLine": 148,
+          "endLine": 152,
           "tokens": 66
         },
         {
           "name": "obterPainelDeHoje",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 213,
-          "tokens": 863
+          "startLine": 153,
+          "endLine": 248,
+          "tokens": 1124
         }
       ]
     },
@@ -4980,6 +4980,49 @@
           "startLine": 13,
           "endLine": 92,
           "tokens": 1272
+        }
+      ]
+    },
+    "tests/integracao/recalculo-nutricional.test.ts": {
+      "description": "loteCompleto: cenario",
+      "tokens": 3234,
+      "hash": "16c1ac58e4d279d5",
+      "size": 11335,
+      "mtimeMs": 1796413314001.994,
+      "updatedAt": "2026-12-04T19:41:54.091Z",
+      "source": "hook"
+    },
+    "lib/services/garantir-calculo-nutricional.ts": {
+      "description": "Se o cache do produto está DESATUALIZADO, tenta recalcular antes de exibir ou validar o rótulo.",
+      "tokens": 154,
+      "hash": "2f1dc9c0b4e17f0c",
+      "size": 539,
+      "mtimeMs": 1796413308400.2961,
+      "updatedAt": "2026-12-04T19:41:48.457Z",
+      "source": "hook"
+    },
+    "components/hoje/alertas-de-inflacao.tsx": {
+      "description": "reais",
+      "tokens": 530,
+      "hash": "f045eff6348db74d",
+      "size": 1857,
+      "mtimeMs": 1796413336224.6765,
+      "updatedAt": "2026-12-04T19:42:16.277Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "reais",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 13,
+          "tokens": 36
+        },
+        {
+          "name": "AlertasDeInflacao",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 42,
+          "tokens": 381
         }
       ]
     }

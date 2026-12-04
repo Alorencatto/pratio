@@ -12,7 +12,7 @@ import { listarCategoriasDeInsumo } from "@/lib/services/categorias-de-insumo"
 import { listarInsumos } from "@/lib/services/insumos"
 import { obterProduto } from "@/lib/services/produtos"
 import { explicarNutricao } from "@/lib/services/explicacao-nutricional"
-import { obterCalculoNutricional } from "@/lib/services/nutricao"
+import { garantirCalculoNutricionalDoProduto } from "@/lib/services/garantir-calculo-nutricional"
 import { obterProntidaoRotulo } from "@/lib/services/rotulagem"
 import { obterAlergenicosDoProduto } from "@/lib/services/alergenicos"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
@@ -23,7 +23,9 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   if (!podeEditarCatalogo(c.papel)) redirect("/produtos")
   const { id } = await params
   const nutricao = c.modulos.includes("NUTRICAO")
-  const [produto, insumos, receitas, categorias, calculo, explicacao, alergenicos, prontidao] = await Promise.all([obterProduto(c.tenantId, id, podeVerCusto(c.papel)), listarInsumos(c.tenantId, { ativo: "true", limite: 20 }, podeVerCusto(c.papel)), listarReceitas(c.tenantId, esquemaFiltrosReceitas.parse({ ativo: "true", limite: 20 }), false), listarCategoriasDeInsumo(c.tenantId, "PRODUTO"), nutricao ? obterCalculoNutricional(c.tenantId, id) : Promise.resolve(null), nutricao ? explicarNutricao(c.tenantId, "produto", id) : Promise.resolve(null), nutricao ? obterAlergenicosDoProduto(c.tenantId, id) : Promise.resolve(null), nutricao ? obterProntidaoRotulo(c.tenantId, id) : Promise.resolve(null)])
+  // Recalcula antes da prontidão/explicação para não exibir badge "desatualizado" travado.
+  const calculo = nutricao ? await garantirCalculoNutricionalDoProduto(c.tenantId, id) : null
+  const [produto, insumos, receitas, categorias, explicacao, alergenicos, prontidao] = await Promise.all([obterProduto(c.tenantId, id, podeVerCusto(c.papel)), listarInsumos(c.tenantId, { ativo: "true", limite: 20 }, podeVerCusto(c.papel)), listarReceitas(c.tenantId, esquemaFiltrosReceitas.parse({ ativo: "true", limite: 20 }), false), listarCategoriasDeInsumo(c.tenantId, "PRODUTO"), nutricao ? explicarNutricao(c.tenantId, "produto", id) : Promise.resolve(null), nutricao ? obterAlergenicosDoProduto(c.tenantId, id) : Promise.resolve(null), nutricao ? obterProntidaoRotulo(c.tenantId, id) : Promise.resolve(null)])
   if (!produto) notFound()
   const opcoes = [...insumos.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidade: i.unidadeBase })), ...receitas.itens.map((r) => ({ id: r.id, nome: r.nome, tipo: "RECEITA", unidade: r.rendimentoUnidade as "G" | "KG" | "ML" | "L" | "UN" }))]
   const unidadePorcao = produto.porcaoUnidade === "G" || produto.porcaoUnidade === "ML" || produto.porcaoUnidade === "UN" ? produto.porcaoUnidade : null

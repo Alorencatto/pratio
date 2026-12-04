@@ -216,6 +216,22 @@
       ],
       "occurrences": 1,
       "updated_at": "2026-12-04"
+    },
+    {
+      "id": "bug-nutricao-desatualizada-sem-recalculo",
+      "error_message": "Badge desatualizado em todos os produtos; etiquetas bloqueadas mesmo após revisão de alergênicos",
+      "file": "lib/services/produtos.ts",
+      "root_cause": "gravarProduto marcava CalculoNutricional como DESATUALIZADO em todo save e nunca chamava recalcularProdutoNutricional (receitas já recalculavam após gravar). A revisão de alergênicos não atualiza o cache nutricional, então NUTRICAO_DESATUALIZADA bloqueava a etiqueta.",
+      "fix": "Invalidar nutrição só quando composição/peso/porções mudam; após gravar, recalcular se o módulo NUTRICAO estiver ativo; garantirCalculoNutricionalDoProduto cura DESATUALIZADO ao abrir o produto ou carregar prontidão/etiqueta.",
+      "tags": [
+        "rf-209",
+        "rf-211",
+        "nutricao",
+        "produtos",
+        "rotulo"
+      ],
+      "occurrences": 1,
+      "updated_at": "2026-12-04"
     }
   ]
 }

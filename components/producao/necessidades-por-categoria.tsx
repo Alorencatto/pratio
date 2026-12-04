@@ -17,7 +17,7 @@ function colunas(mostraCusto: boolean): TableColumn<Linha>[] {
   return [
     { key: "nome", header: "Insumo" },
     { key: "necessidade", header: "Necessidade", renderCell: (n) => formatarQuantidade(n.quantidadeNecessaria, n.unidade) },
-    { key: "embalagens", header: "Embalagens", renderCell: (n) => [descreverEmbalagens(n), descreverAbatimento(n)].filter(Boolean).join(" · ") },
+    { key: "embalagens", header: "Embalagens", renderCell: (n) => n.embalagens === 0 ? "Coberto pelo estoque" : `${n.embalagens} ${n.embalagens === 1 ? "embalagem" : "embalagens"}` },
     { key: "fornecedor", header: "Fornecedor", renderCell: (n) => n.fornecedorPadrao ?? "" },
     ...(mostraCusto
       ? [

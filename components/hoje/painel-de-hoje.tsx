@@ -11,6 +11,7 @@ import { dataAmigavel, ROTULO_STATUS_PEDIDO } from "@/lib/domain/rotulos"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import type { PainelDeHoje } from "@/lib/services/hoje"
 import { AcaoGerarLista } from "@/components/producao/acao-gerar-lista"
+import { AlertasDeInflacao } from "./alertas-de-inflacao"
 
 import { SecaoFinanceira } from "./secao-financeira"
 import { SecaoDeCompras, SecaoDeProducao } from "./secao-de-producao"
@@ -75,6 +76,8 @@ export function PainelDeHojeTela({ painel, hoje }: { painel: PainelDeHoje; hoje:
       ) : null}
       {producao ? <SecaoDeProducao producao={producao} data={painel.data} /> : null}
       {producao ? <SecaoDeCompras producao={producao} /> : null}
+      {painel.previsaoProducao?.length ? <VStack gap={3}><Heading level={2}>Próximos sete dias</Heading>{painel.previsaoProducao.map(({ data, producao: previsao }) => <Text key={data}>{dataAmigavel(data, hoje)} · {previsao.produtos.reduce((soma, item) => soma + item.quantidade, 0)} unidades para produzir · {previsao.totalDeInsumos} insumos para comprar</Text>)}</VStack> : null}
+      {painel.alertasInflacao?.length ? <AlertasDeInflacao alertas={painel.alertasInflacao} /> : null}
       {entregador ? null : <SecaoDeAcoes pedidos={painel.exigemAcao} hoje={hoje} />}
       {vazio && !producao ? null : (
         <SecaoDeEntregas pedidos={painel.entregas} titulo={entregador ? "Entregas" : "Entregas e retiradas"} />
@@ -85,7 +88,7 @@ export function PainelDeHojeTela({ painel, hoje }: { painel: PainelDeHoje; hoje:
           {painel.pendenciasNutricionais.map((item) => (
             <Text key={item.produtoId}>
               <Link href={`/produtos/${item.produtoId}`}>{item.nome}</Link>
-              {item.estado === "DESATUALIZADO" ? " desatualizado" : " incompleto"}
+              {item.estado === "DESATUALIZADO" ? "desatualizado" : "incompleto"}
               {item.naSemana ? " · no cardápio da semana" : ""}
               {item.insumoId ? <> · falta em <Link href={`/insumos/${item.insumoId}`}>{item.insumoNome}</Link></> : null}
             </Text>

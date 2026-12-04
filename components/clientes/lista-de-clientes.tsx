@@ -15,6 +15,7 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
+import { formatarTelefoneBR } from "@/lib/domain/telefone"
 
 import { formatarEnderecoResumo, type EnderecoFormatavel } from "@/lib/domain/cliente"
 import { ROTULO_ORIGEM_CLIENTE } from "@/lib/domain/rotulos"
@@ -67,7 +68,7 @@ export function ListaDeClientes({
       header: "Cliente",
       renderCell: (c) => <Link href={`/clientes/${c.id}`}>{c.nome}</Link>,
     },
-    { key: "telefone", header: "Telefone", renderCell: (c) => c.telefone },
+    { key: "telefone", header: "Telefone", renderCell: (c) => formatarTelefoneBR(c.telefone) },
     {
       key: "endereco",
       header: "Endereço padrão",

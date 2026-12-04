@@ -26,6 +26,7 @@ import {
 import { podeTransicionar } from "@/lib/domain/status-pedido"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
 import { aplicarParcial, consultar } from "@/lib/http/cliente"
+import { formatarTelefoneBR } from "@/lib/domain/telefone"
 
 type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
 
@@ -241,7 +242,7 @@ export function AgendaDeEntregas({
 
                                 <HStack gap={2} wrap="wrap" vAlign="center">
                                   <Link href={`tel:${item.cliente.telefone}`}>
-                                    Ligar ({item.cliente.telefone})
+                                    Ligar ({formatarTelefoneBR(item.cliente.telefone)})
                                   </Link>
                                   {telLimpo ? (
                                     <Link href={`https://wa.me/${telLimpo}`} target="_blank">

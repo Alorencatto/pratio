@@ -2484,7 +2484,7 @@ Regras:
 
 ### Situação dos módulos no workspace (2026-12-04)
 
-Este quadro resume o que foi encontrado no código e nas sessões OpenWolf até esta data. **Implementado** indica fluxo presente no workspace e evidência na [rastreabilidade](rastreabilidade.md); não afirma que a versão esteja publicada, migrada em todos os ambientes ou homologada com usuários. **Parcial** indica que há fluxo funcional, mas parte do requisito ou validação externa ainda falta. A documentação operacional está no [manual dos módulos](manual-de-modulos.md).
+Este quadro resume o que foi encontrado no código e nas sessões OpenWolf até esta data. **Implementado** indica fluxo presente no workspace e evidência na [rastreabilidade](rastreabilidade.md); não afirma que a versão esteja publicada, migrada em todos os ambientes ou homologada com usuários. **Parcial** indica que há fluxo funcional, mas parte do requisito ou validação externa ainda falta. A documentação operacional está no [manual dos módulos](manual-de-modulos.md) e a referência consolidada de módulos e funcionalidades está na [documentação do sistema](documentacao-do-sistema.md).
 
 | Módulo | Estado no workspace | Entregue / limite conhecido |
 | --- | --- | --- |

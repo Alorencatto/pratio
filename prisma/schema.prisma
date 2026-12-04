@@ -326,6 +326,7 @@ model Tenant {
   calculosNutricionais   CalculoNutricional[]
   resultadosNutricionais CalculoNutricionalNutriente[]
   precosHistoricoInsumo  InsumoPrecoHistorico[]
+  alertasInflacaoInsumo  AlertaInflacaoInsumo[]
   receitas               Receita[]
   receitaItens           ReceitaItem[]
   produtos               Produto[]
@@ -387,11 +388,24 @@ model ConfigFinanceira {
   volumeMensalEstimado       Int                 @default(100) // unidades vendidas/mês p/ ratear indiretos
   arredondamentoPreco        ArredondamentoPreco @default(NENHUM)
   limiteDescontoPercent      Decimal             @default(10) @db.Decimal(5, 2) // acima exige Dono/Gerente
+  limiteAlertaInflacaoPercent Decimal            @default(10) @db.Decimal(5, 2)
   updatedAt                  DateTime            @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@map("config_financeira")
+}
+
+model AlertaInflacaoInsumo {
+  id            String   @id @default(cuid())
+  tenantId      String
+  dados         Json
+  criadoEm      DateTime @default(now())
+  dispensadoEm DateTime?
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, dispensadoEm, criadoEm])
+  @@map("alertas_inflacao_insumo")
 }
 
 model User {

@@ -1,20 +1,52 @@
 import { describe, expect, it } from "vitest"
 
-import { derivarAlergenicos, type ComponenteAlergenico, type RegistroAlergenico } from "./alergenicos"
+import {
+  assinaturaDaComposicaoDoProduto,
+  derivarAlergenicos,
+  ordenarIngredientesPorQuantidade,
+  type ComponenteAlergenico,
+  type RegistroAlergenico,
+} from "./alergenicos"
 
-const componente = (id: string, nome: string, alergenicos: readonly RegistroAlergenico[], filhos: ComponenteAlergenico[] = []): ComponenteAlergenico => ({ id, nome, alergenicos, filhos })
+const componente = (
+  id: string,
+  nome: string,
+  alergenicos: readonly RegistroAlergenico[],
+  filhos: ComponenteAlergenico[] = [],
+  quantidade?: number,
+): ComponenteAlergenico => ({ id, nome, alergenicos, filhos, quantidade })
 
 describe("derivação de ingredientes e alergênicos (RF-212)", () => {
-  it("preserva ordem, remove duplicatas e escolhe o estado mais forte", () => {
+  it("ordena pelo que tem mais, remove duplicatas e escolhe o estado mais forte", () => {
     const resultado = derivarAlergenicos({ componentes: [
-      componente("a", "Farinha", [{ chave: "TRIGO", estado: "CONTEM", origem: "DECLARACAO" }]),
-      componente("b", "Molho", [{ chave: "SOJA", estado: "PODE_CONTER", origem: "DECLARACAO" }], [componente("c", "Farinha", [{ chave: "TRIGO", estado: "PODE_CONTER", origem: "DECLARACAO" }])]),
+      componente("a", "Farinha", [{ chave: "TRIGO", estado: "CONTEM", origem: "DECLARACAO" }], [], 100),
+      componente("b", "Molho", [{ chave: "SOJA", estado: "PODE_CONTER", origem: "DECLARACAO" }], [
+        componente("c", "Farinha", [{ chave: "TRIGO", estado: "PODE_CONTER", origem: "DECLARACAO" }], [], 50),
+      ], 200),
     ] })
-    expect(resultado.ingredientes).toEqual(["Farinha", "Molho"])
+    expect(resultado.ingredientes).toEqual(["Molho", "Farinha"])
     expect(resultado.alergenicos).toEqual([
       expect.objectContaining({ chave: "SOJA", estado: "PODE_CONTER" }),
       expect.objectContaining({ chave: "TRIGO", estado: "CONTEM" }),
     ])
+  })
+
+  it("soma quantidades do mesmo nome e desempata por nome", () => {
+    expect(ordenarIngredientesPorQuantidade([
+      { nome: "Sal", quantidade: 10 },
+      { nome: "Arroz", quantidade: 100 },
+      { nome: "Feijão", quantidade: 100 },
+    ])).toEqual(["Arroz", "Feijão", "Sal"])
+  })
+
+  it("detecta mudança real na composição do produto", () => {
+    const base = [{ insumoId: "a", receitaId: null, quantidade: 100, unidade: "G" }]
+    expect(assinaturaDaComposicaoDoProduto(base)).toBe(
+      assinaturaDaComposicaoDoProduto([{ ...base[0]!, quantidade: "100.000" }]),
+    )
+    expect(assinaturaDaComposicaoDoProduto(base)).not.toBe(
+      assinaturaDaComposicaoDoProduto([{ ...base[0]!, quantidade: 120 }]),
+    )
   })
 
   it("propaga desconhecido quando um componente não tem registro", () => {

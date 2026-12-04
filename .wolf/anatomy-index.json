@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-04T14:56:42.590Z",
-    "fileCount": 202,
+    "lastScanned": "2026-12-04T15:59:35.891Z",
+    "fileCount": 207,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "c801057bc8cce10a0342cb589aa3a4d6510fe2de0e0f34d6419830590ba9c9c0",
-    "storeUpdatedAt": "2026-12-04T14:56:42.595Z",
-    "rootHash": "e3aaab394877cf69"
+    "renderedHash": "535974dcc238cfd5aaebfcaadc989e941f4fef034655e56bc56b6ed3783bed26",
+    "storeUpdatedAt": "2026-12-04T15:59:35.905Z",
+    "rootHash": "63e7678c0920ead2"
   },
   "files": {
     "AGENTS.md": {
@@ -1163,81 +1163,81 @@
     },
     "lib/services/produtos.ts": {
       "description": "Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto",
-      "tokens": 4768,
-      "hash": "255023956615695c",
-      "size": 16693,
-      "mtimeMs": 1796393055294.526,
-      "updatedAt": "2026-12-04T14:04:15.465Z",
+      "tokens": 5047,
+      "hash": "54d5e3c953a58505",
+      "size": 17681,
+      "mtimeMs": 1796398246232.4126,
+      "updatedAt": "2026-12-04T15:30:46.291Z",
       "source": "hook",
       "symbols": [
         {
           "name": "calcularProduto",
           "kind": "fn",
-          "startLine": 18,
-          "endLine": 93,
+          "startLine": 19,
+          "endLine": 94,
           "tokens": 1688
         },
         {
           "name": "simularPreco",
           "kind": "fn",
-          "startLine": 94,
-          "endLine": 95,
+          "startLine": 95,
+          "endLine": 96,
           "tokens": 35
         },
         {
           "name": "listarProdutos",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 106,
+          "startLine": 97,
+          "endLine": 107,
           "tokens": 413
         },
         {
           "name": "obterProduto",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 112,
+          "startLine": 108,
+          "endLine": 113,
           "tokens": 288
         },
         {
           "name": "criarProduto",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 113,
+          "startLine": 114,
+          "endLine": 114,
           "tokens": 42
         },
         {
           "name": "atualizarProduto",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 114,
+          "startLine": 115,
+          "endLine": 115,
           "tokens": 46
         },
         {
           "name": "gravarProduto",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 142,
-          "tokens": 1005
+          "startLine": 116,
+          "endLine": 163,
+          "tokens": 1263
         },
         {
           "name": "desativarProduto",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 143,
+          "startLine": 164,
+          "endLine": 164,
           "tokens": 81
         },
         {
           "name": "duplicarProduto",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 148,
+          "startLine": 165,
+          "endLine": 169,
           "tokens": 328
         },
         {
           "name": "recalcularProduto",
           "kind": "fn",
-          "startLine": 149,
-          "endLine": 160,
+          "startLine": 170,
+          "endLine": 181,
           "tokens": 473
         }
       ]
@@ -3320,20 +3320,20 @@
     },
     "components/produtos/revisao-alergenicos.test.ts": {
       "description": "Declares revisao",
-      "tokens": 538,
-      "hash": "61575589e98042dc",
-      "size": 1897,
-      "mtimeMs": 1796392961885.6375,
-      "updatedAt": "2026-12-04T14:02:41.944Z",
+      "tokens": 552,
+      "hash": "4a1765ebfb4d8268",
+      "size": 1949,
+      "mtimeMs": 1796398236019.218,
+      "updatedAt": "2026-12-04T15:30:36.079Z",
       "source": "hook"
     },
     "components/produtos/resumo-alergenicos.tsx": {
       "description": "nomes",
-      "tokens": 1891,
-      "hash": "4abb3a7b55a009be",
-      "size": 6659,
-      "mtimeMs": 1796392968787.8962,
-      "updatedAt": "2026-12-04T14:02:48.845Z",
+      "tokens": 2077,
+      "hash": "cca4534e3ce8588a",
+      "size": 7314,
+      "mtimeMs": 1796399975835.5266,
+      "updatedAt": "2026-12-04T15:59:35.891Z",
       "source": "hook",
       "symbols": [
         {
@@ -3351,10 +3351,24 @@
           "tokens": 167
         },
         {
-          "name": "ResumoAlergenicos",
+          "name": "chaveDosDados",
           "kind": "fn",
           "startLine": 29,
-          "endLine": 137,
+          "endLine": 38,
+          "tokens": 89
+        },
+        {
+          "name": "ResumoAlergenicos",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 48,
+          "tokens": 98
+        },
+        {
+          "name": "ResumoAlergenicosInterno",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 157,
           "tokens": 1465
         }
       ]
@@ -3688,20 +3702,20 @@
       ]
     },
     "components/produtos/lista-ordenavel-de-ingredientes.tsx": {
-      "description": "Lista ordenável dos ingredientes do rótulo (RF-212), no lugar de um único campo com vírgulas.",
-      "tokens": 713,
-      "hash": "d393ce064c344a5a",
-      "size": 2500,
-      "mtimeMs": 1796392949278.3115,
-      "updatedAt": "2026-12-04T14:02:29.337Z",
+      "description": "Lista dos ingredientes do rótulo (RF-212). A ordem impressa vem da quantidade (maior → menor); sem r",
+      "tokens": 569,
+      "hash": "a36db8e32a776c26",
+      "size": 2001,
+      "mtimeMs": 1796398227079.0173,
+      "updatedAt": "2026-12-04T15:30:27.146Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ListaOrdenavelDeIngredientes",
           "kind": "fn",
           "startLine": 11,
-          "endLine": 66,
-          "tokens": 597
+          "endLine": 55,
+          "tokens": 446
         }
       ]
     },
@@ -4747,6 +4761,227 @@
       "mtimeMs": 1796395849208.9692,
       "updatedAt": "2026-12-04T14:50:49.269Z",
       "source": "hook"
+    },
+    "lib/domain/alergenicos.ts": {
+      "description": "Quantidade na unidade base (g, ml ou un), para ordenar o rótulo do maior para o menor.",
+      "tokens": 1133,
+      "hash": "819e2f80d6d8eba0",
+      "size": 3977,
+      "mtimeMs": 1796398244946.4834,
+      "updatedAt": "2026-12-04T15:30:45.010Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "RegistroAlergenico",
+          "kind": "section",
+          "startLine": 7,
+          "endLine": 12,
+          "tokens": 34
+        },
+        {
+          "name": "ComponenteAlergenico",
+          "kind": "section",
+          "startLine": 13,
+          "endLine": 21,
+          "tokens": 79
+        },
+        {
+          "name": "ResultadoAlergenicos",
+          "kind": "section",
+          "startLine": 22,
+          "endLine": 30,
+          "tokens": 81
+        },
+        {
+          "name": "achatar",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 51,
+          "tokens": 287
+        },
+        {
+          "name": "ordenarIngredientesPorQuantidade",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 57,
+          "tokens": 76
+        },
+        {
+          "name": "derivarAlergenicos",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 75,
+          "tokens": 260
+        },
+        {
+          "name": "assinaturaDaComposicaoDoProduto",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 94,
+          "tokens": 190
+        }
+      ]
+    },
+    "lib/services/alergenicos.ts": {
+      "description": "Exports obterAlergenicosDoProduto, derivarAlergenicosDoProduto, revisarAlergenicosDoProduto, sobresc",
+      "tokens": 2609,
+      "hash": "2cf73bfd9c046f4a",
+      "size": 9138,
+      "mtimeMs": 1796398255637.8645,
+      "updatedAt": "2026-12-04T15:30:55.750Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "hashEntrada",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 14,
+          "tokens": 44
+        },
+        {
+          "name": "registrosDoInsumo",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 108
+        },
+        {
+          "name": "rendimentoUtil",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 24,
+          "tokens": 101
+        },
+        {
+          "name": "expandirReceita",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 56,
+          "tokens": 418
+        },
+        {
+          "name": "serializar",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 60,
+          "tokens": 82
+        },
+        {
+          "name": "obterAlergenicosDoProduto",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 66,
+          "tokens": 134
+        },
+        {
+          "name": "derivarAlergenicosDoProduto",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 110,
+          "tokens": 679
+        },
+        {
+          "name": "revisarAlergenicosDoProduto",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 123,
+          "tokens": 394
+        },
+        {
+          "name": "sobrescreverAlergenicosDoInsumo",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 136,
+          "tokens": 268
+        },
+        {
+          "name": "marcarAlergenicosDesatualizadosPorProduto",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 140,
+          "tokens": 79
+        },
+        {
+          "name": "marcarAlergenicosDesatualizadosPorInsumos",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 145,
+          "tokens": 139
+        }
+      ]
+    },
+    "lib/domain/rotulagem.ts": {
+      "description": "Exports EstadoNutrienteRotulagem, TipoProdutoRotulagem, EntradaRotulagem, BloqueioRotulagem + 2 more",
+      "tokens": 1322,
+      "hash": "b84fe672df1dfa74",
+      "size": 4653,
+      "mtimeMs": 1796398227402.4385,
+      "updatedAt": "2026-12-04T15:30:27.481Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "EntradaRotulagem",
+          "kind": "section",
+          "startLine": 4,
+          "endLine": 9,
+          "tokens": 202
+        },
+        {
+          "name": "BloqueioRotulagem",
+          "kind": "section",
+          "startLine": 10,
+          "endLine": 10,
+          "tokens": 21
+        },
+        {
+          "name": "ResultadoProntidaoEtiqueta",
+          "kind": "section",
+          "startLine": 11,
+          "endLine": 29,
+          "tokens": 370
+        },
+        {
+          "name": "adicionar",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 31,
+          "tokens": 63
+        },
+        {
+          "name": "validarProntidaParaEtiqueta",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 57,
+          "tokens": 617
+        }
+      ]
+    },
+    "lib/domain/alergenicos.test.ts": {
+      "description": "Declares ComponenteAlergenico",
+      "tokens": 907,
+      "hash": "0436aec5823e69b1",
+      "size": 3190,
+      "mtimeMs": 1796398248035.342,
+      "updatedAt": "2026-12-04T15:30:48.092Z",
+      "source": "hook"
+    },
+    "tests/integracao/alergenicos-api.test.ts": {
+      "description": "sessao: requisicao",
+      "tokens": 1439,
+      "hash": "a923d2a2959b1576",
+      "size": 5050,
+      "mtimeMs": 1796398263817.4534,
+      "updatedAt": "2026-12-04T15:31:03.882Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "requisicao",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 92,
+          "tokens": 1272
+        }
+      ]
     }
   },
   "preamble": [

@@ -9,6 +9,7 @@ import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import type { DadosProduto, DadosSimulacao, FiltrosProdutos } from "@/lib/schemas/produto"
 import { obterConfigFinanceira, validarCategoriaProduto } from "@/lib/services/config-financeira"
 import { registrarAuditoria } from "@/lib/services/auditoria"
+import { assinaturaDaComposicaoDoProduto } from "@/lib/domain/alergenicos"
 import { marcarAlergenicosDesatualizadosPorProduto } from "@/lib/services/alergenicos"
 import { marcarCalculosNutricionaisDesatualizados } from "@/lib/services/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -127,12 +128,32 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
     }
     const decimal = (valor: number | null | undefined) => valor === undefined ? undefined : valor === null ? null : valor.toFixed(3)
     const input = { nome: dados.nome, descricao: dados.descricao, tipo: dados.tipo, categoriaId: dados.categoriaId, rotuloUnidadeVenda: dados.rotuloUnidadeVenda, tempoPreparoMin: dados.tempoPreparoMin, validadeDias: dados.validadeDias, margemAlvoPercent: c.margemAlvoPercent.toFixed(2), precoVendaCentavos: dados.precoVendaCentavos ?? c.precoSugeridoCentavos, precoManual: dados.precoVendaCentavos !== undefined, ativo: dados.ativo, custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, custoCalculadoEm: new Date(), ...(decimal(dados.pesoLiquidoG) !== undefined ? { pesoLiquidoG: decimal(dados.pesoLiquidoG) } : {}), ...(decimal(dados.porcaoQuantidade) !== undefined ? { porcaoQuantidade: decimal(dados.porcaoQuantidade) } : {}), ...(dados.porcaoUnidade !== undefined ? { porcaoUnidade: dados.porcaoUnidade } : {}), ...(decimal(dados.porcoesPorEmbalagem) !== undefined ? { porcoesPorEmbalagem: decimal(dados.porcoesPorEmbalagem) } : {}), ...(dados.medidaCaseira !== undefined ? { medidaCaseira: dados.medidaCaseira } : {}), ...(dados.exibirNutricional !== undefined ? { exibirNutricional: dados.exibirNutricional } : {}) }
+    const composicaoAnterior = id
+      ? await tx.produtoItem.findMany({
+        where: { produtoId: id },
+        select: { insumoId: true, receitaId: true, quantidade: true, unidade: true },
+      })
+      : []
     const p = id ? await tx.produto.update({ where: { id }, data: input, select: { id: true } }) : await tx.produto.create({ data: { ...input, tenantId }, select: { id: true } })
     if (id) await tx.produtoItem.deleteMany({ where: { produtoId: id } })
     await tx.produtoItem.createMany({ data: dados.itens.map((item) => ({ tenantId, produtoId: p.id, insumoId: "insumoId" in item ? item.insumoId ?? null : null, receitaId: "receitaId" in item ? item.receitaId ?? null : null, quantidade: item.quantidade.toFixed(3), unidade: item.unidade, ordem: item.ordem })) })
     if (id) {
       await marcarCalculosNutricionaisDesatualizados(tx as unknown as Prisma.TransactionClient, tenantId, [p.id])
-      await marcarAlergenicosDesatualizadosPorProduto(tx as unknown as Prisma.TransactionClient, tenantId, p.id)
+      // Só invalida a revisão humana quando a composição muda; porção/validade/preço não pedem nova revisão.
+      const mudouComposicao = assinaturaDaComposicaoDoProduto(composicaoAnterior.map((item) => ({
+        insumoId: item.insumoId,
+        receitaId: item.receitaId,
+        quantidade: item.quantidade.toString(),
+        unidade: item.unidade,
+      }))) !== assinaturaDaComposicaoDoProduto(dados.itens.map((item) => ({
+        insumoId: "insumoId" in item ? item.insumoId ?? null : null,
+        receitaId: "receitaId" in item ? item.receitaId ?? null : null,
+        quantidade: item.quantidade,
+        unidade: item.unidade,
+      })))
+      if (mudouComposicao) {
+        await marcarAlergenicosDesatualizadosPorProduto(tx as unknown as Prisma.TransactionClient, tenantId, p.id)
+      }
     }
     return p.id
   })

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T14:56:42.590Z
-> Files: 202 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T15:59:35.891Z
+> Files: 207 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -180,11 +180,11 @@
 - `etapas-do-produto.test.ts` (~305 tok)
 - `etapas-do-produto.ts` — Ordem das abas do formulário de produto (ADR 0038 + nutrição + rótulo). (~492 tok)
 - `formulario-produto.tsx` — Cadastro e edição de produto (RF-201, RF-205), jornada guiada como receitas (ADR 0050). (~3645 tok)
-- `lista-ordenavel-de-ingredientes.tsx` — Lista ordenável dos ingredientes do rótulo (RF-212), no lugar de um único campo com vírgulas. (~713 tok)
-- `resumo-alergenicos.tsx` — nomes (~1891 tok)
+- `lista-ordenavel-de-ingredientes.tsx` — Lista dos ingredientes do rótulo (RF-212). A ordem impressa vem da quantidade (maior → menor); sem r (~569 tok)
+- `resumo-alergenicos.tsx` — nomes (~2077 tok)
 - `resumo-do-preco.tsx` — Passo 3: custo e preço com demonstrativo por item e, nas receitas, o detalhe interno. (~1586 tok)
 - `resumo-nutricional-produto.tsx` — UNIDADE (~2341 tok)
-- `revisao-alergenicos.test.ts` — Declares revisao (~538 tok)
+- `revisao-alergenicos.test.ts` — Declares revisao (~552 tok)
 - `revisao-alergenicos.ts` — Preenche todos os alergênicos com Contém; só preserva Pode conter / Não contém já definidos. (~611 tok)
 - `secao-nutricional-produto.tsx` — SecaoNutricionalProduto (~919 tok)
 - `use-persistencia-do-produto.ts` — Persiste o produto e, na criação, avança para a etapa pedida sem voltar à aba 1. (~755 tok)
@@ -255,6 +255,8 @@
 
 ## lib/domain/
 
+- `alergenicos.test.ts` — Declares ComponenteAlergenico (~907 tok)
+- `alergenicos.ts` — Quantidade na unidade base (g, ml ou un), para ordenar o rótulo do maior para o menor. (~1133 tok)
 - `catalogo-nutrientes.ts` — Exports CATALOGO_NUTRIENTES, ChaveDeNutriente, UnidadeDeCatalogo, metadadosDoNutriente (~987 tok)
 - `normalizar-proposta-da-nota.test.ts` (~700 tok)
 - `normalizar-proposta-da-nota.ts` — Aceita centavos inteiros ou reais com decimais/vírgula. (~1770 tok)
@@ -268,6 +270,7 @@
 - `previa-nutricional.ts` — Exports MACROS_DA_PREVIA, ValorDePrevia, LinhaDePrevia, compararMacros (~192 tok)
 - `producao.test.ts` — PedidoParaProducao: pedido (~2414 tok)
 - `producao.ts` — Produção planejada (RF-502, seção 10.11, ADR 0014): é a NECESSIDADE a partir dos pedidos, (~1827 tok)
+- `rotulagem.ts` — Exports EstadoNutrienteRotulagem, TipoProdutoRotulagem, EntradaRotulagem, BloqueioRotulagem + 2 more (~1322 tok)
 - `selos-nutricionais.test.ts` — Declares base (~369 tok)
 - `selos-nutricionais.ts` — 20% do VD de proteína da IN 75 (50 g). Selo comercial, não impresso no rótulo. (~385 tok)
 - `slug.ts` — Rotas e nomes que não podem virar slug de tenant (seção 7.4). (~498 tok)
@@ -305,6 +308,7 @@
 
 ## lib/services/
 
+- `alergenicos.ts` — Exports obterAlergenicosDoProduto, derivarAlergenicosDoProduto, revisarAlergenicosDoProduto, sobresc (~2609 tok)
 - `cardapios.ts` — Exports listarCardapios, listarProdutosParaCardapio, obterCardapio, criarCardapio + 5 more (~2780 tok)
 - `compras-por-nota.ts` — RF-806: cria insumos novos da revisão e registra a compra no fluxo existente (ADR 0024). (~904 tok)
 - `estoque-insumos.ts` — RF-801/RF-802: saldo e histórico mudam na mesma transação, com repetição em conflito concorrente. (~2205 tok)
@@ -315,7 +319,7 @@
 - `insumos-nutricao.ts` — Exports LinhaNutricionalDoInsumo, obterCadastroNutricional, sobrescreverNutrientesDoInsumo (~1904 tok)
 - `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4839 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaNutricional, listarPendenciasNutricionais, listarPendenciasDeHoje (~743 tok)
-- `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto (~4768 tok)
+- `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto (~5047 tok)
 - `receitas.ts` — RF-202: opções de sub-receita válidas para inclusão no editor. (~3547 tok)
 - `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1457 tok)
 - `rotulagem.ts` — Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 3 more (~3513 tok)
@@ -367,6 +371,7 @@
 
 ## tests/integracao/
 
+- `alergenicos-api.test.ts` — sessao: requisicao (~1439 tok)
 - `compras-por-nota.test.ts` — sessao: req (~1076 tok)
 - `estoque-insumos.test.ts` — sessao: cenario, req (~1626 tok)
 - `global-setup.ts` — Roda uma vez antes de toda a suíte de integração (DATABASE_URL já aponta para o banco de testes). (~110 tok)

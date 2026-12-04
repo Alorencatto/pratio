@@ -8,6 +8,8 @@ budget_tokens: 1000
 
 ## Done
 
+- RF-411 especificado em `docs/sdd/2026-12-04-assinaturas-clientes/spec.md`; regras detalhadas na seção 10.12 e S7.1 do produto. Sem implementação; RF-411 permanece em F2 até aprovação formal da antecipação.
+
 - Revisão do estado dos módulos e sessões OpenWolf em `docs/produto-saas.md` (2026-12-04): quadro M0–M12 com entregas, lacunas e distinção entre código no workspace e validação/publicação; checklist da Fase 1/2 e RF-806 atualizados. Referências: `docs/rastreabilidade.md` e `docs/manual-de-modulos.md`.
 
 - Seed da **Da Gabs** (`pnpm db:seed:da-gabs`, tenant `da-gabs`, tipo `MARMITA_FIT`) validado localmente e replicado no Neon de produção: reaproveita o catálogo do seed geral (46 insumos, 13 receitas, 9 produtos, 4 compras, 3 clientes e 7 pedidos) e acrescenta 21 insumos fit, 9 receitas fit, 9 produtos fit, 1 compra fit, 3 clientes fit, 5 pedidos fit e 3 perfis nutricionais. Marca `#112C56`, logo em `public/marcas/da-gabs.webp` (passa a ser servido no próximo deploy; o S3 de produção não está configurado), entrega e Pix configurados; login `dagabs@pratio.local` / `pratio-dev-123` validado por HTTP 200. Duas execuções idempotentes; Cozinha Demo permaneceu com 46/13/9/3/7 e 4 compras.
@@ -93,6 +95,8 @@ budget_tokens: 1000
 - UX da importação de insumos: enquanto a importação estiver aberta, a tabela, filtros e paginação ficam ocultos para concentrar a tela na revisão/importação; ao fechar, a listagem volta.
 
 ## Next
+
+- RF-411: revisar premissas de frequência mensal e gestão por Atendente; após aprovação, implementar e validar os critérios da especificação.
 
 - Da Gabs: fazer o próximo deploy para publicar `public/marcas/da-gabs.webp` (o S3 de produção não está configurado, então o upload de logo retorna 503). Até lá o avatar cai nas iniciais.
 

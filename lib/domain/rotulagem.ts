@@ -20,7 +20,7 @@ const BLOQUEIOS: Record<string, string> = {
   PESO_LIQUIDO_AUSENTE: "Informe o peso líquido do produto.",
   PORCOES_AUSENTES: "Informe o número de porções por embalagem.",
   MEDIDA_CASEIRA_AUSENTE: "Informe a medida caseira da porção.",
-  INGREDIENTES_AUSENTES: "Revise a ordem dos ingredientes.",
+  INGREDIENTES_AUSENTES: "Informe os ingredientes do rótulo.",
   ALERGENICOS_PENDENTES: "Revise os alergênicos antes de gerar a etiqueta.",
   IDENTIFICACAO_PRODUTOR_AUSENTE: "Informe a identificação do produtor.",
   VALIDADE_AUSENTE: "Informe a validade do produto.",

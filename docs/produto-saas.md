@@ -2318,10 +2318,18 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 
 ### 10.12 Assinaturas de cliente (Fase 2)
 
-- Job diário gera pedidos para a **próxima data** que casar com `diasSemana` e `frequencia`, com `canal = ASSINATURA`, usando preços **vigentes**.
-- Se o produto estiver inativo ou esgotado, o pedido é gerado sem o item e o produtor recebe um aviso.
-- Pular uma semana ou pausar a assinatura é uma ação do produtor (ou do cliente, em fase posterior).
-- A geração é idempotente: chave `(assinaturaId, dataEntrega)`.
+- Dono, Gerente ou Atendente cria e administra a assinatura, em linha com o acesso atual a clientes e pedidos. O cliente não gerencia a assinatura diretamente no primeiro corte.
+- Uma rotina diária avalia a próxima ocorrência de cada assinatura ativa, dentro da vigência e respeitando o fuso, prazo de corte e antecedência mínima do negócio. A data vencida que já não puder ser atendida é pulada com aviso, sem pedido atrasado.
+- Frequências: semanal nos dias selecionados; quinzenal a cada duas semanas nos dias selecionados, ancorada na data de início; mensal uma vez por mês no dia do mês da data de início (ajustado ao último dia do mês quando necessário). Para semanal e quinzenal, é obrigatório selecionar ao menos um dia da semana.
+- Cada ocorrência gera no máximo um pedido `PENDENTE`, com `canal = ASSINATURA`, cliente, data, entrega/retirada, endereço e janela definidos na assinatura. O pedido segue o fluxo usual de confirmação, produção, entrega, pagamento e cancelamento.
+- A geração usa preços vigentes e snapshots comuns do pedido. Alterações posteriores na assinatura, no endereço ou no produto não alteram pedidos já gerados.
+- Se um produto estiver inativo ou indisponível na data, ele é omitido e o produtor recebe um aviso. Se nenhum item puder ser incluído, não se cria pedido vazio; a ocorrência fica registrada como não gerada e o produtor é avisado.
+- Pular uma ocorrência é uma ação do produtor e não altera a frequência das seguintes. Pausar bloqueia novas gerações; retomar agenda a próxima data futura. Cliente poderá controlar a assinatura em fase posterior.
+- Cancelar ou encerrar a assinatura impede novas ocorrências e preserva pedidos já gerados. A data final vencida encerra a assinatura.
+- Cada pedido gerado conta nos limites do plano (RF-007). Se o limite impedir a criação, a ocorrência fica pendente de reprocessamento, com aviso ao produtor; se o prazo operacional passar antes da regularização, a ocorrência é pulada e avisada.
+- A geração é idempotente e protegida contra concorrência pela chave `(assinaturaId, dataEntrega)`. Registra também ocorrências puladas e não geradas, com motivo, para evitar repetição silenciosa.
+
+Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-assinaturas-clientes/spec.md`](sdd/2026-12-04-assinaturas-clientes/spec.md). A interpretação mensal e a regra de não criar pedido vazio são decisões desta especificação, ainda sujeitas a validação pelo dono do produto.
 
 ### 10.13 Limites do plano
 
@@ -3368,9 +3376,9 @@ Manter a fatia da tabela (RF-603, RF-601 e RF-701–703). Concluir cliente, ende
 
 #### S7.1 — Assinaturas de clientes (RF-411; antecipação proposta)
 
-RF-411 permanece F2 até aprovação formal da antecipação, atualização da seção 14 e ADR. Corte inicial: assinatura por cliente com produtos, quantidades, dias da semana, retirada/entrega, início e fim opcional; pausar, reativar e pular uma ocorrência.
+RF-411 permanece F2; a antecipação para S7 exige aprovação formal e atualização da seção 14 e ADR. Corte inicial: Dono, Gerente ou Atendente administra a assinatura por cliente com frequência semanal, quinzenal ou mensal, itens e quantidades, retirada/entrega, início e fim opcional; pausar, reativar e pular uma ocorrência. As regras de calendário, disponibilidade, pedidos gerados e aceite estão na [especificação RF-411](sdd/2026-12-04-assinaturas-clientes/spec.md).
 
-Job diário protegido por `CRON_SECRET`, geração idempotente por `(assinaturaId, dataEntrega)`, pedido com canal `ASSINATURA` e preços vigentes na geração. Avisar sobre produto inativo ou indisponível; formalizar a política da ocorrência antes de implementar. Testar repetição do job, pausa, ocorrência pulada, limites de datas e isolamento de tenant.
+Job diário protegido por `CRON_SECRET`, geração idempotente por `(assinaturaId, dataEntrega)`, pedido `PENDENTE` com canal `ASSINATURA` e preços vigentes na geração. Avisar sobre produto inativo ou indisponível; não criar pedido vazio. Testar repetição do job, pausa, ocorrência pulada, limites de datas e isolamento de tenant.
 
 Não incluir autoatendimento do consumidor, cobrança recorrente do cliente, trocas livres, rota otimizada ou Pix automático.
 

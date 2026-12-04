@@ -672,3 +672,27 @@ description: chronological action log per session, consolidated weekly
 | 11:56 | Created lib/domain/normalizar-proposta-da-nota.ts | — | ~1770 |
 | 11:56 | Created lib/domain/normalizar-proposta-da-nota.ts | — | ~1770 |
 | 11:56 | Created lib/services/ia/importar-nota.ts | — | ~1636 |
+
+## Session: 2026-12-04 12:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:30 | Created lib/domain/alergenicos.ts | — | ~917 |
+| 12:30 | Created lib/services/alergenicos.ts | — | ~2825 |
+| 12:30 | Created lib/services/produtos.ts | — | ~4777 |
+| 12:30 | Created lib/services/produtos.ts | — | ~5035 |
+| 12:30 | Created components/produtos/lista-ordenavel-de-ingredientes.tsx | — | ~569 |
+| 12:30 | Created lib/domain/rotulagem.ts | — | ~1322 |
+| 12:30 | Created components/produtos/resumo-alergenicos.tsx | — | ~1894 |
+| 12:30 | Created components/produtos/resumo-alergenicos.tsx | — | ~1990 |
+| 12:30 | Created lib/domain/alergenicos.test.ts | — | ~770 |
+| 12:30 | Created components/produtos/revisao-alergenicos.test.ts | — | ~552 |
+| 12:30 | Created lib/domain/alergenicos.ts | — | ~1133 |
+| 12:30 | Created lib/services/alergenicos.ts | — | ~2847 |
+| 12:30 | Created lib/services/alergenicos.ts | — | ~2631 |
+| 12:30 | Created lib/services/produtos.ts | — | ~5047 |
+| 12:30 | Created lib/domain/alergenicos.test.ts | — | ~782 |
+| 12:30 | Created lib/domain/alergenicos.test.ts | — | ~907 |
+| 12:30 | Created lib/services/alergenicos.ts | — | ~2609 |
+| 12:31 | Created tests/integracao/alergenicos-api.test.ts | — | ~1439 |
+| 12:59 | Created components/produtos/resumo-alergenicos.tsx | — | ~2077 |

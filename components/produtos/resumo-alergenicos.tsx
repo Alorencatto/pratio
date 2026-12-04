@@ -26,7 +26,27 @@ export interface ResumoAlergenicosProdutoData {
 const nomes: Record<ChaveAlergenico, string> = { TRIGO: "Trigo", GLUTEN: "Glúten", LEITE: "Leite", LACTOSE: "Lactose", OVO: "Ovo", SOJA: "Soja", AMENDOIM: "Amendoim", CASTANHAS: "Castanhas", PEIXE: "Peixe", CRUSTACEOS: "Crustáceos", SESAMO: "Gergelim" }
 const opcoes = [{ value: "CONTEM", label: "Contém" }, { value: "PODE_CONTER", label: "Pode conter" }, { value: "NAO_CONTEM", label: "Não contém" }]
 
-export function ResumoAlergenicos({
+function chaveDosDados(dados: ResumoAlergenicosProdutoData | null) {
+  if (!dados) return "vazio"
+  return [
+    dados.estado,
+    dados.ingredientes.join("\0"),
+    dados.alergenicos.map((item) => `${item.chave}:${item.estado}`).join(","),
+    (dados.componentesSemRegistro ?? []).join(","),
+  ].join("|")
+}
+
+export function ResumoAlergenicos(props: {
+  dados: ResumoAlergenicosProdutoData | null
+  produtoId: string
+  onContinuar?: () => void
+  rotuloContinuar?: string
+}) {
+  // Remonta o estado local quando o servidor invalida a revisão (ex.: composição mudou).
+  return <ResumoAlergenicosInterno key={chaveDosDados(props.dados)} {...props} />
+}
+
+function ResumoAlergenicosInterno({
   dados,
   produtoId,
   onContinuar,

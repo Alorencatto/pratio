@@ -14,6 +14,8 @@ export interface ComponenteAlergenico {
   id: string
   nome: string
   alergenicos: readonly RegistroAlergenico[]
+  /** Quantidade na unidade base (g, ml ou un), para ordenar o rótulo do maior para o menor. */
+  quantidade?: number
   filhos?: readonly ComponenteAlergenico[]
 }
 
@@ -26,23 +28,66 @@ export interface ResultadoAlergenicos {
 
 const FORCA: Record<EstadoAlergenico, number> = { NAO_CONTEM: 0, DESCONHECIDO: 1, PODE_CONTER: 2, CONTEM: 3 }
 
-function achatar(componentes: readonly ComponenteAlergenico[], ingredientes: string[], registros: Map<ChaveAlergenico, RegistroAlergenico>, semRegistro: string[]) {
+function achatar(
+  componentes: readonly ComponenteAlergenico[],
+  quantidades: Map<string, number>,
+  registros: Map<ChaveAlergenico, RegistroAlergenico>,
+  semRegistro: string[],
+) {
   for (const componente of componentes) {
-    if (!ingredientes.includes(componente.nome)) ingredientes.push(componente.nome)
+    const quantidade = Number.isFinite(componente.quantidade) ? Math.max(0, Number(componente.quantidade)) : 0
+    quantidades.set(componente.nome, (quantidades.get(componente.nome) ?? 0) + quantidade)
     if (!componente.alergenicos.length) semRegistro.push(componente.id)
     for (const registro of componente.alergenicos) {
       const atual = registros.get(registro.chave)
-      if (!atual || FORCA[registro.estado] > FORCA[atual.estado]) registros.set(registro.chave, { ...registro, origem: registro.origem === "MANUAL" ? "MANUAL" : "DERIVADO" })
+      if (!atual || FORCA[registro.estado] > FORCA[atual.estado]) {
+        registros.set(registro.chave, { ...registro, origem: registro.origem === "MANUAL" ? "MANUAL" : "DERIVADO" })
+      }
     }
-    if (componente.filhos) achatar(componente.filhos, ingredientes, registros, semRegistro)
+    if (componente.filhos) achatar(componente.filhos, quantidades, registros, semRegistro)
   }
+}
+
+/** Ordena ingredientes do rótulo pela quantidade decrescente (ANVISA: maior proporção primeiro). */
+export function ordenarIngredientesPorQuantidade(itens: ReadonlyArray<{ nome: string; quantidade: number }>): string[] {
+  return [...itens]
+    .sort((a, b) => b.quantidade - a.quantidade || a.nome.localeCompare(b.nome, "pt-BR"))
+    .map((item) => item.nome)
 }
 
 export function derivarAlergenicos(entrada: { componentes: readonly ComponenteAlergenico[]; revisaoManual?: ResultadoAlergenicos }): ResultadoAlergenicos {
   if (entrada.revisaoManual) return entrada.revisaoManual
-  const ingredientes: string[] = []
+  const quantidades = new Map<string, number>()
   const registros = new Map<ChaveAlergenico, RegistroAlergenico>()
   const componentesSemRegistro: string[] = []
-  achatar(entrada.componentes, ingredientes, registros, componentesSemRegistro)
-  return { estado: componentesSemRegistro.length ? "PENDENTE" : "REVISADO", ingredientes, alergenicos: [...registros.values()].sort((a, b) => a.chave.localeCompare(b.chave)), componentesSemRegistro }
+  achatar(entrada.componentes, quantidades, registros, componentesSemRegistro)
+  const ingredientes = ordenarIngredientesPorQuantidade(
+    [...quantidades.entries()].map(([nome, quantidade]) => ({ nome, quantidade })),
+  )
+  return {
+    estado: componentesSemRegistro.length ? "PENDENTE" : "REVISADO",
+    ingredientes,
+    alergenicos: [...registros.values()].sort((a, b) => a.chave.localeCompare(b.chave)),
+    componentesSemRegistro,
+  }
+}
+
+/** Assinatura estável da composição — mudança aqui exige nova revisão de alergênicos. */
+export function assinaturaDaComposicaoDoProduto(
+  itens: ReadonlyArray<{ insumoId?: string | null; receitaId?: string | null; quantidade: number | string; unidade: string }>,
+) {
+  return JSON.stringify(
+    itens
+      .map((item) => ({
+        insumoId: item.insumoId ?? null,
+        receitaId: item.receitaId ?? null,
+        quantidade: Number(item.quantidade).toFixed(3),
+        unidade: item.unidade,
+      }))
+      .sort((a, b) =>
+        `${a.insumoId ?? ""}:${a.receitaId ?? ""}`.localeCompare(`${b.insumoId ?? ""}:${b.receitaId ?? ""}`)
+        || a.quantidade.localeCompare(b.quantidade)
+        || a.unidade.localeCompare(b.unidade),
+      ),
+  )
 }

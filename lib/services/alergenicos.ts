@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto"
 
-import type { Prisma } from "@/lib/generated/prisma/client"
+import { paraUnidadeBase, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
 import { derivarAlergenicos, type ComponenteAlergenico, type RegistroAlergenico } from "@/lib/domain/alergenicos"
+import type { Prisma } from "@/lib/generated/prisma/client"
 import { naoEncontrado } from "@/lib/http/erros"
 import type { DadosAlergenicosInsumo, DadosRevisaoAlergenicosProduto } from "@/lib/schemas/alergenicos"
 import { registrarAuditoria } from "@/lib/services/auditoria"
@@ -15,15 +16,40 @@ function registrosDoInsumo(insumo: { alergenicosDetalhados: Array<{ chave: strin
   return insumo.alergenicosDetalhados.map((item) => ({ chave: item.chave as RegistroAlergenico["chave"], estado: item.estado, origem: item.origem }))
 }
 
-async function expandirReceita(db: ReturnType<typeof prismaDoTenant>, receitaId: string, caminho = new Set<string>()): Promise<ComponenteAlergenico[]> {
+function rendimentoUtil(receita: { rendimentoQtde: Prisma.Decimal | number; rendimentoUnidade: string; perdaPercent: Prisma.Decimal | number }) {
+  const rendimento = paraUnidadeBase(Number(receita.rendimentoQtde), receita.rendimentoUnidade as UnidadeDeEntrada)
+  const perda = Number(receita.perdaPercent)
+  return rendimento * ((100 - perda) / 100)
+}
+
+async function expandirReceita(
+  db: ReturnType<typeof prismaDoTenant>,
+  receitaId: string,
+  fator = 1,
+  caminho = new Set<string>(),
+): Promise<ComponenteAlergenico[]> {
   if (caminho.has(receitaId)) throw new Error("A composição de ingredientes contém uma referência circular.")
-  const receita = await db.receita.findFirst({ where: { id: receitaId }, include: { itens: { orderBy: [{ ordem: "asc" }, { id: "asc" }], include: { insumo: { include: { alergenicosDetalhados: true } } } } } })
+  const receita = await db.receita.findFirst({
+    where: { id: receitaId },
+    include: { itens: { orderBy: [{ ordem: "asc" }, { id: "asc" }], include: { insumo: { include: { alergenicosDetalhados: true } } } } },
+  })
   if (!receita) throw naoEncontrado("Receita")
   const proximo = new Set(caminho).add(receitaId)
   const componentes: ComponenteAlergenico[] = []
   for (const item of receita.itens) {
-    if (item.insumo) componentes.push({ id: item.insumo.id, nome: item.insumo.nome, alergenicos: registrosDoInsumo(item.insumo) })
-    else if (item.subReceitaId) componentes.push(...(await expandirReceita(db, item.subReceitaId, proximo)))
+    const quantidadeBase = paraUnidadeBase(Number(item.quantidade), item.unidade as UnidadeDeEntrada) * fator
+    if (item.insumo) {
+      componentes.push({ id: item.insumo.id, nome: item.insumo.nome, alergenicos: registrosDoInsumo(item.insumo), quantidade: quantidadeBase })
+    } else if (item.subReceitaId) {
+      const sub = await db.receita.findFirst({
+        where: { id: item.subReceitaId },
+        select: { rendimentoQtde: true, rendimentoUnidade: true, perdaPercent: true },
+      })
+      if (!sub) throw naoEncontrado("Receita")
+      const util = rendimentoUtil(sub)
+      const subFator = util > 0 ? (quantidadeBase / util) : 0
+      componentes.push(...(await expandirReceita(db, item.subReceitaId, subFator, proximo)))
+    }
   }
   return componentes
 }
@@ -40,7 +66,19 @@ export async function obterAlergenicosDoProduto(tenantId: string, produtoId: str
 
 export async function derivarAlergenicosDoProduto(tenantId: string, produtoId: string) {
   const db = prismaDoTenant(tenantId)
-  const produto = await db.produto.findFirst({ where: { id: produtoId }, include: { itens: { orderBy: [{ ordem: "asc" }, { id: "asc" }], include: { insumo: { include: { alergenicosDetalhados: true } }, receita: true } }, alergenicosDetalhados: { orderBy: { chave: "asc" } } } })
+  const produto = await db.produto.findFirst({
+    where: { id: produtoId },
+    include: {
+      itens: {
+        orderBy: [{ ordem: "asc" }, { id: "asc" }],
+        include: {
+          insumo: { include: { alergenicosDetalhados: true } },
+          receita: { select: { id: true, rendimentoQtde: true, rendimentoUnidade: true, perdaPercent: true } },
+        },
+      },
+      alergenicosDetalhados: { orderBy: { chave: "asc" } },
+    },
+  })
   if (!produto) throw naoEncontrado("Produto")
   if (produto.estadoAlergenico === "REVISADO") return obterAlergenicosDoProduto(tenantId, produtoId)
   const componentes: ComponenteAlergenico[] = []
@@ -48,8 +86,17 @@ export async function derivarAlergenicosDoProduto(tenantId: string, produtoId: s
     if (item.insumo) {
       // Embalagem é item de custo, não ingrediente do rótulo.
       if (item.insumo.tipo === "EMBALAGEM") continue
-      componentes.push({ id: item.insumo.id, nome: item.insumo.nome, alergenicos: registrosDoInsumo(item.insumo) })
-    } else if (item.receitaId) componentes.push(...(await expandirReceita(db, item.receitaId)))
+      componentes.push({
+        id: item.insumo.id,
+        nome: item.insumo.nome,
+        alergenicos: registrosDoInsumo(item.insumo),
+        quantidade: paraUnidadeBase(Number(item.quantidade), item.unidade as UnidadeDeEntrada),
+      })
+    } else if (item.receitaId && item.receita) {
+      const util = rendimentoUtil(item.receita)
+      const fator = util > 0 ? paraUnidadeBase(Number(item.quantidade), item.unidade as UnidadeDeEntrada) / util : 0
+      componentes.push(...(await expandirReceita(db, item.receitaId, fator)))
+    }
   }
   const resultado = derivarAlergenicos({ componentes })
   const hash = hashEntrada(componentes)

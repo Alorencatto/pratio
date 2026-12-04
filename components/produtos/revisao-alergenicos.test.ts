@@ -3,7 +3,7 @@ import { CHAVES_ALERGENICOS } from "@/lib/domain/alergenicos"
 import { agruparAlergenicosParaLeitura, estadosPadraoDaRevisao, prepararRevisao, validarRevisao } from "./revisao-alergenicos"
 
 describe("revisão de alergênicos", () => {
-  it("preserva a ordem dos ingredientes", () => {
+  it("mantém a sequência enviada na revisão (já ordenada por quantidade na derivação)", () => {
     expect(prepararRevisao([" Arroz", "feijão ", "frango"], [{ chave: "LEITE", estado: "PODE_CONTER" }])).toEqual({
       ingredientes: ["Arroz", "feijão", "frango"],
       alergenicos: [{ chave: "LEITE", estado: "PODE_CONTER" }],

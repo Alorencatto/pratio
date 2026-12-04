@@ -7,7 +7,7 @@ import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useState } from "react"
 
-/** Lista ordenável dos ingredientes do rótulo (RF-212), no lugar de um único campo com vírgulas. */
+/** Lista dos ingredientes do rótulo (RF-212). A ordem impressa vem da quantidade (maior → menor); sem reordenação manual. */
 export function ListaOrdenavelDeIngredientes({
   itens,
   onChange,
@@ -28,26 +28,15 @@ export function ListaOrdenavelDeIngredientes({
     setNovo("")
   }
 
-  function mover(indice: number, delta: number) {
-    const destino = indice + delta
-    if (destino < 0 || destino >= itens.length) return
-    const proxima = [...itens]
-    const [item] = proxima.splice(indice, 1)
-    proxima.splice(destino, 0, item!)
-    onChange(proxima)
-  }
-
   return (
     <VStack gap={2}>
       <Text weight="semibold">Ingredientes do rótulo</Text>
-      <Text type="supporting">Ordem da lista é a ordem impressa. Use as setas para reordenar.</Text>
+      <Text type="supporting">Ordem impressa: do que tem mais para o que tem menos. A lista é gerada pela composição; aqui você só revisa, adiciona ou remove.</Text>
       {itens.length ? (
         <VStack gap={1}>
           {itens.map((item, indice) => (
             <HStack key={`${item}-${indice}`} gap={2} vAlign="center" wrap="wrap">
               <Text>{indice + 1}. {item}</Text>
-              <Button label={`Subir ${item}`} variant="ghost" size="sm" isDisabled={isDisabled || indice === 0} onClick={() => mover(indice, -1)} />
-              <Button label={`Descer ${item}`} variant="ghost" size="sm" isDisabled={isDisabled || indice === itens.length - 1} onClick={() => mover(indice, 1)} />
               <Button label={`Remover ${item}`} variant="ghost" size="sm" isDisabled={isDisabled} onClick={() => onChange(itens.filter((_, i) => i !== indice))} />
             </HStack>
           ))}

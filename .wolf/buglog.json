@@ -201,6 +201,21 @@
         "timeout",
         "openrouter"
       ]
+    },
+    {
+      "id": "bug-alergenicos-invalidacao-agressiva",
+      "error_message": "Badge revisado + etiqueta bloqueada / revisão pendente após salvar produto sem mudar composição",
+      "file": "lib/services/produtos.ts",
+      "root_cause": "gravarProduto sempre marcava estadoAlergenico=PENDENTE; ResumoAlergenicos guardava estado local e não sincronizava com props do servidor após refresh.",
+      "fix": "Invalidar alergênicos só quando assinaturaDaComposicaoDoProduto muda; sincronizar ResumoAlergenicos via useEffect(dados); ordenar ingredientes por quantidade na derivação sem setas Subir/Descer.",
+      "tags": [
+        "rf-212",
+        "alergenicos",
+        "produtos",
+        "rotulo"
+      ],
+      "occurrences": 1,
+      "updated_at": "2026-12-04"
     }
   ]
 }

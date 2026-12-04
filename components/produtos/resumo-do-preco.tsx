@@ -13,9 +13,19 @@ import { idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/
 import { LinhaDeValor } from "@/components/comuns/linha-de-valor"
 import { formatarReais } from "@/lib/domain/rotulos"
 
+export interface LinhaDeCustoDoProduto {
+  chave: string
+  nome: string
+  origem: "insumo" | "receita"
+  custoCentavos: number
+  detalhes?: { nome: string; custoCentavos: number }[]
+}
+
 export interface SimulacaoDePreco {
   custoTotal: number
+  custoMaoDeObra?: number
   custoIndireto?: number
+  linhas?: LinhaDeCustoDoProduto[]
   precoSugeridoCentavos: number
   precoVendaCentavos: number
   margemRealPercent: number
@@ -32,28 +42,54 @@ interface Props {
   onPrecoVenda: (centavos: number) => void
   erros: ErroDeCampo[]
   acoes: ReactNode
+  onContinuar?: () => void
+  rotuloContinuar?: string
 }
 
 const pct = (v: number) => `${v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
+const reais = (v: number) => formatarReais(Math.round(v))
 
-/**
- * Passo 3: custo e preço, ao lado da composição (RF-205, RF-206).
- * Custo, sugerido, margem, praticado e Salvar ficam juntos e sempre visíveis no desktop (ADR 0038).
- */
-export function ResumoDoPreco({ simulacao, calculando, margemAlvoPercent, onMargemAlvo, precoVendaCentavos, onPrecoVenda, erros, acoes }: Props) {
+/** Passo 3: custo e preço com demonstrativo por item e, nas receitas, o detalhe interno. */
+export function ResumoDoPreco({
+  simulacao, calculando, margemAlvoPercent, onMargemAlvo, precoVendaCentavos, onPrecoVenda, erros, acoes, onContinuar, rotuloContinuar,
+}: Props) {
   const praticado = precoVendaCentavos ?? simulacao?.precoSugeridoCentavos ?? 0
+  const linhas = simulacao?.linhas ?? []
   return (
     <>
       <Heading level={2}>3. Custo e preço</Heading>
       <VStack gap={1} aria-live="polite">
-        <LinhaDeValor rotulo="Custo por unidade" valor={simulacao ? formatarReais(simulacao.custoTotal) : "—"} />
-        {simulacao?.custoIndireto ? <LinhaDeValor rotulo="Inclui rateio indireto" valor={formatarReais(simulacao.custoIndireto)} /> : null}
+        {linhas.map((linha, indice) => (
+          <VStack key={`${linha.origem}-${linha.chave}-${indice}`} gap={1}>
+            <LinhaDeValor
+              rotulo={linha.origem === "receita" ? `${linha.nome} (receita)` : linha.nome}
+              valor={reais(linha.custoCentavos)}
+            />
+            {linha.detalhes?.map((detalhe, i) => (
+              <LinhaDeValor key={`${linha.chave}-d-${i}`} rotulo={`·· ${detalhe.nome}`} valor={reais(detalhe.custoCentavos)} />
+            ))}
+          </VStack>
+        ))}
+        {linhas.length ? <Divider /> : null}
+        {simulacao ? (
+          <>
+            {(simulacao.custoMaoDeObra ?? 0) > 0 ? <LinhaDeValor rotulo="Mão de obra" valor={reais(simulacao.custoMaoDeObra ?? 0)} /> : null}
+            {(simulacao.custoIndireto ?? 0) > 0 ? <LinhaDeValor rotulo="Rateio indireto" valor={reais(simulacao.custoIndireto ?? 0)} /> : null}
+            <LinhaDeValor rotulo="Custo total" valor={reais(simulacao.custoTotal)} destaque />
+          </>
+        ) : (
+          <LinhaDeValor rotulo="Custo por unidade" valor="—" />
+        )}
         <LinhaDeValor rotulo="Preço sugerido" valor={simulacao ? formatarReais(simulacao.precoSugeridoCentavos) : "—"} />
         {!simulacao ? (
           <Text size="sm" color="secondary">
             {calculando ? "Calculando…" : "Adicione itens à composição para ver custo e preço sugerido."}
           </Text>
-        ) : null}
+        ) : (
+          <Text size="sm" color="secondary">
+            Estimativa com os preços atuais. Receitas mostram o rateio dos insumos.
+          </Text>
+        )}
       </VStack>
       <NumberInput
         id={idDoCampo("margemAlvoPercent")}
@@ -88,6 +124,7 @@ export function ResumoDoPreco({ simulacao, calculando, margemAlvoPercent, onMarg
       ) : null}
       <Divider />
       {acoes}
+      {rotuloContinuar && onContinuar ? <Button label={rotuloContinuar} variant="secondary" width="100%" onClick={onContinuar} /> : null}
     </>
   )
 }

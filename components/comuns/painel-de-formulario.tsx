@@ -19,6 +19,9 @@ interface PainelDeFormularioProps {
   /** Nutrição do item. Vira aba própria para não ficar escondida no fim do formulário. */
   nutricao?: ReactNode
   rotuloDaNutricao?: string
+  /** Ingredientes e alergênicos do rótulo (produto). */
+  rotulo?: ReactNode
+  rotuloDoRotulo?: string
   /** 2. Trabalho: composição ou itens, com a lista rolando na própria região. */
   trabalho: ReactNode
   rotuloDoTrabalho: string
@@ -51,6 +54,8 @@ export function PainelDeFormulario({
   rotuloDaIdentidade = "Identificação",
   nutricao,
   rotuloDaNutricao = "Nutrição",
+  rotulo,
+  rotuloDoRotulo = "Rótulo",
   trabalho,
   rotuloDoTrabalho,
   resumo,
@@ -70,6 +75,7 @@ export function PainelDeFormulario({
     { id: "identidade", label: rotuloDaIdentidade, conteudo: <VStack gap={3}>{identidade}</VStack> },
     { id: "trabalho", label: rotuloDoTrabalho, conteudo: <VStack gap={3}>{trabalho}</VStack> },
     ...(nutricao ? [{ id: "nutricao", label: rotuloDaNutricao, conteudo: <VStack gap={3}>{nutricao}</VStack> }] : []),
+    ...(rotulo ? [{ id: "rotulo", label: rotuloDoRotulo, conteudo: <VStack gap={3}>{rotulo}</VStack> }] : []),
     { id: "resumo", label: rotuloDoResumo, conteudo: <VStack gap={3}>{resumo}</VStack> },
     ...(cliente ? [{ id: "cliente", label: rotuloDoCliente, conteudo: <VStack gap={3}>{cliente}</VStack> }] : []),
   ]
@@ -106,6 +112,11 @@ export function PainelDeFormulario({
               {nutricao ? (
                 <section aria-label={rotuloDaNutricao} className="pratio-painel-form__nutricao">
                   <VStack gap={3}>{nutricao}</VStack>
+                </section>
+              ) : null}
+              {rotulo ? (
+                <section aria-label={rotuloDoRotulo} className="pratio-painel-form__rotulo">
+                  <VStack gap={3}>{rotulo}</VStack>
                 </section>
               ) : null}
               <aside aria-label={rotuloDoResumo} className="pratio-painel-form__resumo">

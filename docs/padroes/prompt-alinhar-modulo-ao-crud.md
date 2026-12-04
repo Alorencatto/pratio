@@ -64,7 +64,7 @@ Responda e documente em **português do Brasil**.
    - `docs/decisoes/0038-painel-desktop-formularios.md` (painel denso desktop)
    - `docs/decisoes/0040-paginacao-e-formularios-do-backoffice.md` (cursor, filtros na URL, abas)
 5. OpenWolf: seguir `.wolf/OPENWOLF.md`; checar `.wolf/cerebrum.md`; grepar `.wolf/anatomy.md` pelo path antes de ler arquivos grandes.
-6. UI **somente Astryx**. Nunca inventar props: `pnpm astryx component <Nome>`. Sem `<div>`, `<button>`, `<a>`, `<span>` crus; sem hex/px fixos; sem shadcn/Radix/Sonner neste alinhamento (piloto shadcn é só pedidos — ADR 0049 — e está fora deste prompt, salvo nota explícita).
+6. UI **somente Astryx**. Nunca inventar props: `pnpm astryx component <Nome>`. Sem `<div>`, `<button>`, `<a>`, `<span>` crus; sem hex/px fixos; sem shadcn/Radix/Sonner. Pedidos (lista e kanban) também é Astryx (ADR 0053).
 
 ---
 
@@ -140,6 +140,7 @@ A lista de `{{MÓDULO_LABEL_PLURAL}}` deve se comportar como a de receitas.
 8. Header: título + ação primária “Novo(a) {{MÓDULO_LABEL_SINGULAR}}” (rótulo adequado em pt-BR).
 9. Ações de linha secundárias com `Button` `size="sm"` / `variant="secondary"`.
 10. Mudança de filtro reinicia o histórico de cursores (já coberto pelo hook se `filtrosChave` incluir todos os filtros relevantes).
+11. Quando o domínio permitir remoção, inclua **Excluir/desativar** por item na listagem inicial, no desktop e no mobile. Use `ConfirmacaoDestrutiva` antes da operação, respeite permissões, atualize a lista após sucesso e apresente erros de negócio. Mantenha a ação também na edição (ADR 0053).
 
 ## Não fazer na lista
 
@@ -198,7 +199,7 @@ Alinhar ao formulário de receitas:
 - Abas sem numeração / ordem aleatória.
 - Duas ações primárias competindo (vários “Salvar” primary na mesma etapa sem hierarquia clara).
 - Formulário de edição **sem** ação de excluir/desativar quando a API já expõe `DELETE`.
-- Excluir sem `AlertDialog` / `ConfirmacaoDestrutiva`.
+- Excluir sem `AlertDialog` / `ConfirmacaoDestrutiva`, ou omitir a ação da listagem quando o domínio permite remoção.
 
 ---
 

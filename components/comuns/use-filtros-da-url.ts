@@ -20,5 +20,14 @@ export function useFiltrosDaUrl() {
     window.history.pushState(null, "", `${pathname}${parametros.size ? `?${parametros}` : ""}`)
   }
 
-  return { busca: searchParams.get("busca") ?? "", ativo: searchParams.get("ativo") ?? "true", obter: (chave: string) => searchParams.get(chave), alterar, limpar }
+  function definir(valores: Record<string, string | null>) {
+    const parametros = new URLSearchParams(searchParams.toString())
+    for (const [chave, valor] of Object.entries(valores)) {
+      if (valor && !(chave === "ativo" && valor === "true")) parametros.set(chave, valor)
+      else parametros.delete(chave)
+    }
+    window.history.pushState(null, "", `${pathname}${parametros.size ? `?${parametros}` : ""}`)
+  }
+
+  return { busca: searchParams.get("busca") ?? "", ativo: searchParams.get("ativo") ?? "true", obter: (chave: string) => searchParams.get(chave), alterar, limpar, definir }
 }

@@ -8,6 +8,8 @@ budget_tokens: 1000
 
 ## Done
 
+- Seed geral replicado no Neon de produção (projeto Vercel `pratio`, banco `neondb`): migration `20261204190000_pedido_visto` aplicada, tenant **Cozinha Demo** criado com 46 insumos, 13 receitas, 9 produtos, 4 compras, 3 clientes e 7 pedidos; duas execuções idempotentes. Login `demo@pratio.local` / `pratio-dev-123`. Backup lógico em `$TMPDIR/pratio-prod-backup-20261204-104146.sql`. O seed agora exige `CONFIRMAR_SEED_NAO_LOCAL=cozinha-demo` quando `DATABASE_URL` não é local e aceita `SEED_DEMO_SENHA`; procedimento no README.
+
 - Seed geral (`pnpm db:seed:geral`, tenant Cozinha Demo) ampliado para demonstração e testes: 46 insumos, 13 receitas (strogonoff, lasanha com molho branco, salada, suco, pudim), 9 produtos montados com N receitas e embalagens (marmita, sacola, copo, pote, etiqueta), 4 fornecedores, 4 compras, 3 clientes com endereço e 7 pedidos em status variados (PENDENTE a ENTREGUE, além de CANCELADO). Duas execuções sem duplicação; custo de embalagem e nutrição `COMPLETO` conferidos no banco. Nutrição e rótulo agora ignoram itens `EMBALAGEM` (testes de integração adicionados).
 
 - RF-108 / RF-1101: Importação de insumos com abas CSV, Lista de texto e Foto do rótulo. A foto cadastra pelo nome e preenche nutrientes via OCR. ADR 0052.
@@ -23,7 +25,7 @@ budget_tokens: 1000
 
 - SDD simplificado para uma ficha por mudança de comportamento, com registro na tarefa ou no PR para correções pontuais. Guia em `docs/sdd/README.md`.
 
-- Piloto shadcn/ui (RF-402): tabela, busca e cartões do Kanban em `/pedidos`, com estilos locais e tokens do Pratio. ADR 0049 substitui a proposta Jota. Lint, typecheck, build e 13 testes focados passaram.
+- Pedidos (RF-402/403, ADR 0053): kanban e lista voltaram ao Astryx. Quadro abre nos próximos 7 dias (até 100 cards), lista pagina de 15 no padrão de receitas, card com próximo passo. O piloto shadcn (ADR 0049) foi substituído. Testes de período e do limite padrão passaram; a tela vazia de Doces da Ana foi conferida no navegador.
 
 - Cadastro de fornecedores (RF-109): `/fornecedores` com lista paginada por cursor, filtros na URL, tabela/lista responsiva, formulários `/novo` e `/[id]/editar`, permissão de catálogo, navegação e serviço tenant-aware. SDD `docs/sdd/2026-12-03-cadastro-fornecedores/`. Validação: lint, typecheck, unitários 831/831, foco fornecedores 4/4, build e Astryx Doctor 26/26; integração completa 185/186 com 1 falha preexistente em recálculo nutricional.
 
@@ -88,7 +90,7 @@ budget_tokens: 1000
 
 ## Next
 
-- **Piloto Jota de pedidos (RF-402):** contexto recuperado da aba Orca. O escopo aprovado é lista, filtros, Kanban e shell visual; pacote `@jota-ds/lib-react@1.0.7` é MIT, mas declara peer `next: ^11` e entrypoint Next sem SSR. ADR 0048 e D73 registram a decisão pendente. Próximo passo: escolher entre adapter local com base MIT (recomendado), pacote sem SSR/peer override ou manter Astryx; depois criar SDD `docs/sdd/<data>-redesign-pedidos/` e implementar. Árvore contém mudanças não relacionadas em receitas, nutrição e seeds — preservar.
+- Pedidos: conferir o quadro com pedidos reais (Doces da Ana estava vazio) — arrasto, botão do próximo passo e a lista em `/pedidos?visao=lista`. Cozinha Demo no Neon tem 7 pedidos.
 
 - Fazer revisão humana da tela `/fornecedores` e dos formulários `/novo` e `/[id]/editar` em desktop/mobile.
 

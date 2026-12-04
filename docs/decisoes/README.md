@@ -56,6 +56,8 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0046](0046-nutricao-massa-e-volume-misturados.md) | Nutrição com itens em massa e volume | aceita |
 | [0047](0047-dados-nutricionais-do-seed-demo.md) | Origem dos dados nutricionais do seed de demonstração | aceita |
 | [0048](0048-viabilidade-jota-no-next-16.md) | Viabilidade do Jota no Next.js 16 (RF-402) | substituída pelo ADR 0049 |
-| [0049](0049-shadcn-no-piloto-de-pedidos.md) | shadcn/ui no piloto de pedidos (RF-402) | aceita |
+| [0049](0049-shadcn-no-piloto-de-pedidos.md) | shadcn/ui no piloto de pedidos (RF-402) | substituída pelo ADR 0053 |
 | [0050](0050-receitas-como-padrao-do-backoffice.md) | Receitas como padrão de CRUD do backoffice | aceita |
 | [0052](0052-importacao-de-insumo-por-foto.md) | Importação de insumo por foto | aceita |
+| [0053](0053-pedidos-no-padrao-do-painel.md) | Pedidos no padrão visual do painel (RF-402) | aceita |
+| [0053](0053-exclusao-na-listagem.md) | Exclusão com confirmação na listagem do backoffice | aceita |

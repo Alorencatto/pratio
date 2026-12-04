@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { ehDataValida } from "@/lib/domain/datas"
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 
 const endereco = z.object({ logradouro: z.string().trim().min(2), numero: z.string().trim().max(20).optional(), complemento: z.string().trim().max(80).optional(), bairro: z.string().trim().min(2), cidade: z.string().trim().min(2), uf: z.string().trim().length(2).transform((v) => v.toUpperCase()), cep: z.string().trim().max(9).optional(), referencia: z.string().trim().max(120).optional() })
 const desconto = z.discriminatedUnion("tipo", [z.object({ tipo: z.literal("VALOR"), centavos: z.number().int().min(0) }), z.object({ tipo: z.literal("PERCENTUAL"), percent: z.number().min(0).max(100) })])
@@ -23,7 +24,7 @@ export const esquemaPagamentoPedido = z.object({ metodo: z.enum(["PIX", "DINHEIR
 export const esquemaEstornoPedido = z.object({ motivo: z.string().trim().min(3).max(200) })
 export const esquemaDescontoDoPedido = z.object({ desconto, motivo: z.string().trim().min(3).max(200) })
 export const esquemaDuplicarPedido = z.object({ dataEntrega: z.string().refine(ehDataValida, "Informe uma data válida.") })
-export const esquemaFiltrosDePedidos = z.object({ de: z.string().refine(ehDataValida).optional(), ate: z.string().refine(ehDataValida).optional(), status: z.string().optional(), pagamento: z.enum(["PENDENTE", "PARCIAL", "PAGO", "ESTORNADO"]).optional(), clienteId: z.string().optional(), busca: z.string().trim().max(80).optional(), cursor: z.string().optional(), limite: z.coerce.number().int().min(1).max(200).default(50), visao: z.enum(["lista", "kanban"]).optional() }).refine((d) => !d.de || !d.ate || d.de <= d.ate, { message: "A data inicial deve ser anterior à final.", path: ["de"] })
+export const esquemaFiltrosDePedidos = z.object({ de: z.string().refine(ehDataValida).optional(), ate: z.string().refine(ehDataValida).optional(), status: z.string().optional(), pagamento: z.enum(["PENDENTE", "PARCIAL", "PAGO", "ESTORNADO"]).optional(), clienteId: z.string().optional(), busca: z.string().trim().max(80).optional(), cursor: z.string().optional(), limite: z.coerce.number().int().min(1).max(200).default(LIMITE_PADRAO_LISTA), visao: z.enum(["lista", "kanban"]).optional() }).refine((d) => !d.de || !d.ate || d.de <= d.ate, { message: "A data inicial deve ser anterior à final.", path: ["de"] })
 export const esquemaEventoDeMensagem = z.object({ evento: z.enum(["PEDIDO_RECEBIDO", "PEDIDO_CONFIRMADO", "EM_PRODUCAO", "PRONTO", "SAIU_PARA_ENTREGA", "ENTREGUE", "CANCELADO", "LEMBRETE_PAGAMENTO"]) })
 export type DadosCriarPedido = z.infer<typeof esquemaCriarPedido>
 export type DadosAtualizarPedido = z.infer<typeof esquemaAtualizarPedido>

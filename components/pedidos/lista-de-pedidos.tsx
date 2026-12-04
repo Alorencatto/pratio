@@ -8,192 +8,232 @@ import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
+import { Link } from "@astryxdesign/core/Link"
 import { Selector } from "@astryxdesign/core/Selector"
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl"
 import { StatusDot } from "@astryxdesign/core/StatusDot"
+import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
+import { TextInput } from "@astryxdesign/core/TextInput"
+import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useCallback, useState } from "react"
+import { useCallback } from "react"
 
+import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
 import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
 import { usePaginacaoPorCursor } from "@/components/comuns/use-paginacao-por-cursor"
 import type { ISODateString } from "@/lib/domain/datas"
 import { dataAmigavel, ROTULO_STATUS_PAGAMENTO } from "@/lib/domain/rotulos"
-import type { PapelMembro } from "@/lib/generated/prisma/enums"
+import { proximosStatus } from "@/lib/domain/status-pedido"
+import type { PapelMembro, TipoEntrega } from "@/lib/generated/prisma/enums"
+import { postar } from "@/lib/http/cliente"
 
 import { KanbanEmAbas } from "./kanban-em-abas"
+import { consultaEfetiva, type PeriodoDeAtalho } from "./periodo-dos-pedidos"
 import {
   REAIS,
+  resumoDosItens,
+  rotuloDoAvanco,
   rotuloDoStatus,
   STATUS_DO_PEDIDO,
+  varianteDoPagamento,
   varianteDoStatus,
   type PaginaDePedidos,
+  type PedidoLinha,
 } from "./pedido-linha"
 import { QuadroKanban } from "./quadro-kanban"
-import { Card, CardContent } from "./ui/card"
-import { Input } from "./ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table"
 
 type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
-type Visao = "lista" | "kanban"
+type LinhaTabela = PedidoLinha & Record<string, unknown>
 
 const PAGAMENTOS = (["PENDENTE", "PARCIAL", "PAGO", "ESTORNADO"] as const).map((value) => ({
   value,
   label: ROTULO_STATUS_PAGAMENTO[value],
 }))
 
-export function ListaDePedidos({
-  inicial,
-  papel,
-  hoje,
-}: {
-  inicial: PaginaDePedidos
-  papel: PapelMembro
-  hoje: ISODateString
-}) {
+const ATALHOS: { value: PeriodoDeAtalho; label: string }[] = [
+  { value: "hoje", label: "Hoje" },
+  { value: "amanha", label: "Amanhã" },
+  { value: "semana", label: "7 dias" },
+  { value: "todos", label: "Todos" },
+]
+
+export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedidos; papel: PapelMembro; hoje: ISODateString }) {
   const celular = useMediaQuery("(max-width: 768px)", false)
-  const [visao, setVisao] = useState<Visao>("kanban")
+  const avisar = useToast()
   const filtros = useFiltrosDaUrl()
+  const efetivo = consultaEfetiva({
+    periodo: filtros.obter("periodo"),
+    de: filtros.obter("de"),
+    ate: filtros.obter("ate"),
+    visao: filtros.obter("visao"),
+  }, hoje)
   const busca = filtros.busca
   const status = filtros.obter("status") ?? ""
   const pagamento = filtros.obter("pagamento") ?? ""
-  const de = filtros.obter("de") ?? ""
-  const ate = filtros.obter("ate") ?? ""
-  const chave = `${busca.trim()}|${status}|${pagamento}|${de}|${ate}`
+  const chave = `${busca.trim()}|${status}|${pagamento}|${efetivo.de ?? ""}|${efetivo.ate ?? ""}|${efetivo.periodo}|${efetivo.visao}`
   const montarUrl = useCallback((cursor: string | null, limite: number) => {
-    const q = new URLSearchParams({ limite: String(limite), visao })
+    const q = new URLSearchParams({ limite: String(limite), visao: efetivo.visao })
     if (busca.trim()) q.set("busca", busca.trim())
     if (status) q.set("status", status)
     if (pagamento) q.set("pagamento", pagamento)
-    if (de) q.set("de", de)
-    if (ate) q.set("ate", ate)
+    if (efetivo.de) q.set("de", efetivo.de)
+    if (efetivo.ate) q.set("ate", efetivo.ate)
     if (cursor) q.set("cursor", cursor)
     return `/api/v1/pedidos?${q}`
-  }, [ate, busca, de, pagamento, status, visao])
-  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: 50, montarUrl })
-  const carregar = async () => { paginacao.recarregar() }
+  }, [busca, efetivo.ate, efetivo.de, efetivo.visao, pagamento, status])
+  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: efetivo.limite, montarUrl })
 
-  const permitido =
-    papel !== "ENTREGADOR"
-      ? paginacao.itens
-      : paginacao.itens.filter(
-          (p) => p.tipoEntrega === "ENTREGA" && ["PRONTO", "SAIU_PARA_ENTREGA", "ENTREGUE"].includes(p.status),
-        )
+  const permitido = papel !== "ENTREGADOR"
+    ? paginacao.itens
+    : paginacao.itens.filter((pedido) => pedido.tipoEntrega === "ENTREGA" && ["PRONTO", "SAIU_PARA_ENTREGA", "ENTREGUE"].includes(pedido.status))
+  const filtroEstreito = Boolean(busca.trim() || status || pagamento || efetivo.periodo === "personalizado")
 
-  const cabecalho = (
-    <LayoutHeader hasDivider>
-      <HStack gap={3} vAlign="center" wrap="wrap">
-        <Heading level={1}>Pedidos</Heading>
-        <HStack gap={2} hAlign="end">
-          <Button label="Novo pedido" variant="primary" size="lg" href="/pedidos/novo" />
-          <Button
-            label={visao === "lista" ? "Visão kanban" : "Visão lista"}
-            variant="secondary"
-            size="lg"
-            onClick={() => setVisao(visao === "lista" ? "kanban" : "lista")}
-          />
-        </HStack>
-      </HStack>
-    </LayoutHeader>
+  function escolherPeriodo(valor: string) {
+    filtros.definir({ periodo: valor === "semana" ? null : valor, de: null, ate: null })
+  }
+
+  function escolherVisao(valor: string) {
+    filtros.definir({ visao: valor === "kanban" ? null : valor })
+  }
+
+  async function avancar(pedido: PedidoLinha) {
+    const seguinte = proximosStatus(pedido.status, pedido.tipoEntrega as TipoEntrega, papel).find((destino) => destino !== "CANCELADO")
+    if (!seguinte) return
+    try {
+      await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: seguinte })
+      await paginacao.recarregar()
+      avisar({ body: `Pedido #${pedido.numero} movido para ${rotuloDoStatus(seguinte).toLocaleLowerCase("pt-BR")}.`, uniqueID: `lista-movido-${pedido.id}` })
+    } catch (causa) {
+      avisar({ body: causa instanceof Error ? causa.message : "Não foi possível mover o pedido.", type: "error", uniqueID: `lista-erro-${pedido.id}` })
+    }
+  }
+
+  const campos = (
+    <HStack gap={3} wrap="wrap" vAlign="end" hAlign="start">
+      <TextInput label="Buscar pedido ou cliente" isLabelHidden placeholder="Número ou nome do cliente" startIcon="search" value={busca} onChange={(valor) => filtros.alterar("busca", valor || null)} />
+      <Selector label="Status" value={status} hasClear onChange={(valor) => filtros.alterar("status", valor)} options={STATUS_DO_PEDIDO} />
+      <Selector label="Pagamento" value={pagamento} hasClear onChange={(valor) => filtros.alterar("pagamento", valor)} options={PAGAMENTOS} />
+      <DateInput label="Entrega a partir de" value={efetivo.de ? (efetivo.de as DataAstryx) : undefined} onChange={(valor) => filtros.definir({ periodo: null, de: valor ?? null, ate: efetivo.ate ?? null })} hasClear presentation="adaptive-bottom-sheet" />
+      <DateInput label="Até" value={efetivo.ate ? (efetivo.ate as DataAstryx) : undefined} onChange={(valor) => filtros.definir({ periodo: null, de: efetivo.de ?? null, ate: valor ?? null })} hasClear presentation="adaptive-bottom-sheet" />
+    </HStack>
   )
 
-  const LinhaFiltros = celular ? VStack : HStack
-  const camposDeFiltro = (
-    <LinhaFiltros gap={3} wrap={celular ? undefined : "wrap"} vAlign={celular ? undefined : "end"}>
-      <label className="grid gap-1.5 text-sm font-medium">
-        Buscar pedido ou cliente
-        <Input
-          type="search"
-          placeholder="Número ou nome do cliente"
-          value={busca}
-          onChange={(evento) => filtros.alterar("busca", evento.target.value)}
-        />
-      </label>
-      <Selector label="Status" value={status} hasClear onChange={(v) => filtros.alterar("status", v)} options={STATUS_DO_PEDIDO} />
-      <Selector label="Pagamento" value={pagamento} hasClear onChange={(v) => filtros.alterar("pagamento", v)} options={PAGAMENTOS} />
-      <DateInput
-        label="Entrega a partir de"
-        value={de ? (de as DataAstryx) : undefined}
-        onChange={(v) => filtros.alterar("de", v ?? null)}
-        hasClear
-        presentation="adaptive-bottom-sheet"
-      />
-      <DateInput
-        label="Até"
-        value={ate ? (ate as DataAstryx) : undefined}
-        onChange={(v) => filtros.alterar("ate", v ?? null)}
-        hasClear
-        presentation="adaptive-bottom-sheet"
-      />
-    </LinhaFiltros>
-  )
+  const colunas: TableColumn<LinhaTabela>[] = [
+    { key: "numero", header: "Pedido", renderCell: (item) => <Link href={`/pedidos/${item.id}`} weight="semibold">{`#${item.numero}`}</Link> },
+    { key: "cliente", header: "Cliente", renderCell: (item) => item.cliente.nome },
+    { key: "entrega", header: "Entrega", renderCell: (item) => `${dataAmigavel(item.dataEntrega as ISODateString, hoje)} · ${item.tipoEntrega === "ENTREGA" ? "Entrega" : "Retirada"}` },
+    { key: "itens", header: "Itens", renderCell: (item) => resumoDosItens(item.itens) },
+    { key: "status", header: "Status", renderCell: (item) => <RotuloDeStatus rotulo={rotuloDoStatus(item.status)} variant={varianteDoStatus(item.status)} /> },
+    { key: "pagamento", header: "Pagamento", renderCell: (item) => <RotuloDeStatus rotulo={ROTULO_STATUS_PAGAMENTO[item.statusPagamento] ?? item.statusPagamento} variant={varianteDoPagamento(item.statusPagamento)} /> },
+    { key: "total", header: "Total", renderCell: (item) => REAIS(item.totalCentavos) },
+    { key: "acao", header: "Ações", renderCell: (item) => {
+      const avanco = rotuloDoProximoPasso(item, papel)
+      return avanco ? <Button label={avanco} variant="secondary" size="sm" onClick={() => void avancar(item)} /> : null
+    } },
+  ]
 
-  const corpo = !permitido.length ? (
-    <EmptyState
-      title="Nenhum pedido neste período"
-      description="Ajuste os filtros ou crie um novo pedido."
-      actions={<Button label="Criar pedido" variant="primary" size="lg" href="/pedidos/novo" />}
-    />
-  ) : visao === "lista" ? (
-    <Card>
-      <CardContent>
-        <Table aria-label="Pedidos">
-          <TableHeader>
-            <TableRow>
-              {["Pedido", "Cliente", "Entrega", "Status", "Pagamento", "Total"].map((titulo) => (
-                <TableHead key={titulo} scope="col">{titulo}</TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {permitido.map((pedido) => (
-              <TableRow key={pedido.id}>
-                <TableCell><Button label={`#${pedido.numero}`} variant="ghost" href={`/pedidos/${pedido.id}`} /></TableCell>
-                <TableCell>{pedido.cliente.nome}</TableCell>
-                <TableCell>{dataAmigavel(pedido.dataEntrega as ISODateString, hoje)}</TableCell>
-                <TableCell><StatusDot label={rotuloDoStatus(pedido.status)} variant={varianteDoStatus(pedido.status)} /></TableCell>
-                <TableCell>{ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento] ?? pedido.statusPagamento}</TableCell>
-                <TableCell className="tabular-nums">{REAIS(pedido.totalCentavos)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+  const corpo = permitido.length === 0 ? (
+    paginacao.carregando ? null : filtroEstreito ? (
+      <EmptyState title="Nenhum pedido encontrado" description="Tente outro período ou limpe os filtros." actions={<Button label="Limpar filtros" variant="secondary" onClick={() => filtros.limpar(["busca", "status", "pagamento", "de", "ate", "periodo"])} />} />
+    ) : (
+      <EmptyState
+        title={tituloDoVazio(efetivo.periodo)}
+        description={efetivo.periodo === "todos" ? "Cadastre o primeiro pedido para acompanhar a produção." : "A entrega de um pedido novo cai nos próximos dias, e essa janela já inclui esse pedido."}
+        actions={<HStack gap={2}>{efetivo.periodo === "todos" ? null : <Button label="Ver todos" variant="secondary" onClick={() => escolherPeriodo("todos")} />}<Button label="Criar pedido" variant="primary" href="/pedidos/novo" /></HStack>}
+      />
+    )
+  ) : efetivo.visao === "lista" ? (
+    celular ? (
+      <VStack gap={2}>
+        {permitido.map((pedido) => {
+          const avanco = rotuloDoProximoPasso(pedido, papel)
+          return (
+            <CartaoDeLista
+              key={pedido.id}
+              titulo={`#${pedido.numero} · ${pedido.cliente.nome}`}
+              subtitulo={`${dataAmigavel(pedido.dataEntrega as ISODateString, hoje)} · ${pedido.tipoEntrega === "ENTREGA" ? "Entrega" : "Retirada"} · ${ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento]}`}
+              descricao={resumoDosItens(pedido.itens)}
+              valor={REAIS(pedido.totalCentavos)}
+              status={{ label: rotuloDoStatus(pedido.status), variant: varianteDoStatus(pedido.status) }}
+              href={`/pedidos/${pedido.id}`}
+              acoes={avanco ? [{ id: "avancar", label: avanco, onClick: () => void avancar(pedido) }] : undefined}
+            />
+          )
+        })}
+      </VStack>
+    ) : (
+      <Table data={permitido as LinhaTabela[]} columns={colunas} idKey="id" hasHover emptyState={<Text>Carregando…</Text>} />
+    )
   ) : celular ? (
-    <KanbanEmAbas pedidos={permitido} papel={papel} hoje={hoje} onAtualizar={carregar} />
+    <KanbanEmAbas pedidos={permitido} papel={papel} hoje={hoje} onAtualizar={paginacao.recarregar} />
   ) : (
-    <QuadroKanban pedidos={permitido} papel={papel} hoje={hoje} onAtualizar={carregar} />
+    <QuadroKanban pedidos={permitido} papel={papel} hoje={hoje} onAtualizar={paginacao.recarregar} />
   )
 
   return (
     <Layout
-      contentWidth={visao === "kanban" && !celular ? "100%" : 1200}
-      header={cabecalho}
+      contentWidth={efetivo.visao === "kanban" && !celular ? "100%" : 1120}
+      header={
+        <LayoutHeader hasDivider>
+          <HStack gap={3} vAlign="center" wrap="wrap">
+            <Heading level={1}>Pedidos</Heading>
+            <HStack gap={2} hAlign="end" wrap="wrap" vAlign="center">
+              <SegmentedControl label="Visão dos pedidos" value={efetivo.visao} onChange={escolherVisao} size="sm">
+                <SegmentedControlItem value="kanban" label="Kanban" />
+                <SegmentedControlItem value="lista" label="Lista" />
+              </SegmentedControl>
+              <Button label="Novo pedido" variant="primary" href="/pedidos/novo" />
+            </HStack>
+          </HStack>
+        </LayoutHeader>
+      }
       content={
         <LayoutContent role="main">
           <VStack gap={5}>
-            {celular ? (
-              <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Filtros</Text>}>
-                {camposDeFiltro}
-              </Collapsible>
-            ) : (
-              camposDeFiltro
-            )}
+            <HStack gap={3} vAlign="center" wrap="wrap" hAlign="start">
+              <SegmentedControl label="Período de entrega" value={efetivo.periodo === "personalizado" ? "" : efetivo.periodo} onChange={escolherPeriodo} size="sm">
+                {ATALHOS.map((atalho) => <SegmentedControlItem key={atalho.value} value={atalho.value} label={atalho.label} />)}
+              </SegmentedControl>
+            </HStack>
+            {celular ? <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Filtros</Text>}>{campos}</Collapsible> : campos}
             {paginacao.erro ? (
-              <Banner
-                status="error"
-                title="Não foi possível carregar os pedidos"
-                description="Verifique a conexão e tente novamente."
-                collapsible={false}
-                endContent={<Button label="Tentar novamente" onClick={paginacao.recarregar} />}
-              />
+              <Banner status="error" title="Não foi possível carregar os pedidos" description="Verifique a conexão e tente novamente." collapsible={false} endContent={<Button label="Tentar de novo" variant="secondary" onClick={paginacao.recarregar} />} />
+            ) : null}
+            {paginacao.carregando ? <Text>{efetivo.visao === "lista" ? "Atualizando lista…" : "Atualizando quadro…"}</Text> : null}
+            {efetivo.visao === "kanban" && paginacao.temProxima ? (
+              <Banner status="warning" title="Há mais pedidos neste período" description="O quadro mostra os primeiros 100. Estreite as datas ou abra a lista para ver o restante." collapsible={false} />
             ) : null}
             {corpo}
-            {visao === "lista" ? <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de pedidos" /> : null}
+            {efetivo.visao === "lista" ? (
+              <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de pedidos" />
+            ) : null}
           </VStack>
         </LayoutContent>
       }
     />
+  )
+}
+
+function tituloDoVazio(periodo: string) {
+  if (periodo === "hoje") return "Nenhum pedido para hoje"
+  if (periodo === "amanha") return "Nenhum pedido para amanhã"
+  if (periodo === "todos") return "Nenhum pedido cadastrado"
+  if (periodo === "personalizado") return "Nenhum pedido neste período"
+  return "Nenhum pedido nos próximos 7 dias"
+}
+
+function rotuloDoProximoPasso(pedido: PedidoLinha, papel: PapelMembro) {
+  const seguinte = proximosStatus(pedido.status, pedido.tipoEntrega as TipoEntrega, papel).find((destino) => destino !== "CANCELADO")
+  return seguinte ? rotuloDoAvanco(seguinte) : null
+}
+
+function RotuloDeStatus({ rotulo, variant }: { rotulo: string; variant: "neutral" | "accent" | "warning" | "success" | "error" }) {
+  return (
+    <HStack gap={2} vAlign="center">
+      <StatusDot label={rotulo} variant={variant} />
+      <Text>{rotulo}</Text>
+    </HStack>
   )
 }

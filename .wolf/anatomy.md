@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T13:41:41.959Z
-> Files: 142 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T14:06:59.371Z
+> Files: 167 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -49,9 +49,17 @@
 
 - `page.tsx` — RF-003: onboarding do negócio. Os dados vêm da sessão; o layout do app já mostra o shell. (~317 tok)
 
+## app/(app)/pedidos/
+
+- `page.tsx` — metadata (~544 tok)
+
 ## app/(app)/produtos/[id]/
 
-- `page.tsx` — metadata — renders form (~1129 tok)
+- `page.tsx` — metadata — renders form (~1136 tok)
+
+## app/(app)/produtos/novo/
+
+- `page.tsx` — metadata — renders form (~429 tok)
 
 ## app/(app)/receitas/[id]/
 
@@ -104,8 +112,9 @@
 ## components/comuns/
 
 - `confirmacao-destrutiva.tsx` — Confirmação modal para excluir/desativar/anonimizar (padrão do formulário canônico). (~252 tok)
-- `painel-de-formulario.tsx` — Ações secundárias do cabeçalho (ex.: Voltar). (~1426 tok)
+- `painel-de-formulario.tsx` — Ações secundárias do cabeçalho (ex.: Voltar). (~1562 tok)
 - `tabela-paginada.tsx` — Tabela com fatiamento local e Pagination do Astryx (bloco PaginationWithTable). (~392 tok)
+- `use-filtros-da-url.ts` — Mantém a consulta da lista no histórico para recarga e voltar/avançar. (~422 tok)
 
 ## components/configuracoes/
 
@@ -129,13 +138,30 @@
 
 ## components/pedidos/
 
-- `lista-de-pedidos.tsx` — PAGAMENTOS — renders table (~2200 tok)
+- `cartao-do-pedido.tsx` — Card operacional: quem é, o que leva, e o próximo passo sem abrir o pedido. (~964 tok)
+- `dialogo-motivo-cancelamento.tsx` — Motivo obrigatório antes de cancelar a partir do quadro (RF-408). (~504 tok)
+- `kanban-em-abas.tsx` — No celular, uma etapa por vez, com o mesmo card e a mesma gravação do quadro (RF-402, RF-403). (~799 tok)
+- `lista-de-pedidos.tsx` — PAGAMENTOS — renders table (~3760 tok)
+- `pedido-linha.ts` — Pedido como a listagem (`GET /api/v1/pedidos`) devolve, usado pela tabela e pelo kanban (RF-402). (~754 tok)
+- `periodo-dos-pedidos.test.ts` — Declares HOJE (~386 tok)
+- `periodo-dos-pedidos.ts` — Mesma leitura no servidor e no cliente, para a primeira página não piscar outro conjunto. (~555 tok)
+- `quadro-kanban.tsx` — Distância (px) que o ponteiro precisa percorrer para um clique virar arrasto. (~1948 tok)
+- `use-movimento-do-pedido.ts` — Arrasto, menu e atalho de avanço compartilham a mesma gravação de status. (~846 tok)
 
 ## components/produtos/
 
-- `formulario-produto.tsx` — Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038: (~2809 tok)
+- `composicao-do-produto.tsx` — Passo 2: composição com busca no servidor (insumos + receitas). (~2416 tok)
+- `etapas-do-produto.test.ts` (~305 tok)
+- `etapas-do-produto.ts` — Ordem das abas do formulário de produto (ADR 0038 + nutrição + rótulo). (~492 tok)
+- `formulario-produto.tsx` — Cadastro e edição de produto (RF-201, RF-205), jornada guiada como receitas (ADR 0050). (~3645 tok)
+- `lista-ordenavel-de-ingredientes.tsx` — Lista ordenável dos ingredientes do rótulo (RF-212), no lugar de um único campo com vírgulas. (~713 tok)
+- `resumo-alergenicos.tsx` — nomes (~1891 tok)
+- `resumo-do-preco.tsx` — Passo 3: custo e preço com demonstrativo por item e, nas receitas, o detalhe interno. (~1586 tok)
 - `resumo-nutricional-produto.tsx` — UNIDADE (~2341 tok)
+- `revisao-alergenicos.test.ts` — Declares revisao (~538 tok)
+- `revisao-alergenicos.ts` — Preenche todos os alergênicos com Contém; só preserva Pode conter / Não contém já definidos. (~611 tok)
 - `secao-nutricional-produto.tsx` — SecaoNutricionalProduto (~919 tok)
+- `use-persistencia-do-produto.ts` — Persiste o produto e, na criação, avança para a etapa pedida sem voltar à aba 1. (~755 tok)
 
 ## components/receitas/
 
@@ -163,8 +189,8 @@
 ## docs/
 
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6355 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~48202 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~7985 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~48432 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~8376 tok)
 
 ## docs/decisoes/
 
@@ -174,14 +200,16 @@
 - `0039-selos-comerciais-nutricionais.md` — ADR 0039 — Selos comerciais de nutrição na vitrine (~255 tok)
 - `0042-kanban-padrao-e-transicoes-livres.md` — 0042 — Kanban padrão e transições livres de status (~383 tok)
 - `0046-nutricao-massa-e-volume-misturados.md` — ADR 0046 — Nutrição com itens em massa e volume (~212 tok)
+- `0049-shadcn-no-piloto-de-pedidos.md` — ADR 0049 — shadcn/ui no piloto de pedidos (RF-402) (~151 tok)
 - `0050-receitas-como-padrao-do-backoffice.md` — ADR 0050 — Receitas como módulo de referência do backoffice (~812 tok)
+- `0053-pedidos-no-padrao-do-painel.md` — ADR 0053 — Pedidos no padrão visual do painel (~392 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1931 tok)
-- `README.md` — Project documentation (~1348 tok)
+- `README.md` — Project documentation (~1427 tok)
 
 ## docs/padroes/
 
-- `backoffice-crud.md` — Padrão de CRUD do backoffice (referência: receitas) (~1247 tok)
-- `prompt-alinhar-modulo-ao-crud.md` — Prompt — alinhar módulo ao CRUD canônico (receitas) (~3387 tok)
+- `backoffice-crud.md` — Padrão de CRUD do backoffice (referência: receitas) (~1368 tok)
+- `prompt-alinhar-modulo-ao-crud.md` — Prompt — alinhar módulo ao CRUD canônico (receitas) (~3463 tok)
 
 ## lib/
 
@@ -225,6 +253,8 @@
 - `insumo.test.ts` — Declares base (~934 tok)
 - `insumo.ts` — Quantidade com no máximo 3 casas (o banco guarda Decimal(12,3)). Compara em milésimos para evitar ru (~1108 tok)
 - `nutricao.ts` — Zod schemas: valorNutricional, itemDePrevia, esquemaPreviaNutricional (~621 tok)
+- `pedido-filtros.test.ts` (~99 tok)
+- `pedido.ts` — Zod schemas: endereco, desconto, base, esquemaStatusPedido + 7 more (~1227 tok)
 - `produto.ts` — Zod schemas: item, itens, esquemaProduto, esquemaFiltrosProdutos + 1 more (~634 tok)
 - `receita.ts` — Zod schemas: quantidade, item, esquemaReceita, esquemaFiltrosReceitas (~441 tok)
 
@@ -237,7 +267,7 @@
 - `insumos-nutricao.ts` — Exports LinhaNutricionalDoInsumo, obterCadastroNutricional, sobrescreverNutrientesDoInsumo (~1904 tok)
 - `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4839 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaNutricional, listarPendenciasNutricionais, listarPendenciasDeHoje (~743 tok)
-- `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto + 3 more (~4124 tok)
+- `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto (~4768 tok)
 - `receitas.ts` — RF-202: opções de sub-receita válidas para inclusão no editor. (~3547 tok)
 - `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1457 tok)
 - `rotulagem.ts` — Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 3 more (~3513 tok)
@@ -253,7 +283,7 @@
 
 ## lib/ui/
 
-- `limites-de-lista.ts` — Tamanho de página padrão das listas CRUD do backoffice (ADR 0050). (~59 tok)
+- `limites-de-lista.ts` — Tamanho de página padrão das listas CRUD do backoffice (ADR 0050). (~99 tok)
 
 ## prisma/
 
@@ -279,7 +309,7 @@
 ## tests/e2e/
 
 - `negocio.spec.ts` — Abre uma seção de Configurações. No celular a seção fica atrás do menu: o botão "Voltar" leva ao men (~1087 tok)
-- `pedidos.spec.ts` — API routes: GET (2 endpoints) (~2405 tok)
+- `pedidos.spec.ts` — API routes: GET (2 endpoints) (~2416 tok)
 
 ## tests/integracao/
 
@@ -288,4 +318,5 @@
 - `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~2427 tok)
 - `nutricao-usavel.test.ts` — sessao: requisicao (~3241 tok)
 - `pedidos.test.ts` — Declares cliente (~2928 tok)
+- `receitas-produtos.test.ts` — Declares dadosInsumo (~3352 tok)
 - `vitrine-nutricao.test.ts` — Declares loteCompleto (~976 tok)

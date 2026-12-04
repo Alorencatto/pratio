@@ -14,5 +14,5 @@ async function Conteudo() {
   const c = await exigirContextoDoTenantNaPagina()
   const [insumos, receitas, categorias] = await Promise.all([listarInsumos(c.tenantId, { ativo: "true", limite: 20 }, podeVerCusto(c.papel)), listarReceitas(c.tenantId, esquemaFiltrosReceitas.parse({ ativo: "true", limite: 20 }), false), listarCategoriasDeInsumo(c.tenantId, "PRODUTO")])
   const opcoes = [...insumos.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidade: i.unidadeBase })), ...receitas.itens.map((r) => ({ id: r.id, nome: r.nome, tipo: "RECEITA", unidade: r.rendimentoUnidade as "G" | "KG" | "ML" | "L" | "UN" }))]
-  return <FormularioProduto opcoes={opcoes} categorias={categorias} />
+  return <FormularioProduto opcoes={opcoes} categorias={categorias} temNutricao={c.modulos.includes("NUTRICAO")} />
 }

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-04T13:41:41.959Z",
-    "fileCount": 142,
+    "lastScanned": "2026-12-04T14:06:59.371Z",
+    "fileCount": 167,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "583f6e2707c203e70aef45777eb242722f1323c26841b9b8b8e05787fe635484",
-    "storeUpdatedAt": "2026-12-04T13:41:41.965Z",
-    "rootHash": "64c729b35c068a23"
+    "renderedHash": "24299f424cedc13d0b9f096fe2a509838ee36cf29ee43d5e37e38277dd4df96a",
+    "storeUpdatedAt": "2026-12-04T14:06:59.386Z",
+    "rootHash": "fddc372456178eec"
   },
   "files": {
     "AGENTS.md": {
@@ -30,11 +30,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 48202,
-      "hash": "d6df07c4f91f698c",
-      "size": 197009,
-      "mtimeMs": 1796378540415.1401,
-      "updatedAt": "2026-12-04T10:02:20.492Z",
+      "tokens": 48432,
+      "hash": "f825ddaa9b9f6832",
+      "size": 197957,
+      "mtimeMs": 1796392974760.7888,
+      "updatedAt": "2026-12-04T14:02:54.843Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -309,20 +309,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 1348,
-      "hash": "6b73ebde718a7d12",
-      "size": 5468,
-      "mtimeMs": 1796378120626.2595,
-      "updatedAt": "2026-12-04T09:55:20.824Z",
+      "tokens": 1427,
+      "hash": "6ca2ac58fc061c43",
+      "size": 5791,
+      "mtimeMs": 1796392956722.9788,
+      "updatedAt": "2026-12-04T14:02:36.780Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 7985,
-      "hash": "35c0a4ca51763256",
-      "size": 32249,
-      "mtimeMs": 1796378527032.4211,
-      "updatedAt": "2026-12-04T10:02:07.097Z",
+      "tokens": 8376,
+      "hash": "6fb49b9a9268e56f",
+      "size": 33835,
+      "mtimeMs": 1796392966382.09,
+      "updatedAt": "2026-12-04T14:02:46.442Z",
       "source": "hook"
     },
     "README.md": {
@@ -1162,82 +1162,82 @@
       "source": "hook"
     },
     "lib/services/produtos.ts": {
-      "description": "Exports simularPreco, listarProdutos, obterProduto, criarProduto + 3 more",
-      "tokens": 4124,
-      "hash": "b1c7d458a511ec54",
-      "size": 14441,
-      "mtimeMs": 1796245628302.9067,
-      "updatedAt": "2026-12-02T21:07:08.356Z",
+      "description": "Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto",
+      "tokens": 4768,
+      "hash": "255023956615695c",
+      "size": 16693,
+      "mtimeMs": 1796393055294.526,
+      "updatedAt": "2026-12-04T14:04:15.465Z",
       "source": "hook",
       "symbols": [
         {
           "name": "calcularProduto",
           "kind": "fn",
-          "startLine": 17,
-          "endLine": 50,
-          "tokens": 1074
+          "startLine": 18,
+          "endLine": 93,
+          "tokens": 1688
         },
         {
           "name": "simularPreco",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 52,
+          "startLine": 94,
+          "endLine": 95,
           "tokens": 35
         },
         {
           "name": "listarProdutos",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 63,
+          "startLine": 96,
+          "endLine": 106,
           "tokens": 413
         },
         {
           "name": "obterProduto",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 69,
+          "startLine": 107,
+          "endLine": 112,
           "tokens": 288
         },
         {
           "name": "criarProduto",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 70,
+          "startLine": 113,
+          "endLine": 113,
           "tokens": 42
         },
         {
           "name": "atualizarProduto",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 71,
+          "startLine": 114,
+          "endLine": 114,
           "tokens": 46
         },
         {
           "name": "gravarProduto",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 99,
+          "startLine": 115,
+          "endLine": 142,
           "tokens": 1005
         },
         {
           "name": "desativarProduto",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 100,
+          "startLine": 143,
+          "endLine": 143,
           "tokens": 81
         },
         {
           "name": "duplicarProduto",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 105,
+          "startLine": 144,
+          "endLine": 148,
           "tokens": 328
         },
         {
           "name": "recalcularProduto",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 117,
+          "startLine": 149,
+          "endLine": 160,
           "tokens": 473
         }
       ]
@@ -1291,27 +1291,27 @@
       "source": "hook"
     },
     "components/produtos/formulario-produto.tsx": {
-      "description": "Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038:",
-      "tokens": 2809,
-      "hash": "4b2e3117967d594e",
-      "size": 9852,
-      "mtimeMs": 1796327281772.699,
-      "updatedAt": "2026-12-03T19:48:01.907Z",
+      "description": "Cadastro e edição de produto (RF-201, RF-205), jornada guiada como receitas (ADR 0050).",
+      "tokens": 3645,
+      "hash": "40179f4eee6c0135",
+      "size": 12785,
+      "mtimeMs": 1796393044553.1143,
+      "updatedAt": "2026-12-04T14:04:04.626Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Form",
           "kind": "section",
-          "startLine": 30,
-          "endLine": 55,
-          "tokens": 226
+          "startLine": 38,
+          "endLine": 62,
+          "tokens": 202
         },
         {
           "name": "FormularioProduto",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 245,
-          "tokens": 2135
+          "startLine": 63,
+          "endLine": 248,
+          "tokens": 2929
         }
       ]
     },
@@ -1326,11 +1326,11 @@
     },
     "app/(app)/produtos/[id]/page.tsx": {
       "description": "metadata — renders form",
-      "tokens": 1129,
-      "hash": "a0d70b61a7d68e60",
-      "size": 3950,
-      "mtimeMs": 1796248542697.3386,
-      "updatedAt": "2026-12-02T21:55:42.800Z",
+      "tokens": 1136,
+      "hash": "bf46598f4113cd36",
+      "size": 3973,
+      "mtimeMs": 1796393039032.2812,
+      "updatedAt": "2026-12-04T14:03:59.088Z",
       "source": "hook",
       "symbols": [
         {
@@ -1345,7 +1345,7 @@
           "kind": "fn",
           "startLine": 21,
           "endLine": 33,
-          "tokens": 728
+          "tokens": 734
         }
       ]
     },
@@ -2262,19 +2262,40 @@
     },
     "components/pedidos/lista-de-pedidos.tsx": {
       "description": "PAGAMENTOS — renders table",
-      "tokens": 2200,
-      "hash": "2f97284b92dfbaf6",
-      "size": 7709,
-      "mtimeMs": 1796303984201.0222,
-      "updatedAt": "2026-12-03T13:19:44.584Z",
+      "tokens": 3760,
+      "hash": "fa664e4d1adc1ebd",
+      "size": 13190,
+      "mtimeMs": 1796393219274.719,
+      "updatedAt": "2026-12-04T14:06:59.370Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ListaDePedidos",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 203,
-          "tokens": 1664
+          "startLine": 62,
+          "endLine": 218,
+          "tokens": 2772
+        },
+        {
+          "name": "tituloDoVazio",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 226,
+          "tokens": 99
+        },
+        {
+          "name": "rotuloDoProximoPasso",
+          "kind": "fn",
+          "startLine": 227,
+          "endLine": 231,
+          "tokens": 75
+        },
+        {
+          "name": "RotuloDeStatus",
+          "kind": "fn",
+          "startLine": 232,
+          "endLine": 240,
+          "tokens": 81
         }
       ]
     },
@@ -2298,11 +2319,11 @@
     },
     "tests/e2e/pedidos.spec.ts": {
       "description": "API routes: GET (2 endpoints)",
-      "tokens": 2405,
-      "hash": "b5c1e6561a6cf327",
-      "size": 8446,
-      "mtimeMs": 1796304009009.1206,
-      "updatedAt": "2026-12-03T13:20:09.078Z",
+      "tokens": 2416,
+      "hash": "c340e3b580ab2ed9",
+      "size": 8484,
+      "mtimeMs": 1796392923922.0923,
+      "updatedAt": "2026-12-04T14:02:03.978Z",
       "source": "hook",
       "symbols": [
         {
@@ -2310,7 +2331,7 @@
           "kind": "fn",
           "startLine": 4,
           "endLine": 150,
-          "tokens": 2367
+          "tokens": 2379
         }
       ]
     },
@@ -2425,26 +2446,26 @@
     },
     "components/comuns/painel-de-formulario.tsx": {
       "description": "Ações secundárias do cabeçalho (ex.: Voltar).",
-      "tokens": 1426,
-      "hash": "d5d6403ed970e5e2",
-      "size": 5029,
-      "mtimeMs": 1796377516114.1184,
-      "updatedAt": "2026-12-04T09:45:16.169Z",
+      "tokens": 1562,
+      "hash": "c00d69b6b5c15496",
+      "size": 5508,
+      "mtimeMs": 1796392955973.4292,
+      "updatedAt": "2026-12-04T14:02:36.031Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PainelDeFormularioProps",
           "kind": "section",
           "startLine": 9,
-          "endLine": 45,
-          "tokens": 456
+          "endLine": 48,
+          "tokens": 486
         },
         {
           "name": "PainelDeFormulario",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 126,
-          "tokens": 862
+          "startLine": 49,
+          "endLine": 137,
+          "tokens": 968
         }
       ]
     },
@@ -3014,11 +3035,11 @@
     },
     "lib/ui/limites-de-lista.ts": {
       "description": "Tamanho de página padrão das listas CRUD do backoffice (ADR 0050).",
-      "tokens": 59,
-      "hash": "7e28cfb52fc7f661",
-      "size": 209,
-      "mtimeMs": 1796378065686.3765,
-      "updatedAt": "2026-12-04T09:54:25.743Z",
+      "tokens": 99,
+      "hash": "8312c02aa8c7c42b",
+      "size": 352,
+      "mtimeMs": 1796392774411.531,
+      "updatedAt": "2026-12-04T13:59:34.466Z",
       "source": "hook"
     },
     "docs/decisoes/0050-receitas-como-padrao-do-backoffice.md": {
@@ -3032,11 +3053,11 @@
     },
     "docs/padroes/backoffice-crud.md": {
       "description": "Padrão de CRUD do backoffice (referência: receitas)",
-      "tokens": 1247,
-      "hash": "d9a308364d10d63e",
-      "size": 5184,
-      "mtimeMs": 1796378511628.1345,
-      "updatedAt": "2026-12-04T10:01:51.761Z",
+      "tokens": 1368,
+      "hash": "ec6be773cb5f99b1",
+      "size": 5686,
+      "mtimeMs": 1796392962599.027,
+      "updatedAt": "2026-12-04T14:02:42.660Z",
       "source": "hook"
     },
     "lib/schemas/receita.ts": {
@@ -3091,11 +3112,11 @@
     },
     "docs/padroes/prompt-alinhar-modulo-ao-crud.md": {
       "description": "Prompt — alinhar módulo ao CRUD canônico (receitas)",
-      "tokens": 3387,
-      "hash": "a81ebae5cdc7948a",
-      "size": 13983,
-      "mtimeMs": 1796378520397.8867,
-      "updatedAt": "2026-12-04T10:02:00.554Z",
+      "tokens": 3463,
+      "hash": "8ab63d2afdfb9ab5",
+      "size": 14299,
+      "mtimeMs": 1796392967896.7805,
+      "updatedAt": "2026-12-04T14:02:47.958Z",
       "source": "hook"
     },
     "components/comuns/confirmacao-destrutiva.tsx": {
@@ -3195,6 +3216,546 @@
           "tokens": 495
         }
       ]
+    },
+    "components/produtos/resumo-do-preco.tsx": {
+      "description": "Passo 3: custo e preço com demonstrativo por item e, nas receitas, o detalhe interno.",
+      "tokens": 1586,
+      "hash": "0844ab9fc7650b00",
+      "size": 5581,
+      "mtimeMs": 1796393011237.691,
+      "updatedAt": "2026-12-04T14:03:31.300Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "LinhaDeCustoDoProduto",
+          "kind": "section",
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 53
+        },
+        {
+          "name": "SimulacaoDePreco",
+          "kind": "section",
+          "startLine": 24,
+          "endLine": 35,
+          "tokens": 88
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 36,
+          "endLine": 48,
+          "tokens": 94
+        },
+        {
+          "name": "pct",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 49,
+          "tokens": 33
+        },
+        {
+          "name": "reais",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 52,
+          "tokens": 44
+        },
+        {
+          "name": "ResumoDoPreco",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 131,
+          "tokens": 1088
+        }
+      ]
+    },
+    "tests/integracao/receitas-produtos.test.ts": {
+      "description": "Declares dadosInsumo",
+      "tokens": 3352,
+      "hash": "efeab4dbbc30df03",
+      "size": 11739,
+      "mtimeMs": 1796393039862.3896,
+      "updatedAt": "2026-12-04T14:03:59.945Z",
+      "source": "hook"
+    },
+    "components/produtos/revisao-alergenicos.ts": {
+      "description": "Preenche todos os alergênicos com Contém; só preserva Pode conter / Não contém já definidos.",
+      "tokens": 611,
+      "hash": "90f24a91f69ea4d0",
+      "size": 2150,
+      "mtimeMs": 1796392958356.5808,
+      "updatedAt": "2026-12-04T14:02:38.416Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "estadosPadraoDaRevisao",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 13,
+          "tokens": 134
+        },
+        {
+          "name": "prepararRevisao",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 17,
+          "tokens": 66
+        },
+        {
+          "name": "validarRevisao",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 33,
+          "tokens": 246
+        },
+        {
+          "name": "agruparAlergenicosParaLeitura",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 41,
+          "tokens": 106
+        }
+      ]
+    },
+    "components/produtos/revisao-alergenicos.test.ts": {
+      "description": "Declares revisao",
+      "tokens": 538,
+      "hash": "61575589e98042dc",
+      "size": 1897,
+      "mtimeMs": 1796392961885.6375,
+      "updatedAt": "2026-12-04T14:02:41.944Z",
+      "source": "hook"
+    },
+    "components/produtos/resumo-alergenicos.tsx": {
+      "description": "nomes",
+      "tokens": 1891,
+      "hash": "4abb3a7b55a009be",
+      "size": 6659,
+      "mtimeMs": 1796392968787.8962,
+      "updatedAt": "2026-12-04T14:02:48.845Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "AlergenicoProduto",
+          "kind": "section",
+          "startLine": 19,
+          "endLine": 19,
+          "tokens": 28
+        },
+        {
+          "name": "ResumoAlergenicosProdutoData",
+          "kind": "section",
+          "startLine": 20,
+          "endLine": 28,
+          "tokens": 167
+        },
+        {
+          "name": "ResumoAlergenicos",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 137,
+          "tokens": 1465
+        }
+      ]
+    },
+    "components/comuns/use-filtros-da-url.ts": {
+      "description": "Mantém a consulta da lista no histórico para recarga e voltar/avançar.",
+      "tokens": 422,
+      "hash": "fed4d2bcaa7ce364",
+      "size": 1480,
+      "mtimeMs": 1796392773250.7676,
+      "updatedAt": "2026-12-04T13:59:33.318Z",
+      "source": "hook"
+    },
+    "lib/schemas/pedido.ts": {
+      "description": "Zod schemas: endereco, desconto, base, esquemaStatusPedido + 7 more",
+      "tokens": 1227,
+      "hash": "3517dd134ba11836",
+      "size": 4300,
+      "mtimeMs": 1796392775684.9487,
+      "updatedAt": "2026-12-04T13:59:35.742Z",
+      "source": "hook"
+    },
+    "components/pedidos/pedido-linha.ts": {
+      "description": "Pedido como a listagem (`GET /api/v1/pedidos`) devolve, usado pela tabela e pelo kanban (RF-402).",
+      "tokens": 754,
+      "hash": "9e57cf1a9ca1a788",
+      "size": 2644,
+      "mtimeMs": 1796392921990.9573,
+      "updatedAt": "2026-12-04T14:02:02.052Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PedidoLinha",
+          "kind": "section",
+          "startLine": 12,
+          "endLine": 23,
+          "tokens": 89
+        },
+        {
+          "name": "PaginaDePedidos",
+          "kind": "section",
+          "startLine": 24,
+          "endLine": 32,
+          "tokens": 98
+        },
+        {
+          "name": "rotuloDoStatus",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 34,
+          "tokens": 28
+        },
+        {
+          "name": "rotuloDoAvanco",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 40,
+          "tokens": 81
+        },
+        {
+          "name": "rotuloDaMudanca",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 46,
+          "tokens": 83
+        },
+        {
+          "name": "dataBR",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 50,
+          "tokens": 34
+        },
+        {
+          "name": "varianteDoPagamento",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 58,
+          "tokens": 96
+        },
+        {
+          "name": "resumoDosItens",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 67,
+          "tokens": 132
+        }
+      ]
+    },
+    "components/pedidos/periodo-dos-pedidos.ts": {
+      "description": "Mesma leitura no servidor e no cliente, para a primeira página não piscar outro conjunto.",
+      "tokens": 555,
+      "hash": "bb5d62def8aa4137",
+      "size": 1944,
+      "mtimeMs": 1796393175275.7148,
+      "updatedAt": "2026-12-04T14:06:15.332Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "periodoDaConsulta",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 20,
+          "tokens": 91
+        },
+        {
+          "name": "intervaloDoPeriodo",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 39,
+          "tokens": 193
+        },
+        {
+          "name": "consultaEfetiva",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 53,
+          "tokens": 137
+        }
+      ]
+    },
+    "components/pedidos/periodo-dos-pedidos.test.ts": {
+      "description": "Declares HOJE",
+      "tokens": 386,
+      "hash": "0c707a962454beac",
+      "size": 1350,
+      "mtimeMs": 1796393178931.805,
+      "updatedAt": "2026-12-04T14:06:18.990Z",
+      "source": "hook"
+    },
+    "lib/schemas/pedido-filtros.test.ts": {
+      "description": "",
+      "tokens": 99,
+      "hash": "a3d700ae13d50258",
+      "size": 345,
+      "mtimeMs": 1796392788656.5483,
+      "updatedAt": "2026-12-04T13:59:48.715Z",
+      "source": "hook"
+    },
+    "components/pedidos/use-movimento-do-pedido.ts": {
+      "description": "Arrasto, menu e atalho de avanço compartilham a mesma gravação de status.",
+      "tokens": 846,
+      "hash": "3139b3e33d2b1514",
+      "size": 2966,
+      "mtimeMs": 1796393019602.9773,
+      "updatedAt": "2026-12-04T14:03:39.668Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "useMovimentoDoPedido",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 81,
+          "tokens": 718
+        }
+      ]
+    },
+    "components/pedidos/dialogo-motivo-cancelamento.tsx": {
+      "description": "Motivo obrigatório antes de cancelar a partir do quadro (RF-408).",
+      "tokens": 504,
+      "hash": "395df96a6f1e8691",
+      "size": 1765,
+      "mtimeMs": 1796392797802.1455,
+      "updatedAt": "2026-12-04T13:59:57.864Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "DialogoMotivoCancelamentoProps",
+          "kind": "section",
+          "startLine": 12,
+          "endLine": 22,
+          "tokens": 82
+        },
+        {
+          "name": "DialogoMotivoCancelamento",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 57,
+          "tokens": 312
+        }
+      ]
+    },
+    "components/pedidos/cartao-do-pedido.tsx": {
+      "description": "Card operacional: quem é, o que leva, e o próximo passo sem abrir o pedido.",
+      "tokens": 964,
+      "hash": "70ec4a0c32f2bb0f",
+      "size": 3377,
+      "mtimeMs": 1796392907829.9248,
+      "updatedAt": "2026-12-04T14:01:47.883Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CartaoDoPedidoProps",
+          "kind": "section",
+          "startLine": 28,
+          "endLine": 38,
+          "tokens": 96
+        },
+        {
+          "name": "CartaoDoPedido",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 82,
+          "tokens": 603
+        }
+      ]
+    },
+    "components/pedidos/quadro-kanban.tsx": {
+      "description": "Distância (px) que o ponteiro precisa percorrer para um clique virar arrasto.",
+      "tokens": 1948,
+      "hash": "77f8613ed4d7542b",
+      "size": 6818,
+      "mtimeMs": 1796393013689.584,
+      "updatedAt": "2026-12-04T14:03:33.751Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Arrasto",
+          "kind": "section",
+          "startLine": 25,
+          "endLine": 29,
+          "tokens": 19
+        },
+        {
+          "name": "QuadroKanbanProps",
+          "kind": "section",
+          "startLine": 30,
+          "endLine": 37,
+          "tokens": 63
+        },
+        {
+          "name": "QuadroKanban",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 165,
+          "tokens": 1532
+        }
+      ]
+    },
+    "components/pedidos/kanban-em-abas.tsx": {
+      "description": "No celular, uma etapa por vez, com o mesmo card e a mesma gravação do quadro (RF-402, RF-403).",
+      "tokens": 799,
+      "hash": "337e7736c87dda83",
+      "size": 2798,
+      "mtimeMs": 1796393013870.1184,
+      "updatedAt": "2026-12-04T14:03:33.929Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "KanbanEmAbasProps",
+          "kind": "section",
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 70
+        },
+        {
+          "name": "KanbanEmAbas",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 74,
+          "tokens": 524
+        }
+      ]
+    },
+    "app/(app)/pedidos/page.tsx": {
+      "description": "metadata",
+      "tokens": 544,
+      "hash": "511ff95026373f7e",
+      "size": 1901,
+      "mtimeMs": 1796392994342.028,
+      "updatedAt": "2026-12-04T14:03:14.475Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PaginaDePedidos",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 54
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 42,
+          "tokens": 256
+        }
+      ]
+    },
+    "components/produtos/etapas-do-produto.ts": {
+      "description": "Ordem das abas do formulário de produto (ADR 0038 + nutrição + rótulo).",
+      "tokens": 492,
+      "hash": "bcc854cdc5ba0119",
+      "size": 1746,
+      "mtimeMs": 1796392941396.3845,
+      "updatedAt": "2026-12-04T14:02:21.480Z",
+      "source": "hook"
+    },
+    "components/produtos/etapas-do-produto.test.ts": {
+      "description": "",
+      "tokens": 305,
+      "hash": "0cb5875c2d93ff7a",
+      "size": 1076,
+      "mtimeMs": 1796392942879.7021,
+      "updatedAt": "2026-12-04T14:02:22.934Z",
+      "source": "hook"
+    },
+    "components/produtos/use-persistencia-do-produto.ts": {
+      "description": "Persiste o produto e, na criação, avança para a etapa pedida sem voltar à aba 1.",
+      "tokens": 755,
+      "hash": "f27d9c6ba723709d",
+      "size": 2646,
+      "mtimeMs": 1796392945881.0303,
+      "updatedAt": "2026-12-04T14:02:25.936Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ProdutoPersistivel",
+          "kind": "section",
+          "startLine": 12,
+          "endLine": 32,
+          "tokens": 176
+        },
+        {
+          "name": "usePersistenciaDoProduto",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 87,
+          "tokens": 476
+        }
+      ]
+    },
+    "components/produtos/lista-ordenavel-de-ingredientes.tsx": {
+      "description": "Lista ordenável dos ingredientes do rótulo (RF-212), no lugar de um único campo com vírgulas.",
+      "tokens": 713,
+      "hash": "d393ce064c344a5a",
+      "size": 2500,
+      "mtimeMs": 1796392949278.3115,
+      "updatedAt": "2026-12-04T14:02:29.337Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ListaOrdenavelDeIngredientes",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 66,
+          "tokens": 597
+        }
+      ]
+    },
+    "docs/decisoes/0053-pedidos-no-padrao-do-painel.md": {
+      "description": "ADR 0053 — Pedidos no padrão visual do painel",
+      "tokens": 392,
+      "hash": "e3c39800e42d6fec",
+      "size": 1603,
+      "mtimeMs": 1796393188688.1394,
+      "updatedAt": "2026-12-04T14:06:28.749Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0049-shadcn-no-piloto-de-pedidos.md": {
+      "description": "ADR 0049 — shadcn/ui no piloto de pedidos (RF-402)",
+      "tokens": 151,
+      "hash": "7d88d64a8b820c5c",
+      "size": 614,
+      "mtimeMs": 1796392955010.9644,
+      "updatedAt": "2026-12-04T14:02:35.066Z",
+      "source": "hook"
+    },
+    "components/produtos/composicao-do-produto.tsx": {
+      "description": "Passo 2: composição com busca no servidor (insumos + receitas).",
+      "tokens": 2416,
+      "hash": "e78d968582616bfe",
+      "size": 8463,
+      "mtimeMs": 1796393054624.0425,
+      "updatedAt": "2026-12-04T14:04:14.704Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 26,
+          "endLine": 39,
+          "tokens": 126
+        },
+        {
+          "name": "ComposicaoDoProduto",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 198,
+          "tokens": 2042
+        }
+      ]
+    },
+    "app/(app)/produtos/novo/page.tsx": {
+      "description": "metadata — renders form",
+      "tokens": 429,
+      "hash": "c31a40f2c54261fe",
+      "size": 1500,
+      "mtimeMs": 1796393038161.0872,
+      "updatedAt": "2026-12-04T14:03:58.222Z",
+      "source": "hook"
     }
   },
   "preamble": [

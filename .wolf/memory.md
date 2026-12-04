@@ -441,3 +441,123 @@ description: chronological action log per session, consolidated weekly
 | 10:41 | Created components/insumos/campos-do-insumo.tsx | — | ~1922 |
 | 10:41 | Created components/receitas/formulario-receita.tsx | — | ~3533 |
 | 10:41 | Created components/receitas/secao-trabalho-receita.tsx | — | ~1252 |
+<!-- session:OTk1ZGY5MzQtMjkwMS00NjZlLTg0MmYtMzQ2YTU2NmVmMDll -->
+| 2026-12-04T13:48:28.381Z | Extraiu seções de formulario-insumo e formulario-receita para passar no max-lines do pre-commit | components/insumos/formulario-insumo.tsx,components/insumos/campos-do-insumo.tsx,components/receitas/formulario-receita.tsx,components/receitas/secao-trabalho-receita.tsx,components/receitas/secao-nutricao-receita.tsx | eslint e tsc ok |
+| 10:49 | Created lib/services/produtos.ts | — | ~4233 |
+| 10:49 | Created components/produtos/resumo-do-preco.tsx | — | ~1573 |
+| 10:49 | Created components/produtos/resumo-do-preco.tsx | — | ~1493 |
+| 10:49 | Created tests/integracao/receitas-produtos.test.ts | — | ~3307 |
+| 10:49 | Created lib/services/produtos.ts | — | ~4256 |
+<!-- session:OTk1ZGY5MzQtMjkwMS00NjZlLTg0MmYtMzQ2YTU2NmVmMDll -->
+| 2026-12-04T13:49:57.616Z | Aba custo/preço do produto passa a listar linhas nomeadas (receitas/insumos) da simulação | lib/services/produtos.ts,components/produtos/resumo-do-preco.tsx,tests/integracao/receitas-produtos.test.ts | eslint e tsc ok |
+
+## Session: 2026-12-04 10:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-04 10:55
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:58 | Created components/produtos/revisao-alergenicos.ts | — | ~503 |
+| 10:58 | Created components/produtos/revisao-alergenicos.test.ts | — | ~461 |
+| 10:58 | Created components/produtos/resumo-alergenicos.tsx | — | ~1746 |
+| 10:58 | Created components/produtos/resumo-alergenicos.tsx | — | ~1618 |
+<!-- session:OTk1ZGY5MzQtMjkwMS00NjZlLTg0MmYtMzQ2YTU2NmVmMDll -->
+| 2026-12-04T13:58:46.501Z | Revisão de alergênicos do produto inicia todos os campos em Contém; só preserva Pode conter/Não contém | components/produtos/revisao-alergenicos.ts,components/produtos/resumo-alergenicos.tsx,components/produtos/revisao-alergenicos.test.ts | vitest e eslint ok |
+| 10:59 | Created components/comuns/use-filtros-da-url.ts | — | ~422 |
+| 10:59 | Created lib/ui/limites-de-lista.ts | — | ~99 |
+| 10:59 | Created lib/schemas/pedido.ts | — | ~1222 |
+| 10:59 | Created lib/schemas/pedido.ts | — | ~1227 |
+| 10:59 | Created components/pedidos/pedido-linha.ts | — | ~698 |
+| 10:59 | Created components/pedidos/periodo-dos-pedidos.ts | — | ~555 |
+| 10:59 | Created components/pedidos/periodo-dos-pedidos.test.ts | — | ~390 |
+| 10:59 | Created lib/schemas/pedido-filtros.test.ts | — | ~99 |
+| 10:59 | Created components/pedidos/use-movimento-do-pedido.ts | — | ~829 |
+| 10:59 | Created components/pedidos/dialogo-motivo-cancelamento.tsx | — | ~504 |
+| 11:00 | Created components/pedidos/cartao-do-pedido.tsx | — | ~960 |
+| 11:00 | Created components/pedidos/quadro-kanban.tsx | — | ~1964 |
+| 11:00 | Created components/pedidos/quadro-kanban.tsx | — | ~1969 |
+| 11:00 | Created components/pedidos/quadro-kanban.tsx | — | ~1991 |
+| 11:00 | Created components/pedidos/quadro-kanban.tsx | — | ~1941 |
+| 11:00 | Created components/pedidos/quadro-kanban.tsx | — | ~1966 |
+| 11:00 | Created components/pedidos/quadro-kanban.tsx | — | ~1946 |
+| 11:00 | Created components/pedidos/kanban-em-abas.tsx | — | ~797 |
+| 11:01 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3491 |
+| 11:01 | Created app/(app)/pedidos/page.tsx | — | ~506 |
+| 11:01 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3494 |
+| 11:01 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3509 |
+| 11:01 | Created components/pedidos/pedido-linha.ts | — | ~748 |
+| 11:01 | Created components/pedidos/cartao-do-pedido.tsx | — | ~944 |
+| 11:01 | Created components/pedidos/cartao-do-pedido.tsx | — | ~950 |
+| 11:01 | Created components/pedidos/cartao-do-pedido.tsx | — | ~967 |
+| 11:01 | Created components/pedidos/cartao-do-pedido.tsx | — | ~964 |
+| 11:01 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3504 |
+| 11:01 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3509 |
+| 11:01 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3480 |
+| 11:01 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3450 |
+| 11:02 | Created components/pedidos/pedido-linha.ts | — | ~754 |
+| 11:02 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3606 |
+| 11:02 | Created tests/e2e/pedidos.spec.ts | — | ~2416 |
+| 11:02 | Created components/produtos/etapas-do-produto.ts | — | ~492 |
+| 11:02 | Created components/produtos/etapas-do-produto.test.ts | — | ~305 |
+| 11:02 | Created components/produtos/use-persistencia-do-produto.ts | — | ~755 |
+| 11:02 | Created components/produtos/lista-ordenavel-de-ingredientes.tsx | — | ~713 |
+| 11:02 | Created components/comuns/painel-de-formulario.tsx | — | ~1456 |
+| 11:02 | Created docs/decisoes/0053-pedidos-no-padrao-do-painel.md | — | ~400 |
+| 11:02 | Created components/comuns/painel-de-formulario.tsx | — | ~1499 |
+| 11:02 | Created docs/decisoes/0049-shadcn-no-piloto-de-pedidos.md | — | ~161 |
+| 11:02 | Created docs/decisoes/README.md | — | ~1495 |
+| 11:02 | Created components/comuns/painel-de-formulario.tsx | — | ~1562 |
+| 11:02 | Created docs/decisoes/README.md | — | ~1523 |
+| 11:02 | Created docs/produto-saas.md | — | ~51645 |
+| 11:02 | Created components/produtos/revisao-alergenicos.ts | — | ~611 |
+| 11:02 | Created docs/produto-saas.md | — | ~51655 |
+| 11:02 | Created components/produtos/revisao-alergenicos.test.ts | — | ~538 |
+| 11:02 | Created docs/padroes/backoffice-crud.md | — | ~1459 |
+| 11:02 | Created docs/rastreabilidade.md | — | ~8934 |
+| 11:02 | Created docs/padroes/prompt-alinhar-modulo-ao-crud.md | — | ~3694 |
+| 11:02 | Created components/produtos/resumo-alergenicos.tsx | — | ~1891 |
+| 11:02 | Created docs/produto-saas.md | — | ~51661 |
+| 11:02 | Created components/produtos/composicao-do-produto.tsx | — | ~2383 |
+| 11:03 | Created lib/services/produtos.ts | — | ~4280 |
+| 11:03 | Created app/(app)/pedidos/page.tsx | — | ~544 |
+| 11:03 | Created lib/services/produtos.ts | — | ~4743 |
+| 11:03 | Created lib/services/produtos.ts | — | ~4758 |
+| 11:03 | Created components/pedidos/periodo-dos-pedidos.test.ts | — | ~384 |
+| 11:03 | Created components/produtos/resumo-do-preco.tsx | — | ~1586 |
+| 11:03 | Created components/pedidos/use-movimento-do-pedido.ts | — | ~831 |
+| 11:03 | Created components/pedidos/use-movimento-do-pedido.ts | — | ~836 |
+| 11:03 | Created components/pedidos/use-movimento-do-pedido.ts | — | ~841 |
+| 11:03 | Created components/pedidos/quadro-kanban.tsx | — | ~1948 |
+| 11:03 | Created components/pedidos/kanban-em-abas.tsx | — | ~799 |
+| 11:03 | Created components/pedidos/use-movimento-do-pedido.ts | — | ~846 |
+| 11:03 | Created components/produtos/formulario-produto.tsx | — | ~3637 |
+| 11:03 | Created components/produtos/formulario-produto.tsx | — | ~3635 |
+| 11:03 | Created components/produtos/formulario-produto.tsx | — | ~3600 |
+| 11:03 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3602 |
+| 11:03 | Created components/produtos/composicao-do-produto.tsx | — | ~2385 |
+| 11:03 | Created components/produtos/composicao-do-produto.tsx | — | ~2404 |
+| 11:03 | Created app/(app)/produtos/novo/page.tsx | — | ~429 |
+| 11:03 | Created app/(app)/produtos/[id]/page.tsx | — | ~1136 |
+| 11:03 | Created tests/integracao/receitas-produtos.test.ts | — | ~3352 |
+| 11:04 | Created components/produtos/formulario-produto.tsx | — | ~3645 |
+| 11:04 | Created components/produtos/composicao-do-produto.tsx | — | ~2407 |
+| 11:04 | Created components/produtos/composicao-do-produto.tsx | — | ~2416 |
+| 11:04 | Created lib/services/produtos.ts | — | ~4763 |
+| 11:04 | Created lib/services/produtos.ts | — | ~4768 |
+<!-- session:OTk1ZGY5MzQtMjkwMS00NjZlLTg0MmYtMzQ2YTU2NmVmMDll -->
+| 2026-12-04T14:04:37.286Z | Produto: jornada de abas (1/2), busca server-side composição (5), aba Rótulo com alergênicos agrupados e lista ordenável (6/7/10), demonstrativo de receita expandido (9) | components/produtos/,components/comuns/painel-de-formulario.tsx,lib/services/produtos.ts,app/(app)/produtos/ | eslint, tsc e unit tests ok |
+| 11:06 | Created components/pedidos/periodo-dos-pedidos.ts | — | ~555 |
+| 11:06 | Created components/pedidos/periodo-dos-pedidos.test.ts | — | ~414 |
+| 11:06 | Created components/pedidos/periodo-dos-pedidos.test.ts | — | ~383 |
+| 11:06 | Created components/pedidos/periodo-dos-pedidos.test.ts | — | ~386 |
+| 11:06 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3605 |
+| 11:06 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3609 |
+| 11:06 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3624 |
+| 11:06 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3628 |
+| 11:06 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3727 |
+| 11:06 | Created docs/decisoes/0053-pedidos-no-padrao-do-painel.md | — | ~415 |
+| 11:06 | Created docs/decisoes/0053-pedidos-no-padrao-do-painel.md | — | ~419 |
+| 11:06 | Created components/pedidos/lista-de-pedidos.tsx | — | ~3760 |

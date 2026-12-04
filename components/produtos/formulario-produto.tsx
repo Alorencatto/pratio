@@ -9,24 +9,31 @@ import { Heading } from "@astryxdesign/core/Text"
 import { TextArea } from "@astryxdesign/core/TextArea"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
-import { errosDaApi, idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { idDoCampo, statusDoCampo } from "@/components/comuns/erros-de-campo"
 import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
 import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
 import { ROTULO_TIPO_PRODUTO } from "@/lib/domain/rotulos"
 import type { TipoProduto } from "@/lib/generated/prisma/enums"
-import { ErroApi, atualizar, excluir, postar } from "@/lib/http/cliente"
+import { ErroApi, excluir, postar } from "@/lib/http/cliente"
 
 import type { ItemDeComposicao, OpcaoDeComposicao } from "./composicao"
 import { ComposicaoDoProduto } from "./composicao-do-produto"
+import {
+  ehEtapaDoProduto,
+  etapaSeguinteDoProduto,
+  rotuloDaEtapaDoProduto,
+  rotuloDoContinuarDoProduto,
+  type EtapaDoProduto,
+} from "./etapas-do-produto"
 import { ResumoAlergenicos, type ResumoAlergenicosProdutoData } from "./resumo-alergenicos"
 import { ResumoDoPreco, type SimulacaoDePreco } from "./resumo-do-preco"
 import type { CalculoNutricionalProduto, ExplicacaoNutricional } from "./resumo-nutricional-produto"
 import { SecaoNutricionalProduto } from "./secao-nutricional-produto"
-import { traduzirCampoDoProduto, validarProduto } from "./validacao-produto"
+import { usePersistenciaDoProduto } from "./use-persistencia-do-produto"
 
 interface Form {
   nome: string
@@ -51,8 +58,7 @@ interface Form {
 const TIPOS_PRODUTO: TipoProduto[] = ["MARMITA", "DOCE", "SALGADO", "BEBIDA", "KIT", "OUTRO"]
 
 /**
- * Cadastro e edição de produto (RF-201, RF-205), no painel desktop do ADR 0038:
- * 1 identidade, 2 composição, 3 custo e preço ao lado com Salvar, 4 o que o cliente vê abaixo.
+ * Cadastro e edição de produto (RF-201, RF-205), jornada guiada como receitas (ADR 0050).
  */
 export function FormularioProduto({
   opcoes,
@@ -63,6 +69,7 @@ export function FormularioProduto({
   explicacao,
   resumoAlergenicos,
   bloqueiosDoRotulo,
+  temNutricao = false,
 }: {
   opcoes: OpcaoDeComposicao[]
   categorias: { id: string; nome: string }[]
@@ -72,36 +79,43 @@ export function FormularioProduto({
   explicacao?: ExplicacaoNutricional | null
   resumoAlergenicos?: ResumoAlergenicosProdutoData | null
   bloqueiosDoRotulo?: { pronta: boolean; bloqueios: Array<{ codigo: string; mensagem: string }> } | null
+  temNutricao?: boolean
 }) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const etapaNaUrl = searchParams.get("etapa")
+  const [abaAtiva, setAbaAtiva] = useState<EtapaDoProduto>(() => {
+    if (!ehEtapaDoProduto(etapaNaUrl)) return "identidade"
+    if (etapaNaUrl === "nutricao" && !temNutricao) return "identidade"
+    if (etapaNaUrl === "rotulo" && !id) return "trabalho"
+    return etapaNaUrl
+  })
   const [form, setForm] = useState<Form>(
     inicial ?? { nome: "", tipo: "OUTRO", categoriaId: null, rotuloUnidadeVenda: "un", ativo: true, itens: [] },
   )
+  const [opcoesConhecidas, setOpcoesConhecidas] = useState(opcoes)
   const [simulacao, setSimulacao] = useState<SimulacaoDePreco | null>(null)
-  const [erros, setErros] = useState<ErroDeCampo[]>([])
-  const [geral, setGeral] = useState("")
   const [avisoSimulacao, setAvisoSimulacao] = useState("")
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
-  const [salvando, setSalvando] = useState(false)
-
   const set = (v: Partial<Form>) => setForm((f) => ({ ...f, ...v }))
   const nomeDoItem = (item: ItemDeComposicao) =>
-    opcoes.find((o) => o.id === (item.insumoId ?? item.receitaId))?.nome ?? "este item"
+    opcoesConhecidas.find((o) => o.id === (item.insumoId ?? item.receitaId))?.nome ?? "este item"
+  const { salvando, erros, geral, setGeral, persistir } = usePersistenciaDoProduto({ id, form, nomeDoItem })
+  // Nutrição só com módulo; rótulo só após existir id.
+  const temNutricaoNaJornada = temNutricao
+  const temRotuloNaJornada = Boolean(id)
+  const proxima = etapaSeguinteDoProduto(abaAtiva, { temNutricao: temNutricaoNaJornada, temRotulo: temRotuloNaJornada })
+  const proximaAposSalvarComposicao = etapaSeguinteDoProduto("trabalho", { temNutricao: temNutricaoNaJornada, temRotulo: true })
 
   useEffect(() => {
     const validos = form.itens.filter((i) => i.quantidade > 0)
     if (!validos.length) return
     const timer = setTimeout(async () => {
       try {
-        setSimulacao(
-          await postar<SimulacaoDePreco>("/api/v1/produtos/simular-preco", {
-            itens: validos,
-            tempoPreparoMin: form.tempoPreparoMin,
-            margemAlvoPercent: form.margemAlvoPercent,
-            precoVendaCentavos: form.precoVendaCentavos,
-          }),
-        )
+        setSimulacao(await postar<SimulacaoDePreco>("/api/v1/produtos/simular-preco", {
+          itens: validos, tempoPreparoMin: form.tempoPreparoMin, margemAlvoPercent: form.margemAlvoPercent, precoVendaCentavos: form.precoVendaCentavos,
+        }))
         setAvisoSimulacao("")
       } catch (e) {
         setAvisoSimulacao(e instanceof Error ? e.message : "Não foi possível calcular o preço agora.")
@@ -113,24 +127,11 @@ export function FormularioProduto({
   const temItens = form.itens.some((i) => i.quantidade > 0)
   const simulacaoAtual = temItens ? simulacao : null
 
-  async function salvar() {
-    const locais = validarProduto(form, nomeDoItem)
-    setGeral("")
-    setErros(locais)
-    if (locais.length) return
-    setSalvando(true)
-    try {
-      if (id) await atualizar(`/api/v1/produtos/${id}`, form)
-      else await postar("/api/v1/produtos", form)
-      router.push("/produtos")
-      router.refresh()
-    } catch (e) {
-      const r = errosDaApi(e, traduzirCampoDoProduto, { NOME_EM_USO: "nome", PRODUTO_DUPLICADO: "nome" })
-      setErros(r.erros)
-      setGeral(r.geral)
-    } finally {
-      setSalvando(false)
-    }
+  async function salvarComposicaoEContinuar() {
+    const etapa = proximaAposSalvarComposicao
+    const salvo = await persistir({ permanecer: true, etapaSeguinte: etapa ?? undefined })
+    if (!salvo || !etapa) return
+    if (id) setAbaAtiva(etapa)
   }
 
   async function excluirProduto() {
@@ -150,9 +151,8 @@ export function FormularioProduto({
 
   const acoes = (
     <VStack gap={2}>
-      <Button label={id ? "Salvar alterações" : "Salvar produto"} variant="primary" width="100%" isLoading={salvando} isDisabled={excluindo} onClick={salvar} />
-      {id ? <Button label="Excluir produto" variant="destructive" width="100%"
-        isDisabled={salvando || excluindo} onClick={() => setConfirmandoExclusao(true)} /> : null}
+      <Button label={id ? "Salvar e sair" : "Salvar produto"} variant="primary" width="100%" isLoading={salvando} isDisabled={excluindo} onClick={() => void persistir({ permanecer: false })} />
+      {id ? <Button label="Excluir produto" variant="destructive" width="100%" isDisabled={salvando || excluindo} onClick={() => setConfirmandoExclusao(true)} /> : null}
       <Button label="Cancelar" variant="ghost" width="100%" href="/produtos" />
     </VStack>
   )
@@ -164,73 +164,59 @@ export function FormularioProduto({
     <PainelDeFormulario
       titulo={id ? "Editar produto" : "Novo produto"}
       usarAbas
-      nutricao={<SecaoNutricionalProduto id={id} celular={false} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} porcoes={form.porcoesPorEmbalagem} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />}
+      abaAtiva={abaAtiva}
+      aoMudarAba={(etapa) => { if (ehEtapaDoProduto(etapa)) setAbaAtiva(etapa) }}
+      rotuloDaIdentidade={rotuloDaEtapaDoProduto("identidade")}
+      rotuloDoTrabalho={rotuloDaEtapaDoProduto("trabalho")}
+      rotuloDaNutricao={rotuloDaEtapaDoProduto("nutricao")}
+      rotuloDoRotulo={rotuloDaEtapaDoProduto("rotulo")}
+      rotuloDoResumo={rotuloDaEtapaDoProduto("resumo")}
+      rotuloDoCliente={rotuloDaEtapaDoProduto("cliente")}
+      nutricao={temNutricaoNaJornada ? (
+        <VStack gap={3}>
+          <SecaoNutricionalProduto id={id} celular={false} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} porcoes={form.porcoesPorEmbalagem} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />
+          {proxima ? <Button label={rotuloDoContinuarDoProduto(proxima)} variant="secondary" onClick={() => setAbaAtiva(proxima)} /> : null}
+        </VStack>
+      ) : undefined}
+      rotulo={temRotuloNaJornada ? (
+        <ResumoAlergenicos
+          produtoId={id!}
+          dados={resumoAlergenicos ?? null}
+          rotuloContinuar={proxima ? rotuloDoContinuarDoProduto(proxima) : undefined}
+          onContinuar={proxima ? () => setAbaAtiva(proxima) : undefined}
+        />
+      ) : undefined}
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
       identidade={
         <>
-          <Heading level={2}>1. Identificação</Heading>
+          <Heading level={2}>{rotuloDaEtapaDoProduto("identidade")}</Heading>
           <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-4">
-            <TextInput
-              id={idDoCampo("nome")}
-              label="Nome"
-              isRequired
-              autoComplete="off"
-              value={form.nome}
-              onChange={(nome) => set({ nome })}
-              status={statusDoCampo(erros, "nome")}
-            />
-            <Selector
-              label="Tipo"
-              value={form.tipo}
-              onChange={(tipo) => tipo && set({ tipo: tipo as TipoProduto })}
-              options={TIPOS_PRODUTO.map((v) => ({ value: v, label: ROTULO_TIPO_PRODUTO[v] }))}
-            />
-            <Selector
-              label="Categoria"
-              isOptional
-              value={form.categoriaId}
-              onChange={(categoriaId) => set({ categoriaId })}
-              options={categorias.map((c) => ({ value: c.id, label: c.nome }))}
-              emptyText="Nenhuma categoria cadastrada."
-              status={statusDoCampo(erros, "categoriaId")}
-              hasClear
-            />
-            <TextInput
-              id={idDoCampo("rotuloUnidadeVenda")}
-              label="Unidade vendida"
-              description="Ex.: un, fatia, pote"
-              value={form.rotuloUnidadeVenda}
-              onChange={(rotuloUnidadeVenda) => set({ rotuloUnidadeVenda })}
-              status={statusDoCampo(erros, "rotuloUnidadeVenda")}
-            />
+            <TextInput id={idDoCampo("nome")} label="Nome" isRequired autoComplete="off" value={form.nome} onChange={(nome) => set({ nome })} status={statusDoCampo(erros, "nome")} />
+            <Selector label="Tipo" value={form.tipo} onChange={(tipo) => tipo && set({ tipo: tipo as TipoProduto })} options={TIPOS_PRODUTO.map((v) => ({ value: v, label: ROTULO_TIPO_PRODUTO[v] }))} />
+            <Selector label="Categoria" isOptional value={form.categoriaId} onChange={(categoriaId) => set({ categoriaId })} options={categorias.map((c) => ({ value: c.id, label: c.nome }))} emptyText="Nenhuma categoria cadastrada." status={statusDoCampo(erros, "categoriaId")} hasClear />
+            <TextInput id={idDoCampo("rotuloUnidadeVenda")} label="Unidade vendida" description="Ex.: un, fatia, pote" value={form.rotuloUnidadeVenda} onChange={(rotuloUnidadeVenda) => set({ rotuloUnidadeVenda })} status={statusDoCampo(erros, "rotuloUnidadeVenda")} />
           </section>
           <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-3">
-            <NumberInput
-              id={idDoCampo("validadeDias")}
-              label="Validade (dias)"
-              isOptional
-              min={0}
-              isIntegerOnly
-              value={form.validadeDias ?? null}
-              onChange={(validadeDias) => set({ validadeDias })}
-              status={statusDoCampo(erros, "validadeDias")}
-            />
+            <NumberInput id={idDoCampo("validadeDias")} label="Validade (dias)" isOptional min={0} isIntegerOnly value={form.validadeDias ?? null} onChange={(validadeDias) => set({ validadeDias })} status={statusDoCampo(erros, "validadeDias")} />
             <Switch label="Produto ativo" value={form.ativo} onChange={(ativo) => set({ ativo })} />
           </section>
+          {proxima ? <Button label={rotuloDoContinuarDoProduto(proxima)} variant="secondary" onClick={() => setAbaAtiva(proxima)} /> : null}
         </>
       }
-      rotuloDoTrabalho="Composição"
       trabalho={
         <ComposicaoDoProduto
-          opcoes={opcoes}
+          opcoesIniciais={opcoesConhecidas}
           itens={form.itens}
           onChange={(itens) => set({ itens })}
+          onOpcaoConhecida={(opcao) => setOpcoesConhecidas((atuais) => (atuais.some((o) => o.id === opcao.id) ? atuais : [...atuais, opcao]))}
           tempoPreparoMin={form.tempoPreparoMin ?? 0}
           onTempoPreparo={(tempoPreparoMin) => set({ tempoPreparoMin })}
           erros={erros}
+          rotuloContinuar={proximaAposSalvarComposicao ? `Salvar composição e ${rotuloDoContinuarDoProduto(proximaAposSalvarComposicao).toLowerCase()}` : "Salvar composição"}
+          salvandoContinuar={salvando}
+          onContinuar={() => void salvarComposicaoEContinuar()}
         />
       }
-      rotuloDoResumo="Custo e preço"
       resumo={
         <>
           {avisoSimulacao ? <Banner status="warning" title="Cálculo indisponível" description={avisoSimulacao} collapsible={false} /> : null}
@@ -243,23 +229,17 @@ export function FormularioProduto({
             onPrecoVenda={(precoVendaCentavos) => set({ precoVendaCentavos })}
             erros={erros}
             acoes={acoes}
+            rotuloContinuar={proxima ? rotuloDoContinuarDoProduto(proxima) : undefined}
+            onContinuar={proxima ? () => setAbaAtiva(proxima) : undefined}
           />
         </>
       }
       cliente={
         <>
-          <Heading level={2}>4. O que o cliente vê</Heading>
-          <TextArea
-            id={idDoCampo("descricao")}
-            label="Descrição"
-            isOptional
-            description="Aparece na vitrine e no cardápio. Até 500 caracteres."
-            value={form.descricao ?? ""}
-            onChange={(descricao) => set({ descricao })}
-            status={statusDoCampo(erros, "descricao")}
-          />
+          <Heading level={2}>{rotuloDaEtapaDoProduto("cliente")}</Heading>
+          <TextArea id={idDoCampo("descricao")} label="Descrição" isOptional description="Aparece na vitrine e no cardápio. Até 500 caracteres." value={form.descricao ?? ""} onChange={(descricao) => set({ descricao })} status={statusDoCampo(erros, "descricao")} />
           <Banner status="info" title="Foto do produto" description="O envio de foto chega com a vitrine com fotos (#102)." collapsible={false} />
-          {id ? <ResumoAlergenicos produtoId={id} dados={resumoAlergenicos ?? null} /> : null}
+          <Button label={id ? "Salvar e sair" : "Salvar produto"} variant="primary" isLoading={salvando} isDisabled={excluindo} onClick={() => void persistir({ permanecer: false })} />
         </>
       }
     />

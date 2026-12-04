@@ -15,7 +15,7 @@ Listas e formulários do backoffice divergiam em tamanho de página, jornada ent
 2. **Lista:** SSR da primeira página + `useFiltrosDaUrl` + `usePaginacaoPorCursor` + `PaginacaoDeLista`; filtros na URL; `Table` no desktop e `CartaoDeLista` no mobile; `EmptyState` distinto para “sem cadastro” vs “filtro sem resultado”; `Banner` de erro com retry. Limite padrão: `LIMITE_PADRAO_LISTA` (15) em `lib/ui/limites-de-lista.ts`.
 3. **Formulário longo:** `PainelDeFormulario` com `usarAbas`, abas numeradas na ordem da tarefa, botões “Continuar para…”, persistência por etapa quando o domínio exigir (ex.: itens antes da nutrição) e `?etapa=` na URL após criar/avançar — nunca remountar na primeira aba após “continuar”.
 4. **Ação principal de sair** permanece no resumo/custo (“Salvar e sair”); ações de etapa são secundárias e explícitas sobre o destino.
-5. **Remoção na edição:** botão destrutivo “Excluir …” com `ConfirmacaoDestrutiva` (`AlertDialog`), chamando o `DELETE` do recurso (soft delete quando for a regra do domínio, ex. receita). Sucesso volta à lista; conflito de uso (`EM_USO`) vira mensagem visível. A exclusão não fica só na listagem.
+5. **Remoção na edição:** botão destrutivo “Excluir …” com `ConfirmacaoDestrutiva` (`AlertDialog`), chamando o `DELETE` do recurso (soft delete quando for a regra do domínio, ex. receita). Sucesso volta à lista; conflito de uso (`EM_USO`) vira mensagem visível. A ação também deve estar na listagem inicial, conforme [ADR 0053](0053-exclusao-na-listagem.md).
 6. **Migração:** outros módulos alinham-se sob demanda (issue/PR), priorizando o mesmo limite de página, a jornada de abas e a ação de exclusão quando o formulário for de cadastro. Não é obrigatório reescrever tudo de uma vez.
 
 ## Consequências

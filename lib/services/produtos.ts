@@ -3,7 +3,8 @@ import { ratearCustoIndireto } from "@/lib/domain/insumos-avancados"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { custoDoProduto } from "@/lib/domain/produto"
 import { margemReal, lucroUnitario, precoSugerido, alertaDeMargem } from "@/lib/domain/preco"
-import { paraUnidadeBase, unidadeBaseDe, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
+import { paraUnidadeBase, unidadeBaseDe, type UnidadeBase, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
+import { custoDoItemDeInsumo, custoDoItemDeSubReceita } from "@/lib/domain/receita"
 import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import type { DadosProduto, DadosSimulacao, FiltrosProdutos } from "@/lib/schemas/produto"
 import { obterConfigFinanceira, validarCategoriaProduto } from "@/lib/services/config-financeira"
@@ -19,33 +20,75 @@ async function calcularProduto(tenantId: string, dados: Pick<DadosProduto, "iten
   const insumoIds = dados.itens.flatMap((i) => "insumoId" in i && i.insumoId ? [i.insumoId] : [])
   const receitaIds = dados.itens.flatMap((i) => "receitaId" in i && i.receitaId ? [i.receitaId] : [])
   const [insumos, receitas, config, despesas] = await Promise.all([
-    db.insumo.findMany({ where: { id: { in: insumoIds }, ativo: true }, select: { id: true, tipo: true, unidadeBase: true, custoPorUnidadeBaseCentavos: true } }),
-    db.receita.findMany({ where: { id: { in: receitaIds }, ativo: true }, select: { id: true, rendimentoUnidade: true, custoPorRendimentoCentavos: true } }),
+    db.insumo.findMany({ where: { id: { in: insumoIds }, ativo: true }, select: { id: true, nome: true, tipo: true, unidadeBase: true, custoPorUnidadeBaseCentavos: true } }),
+    db.receita.findMany({
+      where: { id: { in: receitaIds }, ativo: true },
+      select: {
+        id: true, nome: true, rendimentoUnidade: true, custoPorRendimentoCentavos: true, custoTotalCentavos: true,
+        itens: {
+          orderBy: { ordem: "asc" },
+          include: {
+            insumo: { select: { nome: true, unidadeBase: true, custoPorUnidadeBaseCentavos: true, fatorCorrecao: true } },
+            subReceita: { select: { nome: true, custoPorRendimentoCentavos: true } },
+          },
+        },
+      },
+    }),
     obterConfigFinanceira(tenantId),
     db.custoIndireto.aggregate({ where: { ativo: true }, _sum: { valorMensalCentavos: true } }),
   ])
   if (insumos.length !== insumoIds.length) throw new ErroDeNegocio(422, "INSUMO_INATIVO", "Um ou mais insumos não existem ou estão inativos.")
   if (receitas.length !== receitaIds.length) throw new ErroDeNegocio(422, "SUBRECEITA_INVALIDA", "Uma ou mais receitas não existem ou estão inativas.")
-  const custosInsumo = dados.itens.flatMap((item) => {
-    if (!("insumoId" in item) || !item.insumoId) return []
-    const insumo = insumos.find((i) => i.id === item.insumoId)!
-    const unidade = item.unidade as UnidadeDeEntrada
-    if ((unidade === "G" || unidade === "KG") !== (insumo.unidadeBase === "G") || (unidade === "ML" || unidade === "L") !== (insumo.unidadeBase === "ML") || (unidade === "UN") !== (insumo.unidadeBase === "UN")) throw new ErroDeNegocio(422, "UNIDADE_INCOMPATIVEL", "A unidade do item é incompatível com o insumo.")
-    const quantidade = paraUnidadeBase(item.quantidade, unidade)
-    return [{ tipo: insumo.tipo, custoCentavos: quantidade * n(insumo.custoPorUnidadeBaseCentavos) }]
-  })
-  const custosReceita = dados.itens.flatMap((item) => {
-    if (!("receitaId" in item) || !item.receitaId) return []
-    const receita = receitas.find((i) => i.id === item.receitaId)!
-    if (receita.rendimentoUnidade !== unidadeBaseDe(item.unidade as UnidadeDeEntrada)) throw new ErroDeNegocio(422, "UNIDADE_INCOMPATIVEL", "A unidade do item precisa corresponder ao rendimento da receita.")
-    return [{ custoCentavos: paraUnidadeBase(item.quantidade, item.unidade as UnidadeDeEntrada) * n(receita.custoPorRendimentoCentavos) }]
-  })
+  const linhas: { chave: string; nome: string; origem: "insumo" | "receita"; custoCentavos: number; detalhes?: { nome: string; custoCentavos: number }[] }[] = []
+  const custosInsumo: { tipo: (typeof insumos)[number]["tipo"]; custoCentavos: number }[] = []
+  const custosReceita: { custoCentavos: number }[] = []
+  for (const item of dados.itens) {
+    if ("insumoId" in item && item.insumoId) {
+      const insumo = insumos.find((i) => i.id === item.insumoId)!
+      const unidade = item.unidade as UnidadeDeEntrada
+      if ((unidade === "G" || unidade === "KG") !== (insumo.unidadeBase === "G") || (unidade === "ML" || unidade === "L") !== (insumo.unidadeBase === "ML") || (unidade === "UN") !== (insumo.unidadeBase === "UN")) throw new ErroDeNegocio(422, "UNIDADE_INCOMPATIVEL", "A unidade do item é incompatível com o insumo.")
+      const custoCentavos = paraUnidadeBase(item.quantidade, unidade) * n(insumo.custoPorUnidadeBaseCentavos)
+      linhas.push({ chave: item.insumoId, nome: insumo.nome, origem: "insumo", custoCentavos })
+      custosInsumo.push({ tipo: insumo.tipo, custoCentavos })
+      continue
+    }
+    if ("receitaId" in item && item.receitaId) {
+      const receita = receitas.find((i) => i.id === item.receitaId)!
+      if (receita.rendimentoUnidade !== unidadeBaseDe(item.unidade as UnidadeDeEntrada)) throw new ErroDeNegocio(422, "UNIDADE_INCOMPATIVEL", "A unidade do item precisa corresponder ao rendimento da receita.")
+      const quantidadeBase = paraUnidadeBase(item.quantidade, item.unidade as UnidadeDeEntrada)
+      const custoCentavos = quantidadeBase * n(receita.custoPorRendimentoCentavos)
+      const custoTotalReceita = n(receita.custoTotalCentavos)
+      const detalhes = custoTotalReceita > 0
+        ? receita.itens.flatMap((linha) => {
+          try {
+            let itemCusto = 0
+            let nome = "Item"
+            if (linha.insumo) {
+              nome = linha.insumo.nome
+              itemCusto = custoDoItemDeInsumo(
+                { quantidade: n(linha.quantidade), unidade: linha.unidade as UnidadeDeEntrada, quantidadeEhBruta: linha.quantidadeEhBruta },
+                { custoPorUnidadeBaseCentavos: n(linha.insumo.custoPorUnidadeBaseCentavos), fatorCorrecao: n(linha.insumo.fatorCorrecao) || 1, unidadeBase: linha.insumo.unidadeBase as UnidadeBase },
+              ).custoCentavos
+            } else if (linha.subReceita) {
+              nome = linha.subReceita.nome
+              itemCusto = custoDoItemDeSubReceita(paraUnidadeBase(n(linha.quantidade), linha.unidade as UnidadeDeEntrada), n(linha.subReceita.custoPorRendimentoCentavos))
+            } else return []
+            return [{ nome, custoCentavos: itemCusto * quantidadeBase * n(receita.custoPorRendimentoCentavos) / custoTotalReceita }]
+          } catch {
+            return []
+          }
+        })
+        : []
+      linhas.push({ chave: item.receitaId, nome: receita.nome, origem: "receita", custoCentavos, detalhes })
+      custosReceita.push({ custoCentavos })
+    }
+  }
   const custo = custoDoProduto({ itensDeInsumo: custosInsumo, itensDeReceita: custosReceita, tempoPreparoMin: dados.tempoPreparoMin ?? null, custoHoraMaoDeObraCentavos: config.custoHoraMaoDeObraCentavos, custoIndiretoCentavos: ratearCustoIndireto(despesas._sum.valorMensalCentavos ?? 0, config.volumeMensalEstimado) })
   const taxa = "taxaPagamentoPercent" in dados && dados.taxaPagamentoPercent !== undefined ? dados.taxaPagamentoPercent : Math.max(config.taxaPixPercent, config.taxaCartaoPercent)
   const margemAlvo = dados.margemAlvoPercent ?? config.margemPadraoPercent
   const sugerido = precoSugerido(custo.custoTotal, margemAlvo, taxa, config.impostoPercent, config.arredondamentoPreco)
   const precoPraticado = "precoVendaCentavos" in dados ? dados.precoVendaCentavos ?? sugerido : sugerido
-  return { ...custo, margemAlvoPercent: margemAlvo, taxaPagamentoPercent: taxa, impostoPercent: config.impostoPercent, precoSugeridoCentavos: sugerido, precoVendaCentavos: precoPraticado, margemRealPercent: margemReal(precoPraticado, custo.custoTotal, taxa, config.impostoPercent), lucroUnitarioCentavos: lucroUnitario(precoPraticado, custo.custoTotal, taxa, config.impostoPercent), alerta: alertaDeMargem(margemReal(precoPraticado, custo.custoTotal, taxa, config.impostoPercent), margemAlvo) }
+  return { ...custo, linhas, margemAlvoPercent: margemAlvo, taxaPagamentoPercent: taxa, impostoPercent: config.impostoPercent, precoSugeridoCentavos: sugerido, precoVendaCentavos: precoPraticado, margemRealPercent: margemReal(precoPraticado, custo.custoTotal, taxa, config.impostoPercent), lucroUnitarioCentavos: lucroUnitario(precoPraticado, custo.custoTotal, taxa, config.impostoPercent), alerta: alertaDeMargem(margemReal(precoPraticado, custo.custoTotal, taxa, config.impostoPercent), margemAlvo) }
 }
 
 export async function simularPreco(tenantId: string, dados: DadosSimulacao) { return calcularProduto(tenantId, dados) }

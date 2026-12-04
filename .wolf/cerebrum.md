@@ -22,7 +22,9 @@ budget_tokens: 2000
 - E2E: Astryx duplica texto em região aria-live e no dialog mobile; use `exact: true` e roles específicas. No celular o menu do usuário é uma folha (itens `button`, não `menuitem`).
 - [2026-12-03] Nutrição RF-209 (ADR 0046): com rendimento/peso final, misturar g e ml é ok — cada item escala macros na própria base. Sem rendimento, uma única base. Densidade só se a unidade do item não bater com a base do insumo.
 - [2026-12-04] CRUD do painel: receitas é o módulo canônico (ADR 0050, `docs/padroes/backoffice-crud.md`). Listas usam `LIMITE_PADRAO_LISTA` (15); formulários multi-etapa com abas numeradas, “salvar e continuar” sem voltar à aba 1, e exclusão na edição via `ConfirmacaoDestrutiva` + DELETE (soft delete quando for a regra).
+- [2026-12-04] Pedidos (ADR 0053): lista e kanban são Astryx. O quadro abre nos próximos 7 dias (o pedido novo nasce no dia seguinte) com até 100 cards; a lista pagina de 15. O piloto shadcn (ADR 0049) foi substituído.
 - [2026-12-04] Produto pode ter insumo `tipo = EMBALAGEM` em `ProdutoItem`: entra no custo (`custoEmbalagemCentavos`) e fica fora da nutrição e do rótulo. `recalcularProdutoNutricional` e `derivarAlergenicosDoProduto` ignoram esses itens; sem esse filtro o cálculo quebra em unidade `UN` sem peso.
+- [2026-12-04] Banco de produção é Neon (PostgreSQL 18) via integração Vercel; para scripts locais puxe as variáveis com `vercel env pull` e use `DATABASE_URL_UNPOOLED` (a URL com `-pooler` não serve para migrations/seed). `pnpm db:seed:geral` recusa host remoto sem `CONFIRMAR_SEED_NAO_LOCAL=cozinha-demo`.
 
 ## Do-Not-Repeat
 

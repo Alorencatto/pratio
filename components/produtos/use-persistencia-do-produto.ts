@@ -1,0 +1,86 @@
+"use client"
+
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+
+import { errosDaApi, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { atualizar, postar } from "@/lib/http/cliente"
+
+import type { ItemDeComposicao } from "./composicao"
+import { traduzirCampoDoProduto, validarProduto } from "./validacao-produto"
+
+export interface ProdutoPersistivel {
+  nome: string
+  descricao?: string
+  tipo: string
+  categoriaId: string | null
+  rotuloUnidadeVenda: string
+  tempoPreparoMin?: number | null
+  validadeDias?: number | null
+  margemAlvoPercent?: number
+  precoVendaCentavos?: number
+  ativo: boolean
+  pesoLiquidoG?: number | null
+  porcaoQuantidade?: number | null
+  porcaoUnidade?: "G" | "ML" | "UN" | null
+  porcoesPorEmbalagem?: number | null
+  medidaCaseira?: string | null
+  exibirNutricional?: boolean
+  itens: ItemDeComposicao[]
+}
+
+/** Persiste o produto e, na criação, avança para a etapa pedida sem voltar à aba 1. */
+export function usePersistenciaDoProduto({
+  id,
+  form,
+  nomeDoItem,
+}: {
+  id?: string
+  form: ProdutoPersistivel
+  nomeDoItem: (item: ItemDeComposicao) => string
+}) {
+  const router = useRouter()
+  const [salvando, setSalvando] = useState(false)
+  const [erros, setErros] = useState<ErroDeCampo[]>([])
+  const [geral, setGeral] = useState("")
+
+  async function persistir(opcoes: { permanecer: boolean; etapaSeguinte?: string }) {
+    const locais = validarProduto(form, nomeDoItem)
+    setGeral("")
+    setErros(locais)
+    if (locais.length) return null
+    setSalvando(true)
+    try {
+      let produtoId = id
+      if (id) await atualizar(`/api/v1/produtos/${id}`, form)
+      else {
+        const criado = await postar<{ id: string }>("/api/v1/produtos", form)
+        produtoId = criado.id
+      }
+      if (opcoes.permanecer) {
+        if (!id && produtoId) {
+          const destino = opcoes.etapaSeguinte
+            ? `/produtos/${produtoId}?etapa=${opcoes.etapaSeguinte}`
+            : `/produtos/${produtoId}`
+          router.replace(destino)
+        } else if (opcoes.etapaSeguinte) {
+          router.replace(`/produtos/${produtoId}?etapa=${opcoes.etapaSeguinte}`)
+          router.refresh()
+        } else router.refresh()
+      } else {
+        router.push("/produtos")
+        router.refresh()
+      }
+      return produtoId ?? null
+    } catch (e) {
+      const r = errosDaApi(e, traduzirCampoDoProduto, { NOME_EM_USO: "nome", PRODUTO_DUPLICADO: "nome" })
+      setErros(r.erros)
+      setGeral(r.geral)
+      return null
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  return { salvando, erros, geral, setErros, setGeral, persistir }
+}

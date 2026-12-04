@@ -23,7 +23,7 @@ CRUD de lista/formulário do painel: espelhe **receitas** ([ADR 0050](docs/decis
 10. Páginas finas, componentes ≤ 300 linhas (máx. 500), funções com responsabilidade única.
 11. Não reintroduzir o nome "Smart Meals".
 12. Documente decisões em `docs/decisoes/NNNN-titulo.md` (ADR curto) e atualize a seção 19.
-13. CRUD do painel segue o módulo de receitas (ADR 0050): cursor com `LIMITE_PADRAO_LISTA` (15), Table/Cartao, abas numeradas, “salvar e continuar” sem voltar à primeira aba, e exclusão/desativação na edição com `ConfirmacaoDestrutiva`.
+13. CRUD do painel segue o módulo de receitas (ADR 0050): cursor com `LIMITE_PADRAO_LISTA` (15), Table/Cartao, abas numeradas, “salvar e continuar” sem voltar à primeira aba, e exclusão/desativação na listagem inicial e na edição com `ConfirmacaoDestrutiva` antes da ação, quando o domínio permitir remoção.
 
 ## Processo de execução
 

@@ -43,6 +43,16 @@ Não defina `NODE_ENV` no painel. E-mail de verdade pede `RESEND_API_KEY` e um d
 
 O deploy roda as migrations. O cron diário chama `/api/cron/trial-e-inadimplencia`.
 
+### Semear o tenant de demonstração em banco remoto
+
+`pnpm db:seed:geral` cria o tenant **Cozinha Demo** e é idempotente. Ele recusa `DATABASE_URL` fora de `localhost`; para um banco de demonstração remoto, use a URL direta e confirme o slug:
+
+```bash
+DATABASE_URL="$DATABASE_URL_UNPOOLED" CONFIRMAR_SEED_NAO_LOCAL=cozinha-demo pnpm db:seed:geral
+```
+
+Aplique as migrations antes (`pnpm db:deploy` com a mesma URL). **Não rode esse seed em banco com dados reais:** ele cria clientes e pedidos fictícios e um login de demonstração com a senha de desenvolvimento. Para definir outra senha na criação do login, use `SEED_DEMO_SENHA` na primeira execução.
+
 ## Qualidade
 
 ```bash

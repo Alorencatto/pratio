@@ -1,223 +1,73 @@
 "use client"
 
-import { Button } from "@astryxdesign/core/Button"
-import { Dialog } from "@astryxdesign/core/Dialog"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
-import { HStack } from "@astryxdesign/core/HStack"
-import { MoreMenu } from "@astryxdesign/core/MoreMenu"
-import { StackItem } from "@astryxdesign/core/Stack"
 import { Tab, TabList } from "@astryxdesign/core/TabList"
-import { Heading, Text } from "@astryxdesign/core/Text"
-import { TextInput } from "@astryxdesign/core/TextInput"
-import { useToast } from "@astryxdesign/core/Toast"
+import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useState } from "react"
 
 import type { ISODateString } from "@/lib/domain/datas"
-import { dataAmigavel, ROTULO_STATUS_PAGAMENTO, ROTULO_STATUS_PEDIDO } from "@/lib/domain/rotulos"
-import { destinosPossiveis } from "@/lib/domain/status-pedido"
-import type { PapelMembro, StatusPedido, TipoEntrega } from "@/lib/generated/prisma/enums"
-import { postar } from "@/lib/http/cliente"
+import { ROTULO_STATUS_PEDIDO } from "@/lib/domain/rotulos"
+import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 
-import { REAIS, rotuloDaMudanca, type PedidoLinha } from "./pedido-linha"
-
-import { Card, CardContent } from "./ui/card"
-
-const COLUNAS: StatusPedido[] = [
-  "PENDENTE",
-  "CONFIRMADO",
-  "EM_PRODUCAO",
-  "PRONTO",
-  "SAIU_PARA_ENTREGA",
-]
+import { CartaoDoPedido } from "./cartao-do-pedido"
+import { DialogoMotivoCancelamento } from "./dialogo-motivo-cancelamento"
+import { STATUS_DO_PEDIDO, type PedidoLinha } from "./pedido-linha"
+import { useMovimentoDoPedido } from "./use-movimento-do-pedido"
 
 interface KanbanEmAbasProps {
   pedidos: PedidoLinha[]
   papel: PapelMembro
   hoje: ISODateString
-  onAtualizar: () => Promise<void>
+  onAtualizar: () => void | Promise<void>
 }
 
-/** Kanban mobile em abas por status com contagem e mudança rápida pelo menu (RF-402, RF-403). */
+/** No celular, uma etapa por vez, com o mesmo card e a mesma gravação do quadro (RF-402, RF-403). */
 export function KanbanEmAbas({ pedidos, papel, hoje, onAtualizar }: KanbanEmAbasProps) {
-  const avisar = useToast()
+  const movimento = useMovimentoDoPedido(papel, onAtualizar)
   const [aba, setAba] = useState<string>(
-    COLUNAS.find((s) => pedidos.some((p) => p.status === s)) ?? "PENDENTE",
+    STATUS_DO_PEDIDO.find((coluna) => pedidos.some((pedido) => pedido.status === coluna.value))?.value ?? "PENDENTE",
   )
-  const [cancelando, setCancelando] = useState<PedidoLinha | null>(null)
-  const [motivo, setMotivo] = useState("")
-  const [processando, setProcessando] = useState(false)
-  const [erroCancelamento, setErroCancelamento] = useState("")
-
-  const daAba = pedidos.filter((p) => p.status === aba)
-
-  async function mover(pedido: PedidoLinha, para: StatusPedido) {
-    if (para === "CANCELADO") {
-      setMotivo("")
-      setErroCancelamento("")
-      setCancelando(pedido)
-      return
-    }
-
-    const statusAnterior = pedido.status
-    let cancelado = false
-
-    // Atualiza otimisticamente
-    await onAtualizar()
-
-    // Toast com ação manual de desfazer (5s)
-    const timeoutId = setTimeout(() => {
-      if (!cancelado) {
-        void postar(`/api/v1/pedidos/${pedido.id}/status`, { para }).catch((e) => {
-          avisar({
-            body: e instanceof Error ? e.message : "Não foi possível mover o pedido.",
-            type: "error",
-            uniqueID: `kanban-mobile-erro-${pedido.id}`,
-          })
-          void onAtualizar()
-        })
-      }
-    }, 5000)
-
-    avisar({
-      body: `Pedido #${pedido.numero} movido para ${ROTULO_STATUS_PEDIDO[para]}.`,
-      uniqueID: `kanban-mobile-movido-${pedido.id}`,
-      endContent: (
-        <Button
-          label="Desfazer"
-          variant="ghost"
-          size="sm"
-          onClick={async () => {
-            cancelado = true
-            clearTimeout(timeoutId)
-            try {
-              await postar(`/api/v1/pedidos/${pedido.id}/status`, { para: statusAnterior })
-              await onAtualizar()
-            } catch {
-              avisar({
-                body: "Não foi possível desfazer",
-                type: "error",
-                uniqueID: `kanban-erro-desfazer-${pedido.id}`,
-              })
-            }
-          }}
-        />
-      ),
-    })
-  }
-
-  async function confirmarCancelamento() {
-    if (!cancelando) return
-    setProcessando(true)
-    setErroCancelamento("")
-    try {
-      await postar(`/api/v1/pedidos/${cancelando.id}/cancelar`, { motivo })
-      await onAtualizar()
-      avisar({ body: `Pedido #${cancelando.numero} cancelado.`, uniqueID: `kanban-mobile-cancelado-${cancelando.id}` })
-      setCancelando(null)
-    } catch (e) {
-      setErroCancelamento(e instanceof Error ? e.message : "Não foi possível cancelar o pedido.")
-    } finally {
-      setProcessando(false)
-    }
-  }
+  const daAba = pedidos.filter((pedido) => movimento.statusDe(pedido) === aba)
+  const rotulo = ROTULO_STATUS_PEDIDO[aba as StatusPedido] ?? aba
 
   return (
     <VStack gap={3}>
       <TabList role="tablist" value={aba} onChange={setAba} overflow="scroll">
-        {COLUNAS.map((status) => (
+        {STATUS_DO_PEDIDO.map((coluna) => (
           <Tab
-            key={status}
-            value={status}
-            label={ROTULO_STATUS_PEDIDO[status]}
-            endContent={<Text type="supporting">{pedidos.filter((p) => p.status === status).length}</Text>}
+            key={coluna.value}
+            value={coluna.value}
+            label={coluna.label}
+            endContent={<Text type="supporting">{pedidos.filter((pedido) => movimento.statusDe(pedido) === coluna.value).length}</Text>}
           />
         ))}
       </TabList>
       {daAba.length === 0 ? (
-        <EmptyState
-          title={`Nenhum pedido ${ROTULO_STATUS_PEDIDO[aba as StatusPedido].toLocaleLowerCase("pt-BR")}`}
-          description="Os pedidos aparecem aqui quando mudam de etapa."
-        />
+        <EmptyState title={`Nenhum pedido ${rotulo.toLocaleLowerCase("pt-BR")}`} description="Os pedidos aparecem aqui quando mudam de etapa." />
       ) : (
         <VStack gap={3}>
-          {daAba.map((pedido) => {
-            const destinos = destinosPossiveis(pedido.status, pedido.tipoEntrega as TipoEntrega, papel)
-            return (
-              <Card key={pedido.id}>
-                <CardContent>
-                  <VStack gap={2}>
-                    <HStack gap={2} vAlign="center">
-                      <StackItem size="fill">
-                        <Button
-                          label={`#${pedido.numero} · ${pedido.cliente.nome}`}
-                          variant="ghost"
-                          size="lg"
-                          href={`/pedidos/${pedido.id}`}
-                        />
-                      </StackItem>
-                      {destinos.length ? (
-                        <MoreMenu
-                          label={`Ações do pedido #${pedido.numero}`}
-                          alignment="end"
-                          items={destinos.map((para) => ({
-                            label: rotuloDaMudanca(pedido.status, para),
-                            variant: para === "CANCELADO" ? ("destructive" as const) : undefined,
-                            onClick: () => void mover(pedido, para),
-                          }))}
-                        />
-                      ) : null}
-                    </HStack>
-                    <HStack gap={2} hAlign="between" vAlign="center">
-                      <Text color="secondary">
-                        {dataAmigavel(pedido.dataEntrega as ISODateString, hoje)} ·{" "}
-                        {ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento] ?? pedido.statusPagamento}
-                      </Text>
-                      <Text weight="semibold">{REAIS(pedido.totalCentavos)}</Text>
-                    </HStack>
-                  </VStack>
-                </CardContent>
-              </Card>
-            )
-          })}
+          {daAba.map((pedido) => (
+            <CartaoDoPedido
+              key={pedido.id}
+              pedido={pedido}
+              status={movimento.statusDe(pedido)}
+              papel={papel}
+              hoje={hoje}
+              onMover={(para) => void movimento.mover(pedido, para)}
+            />
+          ))}
         </VStack>
       )}
-      <Dialog
-        isOpen={cancelando !== null}
-        onOpenChange={(aberto) => {
-          if (!aberto && !processando) setCancelando(null)
-        }}
-        purpose="form"
-      >
-        <VStack gap={4}>
-          <Heading level={2}>Cancelar pedido #{cancelando?.numero}</Heading>
-          <Text>Informe o motivo. O cancelamento libera a capacidade do dia e não pode ser desfeito.</Text>
-          <TextInput
-            label="Motivo do cancelamento"
-            value={motivo}
-            onChange={setMotivo}
-            size="lg"
-            status={erroCancelamento ? { type: "error", message: erroCancelamento } : undefined}
-          />
-          <HStack gap={2} hAlign="end">
-            <Button
-              label="Voltar"
-              variant="secondary"
-              size="lg"
-              isDisabled={processando}
-              onClick={() => setCancelando(null)}
-            />
-            <Button
-              label="Sim, cancelar"
-              variant="destructive"
-              size="lg"
-              isLoading={processando}
-              isDisabled={motivo.trim().length < 3}
-              onClick={confirmarCancelamento}
-            />
-          </HStack>
-        </VStack>
-      </Dialog>
+      <DialogoMotivoCancelamento
+        pedido={movimento.cancelando}
+        motivo={movimento.motivo}
+        erro={movimento.erro}
+        processando={movimento.processando}
+        onMotivo={movimento.setMotivo}
+        onFechar={movimento.fecharCancelamento}
+        onConfirmar={() => void movimento.confirmarCancelamento()}
+      />
     </VStack>
   )
 }

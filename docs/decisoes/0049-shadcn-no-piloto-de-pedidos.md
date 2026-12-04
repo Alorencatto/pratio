@@ -1,6 +1,6 @@
 # ADR 0049 — shadcn/ui no piloto de pedidos (RF-402)
 
-- **Status:** aceita
+- **Status:** substituída pelo [ADR 0053](0053-pedidos-no-padrao-do-painel.md)
 - **Data:** 2026-12-03
 
 A direção do piloto passa a ser shadcn/ui, conforme solicitado pelo dono do produto. A decisão substitui a proposta de Jota no ADR 0048.

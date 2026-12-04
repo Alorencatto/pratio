@@ -111,6 +111,15 @@ describe("receitas e produtos RF-201 a RF-214", () => {
     const sim = await simularPreco(tenant.id, { itens: dados.itens, tempoPreparoMin: 6 })
     expect(sim.custoTotal).toBe(375)
     expect(sim.precoSugeridoCentavos).toBe(664)
+    expect(sim.linhas).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        origem: "receita",
+        nome: "Massa",
+        custoCentavos: expect.any(Number),
+        detalhes: expect.arrayContaining([expect.objectContaining({ nome: "Farinha", custoCentavos: expect.any(Number) })]),
+      }),
+      expect.objectContaining({ origem: "insumo", nome: "Caixa", custoCentavos: expect.any(Number) }),
+    ]))
     expect(await prismaDoTenant(tenant.id).produto.count()).toBe(1)
   })
   it("recalcula receita e produto em cascata sem alterar o preço praticado", async () => {

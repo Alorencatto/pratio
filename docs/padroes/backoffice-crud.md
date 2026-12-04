@@ -3,7 +3,7 @@
 Fonte de decisão: [ADR 0050](../decisoes/0050-receitas-como-padrao-do-backoffice.md).  
 Código canônico: `components/receitas/`.
 
-Use este guia ao criar um módulo novo ou ao alinhar um módulo existente (insumos, produtos, clientes, fornecedores, etc.). Exceções documentadas (Kanban/shadcn em pedidos, estoque com Typeahead) não substituem este padrão em listas e formulários clássicos.
+Use este guia ao criar um módulo novo ou ao alinhar um módulo existente (insumos, produtos, clientes, fornecedores, etc.). Exceções documentadas (kanban operacional de pedidos, ADR 0053; estoque com Typeahead) não substituem este padrão em listas e formulários clássicos. A lista de pedidos segue este guia.
 
 ## 1. Lista
 
@@ -17,6 +17,7 @@ Use este guia ao criar um módulo novo ou ao alinhar um módulo existente (insum
 6. Mobile (`max-width: 768px`): `CartaoDeLista` com a mesma consulta.
 7. Estados: carregando textual; `EmptyState` “sem cadastro” vs “filtro sem resultado” + limpar filtros; `Banner` de erro com “Tentar de novo” (`collapsible={false}`).
 8. Ação primária no header (“Nova …”); ações de linha secundárias (`size="sm"`).
+9. Quando o domínio permitir remoção, ofereça excluir/desativar por item na listagem inicial, no desktop e no mobile. Use `ConfirmacaoDestrutiva` antes da operação, respeite permissões, atualize a lista após sucesso e exiba erros de negócio.
 
 ### Arquivos a espelhar
 
@@ -57,7 +58,7 @@ Formulários curtos (um bloco só) não precisam de abas artificiais (ADR 0040),
 | Bloqueio por uso | Diálogo fecha; mensagem geral (ex.: em uso) | `409 EM_USO` |
 | Anonimização (cliente) | Mesmo padrão de confirmação; rótulo do domínio | conforme RF |
 
-Não colocar exclusão na lista como única forma de remover o cadastro: a ação vive no **formulário de edição**, junto de Salvar/Cancelar.
+A ação de remoção aparece na **listagem inicial** e no **formulário de edição**, junto de Salvar/Cancelar. Ambas exigem confirmação e seguem as mesmas permissões e regras de domínio (ADR 0053).
 
 ## 3. Checklist (PR / issue)
 
@@ -70,6 +71,7 @@ Copie e marque:
 - [ ] Table desktop + CartaoDeLista mobile
 - [ ] EmptyState cadastro vs filtro; Banner de erro com retry
 - [ ] Tenant só da sessão; custo atrás de permissão
+- [ ] Excluir/desativar por item na listagem desktop e mobile, com confirmação, atualização e erro visível, quando o domínio permitir
 
 **Formulário**
 

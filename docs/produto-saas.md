@@ -2750,10 +2750,11 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D70 | Tela de estoque (RF-801/802/804/805) | Tabela paginada com busca · formulário com abas e autocomplete | **Formulário com abas e `Typeahead` com busca no servidor; a tabela de visão geral sai e a paginação fica no histórico e nas compras** ([ADR 0041](decisoes/0041-estoque-com-autocomplete.md)). |
 | D71 | Provedor da IA assistiva (RF-108, RF-1101) | Serviço OCR separado · OpenRouter para texto e visão | **OpenRouter nos dois fluxos, com `google/gemma-4-26b-a4b-it:free` como padrão multimodal, fallback de modelos gratuitos e TokenRouter em `429`, `OPENROUTER_API_KEY`/`TOKENROUTER_API_KEY` no servidor e revisão humana obrigatória; `OCR_SERVICE_URL` permanece apenas como compatibilidade legada** ([ADR 0044](decisoes/0044-openrouter-ia-assistiva.md), [ADR 0045](decisoes/0045-tokenrouter-fallback-rate-limit.md)). |
 | D72 | Nutrição com g e ml misturados (RF-209) | Recusar · converter por densidade · somar por item com rendimento | **Com rendimento/peso final informado, cada item escala macros na própria base; sem rendimento, uma única base** ([ADR 0046](decisoes/0046-nutricao-massa-e-volume-misturados.md)). |
-| D73 | Design system no piloto de pedidos (RF-402) | Jota · shadcn/ui · Astryx | **shadcn/ui no conteúdo de `/pedidos`**, conforme [ADR 0049](decisoes/0049-shadcn-no-piloto-de-pedidos.md). |
+| D73 | Design system no piloto de pedidos (RF-402) | Jota · shadcn/ui · Astryx | **Astryx também em `/pedidos`** (lista e kanban), conforme [ADR 0053](decisoes/0053-pedidos-no-padrao-do-painel.md). O piloto shadcn (ADR 0049) foi substituído. |
 | D74 | Padrão visual/CRUD do backoffice | Espalhado · módulo canônico | **Receitas é a referência** de lista (cursor, limite 15, Table/Cartao) e formulário multi-etapa (abas numeradas, salvar e continuar, excluir com confirmação); guia em [`docs/padroes/backoffice-crud.md`](padroes/backoffice-crud.md) ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md)). |
 | D75 | Identidade visual da etiqueta (RF-211) | Térmica · colorida | **Dois downloads individuais de 80 mm**. A versão colorida usa a marca do negócio e ajusta a altura ao conteúdo ([ADR 0051](decisoes/0051-etiqueta-colorida-com-marca.md)). |
 | D76 | Importação de insumo por foto (RF-108, RF-1101) | Cadastro pelo nome e rótulo | **Aba de foto em Importação**, com nutrientes estimados e preço inicial zerado ([ADR 0052](decisoes/0052-importacao-de-insumo-por-foto.md)). |
+| D77 | Exclusão em listagens do backoffice | Apenas edição · listagem e edição | **A ação por item aparece na listagem inicial e na edição, com confirmação antes de executar**, respeitando permissões e regras de domínio ([ADR 0053](decisoes/0053-exclusao-na-listagem.md)). |
 
 ---
 
@@ -2784,7 +2785,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 
 ## 21. Design System (Astryx)
 
-**Exceção do piloto RF-402:** o conteúdo de `/pedidos` pode usar shadcn/ui conforme o ADR 0049. A exceção vale para as regras de UI desta seção.
+**Pedidos (RF-402):** lista e kanban usam Astryx, como o restante do painel ([ADR 0053](decisoes/0053-pedidos-no-padrao-do-painel.md)). A exceção shadcn do ADR 0049 não vale mais.
 
 > **Obrigatório para toda UI do projeto.** Fonte: [astryx.atmeta.com](https://astryx.atmeta.com/components) e a CLI oficial `@astryxdesign/cli` (versão verificada na criação deste documento: **0.7.17**). A documentação do site é renderizada no cliente; **a fonte confiável para o agente é a CLI** (`npx @astryxdesign/cli ...`) ou o servidor MCP oficial, que respondem para a versão instalada.
 
@@ -3150,7 +3151,7 @@ Consequências para o projeto:
 10. **Páginas finas, componentes ≤ 300 linhas** (máx. 500), funções com responsabilidade única.
 11. **Não reintroduzir** o nome "Smart Meals" em nenhum lugar.
 12. **Documente decisões** em `docs/decisoes/NNNN-titulo.md` (ADR curto) e atualize a seção 19 deste documento.
-13. **CRUD do painel.** Listas e formulários multi-etapa seguem o módulo de **receitas** como referência ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md), checklist em [`docs/padroes/backoffice-crud.md`](padroes/backoffice-crud.md)). Limite padrão de lista: `LIMITE_PADRAO_LISTA` (15). Edição inclui excluir/desativar com confirmação. Exceções (Kanban/shadcn em pedidos, estoque com Typeahead) têm ADR própria.
+13. **CRUD do painel.** Listas e formulários multi-etapa seguem o módulo de **receitas** como referência ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md), checklist em [`docs/padroes/backoffice-crud.md`](padroes/backoffice-crud.md)). Limite padrão de lista: `LIMITE_PADRAO_LISTA` (15). Listagem inicial e edição incluem excluir/desativar com confirmação quando o domínio permite remoção (D77). Exceções (kanban operacional de pedidos em Astryx, ADR 0053; estoque com Typeahead) têm ADR própria.
 
 ### 22.2 Convenções
 

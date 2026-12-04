@@ -3,11 +3,12 @@
 import { Button } from "@astryxdesign/core/Button"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Selector } from "@astryxdesign/core/Selector"
-import { AutocompleteDeReferencia } from "@/components/comuns/autocomplete-de-referencia"
+import { Typeahead, TypeaheadItem } from "@astryxdesign/core/Typeahead"
 import { Heading, Text } from "@astryxdesign/core/Text"
-import { useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { consultar } from "@/lib/http/cliente"
 
 import {
   criarItemDeComposicao,
@@ -20,30 +21,77 @@ import {
   type Unidade,
 } from "./composicao"
 
-const ROTULO_TIPO: Record<string, string> = { INSUMO: "insumo", RECEITA: "receita", EMBALAGEM: "embalagem" }
+const ROTULO_TIPO: Record<string, string> = { INGREDIENTE: "insumo", INSUMO: "insumo", RECEITA: "receita", EMBALAGEM: "embalagem", OUTRO: "outro" }
 
 interface Props {
-  opcoes: OpcaoDeComposicao[]
+  opcoesIniciais: OpcaoDeComposicao[]
   itens: ItemDeComposicao[]
   onChange: (itens: ItemDeComposicao[]) => void
+  onOpcaoConhecida?: (opcao: OpcaoDeComposicao) => void
   tempoPreparoMin: number
   onTempoPreparo: (minutos: number) => void
   erros: ErroDeCampo[]
+  onContinuar?: () => void
+  rotuloContinuar?: string
+  salvandoContinuar?: boolean
 }
 
-/** Passo 2: composição. Linha de inclusão com quantidade e unidade juntas; lista rola na própria região. */
-export function ComposicaoDoProduto({ opcoes, itens, onChange, tempoPreparoMin, onTempoPreparo, erros }: Props) {
+/** Passo 2: composição com busca no servidor (insumos + receitas). */
+export function ComposicaoDoProduto({
+  opcoesIniciais,
+  itens,
+  onChange,
+  onOpcaoConhecida,
+  tempoPreparoMin,
+  onTempoPreparo,
+  erros,
+  onContinuar,
+  rotuloContinuar,
+  salvandoContinuar,
+}: Props) {
   const [novoId, setNovoId] = useState("")
   const [quantidade, setQuantidade] = useState<number | null>(null)
   const [unidade, setUnidade] = useState<Unidade>("G")
   const [aviso, setAviso] = useState("")
-  const escolhida = opcoes.find((o) => o.id === novoId)
-  const nomeDe = (item: ItemDeComposicao) => opcoes.find((o) => o.id === (item.insumoId ?? item.receitaId))?.nome ?? "Item"
+  const [cache, setCache] = useState<OpcaoDeComposicao[]>(opcoesIniciais)
+  const cacheRef = useRef(cache)
+  useEffect(() => { cacheRef.current = cache }, [cache])
+  const mapa = useMemo(() => new Map(cache.map((o) => [o.id, o])), [cache])
+  const escolhida = mapa.get(novoId)
+  const nomeDe = (item: ItemDeComposicao) => mapa.get(item.insumoId ?? item.receitaId ?? "")?.nome ?? "Item"
+
+  const fonte = useMemo(() => ({
+    bootstrap: async () => cacheRef.current.map((o) => ({ id: o.id, label: `${o.nome} (${ROTULO_TIPO[o.tipo] ?? o.tipo.toLowerCase()})`, opcao: o })),
+    async search(busca: string) {
+      const query = new URLSearchParams({ limite: "15", ativo: "true" })
+      if (busca.trim()) query.set("busca", busca.trim().slice(0, 80))
+      const [insumos, receitas] = await Promise.all([
+        consultar<{ itens: Array<{ id: string; nome: string; tipo: string; unidadeBase: Unidade }> }>(`/api/v1/insumos?${query}`),
+        consultar<{ itens: Array<{ id: string; nome: string; rendimentoUnidade: Unidade }> }>(`/api/v1/receitas?${query}`),
+      ])
+      const encontradas: OpcaoDeComposicao[] = [
+        ...insumos.itens.map((i) => ({ id: i.id, nome: i.nome, tipo: i.tipo, unidade: i.unidadeBase })),
+        ...receitas.itens.map((r) => ({ id: r.id, nome: r.nome, tipo: "RECEITA", unidade: r.rendimentoUnidade })),
+      ]
+      setCache((atuais) => {
+        const porId = new Map(atuais.map((o) => [o.id, o]))
+        for (const o of encontradas) porId.set(o.id, o)
+        return [...porId.values()]
+      })
+      return encontradas.map((o) => ({ id: o.id, label: `${o.nome} (${ROTULO_TIPO[o.tipo] ?? o.tipo.toLowerCase()})`, opcao: o }))
+    },
+  }), [])
+
+  function lembrar(opcao: OpcaoDeComposicao) {
+    setCache((atuais) => (atuais.some((o) => o.id === opcao.id) ? atuais : [...atuais, opcao]))
+    onOpcaoConhecida?.(opcao)
+  }
 
   function adicionar() {
     if (!escolhida) return setAviso("Escolha um insumo ou receita para adicionar.")
     const item = criarItemDeComposicao(escolhida, quantidade ?? 0, unidade, itens.length)
     if (!item) return setAviso(`Informe uma quantidade maior que zero de ${escolhida.nome}.`)
+    lembrar(escolhida)
     onChange([...itens, item])
     setNovoId("")
     setUnidade("G")
@@ -61,16 +109,23 @@ export function ComposicaoDoProduto({ opcoes, itens, onChange, tempoPreparoMin, 
     <>
       <Heading level={2}>2. Composição</Heading>
       <section className="pratio-linha-de-campos pratio-linha-de-campos--adicionar" id={idDoCampo("itens")}>
-        <AutocompleteDeReferencia
+        <Typeahead
           label="Insumo ou receita"
+          placeholder="Buscar pelo nome"
           emptySearchText="Nada com esse nome. Cadastre em Insumos ou Receitas."
-          value={novoId}
-          onChange={(v) => {
-            setNovoId(v ?? "")
-            setUnidade(unidadeAoEscolher(opcoes.find((o) => o.id === v), unidade))
+          value={escolhida ? { id: escolhida.id, label: `${escolhida.nome} (${ROTULO_TIPO[escolhida.tipo] ?? escolhida.tipo.toLowerCase()})`, opcao: escolhida } : null}
+          onChange={(item) => {
+            const opcao = item?.opcao as OpcaoDeComposicao | undefined
+            setNovoId(opcao?.id ?? "")
+            if (opcao) {
+              lembrar(opcao)
+              setUnidade(unidadeAoEscolher(opcao, unidade))
+            }
           }}
-          options={opcoes.map((o) => ({ value: o.id, label: `${o.nome} (${ROTULO_TIPO[o.tipo] ?? o.tipo.toLowerCase()})` }))}
+          searchSource={fonte}
+          hasEntriesOnFocus
           status={aviso ? { type: "error", message: aviso } : statusItens}
+          renderItem={(item) => <TypeaheadItem item={item} />}
         />
         <NumberInput label="Quantidade" min={0.001} formatValue={formatarQuantidade} value={quantidade} onChange={setQuantidade} onEnter={adicionar} />
         <Selector
@@ -82,45 +137,43 @@ export function ComposicaoDoProduto({ opcoes, itens, onChange, tempoPreparoMin, 
         <Button label="Adicionar" variant="secondary" onClick={adicionar} />
       </section>
       {itens.length ? (
-        <>
-          <ul className="pratio-lista-de-itens pratio-lista-rolavel" aria-label={`Itens da composição (${itens.length})`}>
-            <li className="pratio-linha-item pratio-linha-item--cabecalho" aria-hidden="true">
-              <Text size="sm" color="secondary">Item ({itens.length})</Text>
-              <Text size="sm" color="secondary">Quantidade</Text>
-              <Text size="sm" color="secondary">Unidade</Text>
-              <Text size="sm" color="secondary">Ação</Text>
-            </li>
-            {itens.map((item, indice) => {
-              const nome = nomeDe(item)
-              const opcao = opcoes.find((o) => o.id === (item.insumoId ?? item.receitaId))
-              return (
-                <li key={`${item.insumoId ?? item.receitaId}-${indice}`} className="pratio-linha-item" id={idDoCampo(`itens.${indice}`)}>
-                  <Text>{nome}</Text>
-                  <NumberInput
-                    id={idDoCampo(`itens.${indice}.quantidade`)}
-                    label={`Quantidade de ${nome}`}
-                    isLabelHidden
-                    min={0.001}
-                    formatValue={formatarQuantidade}
-                    value={item.quantidade}
-                    onChange={(v) => alterar(indice, { quantidade: v ?? 0 })}
-                    status={statusDoCampo(erros, `itens.${indice}.quantidade`)}
-                  />
-                  <Selector
-                    label={`Unidade de ${nome}`}
-                    isLabelHidden
-                    value={item.unidade}
-                    onChange={(v) => v && alterar(indice, { unidade: v as Unidade })}
-                    options={unidadesCompativeis(opcao?.unidade ?? item.unidade).map((v) => ({ value: v, label: v }))}
-                  />
-                  <Button label={`Remover ${nome}`} variant="ghost" onClick={() => onChange(removerItem(itens, indice))}>
-                    Remover
-                  </Button>
-                </li>
-              )
-            })}
-          </ul>
-        </>
+        <ul className="pratio-lista-de-itens pratio-lista-rolavel" aria-label={`Itens da composição (${itens.length})`}>
+          <li className="pratio-linha-item pratio-linha-item--cabecalho" aria-hidden="true">
+            <Text size="sm" color="secondary">Item ({itens.length})</Text>
+            <Text size="sm" color="secondary">Quantidade</Text>
+            <Text size="sm" color="secondary">Unidade</Text>
+            <Text size="sm" color="secondary">Ação</Text>
+          </li>
+          {itens.map((item, indice) => {
+            const nome = nomeDe(item)
+            const opcao = mapa.get(item.insumoId ?? item.receitaId ?? "")
+            return (
+              <li key={`${item.insumoId ?? item.receitaId}-${indice}`} className="pratio-linha-item" id={idDoCampo(`itens.${indice}`)}>
+                <Text>{nome}</Text>
+                <NumberInput
+                  id={idDoCampo(`itens.${indice}.quantidade`)}
+                  label={`Quantidade de ${nome}`}
+                  isLabelHidden
+                  min={0.001}
+                  formatValue={formatarQuantidade}
+                  value={item.quantidade}
+                  onChange={(v) => alterar(indice, { quantidade: v ?? 0 })}
+                  status={statusDoCampo(erros, `itens.${indice}.quantidade`)}
+                />
+                <Selector
+                  label={`Unidade de ${nome}`}
+                  isLabelHidden
+                  value={item.unidade}
+                  onChange={(v) => v && alterar(indice, { unidade: v as Unidade })}
+                  options={unidadesCompativeis(opcao?.unidade ?? item.unidade).map((v) => ({ value: v, label: v }))}
+                />
+                <Button label={`Remover ${nome}`} variant="ghost" onClick={() => onChange(removerItem(itens, indice))}>
+                  Remover
+                </Button>
+              </li>
+            )
+          })}
+        </ul>
       ) : (
         <Text color="secondary">Nenhum item ainda. O custo aparece no resumo ao adicionar o primeiro.</Text>
       )}
@@ -136,6 +189,9 @@ export function ComposicaoDoProduto({ opcoes, itens, onChange, tempoPreparoMin, 
           status={statusDoCampo(erros, "tempoPreparoMin")}
         />
       </section>
+      {rotuloContinuar && onContinuar ? (
+        <Button label={rotuloContinuar} variant="secondary" isLoading={salvandoContinuar} onClick={onContinuar} />
+      ) : null}
     </>
   )
 }

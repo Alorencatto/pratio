@@ -1,18 +1,48 @@
 import { describe, expect, it } from "vitest"
-import { prepararRevisao, validarRevisao } from "./revisao-alergenicos"
+import { CHAVES_ALERGENICOS } from "@/lib/domain/alergenicos"
+import { agruparAlergenicosParaLeitura, estadosPadraoDaRevisao, prepararRevisao, validarRevisao } from "./revisao-alergenicos"
 
 describe("revisão de alergênicos", () => {
-  it("preserva a ordem dos ingredientes e não declara ausências automaticamente", () => {
-    expect(prepararRevisao(" Arroz, feijão , frango ", [{ chave: "LEITE", estado: "PODE_CONTER" }])).toEqual({
+  it("preserva a ordem dos ingredientes", () => {
+    expect(prepararRevisao([" Arroz", "feijão ", "frango"], [{ chave: "LEITE", estado: "PODE_CONTER" }])).toEqual({
       ingredientes: ["Arroz", "feijão", "frango"],
       alergenicos: [{ chave: "LEITE", estado: "PODE_CONTER" }],
     })
   })
-})
 
-it("identifica ingredientes ausentes e alergênicos sem confirmação", () => {
-  const revisao = validarRevisao("", { LEITE: "DESCONHECIDO", SOJA: "CONTEM" })
-  expect(revisao.erroIngredientes).toBe("Informe pelo menos um ingrediente.")
-  expect(revisao.pendentes).toContain("LEITE")
-  expect(revisao.pendentes).not.toContain("SOJA")
+  it("preenche todos os alergênicos como Contém e só mantém Pode conter / Não contém", () => {
+    expect(estadosPadraoDaRevisao([
+      { chave: "LEITE", estado: "PODE_CONTER" },
+      { chave: "TRIGO", estado: "DESCONHECIDO" },
+      { chave: "OVO", estado: "NAO_CONTEM" },
+    ])).toMatchObject({
+      LEITE: "PODE_CONTER",
+      TRIGO: "CONTEM",
+      OVO: "NAO_CONTEM",
+      GLUTEN: "CONTEM",
+    })
+    expect(Object.keys(estadosPadraoDaRevisao())).toHaveLength(CHAVES_ALERGENICOS.length)
+  })
+
+  it("identifica ingredientes ausentes e completa alergênicos com Contém", () => {
+    const revisao = validarRevisao([], { LEITE: "PODE_CONTER" })
+    expect(revisao.erroIngredientes).toBe("Informe pelo menos um ingrediente.")
+    expect(revisao.dados.alergenicos).toEqual(
+      expect.arrayContaining([
+        { chave: "LEITE", estado: "PODE_CONTER" },
+        { chave: "SOJA", estado: "CONTEM" },
+      ]),
+    )
+  })
+
+  it("agrupa leitura sem listar Não contém", () => {
+    expect(agruparAlergenicosParaLeitura([
+      { chave: "LEITE", estado: "CONTEM" },
+      { chave: "SOJA", estado: "PODE_CONTER" },
+      { chave: "OVO", estado: "NAO_CONTEM" },
+    ])).toEqual({
+      contem: [{ chave: "LEITE", estado: "CONTEM" }],
+      podeConter: [{ chave: "SOJA", estado: "PODE_CONTER" }],
+    })
+  })
 })

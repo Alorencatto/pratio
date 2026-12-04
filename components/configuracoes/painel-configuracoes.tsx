@@ -8,17 +8,37 @@ import { useState } from "react"
 import { FormularioConfiguracoes, type InicialConfiguracoes } from "./formulario-configuracoes"
 import { SecaoPrecosMargem, type ConfigFinanceiraUI } from "./secao-precos-margem"
 import { CustosIndiretos } from "./custos-indiretos"
+import { SecaoAssistente } from "./secao-assistente"
 
 type Custo = { id: string; nome: string; tipo: string; valorMensalCentavos: number; ativo: boolean }
+
+type VinculoInicial = {
+  id: string
+  canal: "TELEGRAM" | "WHATSAPP"
+  usuarioCanal: string
+  chatId: string
+  resumoDiarioAtivo: boolean
+  createdAt: string
+  usuario: { id: string; nome: string; email: string }
+}
 
 interface Props {
   negocioInicial: InicialConfiguracoes & { onboardingConcluido: boolean }
   financeiroInicial: ConfigFinanceiraUI
   custosInicial: Custo[]
+  vinculosInicial: VinculoInicial[]
+  /** Só o Dono edita negócio, preços e custos; os demais veem só o Assistente. */
+  podeEditarNegocio: boolean
 }
 
-export function PainelConfiguracoes({ negocioInicial, financeiroInicial, custosInicial }: Props) {
-  const [abaAtiva, setAbaAtiva] = useState("negocio")
+export function PainelConfiguracoes({
+  negocioInicial,
+  financeiroInicial,
+  custosInicial,
+  vinculosInicial,
+  podeEditarNegocio,
+}: Props) {
+  const [abaAtiva, setAbaAtiva] = useState(podeEditarNegocio ? "negocio" : "assistente")
 
   return (
     <Layout
@@ -32,26 +52,29 @@ export function PainelConfiguracoes({ negocioInicial, financeiroInicial, custosI
         <LayoutContent role="main">
           <VStack gap={5}>
             <TabList value={abaAtiva} onChange={setAbaAtiva}>
-              <Tab value="negocio" label="Negócio" />
-              <Tab value="precos" label="Preços e margem" />
-              <Tab value="custos" label="Custos indiretos" />
+              {podeEditarNegocio ? <Tab value="negocio" label="Negócio" /> : null}
+              {podeEditarNegocio ? <Tab value="precos" label="Preços e margem" /> : null}
+              {podeEditarNegocio ? <Tab value="custos" label="Custos indiretos" /> : null}
+              <Tab value="assistente" label="Assistente" />
             </TabList>
 
-            {abaAtiva === "negocio" && (
+            {abaAtiva === "negocio" && podeEditarNegocio ? (
               <FormularioConfiguracoes
                 inicial={negocioInicial}
                 podeEditar={true}
                 onboardingConcluido={negocioInicial.onboardingConcluido}
               />
-            )}
+            ) : null}
 
-            {abaAtiva === "precos" && (
+            {abaAtiva === "precos" && podeEditarNegocio ? (
               <SecaoPrecosMargem inicial={financeiroInicial} podeEditar={true} />
-            )}
+            ) : null}
 
-            {abaAtiva === "custos" && (
+            {abaAtiva === "custos" && podeEditarNegocio ? (
               <CustosIndiretos inicial={custosInicial} />
-            )}
+            ) : null}
+
+            {abaAtiva === "assistente" ? <SecaoAssistente inicial={vinculosInicial} /> : null}
           </VStack>
         </LayoutContent>
       }

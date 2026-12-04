@@ -2790,6 +2790,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D80 | Seeds de tenants de demonstração no mesmo banco | Copiar catálogo · módulo reutilizável com IDs por slug | **Catálogo compartilhado em `seed-demo/geral.ts`; Cozinha Demo preserva os IDs históricos e os demais tenants derivam IDs de compra do slug** ([ADR 0056](decisoes/0056-seed-reutilizavel-e-ids-por-slug.md)). |
 | D81 | Geração recorrente (RF-411) | Cron diário | A janela abre até 24 horas antes do corte. O painel registra pedidos, pulos e avisos ([ADR 0057](decisoes/0057-geracao-de-pedidos-recorrentes.md)). |
 | D82 | Canal de venda próprio | Vitrine pública · só gestão interna | **Sem vitrine/checkout público.** Pedidos entram por canais externos ou cadastro manual; `CanalPedido.VITRINE` permanece só para histórico ([ADR 0059](decisoes/0059-remocao-da-vitrine-publica.md)). Extensível para iFood (#128). |
+| D83 | Assistente por chat (Fase 0/1) | Só painel · API + n8n | **API `/api/assistente/v1`** com segredo de servidor + vínculo canal→usuário/tenant; n8n só como protótipo de canal; só leitura nesta fase ([ADR 0060](decisoes/0060-assistente-api-prototipo-n8n.md); #130). |
 
 ---
 

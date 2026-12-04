@@ -6,6 +6,8 @@ const esquemaEnv = z.object({
   JWT_REFRESH_SECRET: z.string().min(32, "JWT_REFRESH_SECRET deve ter ao menos 32 caracteres."),
   APP_URL: z.url(),
   CRON_SECRET: z.string().min(32).optional().or(z.literal("")),
+  /** Segredo compartilhado com o n8n (header X-Pratio-Assistente-Segredo). Mín. 32 caracteres. */
+  PRATIO_ASSISTENTE_SEGREDO: z.string().min(32).optional().or(z.literal("")),
   PAYMENT_GATEWAY: z.enum(["asaas"]).default("asaas"),
   ASAAS_API_KEY: z.string().optional().or(z.literal("")),
   ASAAS_API_URL: z.url().default("https://api-sandbox.asaas.com/v3"),

@@ -7,8 +7,12 @@ import type { Prisma } from "@/lib/generated/prisma/client"
  * `"tenantId" = $1` (seção 8.1).
  */
 export async function proximoNumero(tenantId: string, chave: string, transacao?: Prisma.TransactionClient): Promise<number> {
-  // Cast: o client estendido do tenant estoura a profundidade de tipos do TS ao unir com TransactionClient (Prisma 7).
-  const db = (transacao ?? prismaDoTenant(tenantId)) as unknown as Prisma.TransactionClient
+  // Evita união `TransactionClient | client-estendido`: no Prisma 7 isso estoura a profundidade de tipos (TS2321) no `next build`.
+  if (transacao) return incrementarContador(transacao, tenantId, chave)
+  return incrementarContador(prismaDoTenant(tenantId) as unknown as Prisma.TransactionClient, tenantId, chave)
+}
+
+async function incrementarContador(db: Prisma.TransactionClient, tenantId: string, chave: string): Promise<number> {
   const linhas = await db.$queryRaw<{ valor: number }[]>`
     INSERT INTO contadores_sequenciais ("tenantId", chave, valor, "updatedAt")
     VALUES (${tenantId}, ${chave}, 1, NOW())

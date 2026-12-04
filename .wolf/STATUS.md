@@ -8,6 +8,9 @@ budget_tokens: 1000
 
 ## Done
 
+- #130 Fase 0/1: API `/api/assistente/v1` (leitura + vínculo), models CodigoVinculo/VinculoCanal, Configurações → Assistente, ADR 0060. PR #135.
+
+
 - Documentação consolidada do sistema em `docs/documentacao-do-sistema.md` (módulos M0–M12, funcionalidades, regras, APIs, dados, operação e pendências), com README, manual e seção 14 do plano apontando para ela. Manual teve os estados de M0–M11 atualizados. Versão de produto para análise e apresentação ao PM em `docs/modulos-e-funcionalidades.md`, sem códigos de RF, com status, lacunas, roadmap, decisões e roteiro de demonstração.
 
 - RF-411 implementado no workspace. Painel Recorrências, cron diário e histórico de ocorrências. Ver ADR 0057, rastreabilidade e migração 20261205100000_recorrencia.

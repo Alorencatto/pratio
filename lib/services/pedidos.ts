@@ -19,7 +19,7 @@ import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 export { transicionarStatus } from "./status-do-pedido"
 
 export type AtorDoPedido = { userId: string | null; papel: PapelMembro }
-type OpcaoPreco = { sinalPercentual?: number; canal?: "MANUAL" | "VITRINE"; cardapioId?: string; precos?: Record<string, number>; chaveIdempotencia?: string; hashIdempotencia?: string }
+type OpcaoPreco = { sinalPercentual?: number; canal?: "MANUAL" | "VITRINE" | "ASSINATURA"; assinaturaId?: string; cardapioId?: string; precos?: Record<string, number>; chaveIdempotencia?: string; hashIdempotencia?: string }
 const incluiPedido = { itens: { orderBy: { id: "asc" as const } }, eventos: { orderBy: { createdAt: "asc" as const } }, pagamentos: { orderBy: { createdAt: "asc" as const } }, entrega: true, cliente: { select: { id: true, nome: true, telefone: true } } }
 
 function validarData(iso: string, timezone: string) {
@@ -40,7 +40,7 @@ function dadosFinanceiros(dados: Pick<DadosCriarPedido, "itens" | "taxaEntregaCe
   const custo = custoDoPedido(linhas)
   return { linhas, subtotal, desconto, total, custo }
 }
-async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: string, ator: AtorDoPedido, dados: DadosCriarPedido | DadosAtualizarPedido, extras: { clienteId: string; confirmar: boolean; motivoDesconto?: string }, opcoes: OpcaoPreco = {}) {
+export async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: string, ator: AtorDoPedido, dados: DadosCriarPedido | DadosAtualizarPedido, extras: { clienteId: string; confirmar: boolean; motivoDesconto?: string }, opcoes: OpcaoPreco = {}) {
   const numero = await proximoNumero(tenantId, "pedido", tx)
   const produtos = await tx.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: { id: true, nome: true, precoVendaCentavos: true, custoTotalCentavos: true } })
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
@@ -49,7 +49,7 @@ async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: st
   const total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos), custo = custoDoPedido(snapshot)
   const sinalPercentual = opcoes.sinalPercentual ?? 0
   const sinalCentavos = calcularSinal(total, sinalPercentual)
-  const pedido = await tx.pedido.create({ data: { tenantId, numero, sinalPercentual, sinalCentavos, clienteId: extras.clienteId, cardapioId: opcoes.cardapioId, canal: opcoes.canal ?? "MANUAL", tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: extras.motivoDesconto, taxaEntregaCentavos: dados.taxaEntregaCentavos, totalCentavos: total, statusPagamento: total === 0 ? "PAGO" : "PENDENTE", custoTotalCentavos: custo, observacoes: dados.observacoes, criadoPorId: ator.userId, publicToken: randomBytes(24).toString("base64url"), chaveIdempotencia: opcoes.chaveIdempotencia, hashIdempotencia: opcoes.hashIdempotencia }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, subtotalCentavos: true, descontoCentavos: true, publicToken: true, totalCentavos: true } })
+  const pedido = await tx.pedido.create({ data: { tenantId, numero, sinalPercentual, sinalCentavos, clienteId: extras.clienteId, assinaturaId: opcoes.assinaturaId, cardapioId: opcoes.cardapioId, canal: opcoes.canal ?? "MANUAL", tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: extras.motivoDesconto, taxaEntregaCentavos: dados.taxaEntregaCentavos, totalCentavos: total, statusPagamento: total === 0 ? "PAGO" : "PENDENTE", custoTotalCentavos: custo, observacoes: dados.observacoes, criadoPorId: ator.userId, publicToken: randomBytes(24).toString("base64url"), chaveIdempotencia: opcoes.chaveIdempotencia, hashIdempotencia: opcoes.hashIdempotencia }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, subtotalCentavos: true, descontoCentavos: true, publicToken: true, totalCentavos: true } })
   await tx.pedidoItem.createMany({ data: snapshot.map((i) => ({ tenantId, pedidoId: pedido.id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.totalCentavos, observacao: i.observacao })) })
   await tx.pedidoEvento.create({ data: { tenantId, pedidoId: pedido.id, tipo: "STATUS", statusNovo: "PENDENTE", descricao: "Pedido criado", userId: ator.userId } })
   if (desconto > 0) await validarAprovacao(tenantId, ator.papel, desconto, subtotal)
@@ -79,7 +79,7 @@ export async function criarPedido(tenantId: string, ator: AtorDoPedido, dados: D
   return pedido
 }
 
-async function travarCapacidade(tx: Prisma.TransactionClient, tenantId: string, data: string, produtoIds: string[]) {
+export async function travarCapacidade(tx: Prisma.TransactionClient, tenantId: string, data: string, produtoIds: string[]) {
   for (const produtoId of [...new Set(produtoIds)].sort()) {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`pratio:${tenantId}`}), hashtext(${`${produtoId}:${data}`})) IS NULL AS bloqueado`
   }

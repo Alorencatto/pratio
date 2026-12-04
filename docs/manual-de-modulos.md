@@ -109,7 +109,7 @@ Pix dinâmico com confirmação automática, cupons e domínio próprio seguem o
 
 **Sinal e saldo — RF-413, em revisão.** Defina o sinal padrão em **Configurações → Pagamento**. No cardápio de encomenda, vazio herda o padrão e 0% dispensa sinal. O pedido nasce pendente e guarda o sinal combinado. Pagamentos confirmados abatem primeiro o sinal. O Pix cobra o restante dessa etapa e, depois, o saldo. Estornos voltam a compor o valor devido. [PR #66](https://github.com/Alorencatto/pratio/pull/66) · [ADR 0021](decisoes/0021-sinal-e-saldo.md)
 
-**Assinatura de clientes — RF-411, planejada.** A assinatura semanal é diferente da cobrança do Pratio. O fluxo previsto define produtos, quantidades e dias, permite pausar ou pular uma ocorrência e gera pedidos recorrentes. A gestão e a geração automática ainda não estão disponíveis. [Issue #20](https://github.com/Alorencatto/pratio/issues/20)
+**Recorrências de pedidos — RF-411.** Ative Assinaturas em Configurações e abra **Recorrências** para escolher cliente, produtos, quantidades, período e modalidade. A rotina diária gera pedidos pendentes com preço vigente. A tela permite pausar, retomar, pular a próxima data, encerrar e consultar avisos de indisponibilidade. A cobrança segue o fluxo normal do pedido.
 
 ## M5 · Produção e compras planejadas
 

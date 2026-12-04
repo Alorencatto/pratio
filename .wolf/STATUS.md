@@ -8,7 +8,7 @@ budget_tokens: 1000
 
 ## Done
 
-- RF-411 especificado em `docs/sdd/2026-12-04-assinaturas-clientes/spec.md`; regras detalhadas na seção 10.12 e S7.1 do produto. Sem implementação; RF-411 permanece em F2 até aprovação formal da antecipação.
+- RF-411 implementado no workspace. Painel Recorrências, cron diário e histórico de ocorrências. Ver ADR 0057, rastreabilidade e migração 20261205100000_recorrencia.
 
 - Revisão do estado dos módulos e sessões OpenWolf em `docs/produto-saas.md` (2026-12-04): quadro M0–M12 com entregas, lacunas e distinção entre código no workspace e validação/publicação; checklist da Fase 1/2 e RF-806 atualizados. Referências: `docs/rastreabilidade.md` e `docs/manual-de-modulos.md`.
 
@@ -96,7 +96,7 @@ budget_tokens: 1000
 
 ## Next
 
-- RF-411: revisar premissas de frequência mensal e gestão por Atendente; após aprovação, implementar e validar os critérios da especificação.
+- RF-411: aplicar a migração no ambiente de destino e homologar o agendamento com CRON_SECRET.
 
 - Da Gabs: fazer o próximo deploy para publicar `public/marcas/da-gabs.webp` (o S3 de produção não está configurado, então o upload de logo retorna 503). Até lá o avatar cai nas iniciais.
 

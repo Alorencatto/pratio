@@ -48,6 +48,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
       { label: "Hoje", href: "/hoje", icone: "hoje" },
       { label: "Pedidos", href: "/pedidos", icone: "pedidos" },
       { label: "Produção", href: "/producao", icone: "producao" },
+      { label: "Recorrências", href: "/recorrencias", icone: "pedidos" },
       { label: "Entregas", href: "/entregas", icone: "entregas" },
       { label: "Cardápios", href: "/cardapios", icone: "cardapios" },
     ],
@@ -81,12 +82,13 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
  */
 export function navegacaoDoTenant({
   onboardingConcluido,
-  papel, estoqueAtivo = false, financeiroAtivo = false,
+  papel, estoqueAtivo = false, financeiroAtivo = false, recorrenciasAtivas = false,
 }: {
   onboardingConcluido: boolean
   papel?: PapelMembro
   estoqueAtivo?: boolean
   financeiroAtivo?: boolean
+  recorrenciasAtivas?: boolean
 }): SecaoDeNavegacao[] {
   return NAVEGACAO_DO_TENANT.map((secao) => ({
     ...secao,
@@ -95,6 +97,7 @@ export function navegacaoDoTenant({
         !item.emBreve &&
         !(item.href === "/estoque" && (!estoqueAtivo || !papel || !podeAcessarEstoque(papel))) &&
         !(item.href === "/financeiro" && (!financeiroAtivo || !papel || !podeVerCusto(papel))) &&
+        !(item.href === "/recorrencias" && (!recorrenciasAtivas || !papel || !podeAcessarClientes(papel))) &&
         !(item.href === "/assinatura" && (!papel || !podeVerCusto(papel))) &&
         !(onboardingConcluido && item.href === "/onboarding") &&
         !(item.href === "/producao" && papel !== undefined && !podeAcessarProducao(papel)) &&

@@ -2329,7 +2329,7 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 - Cada pedido gerado conta nos limites do plano (RF-007). Se o limite impedir a criação, a ocorrência fica pendente de reprocessamento, com aviso ao produtor; se o prazo operacional passar antes da regularização, a ocorrência é pulada e avisada.
 - A geração é idempotente e protegida contra concorrência pela chave `(assinaturaId, dataEntrega)`. Registra também ocorrências puladas e não geradas, com motivo, para evitar repetição silenciosa.
 
-Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-assinaturas-clientes/spec.md`](sdd/2026-12-04-assinaturas-clientes/spec.md). A interpretação mensal e a regra de não criar pedido vazio são decisões desta especificação, ainda sujeitas a validação pelo dono do produto.
+Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-assinaturas-clientes/spec.md`](sdd/2026-12-04-assinaturas-clientes/spec.md). Consulte a [ADR 0057](decisoes/0057-geracao-de-pedidos-recorrentes.md) para a janela de geração e os avisos.
 
 ### 10.13 Limites do plano
 
@@ -2396,7 +2396,7 @@ Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-as
 | `POST /api/webhooks/pagamentos` | Eventos do gateway (assinatura SaaS e Pix de pedido); valida token e grava `EventoWebhook` (idempotente) |
 | `POST /api/webhooks/whatsapp` | (F2) Status de entrega de mensagem |
 | `GET /api/cron/trial-e-inadimplencia` | Expira trial e suspende inadimplentes |
-| `GET /api/cron/assinaturas-cliente` | (F2) Gera pedidos recorrentes |
+| `GET /api/cron/recorrencias` | (F2) Gera pedidos recorrentes |
 | `GET /api/cron/lembretes-pagamento` | (F2) Lembretes de pagamento pendente |
 
 ---
@@ -2492,7 +2492,7 @@ Este quadro resume o que foi encontrado no código e nas sessões OpenWolf até 
 | M1 · Insumos | Implementado, com lacunas | CRUD, tipos/categorias, preço em lote, histórico/alerta, CSV, fornecedores, medidas, dados nutricionais e importação por foto de rótulo presentes. Catálogo nutricional usa dados versionados e fontes sintéticas; disponibilidade/licença de uma base abrangente segue limitada. |
 | M2 · Receitas e produtos | Implementado, com lacunas | Fichas, sub-receitas, custos, preço/margem, cascata, custos indiretos, nutrição, alergênicos, fichas e etiquetas presentes. RF-213 (variações/adicionais) pendente; conteúdo nutricional ainda depende de dados completos e revisão humana do rótulo. |
 | M3 · Cardápio e vitrine | Implementado | Gestão e publicação, QR/compartilhamento, checkout público, capacidade, pagamento manual, acompanhamento, cópia de cardápio e Pix estático presentes. Pix dinâmico, cupons e domínio próprio pendentes. |
-| M4 · Pedidos | Implementado, com pendência de validação | Pedido manual e da vitrine, lista/kanban, estados e timeline, pagamentos/estornos, recibo, WhatsApp assistido, desconto, repetição, sinal/saldo e aviso de novo pedido presentes. RF-414 e a homologação ponta a ponta do fluxo recente ainda precisam ser concluídos; envio automático e recorrência não existem. |
+| M4 · Pedidos | Implementado, com pendência de validação | Pedido manual e da vitrine, lista/kanban, estados e timeline, pagamentos/estornos, recibo, WhatsApp assistido, desconto, repetição, sinal/saldo e aviso de novo pedido presentes. RF-414 e a homologação ponta a ponta do fluxo recente ainda precisam ser concluídos; a recorrência RF-411 gera pedidos pendentes e o envio automático segue planejado. |
 | M5 · Produção e compras | Implementado | Hoje, planejamento e explosão de insumos, lista versionada/exportável/compartilhável, ordem diária e baixa de insumos presentes. Previsão de demanda e etiquetas por pedido pendentes. |
 | M6 · Entregas | Parcial | Taxa fixa e agenda por janela/bairro presentes. Zonas, atribuição de entregador, rotas e comprovantes pendentes. |
 | M7 · Clientes | Implementado, com lacunas | Cadastro, endereços, busca, histórico, consentimento, opt-in separado e anonimização auditada presentes. Segmentação/reativação e perfil nutricional do cliente pendentes. |
@@ -2502,7 +2502,7 @@ Este quadro resume o que foi encontrado no código e nas sessões OpenWolf até 
 | M11 · IA assistiva | Parcial | OpenRouter para texto/visão, fallback de rate limit, importação assistida e leitura de rótulos/notas com revisão humana presentes. Sugestões de substituição, explicação de margem e resumo semanal seguem planejados. Chave de visão precisa estar configurada no ambiente. |
 | M12 · Fiscal | Planejado | Emissão fiscal e acompanhamento do limite do MEI não encontrados como fluxos implementados. |
 
-**Próximos recortes úteis para planejamento:** fechar RF-003/RF-007/RF-009 e a homologação de cobrança; completar as pendências de RF-414; decidir o escopo comercial e a fonte de dados nutricionais antes de ampliar M10; validar a importação RF-806 com chave de visão e notas reais; então priorizar recorrência, entregas avançadas, financeiro complementar e fiscal conforme uso do piloto.
+**Próximos recortes úteis para planejamento:** fechar RF-003/RF-007/RF-009 e a homologação de cobrança; completar as pendências de RF-414; decidir o escopo comercial e a fonte de dados nutricionais antes de ampliar M10; validar a importação RF-806 com chave de visão e notas reais; então priorizar entregas avançadas, financeiro complementar e fiscal conforme uso do piloto.
 
 ### Fase 0 — Validação (2–4 semanas, sem código de SaaS)
 
@@ -2556,7 +2556,7 @@ Checklist da Fase 1 (1a + 1b):
 
 - [ ] Pix dinâmico na vitrine com confirmação automática
 - [x] Equipe e papéis — RF-008 implementado; integração de limites de convite com RF-007 ainda parcial.
-- [ ] Assinaturas de cliente e geração automática de pedidos
+- [x] Assinaturas de cliente e geração automática de pedidos (RF-411, implementado no workspace)
 - [ ] Zonas de entrega, papel Entregador, rota simples
 - [ ] Base nutricional ampla com fonte/licença validada — funções de referência, macros, micronutrientes, etiquetas e fichas já existem; cobertura e licença comercial seguem como pendências.
 - [x] Leitura assistida de rótulo nutricional por foto, com revisão humana; disponibilidade depende de provedor/chave de visão.
@@ -2788,6 +2788,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D78 | Lista de saldos do estoque (RF-801/805) | Só Typeahead · lista + gerenciar | **Lista com busca e situação na URL; Gerenciar abre o item** ([ADR 0054](decisoes/0054-lista-de-saldos-do-estoque.md)). |
 | D79 | Importação de nota de compra (RF-806) | Digitação manual · foto com revisão | **Foto via visão multimodal; revisão humana vincula ou cria insumo; confirmação pela compra registrada; foto não é gravada** ([ADR 0055](decisoes/0055-importacao-de-nota-de-compra.md)). |
 | D80 | Seeds de tenants de demonstração no mesmo banco | Copiar catálogo · módulo reutilizável com IDs por slug | **Catálogo compartilhado em `seed-demo/geral.ts`; Cozinha Demo preserva os IDs históricos e os demais tenants derivam IDs de compra do slug** ([ADR 0056](decisoes/0056-seed-reutilizavel-e-ids-por-slug.md)). |
+| D81 | Geração recorrente (RF-411) | Cron diário | A janela abre até 24 horas antes do corte. O painel registra pedidos, pulos e avisos ([ADR 0057](decisoes/0057-geracao-de-pedidos-recorrentes.md)). |
 
 ---
 

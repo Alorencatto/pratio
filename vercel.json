@@ -1,10 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["gru1"],
+  "regions": [
+    "gru1"
+  ],
   "crons": [
     {
       "path": "/api/cron/trial-e-inadimplencia",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/recorrencias",
+      "schedule": "0 7 * * *"
     }
   ]
 }

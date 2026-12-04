@@ -3,11 +3,13 @@ import { randomBytes } from "node:crypto"
 import { clienteFoiAnonimizado, PREFIXO_CLIENTE_ANONIMIZADO } from "@/lib/domain/privacidade-do-cliente"
 import { Prisma } from "@/lib/generated/prisma/client"
 import { conflito, naoEncontrado } from "@/lib/http/erros"
+import { travarRecorrencia } from "@/lib/services/recorrencias"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 export async function anonimizarCliente(tenantId: string, userId: string, clienteId: string) {
   const db = prismaDoTenant(tenantId)
   return db.$transaction(async (tx) => {
+    await travarRecorrencia(tx, tenantId)
     await tx.$queryRaw`SELECT id FROM clientes WHERE "tenantId" = ${tenantId} AND id = ${clienteId} FOR UPDATE`
     const cliente = await tx.cliente.findFirst({ where: { id: clienteId }, select: { telefone: true } })
     if (!cliente) throw naoEncontrado("Cliente")
@@ -23,7 +25,7 @@ export async function anonimizarCliente(tenantId: string, userId: string, client
     } })
     await tx.clienteEndereco.deleteMany({ where: { clienteId } })
     await tx.clientePerfilNutricional.deleteMany({ where: { clienteId } })
-    await tx.assinaturaCliente.updateMany({ where: { clienteId }, data: { nome: "Assinatura anonimizada", ativa: false, enderecoId: null, proximaGeracaoEm: null } })
+    await tx.assinaturaCliente.updateMany({ where: { clienteId }, data: { nome: "Assinatura anonimizada", ativa: false, enderecoId: null, proximaGeracaoEm: null, encerradaEm: new Date() } })
     await tx.notificacaoLog.deleteMany({ where: { OR: [{ clienteId }, { pedidoId: { in: pedidoIds } }] } })
     await tx.pedidoItem.updateMany({ where: { pedidoId: { in: pedidoIds } }, data: { observacao: null } })
     await tx.pedidoEvento.updateMany({ where: { pedidoId: { in: pedidoIds } }, data: { descricao: null } })

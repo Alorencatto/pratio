@@ -2,7 +2,7 @@
 
 - **RFs:** RF-411; dependências de fluxo: RF-401, RF-403, RF-404, RF-408 e RF-412.
 - **Data:** 2026-12-04
-- **Status:** pronta para revisão do produto
+- **Status:** implementada no workspace
 
 ## Problema e resultado
 
@@ -65,7 +65,7 @@ Se um item estiver inativo ou não puder ser vendido na data, o sistema o omite 
 
 ## Critérios de aceite
 
-- Dado que o módulo ASSINATURAS esteja ativo, quando Dono ou Gerente criar uma assinatura válida, então ela fica vinculada a um cliente do mesmo tenant e apresenta a próxima data prevista.
+- Dado que o módulo ASSINATURAS esteja ativo, quando Dono, Gerente ou Atendente criar uma assinatura válida, então ela fica vinculada a um cliente do mesmo tenant e apresenta a próxima data prevista.
 - Dado que a assinatura esteja ativa e a data prevista tenha chegado, quando a rotina diária processar a assinatura, então um pedido pendente será criado com canal de assinatura e com os dados atuais da assinatura.
 - Dado que a rotina processe novamente a mesma assinatura e data, então nenhum pedido duplicado será criado.
 - Dado que um pedido recorrente seja gerado, quando a assinatura ou o produto mudar depois, então os dados e valores do pedido existente permanecerão iguais.

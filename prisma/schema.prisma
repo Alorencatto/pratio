@@ -1291,6 +1291,7 @@ model AssinaturaCliente {
   inicioEm         DateTime             @db.Date
   fimEm            DateTime?            @db.Date
   proximaGeracaoEm DateTime?            @db.Date
+  encerradaEm DateTime?
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 

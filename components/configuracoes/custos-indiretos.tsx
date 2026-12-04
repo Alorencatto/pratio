@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Button } from "@astryxdesign/core/Button"
 import { Selector } from "@astryxdesign/core/Selector"
 import { TextInput } from "@astryxdesign/core/TextInput"
-import { Heading, Text } from "@astryxdesign/core/Text"
+import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { postar } from "@/lib/http/cliente"
 import { formatarReais } from "@/lib/domain/rotulos"
@@ -44,7 +44,6 @@ export function CustosIndiretos({ inicial }: { inicial: Custo[] }) {
   }
 
   return <VStack gap={3}>
-    <Heading level={2}>Custos indiretos</Heading>
     <Text>Total mensal ativo: {formatarReais(custos.filter((c) => c.ativo).reduce((soma, c) => soma + c.valorMensalCentavos, 0))}. O rateio usa o volume mensal estimado.</Text>
     <Selector label="Custo indireto" value={id} options={[{ value: "", label: "Novo custo" }, ...custos.map((c) => ({ value: c.id, label: c.nome + (c.ativo ? "" : " (inativo)") }))]} onChange={(v) => {
       const custo = custos.find((c) => c.id === v)

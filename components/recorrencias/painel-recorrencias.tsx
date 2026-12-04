@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { DateInput } from "@astryxdesign/core/DateInput"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
+import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
 import { Link } from "@astryxdesign/core/Link"
 import { Selector } from "@astryxdesign/core/Selector"
 import { Text } from "@astryxdesign/core/Text"
@@ -75,15 +77,31 @@ export function PainelRecorrencias({ linhas, clientes, produtos, hoje, cliente, 
   const enderecos = clientes.find(c => c.id === d?.clienteId)?.enderecos ?? []
   const opcoesClientes = clientes.map(c => ({ value: c.id, label: c.nome }))
   const opcoesProdutos = produtos.map(p => ({ value: p.id, label: p.nome }))
-  return <VStack gap={4}>
+  function abrirNova() {
+    setEdicao({ dados: {
+      nome: "", clienteId: "", frequencia: "SEMANAL", diasSemana: [], inicio: hoje, fim: null,
+      tipoEntrega: "RETIRADA", enderecoId: null, janelaInicio: null, janelaFim: null, itens: [{ produtoId: "", quantidade: 1 }],
+    } })
+  }
+
+  return (
+    <Layout
+      contentWidth={1120}
+      header={
+        <LayoutHeader hasDivider>
+          <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
+            <Heading level={1}>Recorrências</Heading>
+            <Button label="Nova recorrência" variant="primary" isDisabled={ocupado} onClick={abrirNova} />
+          </HStack>
+        </LayoutHeader>
+      }
+      content={
+        <LayoutContent role="main">
+          <VStack gap={4}>
     {erro && <Text role="alert">{erro}</Text>}
     <HStack gap={2} wrap="wrap">
-      <Selector label="Filtrar por cliente" hasSearch options={[{ value: "", label: "Todos" }, ...opcoesClientes]} value={cliente} onChange={v => filtrar(v, situacao)} />
-      <Selector label="Situação" options={situacoes} value={situacao} onChange={v => filtrar(cliente, v)} />
-      <Button label="Nova recorrência" isDisabled={ocupado} onClick={() => setEdicao({ dados: {
-        nome: "", clienteId: "", frequencia: "SEMANAL", diasSemana: [], inicio: hoje, fim: null,
-        tipoEntrega: "RETIRADA", enderecoId: null, janelaInicio: null, janelaFim: null, itens: [{ produtoId: "", quantidade: 1 }],
-      } })} />
+      <Selector label="Filtrar por cliente" hasSearch options={[{ value: "", label: "Todos" }, ...opcoesClientes]} value={cliente} onChange={v => filtrar(v ?? "", situacao)} />
+      <Selector label="Situação" options={situacoes} value={situacao} onChange={v => filtrar(cliente, v ?? "")} />
     </HStack>
     {d && <Card><VStack gap={3}>
       <Heading level={2}>{edicao.id ? "Editar recorrência" : "Nova recorrência"}</Heading>
@@ -122,7 +140,19 @@ export function PainelRecorrencias({ linhas, clientes, produtos, hoje, cliente, 
         <Button label="Fechar edição" variant="secondary" isDisabled={ocupado} onClick={() => setEdicao(null)} />
       </HStack>
     </VStack></Card>}
-    {!linhas.length && <Text>Nenhuma recorrência encontrada.</Text>}
+    {!linhas.length && !edicao ? (
+      <EmptyState
+        title={cliente || situacao ? "Nenhuma recorrência encontrada" : "Nenhuma recorrência cadastrada"}
+        description={cliente || situacao
+          ? "Tente outro cliente ou situação."
+          : "Crie um plano recorrente para gerar pedidos automaticamente nos dias combinados."}
+        actions={
+          cliente || situacao
+            ? <Button label="Limpar filtros" variant="secondary" onClick={() => filtrar("", "")} />
+            : <Button label="Nova recorrência" variant="primary" onClick={abrirNova} />
+        }
+      />
+    ) : null}
     {linhas.map(r => <Card key={r.id}><VStack gap={2}>
       <Heading level={2}>{r.dados.nome}</Heading>
       <Text>{r.cliente} · {frequencias.find(f => f.value === r.dados.frequencia)?.label} · {r.encerrada ? "Encerrada" : r.ativa ? "Ativa" : "Pausada"}</Text>
@@ -145,5 +175,9 @@ export function PainelRecorrencias({ linhas, clientes, produtos, hoje, cliente, 
     <ConfirmacaoDestrutiva aberta={Boolean(confirmacao)} aoFechar={() => setConfirmacao(null)}
       titulo="Confirmar alteração da recorrência" descricao="Os pedidos já gerados ficam disponíveis em Pedidos."
       rotuloAcao="Confirmar" carregando={ocupado} aoConfirmar={() => confirmacao ? enviar(confirmacao) : undefined} />
-  </VStack>
+          </VStack>
+        </LayoutContent>
+      }
+    />
+  )
 }

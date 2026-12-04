@@ -4,7 +4,7 @@ import { useState, type ComponentProps } from "react"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
-import { Heading } from "@astryxdesign/core/Text"
+import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import type { PaginaComCursor } from "@/components/comuns/use-paginacao-por-cursor"
@@ -110,8 +110,11 @@ export function PainelDeEstoque({
       contentWidth={1120}
       header={
         <LayoutHeader hasDivider>
-          <HStack gap={3} vAlign="center">
-            <Heading level={1}>Estoque</Heading>
+          <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
+            <VStack gap={1}>
+              <Heading level={1}>Estoque</Heading>
+              <Text type="supporting">Saldos e movimentações. O cadastro de itens fica em Insumos e Produtos.</Text>
+            </VStack>
             {acoesCabecalho}
           </HStack>
         </LayoutHeader>

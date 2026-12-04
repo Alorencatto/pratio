@@ -43,7 +43,11 @@ export function ListaDeFornecedores({ inicial }: { inicial: PaginaComCursor<Forn
     {
       key: "nome",
       header: "Fornecedor",
-      renderCell: (fornecedor) => <Link href={`/fornecedores/${fornecedor.id}/editar`}>{fornecedor.nome}</Link>,
+      renderCell: (fornecedor) => (
+        <Link href={`/fornecedores/${fornecedor.id}/editar`} weight="semibold">
+          {fornecedor.nome}
+        </Link>
+      ),
     },
     { key: "telefone", header: "Telefone", renderCell: (fornecedor) => fornecedor.telefone || "—" },
     { key: "observacoes", header: "Observações", renderCell: (fornecedor) => fornecedor.observacoes || "—" },
@@ -51,6 +55,13 @@ export function ListaDeFornecedores({ inicial }: { inicial: PaginaComCursor<Forn
       key: "situacao",
       header: "Situação",
       renderCell: (fornecedor) => <StatusDot variant={fornecedor.ativo ? "success" : "neutral"} label={fornecedor.ativo ? "Ativo" : "Inativo"} />,
+    },
+    {
+      key: "abrir",
+      header: "Ações",
+      renderCell: (fornecedor) => (
+        <Button label="Abrir" variant="secondary" size="sm" href={`/fornecedores/${fornecedor.id}/editar`} />
+      ),
     },
   ]
 
@@ -124,7 +135,7 @@ export function ListaDeFornecedores({ inicial }: { inicial: PaginaComCursor<Forn
               <Table data={itens as Linha[]} columns={colunas} idKey="id" hasHover />
             )}
 
-            <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de fornecedores" />
+            <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de fornecedores" totalItens={paginacao.itens.length} />
           </VStack>
         </LayoutContent>
       }

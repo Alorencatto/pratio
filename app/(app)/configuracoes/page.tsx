@@ -1,14 +1,11 @@
-import { CustosIndiretos } from "@/components/configuracoes/custos-indiretos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 
-import { FormularioConfiguracoes } from "@/components/configuracoes/formulario-configuracoes"
 import { Carregando } from "@/components/shell/carregando"
 import { formatarTelefoneBR } from "@/lib/domain/telefone"
-import { SecaoPrecosMargem } from "@/components/configuracoes/secao-precos-margem"
-import { VStack } from "@astryxdesign/core/VStack"
+import { PainelConfiguracoes } from "@/components/configuracoes/painel-configuracoes"
 import { obterConfigFinanceira } from "@/lib/services/config-financeira"
 import { obterConfiguracaoDoNegocio } from "@/lib/services/configuracao-do-negocio"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
@@ -28,7 +25,11 @@ export default function PaginaDeConfiguracoes() {
 async function ConteudoDasConfiguracoes() {
   const contexto = await exigirContextoDoTenantNaPagina()
   if (contexto.papel !== "DONO") redirect("/hoje")
-  const [negocio, financeiro] = await Promise.all([obterConfiguracaoDoNegocio(contexto.tenantId), obterConfigFinanceira(contexto.tenantId)])
+  const [negocio, financeiro, custosIndiretos] = await Promise.all([
+    obterConfiguracaoDoNegocio(contexto.tenantId),
+    obterConfigFinanceira(contexto.tenantId),
+    prismaDoTenant(contexto.tenantId).custoIndireto.findMany({ orderBy: { nome: "asc" } }),
+  ])
   if (!negocio) notFound()
   const { nome, slug, tipoOperacao, onboardingConcluido } = negocio
   const valores = {
@@ -53,14 +54,10 @@ async function ConteudoDasConfiguracoes() {
     modulos: negocio.modulos,
   }
   return (
-    <VStack gap={5}>
-    <FormularioConfiguracoes
-      podeEditar={true}
-      onboardingConcluido={onboardingConcluido}
-      inicial={{ valores, nomeDoNegocio: nome, slug, tipoOperacao, logoUrl: negocio.logoUrl }}
+    <PainelConfiguracoes
+      negocioInicial={{ valores, nomeDoNegocio: nome, slug, tipoOperacao, logoUrl: negocio.logoUrl, onboardingConcluido }}
+      financeiroInicial={financeiro}
+      custosInicial={custosIndiretos}
     />
-    <CustosIndiretos inicial={await prismaDoTenant(contexto.tenantId).custoIndireto.findMany({ orderBy: { nome: "asc" } })} />
-    <SecaoPrecosMargem inicial={financeiro} podeEditar={true} />
-    </VStack>
   )
 }

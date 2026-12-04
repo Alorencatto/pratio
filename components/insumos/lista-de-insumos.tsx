@@ -101,11 +101,14 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, perm
       contentWidth={1120}
       header={
         <LayoutHeader hasDivider>
-          <HStack gap={3} vAlign="center">
-            <Heading level={1}>Insumos</Heading>
-            <HStack gap={2} hAlign="end">
-              {podeEditar ? <Button label={importando ? "Fechar importação" : "Importação"} variant="secondary" onClick={() => setImportando(!importando)} /> : null}
-              {podeEditar ? <Button label="Preço rápido" variant="secondary" href="/insumos/precos" /> : null}
+          <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
+            <VStack gap={1}>
+              <Heading level={1}>Insumos</Heading>
+              <Text type="supporting">Cadastro de ingredientes e embalagens usados nas receitas. Os saldos ficam em Estoque.</Text>
+            </VStack>
+            <HStack gap={2} wrap="wrap">
+              {podeEditar ? <Button label={importando ? "Fechar importação" : "Importar insumos"} variant="secondary" onClick={() => setImportando(!importando)} /> : null}
+              {podeEditar ? <Button label="Atualizar preços" variant="secondary" href="/insumos/precos" /> : null}
               {podeEditar ? <Button label="Novo insumo" variant="primary" href="/insumos/novo" /> : null}
             </HStack>
           </HStack>

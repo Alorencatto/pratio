@@ -33,7 +33,7 @@ export function SecaoNegocio({
   return (
     <VStack gap={5}>
       <TextInput label="Nome do negócio" value={nome} onChange={() => undefined} isReadOnly />
-      <TextInput label="Endereço da vitrine" value={`/${slug}`} onChange={() => undefined} isReadOnly />
+      <TextInput label="Identificador do negócio" value={slug} onChange={() => undefined} isReadOnly />
       <TextInput label="Tipo de operação" value={TIPOS_DE_OPERACAO[tipo].rotulo} onChange={() => undefined} isReadOnly />
       <Controller
         control={control}
@@ -41,7 +41,7 @@ export function SecaoNegocio({
         render={({ field, fieldState }) => (
           <TextArea
             label="Sobre o negócio"
-            description="Aparece na sua vitrine, abaixo do nome."
+            description="Aparece nas configurações e materiais do negócio."
             value={field.value}
             onChange={field.onChange}
             maxLength={300}
@@ -73,7 +73,7 @@ export function SecaoMarca({ control, podeEditar, nomeDoNegocio, logoUrl }: Seca
         control={control}
         name="corPrimaria"
         label="Cor da marca"
-        description="Usada em botões e destaques da vitrine. Precisa aparecer bem sobre o fundo branco, como #16A34A."
+        description="Usada em botões, destaques e etiquetas. Precisa aparecer bem sobre o fundo branco, como #16A34A."
       />
       <Controller
         control={control}
@@ -81,7 +81,7 @@ export function SecaoMarca({ control, podeEditar, nomeDoNegocio, logoUrl }: Seca
         render={({ field, fieldState }) => (
           <TextArea
             label="Políticas comerciais"
-            description="Mostradas no checkout, como prazo para cancelamento, retirada e conservação."
+            description="Políticas internas do negócio, como prazo para cancelamento, retirada e conservação."
             value={field.value}
             onChange={field.onChange}
             maxLength={2000}
@@ -97,7 +97,7 @@ export function SecaoMarca({ control, podeEditar, nomeDoNegocio, logoUrl }: Seca
 export function SecaoLinguagem({ control, podeEditar }: SecaoProps) {
   return (
     <VStack gap={5}>
-      <Text type="supporting" color="secondary">A linguagem aparece na vitrine e nas ações principais. Termos internos e status não são alterados.</Text>
+      <Text type="supporting" color="secondary">A linguagem aparece nas ações principais do painel. Termos internos e status não são alterados.</Text>
       {([
         ["cardapio", "Cardápio"],
         ["produto", "Produto"],

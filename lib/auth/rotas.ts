@@ -1,4 +1,4 @@
-/** Prefixos que exigem sessão. São também slugs reservados (lib/domain/slug.ts), então não colidem com a vitrine. */
+/** Prefixos que exigem sessão. São também slugs reservados (lib/domain/slug.ts). */
 export const PREFIXOS_PROTEGIDOS = [
   "/hoje",
   "/admin",

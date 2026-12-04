@@ -13,7 +13,7 @@ const ATALHOS = [
 ] as const
 
 /** Atalhos fixos no rodapé do celular (seção 21.6). O menu completo continua na gaveta lateral. */
-export function NavegacaoInferior({ caminho, pedidosNovos = 0 }: { caminho: string; pedidosNovos?: number }) {
+export function NavegacaoInferior({ caminho }: { caminho: string }) {
   const celular = useMediaQuery("(max-width: 768px)", false)
   if (!celular) return null
 
@@ -44,7 +44,7 @@ export function NavegacaoInferior({ caminho, pedidosNovos = 0 }: { caminho: stri
             return (
               <StackItem key={atalho.href} size="fill">
                 <Button
-                  label={atalho.href === "/pedidos" && pedidosNovos ? `Pedidos (${pedidosNovos})` : atalho.label}
+                  label={atalho.label}
                   href={atalho.href}
                   variant={ativo ? "secondary" : "ghost"}
                   size="lg"

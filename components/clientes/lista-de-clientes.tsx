@@ -157,7 +157,7 @@ export function ListaDeClientes({
             {linhas.length === 0 ? (
               paginacao.carregando ? null : <EmptyState
                 title={filtrando ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}
-                description={filtrando ? "Tente outra busca ou limpe os filtros." : "Cadastre um cliente manualmente ou receba pedidos pela vitrine pública."}
+                description={filtrando ? "Tente outra busca ou limpe os filtros." : "Cadastre um cliente manualmente ou a partir de um pedido."}
                 actions={filtrando ? <Button label="Limpar filtros" variant="secondary" onClick={() => filtros.limpar(["busca", "ativo", "origem"])} /> : <Button label="Cadastrar cliente" variant="primary" href="/clientes/novo" />}
               />
             ) : celular ? (

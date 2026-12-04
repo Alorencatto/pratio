@@ -1,14 +1,42 @@
 import * as Sentry from "@sentry/nextjs"
+import { readFile } from "node:fs/promises"
 import { NextResponse } from "next/server"
 
 import { verificarOrigem } from "@/lib/auth/csrf"
 import { LIMITES, limitar } from "@/lib/auth/rate-limit"
+import { env } from "@/lib/config/env"
 import { ipDaRequisicao, respostaDeErro } from "@/lib/http/rota"
 import { ErroDeNegocio } from "@/lib/http/erros"
 import { atualizarLogoDoNegocio } from "@/lib/services/configuracao-do-negocio"
 import { obterNegocio } from "@/lib/services/negocio"
-import { armazenarLogo, removerLogo } from "@/lib/storage/logos"
+import { armazenarLogo, caminhoLocalDoLogo, removerLogo } from "@/lib/storage/logos"
 import { exigirContextoDoTenantNaApi } from "@/lib/tenant/guards"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+
+/** Em desenvolvimento, serve o logo local do tenant da sessão (substitui a antiga rota pública). */
+export async function GET(): Promise<Response> {
+  try {
+    const contexto = await exigirContextoDoTenantNaApi()
+    if (env().NODE_ENV === "production") return new Response(null, { status: 404 })
+    const negocio = await prismaDoTenant(contexto.tenantId).tenant.findUnique({
+      where: { id: contexto.tenantId },
+      select: { logoChave: true },
+    })
+    if (!negocio?.logoChave) return new Response(null, { status: 404 })
+    const caminho = caminhoLocalDoLogo(contexto.tenantId, negocio.logoChave.split("/").at(-1) ?? "")
+    if (!caminho) return new Response(null, { status: 404 })
+    const bytes = await readFile(caminho)
+    return new Response(bytes, {
+      headers: {
+        "Content-Type": "image/webp",
+        "Cache-Control": "private, max-age=300",
+        "X-Content-Type-Options": "nosniff",
+      },
+    })
+  } catch {
+    return new Response(null, { status: 404 })
+  }
+}
 
 /** RF-005: logo do negócio. O upload é multipart, por isso não usa o wrapper JSON `rota`. */
 export async function POST(request: Request): Promise<Response> {

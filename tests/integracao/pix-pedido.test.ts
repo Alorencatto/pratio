@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { crc16Pix } from "@/lib/domain/pix"
 import { prisma } from "@/lib/prisma"
 import { estornarPagamento, registrarPagamento } from "@/lib/services/pagamentos-de-pedido"
-import { obterPedidoAcompanhado } from "@/lib/services/vitrine-publica"
+import { obterPixDoPedido } from "@/lib/services/pix-do-pedido"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import { limparBanco } from "./ajudantes"
@@ -11,7 +11,7 @@ import { montarCenarioDeProducao } from "./ajudantes-producao"
 
 const CONFIGURACAO_PIX = { chavePix: "52998224725", pixNomeRecebedor: "Cozinha da Ana", pixCidadeRecebedor: "Sao Paulo" }
 
-/** RF-311: Pix estático na página pública de acompanhamento (que o checkout abre ao confirmar o pedido). */
+/** RF-311: Pix estático no painel a partir do saldo a cobrar do pedido. */
 describe("Pix estático do pedido (RF-311)", () => {
   beforeAll(limparBanco)
   afterAll(() => prisma.$disconnect())
@@ -21,20 +21,16 @@ describe("Pix estático do pedido (RF-311)", () => {
     const base = await montarCenarioDeProducao(nome)
     await prismaDoTenant(base.tenant.id).tenant.update({ where: { id: base.tenant.id }, data: configuracao })
     const criado = await base.pedido(1, 2, "PENDENTE") // 2 × R$ 10,00 = R$ 20,00
-    const { publicToken } = await prismaDoTenant(base.tenant.id).pedido.findFirstOrThrow({
-      where: { id: criado.id },
-      select: { publicToken: true },
-    })
-    return { ...base, criado, publicToken }
+    return { ...base, criado }
   }
 
   it("gera o código do total com o txid do pedido e CRC válido", async () => {
-    const { tenant, publicToken, criado } = await cenario("Pix total")
+    const { tenant, criado } = await cenario("Pix total")
 
-    const acompanhado = await obterPedidoAcompanhado(publicToken, tenant.slug)
+    const pix = await obterPixDoPedido(tenant.id, criado.id)
 
-    expect(acompanhado?.pix?.valorCentavos).toBe(2000)
-    const codigo = acompanhado!.pix!.copiaECola
+    expect(pix?.pix?.valorCentavos).toBe(2000)
+    const codigo = pix!.pix!.copiaECola
     expect(codigo).toContain("540520.00")
     expect(codigo).toContain(`0509PED${String(criado.numero).padStart(6, "0")}`)
     expect(codigo).toContain("52998224725")
@@ -42,12 +38,12 @@ describe("Pix estático do pedido (RF-311)", () => {
   })
 
   it("gerar o código não altera status, pagamentos nem auditoria (RF-305)", async () => {
-    const { tenant, publicToken, criado } = await cenario("Pix leitura")
+    const { tenant, criado } = await cenario("Pix leitura")
     const db = prismaDoTenant(tenant.id)
     const antes = { auditoria: await db.auditLog.count(), eventos: await db.pedidoEvento.count() }
 
-    await obterPedidoAcompanhado(publicToken, tenant.slug)
-    await obterPedidoAcompanhado(publicToken, tenant.slug)
+    await obterPixDoPedido(tenant.id, criado.id)
+    await obterPixDoPedido(tenant.id, criado.id)
 
     const pedido = await db.pedido.findFirstOrThrow({ where: { id: criado.id }, select: { status: true, statusPagamento: true } })
     expect(pedido).toEqual({ status: "PENDENTE", statusPagamento: "PENDENTE" })
@@ -56,25 +52,25 @@ describe("Pix estático do pedido (RF-311)", () => {
   })
 
   it("cobra só o saldo depois de pagamento parcial e some quando o pedido é quitado", async () => {
-    const { tenant, ator, criado, publicToken } = await cenario("Pix saldo")
+    const { tenant, ator, criado } = await cenario("Pix saldo")
 
     await registrarPagamento(tenant.id, ator, criado.id, { metodo: "PIX", valorCentavos: 800 })
-    const parcial = await obterPedidoAcompanhado(publicToken, tenant.slug)
+    const parcial = await obterPixDoPedido(tenant.id, criado.id)
     expect(parcial?.statusPagamento).toBe("PARCIAL")
     expect(parcial?.pix?.valorCentavos).toBe(1200)
     expect(parcial?.pix?.copiaECola).toContain("540512.00")
 
     await registrarPagamento(tenant.id, ator, criado.id, { metodo: "DINHEIRO", valorCentavos: 1200 })
-    const quitado = await obterPedidoAcompanhado(publicToken, tenant.slug)
+    const quitado = await obterPixDoPedido(tenant.id, criado.id)
     expect(quitado?.statusPagamento).toBe("PAGO")
     expect(quitado?.pix).toBeNull()
   })
 
   it("RF-413 cobra sinal, depois saldo, e volta a cobrar sinal após estorno", async () => {
-    const { tenant, ator, criado, publicToken } = await cenario("Sinal")
+    const { tenant, ator, criado } = await cenario("Sinal")
     const db = prismaDoTenant(tenant.id)
     await db.pedido.update({ where: { id: criado.id }, data: { sinalPercentual: 30, sinalCentavos: 600 } })
-    const consultar = () => obterPedidoAcompanhado(publicToken, tenant.slug)
+    const consultar = () => obterPixDoPedido(tenant.id, criado.id)
     expect((await consultar())?.pix?.valorCentavos).toBe(600)
     await registrarPagamento(tenant.id, ator, criado.id, { metodo: "PIX", valorCentavos: 200 })
     expect((await consultar())?.pix?.valorCentavos).toBe(400)
@@ -85,48 +81,46 @@ describe("Pix estático do pedido (RF-311)", () => {
     expect((await consultar())?.pix?.valorCentavos).toBe(400)
     await registrarPagamento(tenant.id, ator, criado.id, { metodo: "PIX", valorCentavos: 1800 })
     expect(await consultar()).toMatchObject({ status: "PENDENTE", statusPagamento: "PAGO", pix: null })
-    expect(await obterPedidoAcompanhado(publicToken, "outro-negocio")).toBeNull()
+    expect(await obterPixDoPedido("tenant-inexistente", criado.id)).toBeNull()
   })
 
   it("não oferece Pix para pedido cancelado", async () => {
-    const { tenant, criado, publicToken } = await cenario("Pix cancelado")
+    const { tenant, criado } = await cenario("Pix cancelado")
     await prismaDoTenant(tenant.id).pedido.update({ where: { id: criado.id }, data: { status: "CANCELADO" } })
 
-    expect((await obterPedidoAcompanhado(publicToken, tenant.slug))?.pix).toBeNull()
+    expect((await obterPixDoPedido(tenant.id, criado.id))?.pix).toBeNull()
   })
 
   it("negócio que só informou a chave (sem recebedor) não gera QR e mantém a chave em texto", async () => {
-    const { tenant, publicToken } = await cenario("Pix legado", { chavePix: "52998224725", pixNomeRecebedor: null, pixCidadeRecebedor: null })
+    const { tenant, criado } = await cenario("Pix legado", { chavePix: "52998224725", pixNomeRecebedor: null, pixCidadeRecebedor: null })
 
-    const acompanhado = await obterPedidoAcompanhado(publicToken, tenant.slug)
+    const pix = await obterPixDoPedido(tenant.id, criado.id)
 
-    expect(acompanhado?.pix).toBeNull()
-    expect(acompanhado?.chavePix).toBe("52998224725")
+    expect(pix?.pix).toBeNull()
+    expect(pix?.chavePix).toBe("52998224725")
   })
 
-  it("chave fora do padrão (dado legado) não gera QR nem quebra o acompanhamento", async () => {
-    const { tenant, publicToken } = await cenario("Pix chave livre", { ...CONFIGURACAO_PIX, chavePix: "chave-secreta-pix-42" })
+  it("chave fora do padrão (dado legado) não gera QR nem quebra a consulta", async () => {
+    const { tenant, criado } = await cenario("Pix chave livre", { ...CONFIGURACAO_PIX, chavePix: "chave-secreta-pix-42" })
 
-    const acompanhado = await obterPedidoAcompanhado(publicToken, tenant.slug)
+    const pix = await obterPixDoPedido(tenant.id, criado.id)
 
-    expect(acompanhado?.pix).toBeNull()
-    expect(acompanhado?.numero).toBeGreaterThan(0)
+    expect(pix?.pix).toBeNull()
+    expect(pix?.numero).toBeGreaterThan(0)
   })
 
-  it("não expõe pagamentos e isola o recebedor por tenant", async () => {
+  it("isola o recebedor por tenant", async () => {
     const a = await cenario("Pix A")
     const b = await cenario("Pix B", { chavePix: "ana@doces.com", pixNomeRecebedor: "Doces do B", pixCidadeRecebedor: "Recife" })
 
-    const doA = await obterPedidoAcompanhado(a.publicToken, a.tenant.slug)
-    const doB = await obterPedidoAcompanhado(b.publicToken, b.tenant.slug)
+    const doA = await obterPixDoPedido(a.tenant.id, a.criado.id)
+    const doB = await obterPixDoPedido(b.tenant.id, b.criado.id)
 
-    expect(doA).not.toHaveProperty("pagamentos")
     expect(doA?.pix?.copiaECola).toContain("52998224725")
     expect(doA?.pix?.copiaECola).not.toContain("ana@doces.com")
     expect(doB?.pix?.copiaECola).toContain("ana@doces.com")
     expect(doB?.pix?.copiaECola).toContain("Doces do B")
     expect(doB?.pix?.copiaECola).not.toContain("52998224725")
-    // O token de um negócio não abre o pedido pelo endereço de outro.
-    expect(await obterPedidoAcompanhado(a.publicToken, b.tenant.slug)).toBeNull()
+    expect(await obterPixDoPedido(b.tenant.id, a.criado.id)).toBeNull()
   })
 })

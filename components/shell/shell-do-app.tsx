@@ -20,7 +20,6 @@ import { ICONES_DE_NAVEGACAO } from "./icones-de-navegacao"
 import { NavegacaoInferior } from "./navegacao-inferior"
 
 interface ShellDoAppProps {
-  pedidosNovos?: number
   nomeDoNegocio: string
   logoUrl?: string | null
   usuario: { nome: string; email: string; superAdmin: boolean; emailVerificado: boolean }
@@ -41,7 +40,6 @@ function salvarPreferenciaDoMenu(recolhido: boolean) {
 const SETE_DIAS_EM_SEGUNDOS = 60 * 60 * 24 * 7
 
 export function ShellDoApp({
-  pedidosNovos = 0,
   nomeDoNegocio,
   logoUrl,
   usuario,
@@ -146,7 +144,7 @@ export function ShellDoApp({
               {secao.itens.map((item) => (
                 <SideNavItem
                   key={item.href}
-                  label={item.href === "/pedidos" && pedidosNovos ? `Pedidos (${pedidosNovos})` : item.label}
+                  label={item.label}
                   href={item.href}
                   icon={ICONES_DE_NAVEGACAO[item.icone]}
                   isDisabled={item.emBreve}
@@ -162,7 +160,7 @@ export function ShellDoApp({
         {celular && atualizavel && <Button label="Atualizar" variant="secondary" onClick={() => router.refresh()} />}
         {children}
       </main>
-      <NavegacaoInferior caminho={caminho} pedidosNovos={pedidosNovos} />
+      <NavegacaoInferior caminho={caminho} />
       </AppShell>
     </VStack>
   )

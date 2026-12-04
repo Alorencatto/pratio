@@ -237,8 +237,8 @@ export function FormularioProduto({
       cliente={
         <>
           <Heading level={2}>{rotuloDaEtapaDoProduto("cliente")}</Heading>
-          <TextArea id={idDoCampo("descricao")} label="Descrição" isOptional description="Aparece na vitrine e no cardápio. Até 500 caracteres." value={form.descricao ?? ""} onChange={(descricao) => set({ descricao })} status={statusDoCampo(erros, "descricao")} />
-          <Banner status="info" title="Foto do produto" description="O envio de foto chega com a vitrine com fotos (#102)." collapsible={false} />
+          <TextArea id={idDoCampo("descricao")} label="Descrição" isOptional description="Aparece no cardápio e nos detalhes do produto. Até 500 caracteres." value={form.descricao ?? ""} onChange={(descricao) => set({ descricao })} status={statusDoCampo(erros, "descricao")} />
+          <Banner status="info" title="Foto do produto" description="O envio de foto será liberado em uma próxima entrega." collapsible={false} />
           <Button label={id ? "Salvar e sair" : "Salvar produto"} variant="primary" isLoading={salvando} isDisabled={excluindo} onClick={() => void persistir({ permanecer: false })} />
         </>
       }

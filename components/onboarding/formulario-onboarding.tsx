@@ -170,8 +170,8 @@ export function FormularioOnboarding({
                     name="slug"
                     render={({ field, fieldState }) => (
                       <TextInput
-                        label="Endereço da sua vitrine"
-                        description="Seus clientes vão acessar o cardápio por este endereço."
+                        label="Identificador do negócio"
+                        description="Endereço interno único do seu negócio no Pratio (não pode ser alterado depois)."
                         value={field.value ?? ""}
                         onChange={field.onChange}
                         onBlur={field.onBlur}

@@ -73,7 +73,6 @@ it("RF-006: cron autenticado expira somente trials vencidos e aceita execução 
 
 it("RF-007: duas criações disputam a última vaga sem bloquear leitura após suspensão", async () => {
   const { montarCenarioDeProducao } = await import("./ajudantes-producao")
-  const { resolverTenantDoPedidoPublico, resolverTenantPublico, vitrineEstaSuspensa } = await import("@/lib/tenant/tenant-publico")
   const c = await montarCenarioDeProducao("Última vaga")
   const plano = await prisma.planoSaas.create({
     data: { codigo: "gratis", nome: "Grátis", precoMensalCentavos: 0, limitePedidosMes: 1, modulosIncluidos: [] },
@@ -82,12 +81,10 @@ it("RF-007: duas criações disputam a última vaga sem bloquear leitura após s
   const resultados = await Promise.allSettled([c.pedido(1, 1, "CONFIRMADO"), c.pedido(2, 1, "CONFIRMADO")])
   expect(resultados.filter((resultado) => resultado.status === "fulfilled")).toHaveLength(1)
   expect(resultados.find((resultado) => resultado.status === "rejected")).toMatchObject({ reason: { code: "LIMITE_DE_PEDIDOS" } })
-  const pedido = await prisma.pedido.findFirstOrThrow({ where: { tenantId: c.tenant.id } })
   await prisma.tenant.update({ where: { id: c.tenant.id }, data: { status: "SUSPENSO" } })
   await expect(c.pedido(3, 1, "CONFIRMADO")).rejects.toMatchObject({ code: "NEGOCIO_INDISPONIVEL" })
-  expect(await resolverTenantPublico(c.tenant.slug)).toBeNull()
-  expect(await vitrineEstaSuspensa(c.tenant.slug)).toBe(true)
-  expect(await resolverTenantDoPedidoPublico(pedido.publicToken)).toEqual({ id: c.tenant.id })
+  // Leitura de uso e do pedido histórico continua disponível após a suspensão.
+  expect(await prisma.pedido.count({ where: { tenantId: c.tenant.id } })).toBe(1)
   expect((await obterAssinaturaSaas(c.tenant.id)).uso?.pedidos).toEqual({ limite: 1, usado: 1, estado: "ATINGIDO" })
 })
 

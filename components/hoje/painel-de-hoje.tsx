@@ -63,7 +63,7 @@ export function PainelDeHojeTela({ painel, hoje }: { painel: PainelDeHoje; hoje:
             desabilitado={producao.produtos.length === 0}
           />
         ) : null}
-        {financeiro ? <Button label="Compartilhar cardápio" href="/cardapios" variant="secondary" size="lg" /> : null}
+        {financeiro ? <Button label="Cardápios" href="/cardapios" variant="secondary" size="lg" /> : null}
         {painel.pendenciasNutricionais ? <Button label="Ficha da semana" href="/api/v1/nutricao/ficha-semana-pdf" variant="secondary" size="lg" /> : null}
         {producao ? <Button label="Etiquetas do cardápio" href="/cardapios" variant="secondary" size="lg" /> : null}
       </HStack>

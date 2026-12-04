@@ -2724,10 +2724,10 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D14 | Tema base do Astryx | `neutral` · `matcha` · `butter` · `chocolate` · `stone` · tema próprio (`defineTheme`) | **Adotado: tema próprio `pratio`**, derivado de `neutral`, com paleta verde e superfícies contornadas. Ver [ADR 0009](decisoes/0009-tema-pratio.md). |
 | D15 | Estilo próprio sobre o Astryx | Só Tailwind (ponte) · StyleX (`xstyle`) · misto | **Tailwind via ponte** (sem compilador StyleX no build) e `xstyle` apenas se o spike mostrar necessidade. Evita o plugin StyleX no Next.js, que é de terceiros e tem ressalvas com Turbopack |
 | D16 | Gráficos | Recharts · aguardar `@astryxdesign/charts` | Recharts agora; reavaliar na Fase 2 |
-| D17 | Override de cor por tenant | Token (`--color-accent`) · tema próprio por tenant | **Token em wrapper SSR escopado por tenant** na vitrine e no shell autenticado, carregado com `preinit`; sem tema por tenant e sem estilo inline (ADR 0013). A vitrine fixa modo claro; o shell preserva o modo do usuário. |
+| D17 | Override de cor por tenant | Token (`--color-accent`) · tema próprio por tenant | **Token em wrapper SSR escopado por tenant** no shell autenticado, carregado com `preinit`; sem tema por tenant e sem estilo inline (ADR 0013). A vitrine pública foi removida (ADR 0059); o shell preserva o modo do usuário. |
 | D18 | Marca de "onboarding concluído" | Coluna nova no Tenant · AuditLog | **AuditLog (adotado na S1, ADR 0006)**: sem mudar o schema. Trocar por coluna se a consulta pesar. Confirmar com o dono do produto |
 | D19 | Escopo do RF-003 na S1 | Onboarding completo (insumos, produtos e cardápio) · parcial | **Parcial (ADR 0006)**: nome, endereço, tipo e padrões. Insumos e produtos completam a ativação nas S2/S3; cardápio e compartilhamento têm atalho para S5. Confirmar |
-| D20 | Endereço da vitrine depois de publicado | Editável (com redirecionamento do antigo) · somente leitura | **Somente leitura nas configurações (ADR 0006)**. Confirmar com o dono do produto; mudar exigiria redirecionamento |
+| D20 | Identificador do negócio (slug) | Editável · somente leitura | **Somente leitura nas configurações (ADR 0006)**; deixou de ser URL de loja com a remoção da vitrine (ADR 0059) |
 | D21 | Categorias padrão por tipo de operação | Lista fixa do produto · proposta da equipe | **Proposta (`lib/config/categorias-padrao.ts`)**: o documento pede as categorias, mas não lista. Confirmar a lista antes da S2 |
 | D22 | Logo do negócio na S1 | Na S1 · com o armazenamento de imagens (S2/S3) | **Implementado antes da S6 (ADR 0013)**: upload restrito a PNG/JPEG/WebP, normalização WebP, chave interna e S3 compatível em produção; disco local somente em desenvolvimento. |
 | D23 | Unidade da embalagem na edição de insumo | Guardar a unidade digitada (coluna nova) · mostrar a unidade base | **Unidade base (ADR 0007)**: sem coluna nova; insumo em kg aparece como 1000 g. Confirmar |
@@ -2789,6 +2789,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D79 | Importação de nota de compra (RF-806) | Digitação manual · foto com revisão | **Foto via visão multimodal; revisão humana vincula ou cria insumo; confirmação pela compra registrada; foto não é gravada** ([ADR 0055](decisoes/0055-importacao-de-nota-de-compra.md)). |
 | D80 | Seeds de tenants de demonstração no mesmo banco | Copiar catálogo · módulo reutilizável com IDs por slug | **Catálogo compartilhado em `seed-demo/geral.ts`; Cozinha Demo preserva os IDs históricos e os demais tenants derivam IDs de compra do slug** ([ADR 0056](decisoes/0056-seed-reutilizavel-e-ids-por-slug.md)). |
 | D81 | Geração recorrente (RF-411) | Cron diário | A janela abre até 24 horas antes do corte. O painel registra pedidos, pulos e avisos ([ADR 0057](decisoes/0057-geracao-de-pedidos-recorrentes.md)). |
+| D82 | Canal de venda próprio | Vitrine pública · só gestão interna | **Sem vitrine/checkout público.** Pedidos entram por canais externos ou cadastro manual; `CanalPedido.VITRINE` permanece só para histórico ([ADR 0059](decisoes/0059-remocao-da-vitrine-publica.md)). Extensível para iFood (#128). |
 
 ---
 

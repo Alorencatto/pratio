@@ -96,6 +96,8 @@ budget_tokens: 1000
 
 ## Next
 
+- #125 (restante): largura full-bleed remanescente (Produção), total de itens server-side nas listas, legenda em Entregas, unificação mais profunda Estoque/Insumos; vitrine/cardápios fora de escopo. PR aberto: `cursor/melhorias-ui-consistencia-b62e`.
+
 - RF-411: aplicar a migração no ambiente de destino e homologar o agendamento com CRON_SECRET.
 
 - Da Gabs: fazer o próximo deploy para publicar `public/marcas/da-gabs.webp` (o S3 de produção não está configurado, então o upload de logo retorna 503). Até lá o avatar cai nas iniciais.

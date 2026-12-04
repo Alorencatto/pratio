@@ -84,19 +84,20 @@ export function PainelFinanceiro({ resumo, margens }: { resumo: Resumo; margens:
   }
 
   return <Layout
-    header={<LayoutHeader padding={6} hasDivider>
+    contentWidth={1120}
+    header={<LayoutHeader hasDivider>
       <VStack gap={1}>
         <Heading level={1}>Financeiro</Heading>
-        <Text color="secondary">Pedidos confirmados em diante, pela data de entrega. Cancelados ficam fora.</Text>
+        <Text color="secondary">Por data de entrega, sem cancelados.</Text>
       </VStack>
     </LayoutHeader>}
-    content={<LayoutContent padding={6}>
+    content={<LayoutContent role="main">
       <VStack gap={10}>
         <VStack gap={6}>
           <HStack gap={3} wrap="wrap" vAlign="end">
             <DateInput label="De" value={de} onChange={(valor) => setDe(valor ?? undefined)} presentation="adaptive-bottom-sheet" />
             <DateInput label="Até" value={ate} onChange={(valor) => setAte(valor ?? undefined)} presentation="adaptive-bottom-sheet" />
-            <Button label="Aplicar período" onClick={aplicar} />
+            <Button label="Aplicar período" variant="primary" onClick={aplicar} />
           </HStack>
           {erro ? <Banner title={erro} status="error" collapsible={false} /> : null}
           <HStack gap={2} wrap="wrap">
@@ -107,7 +108,7 @@ export function PainelFinanceiro({ resumo, margens }: { resumo: Resumo; margens:
           </HStack>
         </VStack>
         <VStack gap={6}>
-          <Text color="secondary">A margem considera o custo registrado no pedido, descontos e a taxa estimada de pagamentos confirmados. A taxa de entrega fica fora da receita de produtos.</Text>
+          <Text color="secondary">Margem pelo custo do pedido (com descontos e taxas). Entrega fica fora da receita de produtos.</Text>
           <TabelaDeMargens titulo="Margem por pedido" linhas={margens.porPedido} colunas={colunasPedidos} />
           <TabelaDeMargens titulo="Margem por produto" linhas={margens.porProduto} colunas={colunasProdutos} />
         </VStack>

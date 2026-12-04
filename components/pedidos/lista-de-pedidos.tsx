@@ -20,6 +20,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useCallback } from "react"
 
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
+import { LegendaDeStatus } from "@/components/comuns/legenda-de-status"
 import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
 import { usePaginacaoPorCursor } from "@/components/comuns/use-paginacao-por-cursor"
@@ -91,7 +92,8 @@ export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedi
   const filtroEstreito = Boolean(busca.trim() || status || pagamento || efetivo.periodo === "personalizado")
 
   function escolherPeriodo(valor: string) {
-    filtros.definir({ periodo: valor === "semana" ? null : valor, de: null, ate: null })
+    // Um atalho por vez: limpa datas manuais e grava o período escolhido.
+    filtros.definir({ periodo: valor || "semana", de: null, ate: null })
   }
 
   function escolherVisao(valor: string) {
@@ -112,9 +114,9 @@ export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedi
 
   const campos = (
     <HStack gap={3} wrap="wrap" vAlign="end" hAlign="start">
-      <TextInput label="Buscar pedido ou cliente" isLabelHidden placeholder="Número ou nome do cliente" startIcon="search" value={busca} onChange={(valor) => filtros.alterar("busca", valor || null)} />
-      <Selector label="Status" value={status} hasClear onChange={(valor) => filtros.alterar("status", valor)} options={STATUS_DO_PEDIDO} />
-      <Selector label="Pagamento" value={pagamento} hasClear onChange={(valor) => filtros.alterar("pagamento", valor)} options={PAGAMENTOS} />
+      <TextInput label="Buscar pedido ou cliente" isLabelHidden placeholder="Buscar pedido ou cliente" startIcon="search" value={busca} onChange={(valor) => filtros.alterar("busca", valor || null)} />
+      <Selector label="Status" value={status || null} hasClear placeholder="Todos os status" onChange={(valor) => filtros.alterar("status", valor)} options={STATUS_DO_PEDIDO} />
+      <Selector label="Pagamento" value={pagamento || null} hasClear placeholder="Todos os pagamentos" onChange={(valor) => filtros.alterar("pagamento", valor)} options={PAGAMENTOS} />
       <DateInput label="Entrega a partir de" value={efetivo.de ? (efetivo.de as DataAstryx) : undefined} onChange={(valor) => filtros.definir({ periodo: null, de: valor ?? null, ate: efetivo.ate ?? null })} hasClear presentation="adaptive-bottom-sheet" />
       <DateInput label="Até" value={efetivo.ate ? (efetivo.ate as DataAstryx) : undefined} onChange={(valor) => filtros.definir({ periodo: null, de: efetivo.de ?? null, ate: valor ?? null })} hasClear presentation="adaptive-bottom-sheet" />
     </HStack>
@@ -193,7 +195,12 @@ export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedi
         <LayoutContent role="main">
           <VStack gap={5}>
             <HStack gap={3} vAlign="center" wrap="wrap" hAlign="start">
-              <SegmentedControl label="Período de entrega" value={efetivo.periodo === "personalizado" ? "" : efetivo.periodo} onChange={escolherPeriodo} size="sm">
+              <SegmentedControl
+                label="Período de entrega"
+                value={efetivo.periodo === "personalizado" ? "personalizado" : efetivo.periodo}
+                onChange={escolherPeriodo}
+                size="sm"
+              >
                 {ATALHOS.map((atalho) => <SegmentedControlItem key={atalho.value} value={atalho.value} label={atalho.label} />)}
               </SegmentedControl>
             </HStack>
@@ -205,9 +212,21 @@ export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedi
             {efetivo.visao === "kanban" && paginacao.temProxima ? (
               <Banner status="warning" title="Há mais pedidos neste período" description="O quadro mostra os primeiros 100. Estreite as datas ou abra a lista para ver o restante." collapsible={false} />
             ) : null}
+            {permitido.length > 0 ? (
+              <LegendaDeStatus
+                titulo="Legenda"
+                itens={[
+                  { variant: "warning", label: "Pendente", descricao: "Aguardando confirmação" },
+                  { variant: "accent", label: "Em andamento", descricao: "Confirmado, em produção ou a caminho" },
+                  { variant: "success", label: "Concluído", descricao: "Pronto ou entregue" },
+                  { variant: "error", label: "Cancelado / estorno", descricao: "Cancelado ou pagamento estornado" },
+                  { variant: "neutral", label: "Pagamento pendente", descricao: "Aguardando pagamento" },
+                ]}
+              />
+            ) : null}
             {corpo}
             {efetivo.visao === "lista" ? (
-              <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de pedidos" />
+              <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de pedidos" totalItens={paginacao.itens.length} />
             ) : null}
           </VStack>
         </LayoutContent>

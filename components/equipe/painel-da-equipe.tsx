@@ -30,6 +30,13 @@ const opcoesDePapel = [
   { value: "ENTREGADOR", label: "Entregador" },
 ]
 const rotulos: Record<Papel, string> = { DONO: "Dono", GERENTE: "Gerente", COZINHA: "Cozinha", ATENDENTE: "Atendente", ENTREGADOR: "Entregador" }
+const descricaoDoPapel: Record<Papel, string> = {
+  DONO: "Acesso total, configurações e equipe",
+  GERENTE: "Opera o negócio e vê custos",
+  COZINHA: "Produção, pedidos e estoque",
+  ATENDENTE: "Pedidos, clientes e cardápios",
+  ENTREGADOR: "Agenda e status de entrega",
+}
 
 function dataLocal(data: string | Date) {
   return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" }).format(new Date(data))
@@ -85,13 +92,30 @@ export function PainelDaEquipe({ inicial }: { inicial: DadosEquipe }) {
 
   const colunas: TableColumn<Membro & Record<string, unknown>>[] = [
     { key: "nome", header: "Pessoa", renderCell: (m) => <VStack gap={0}><Text weight="semibold">{m.nome}</Text><Text type="supporting" color="secondary">{m.email}</Text></VStack> },
-    { key: "papel", header: "Papel", renderCell: (m) => m.papel === "DONO" ? <Text>{rotulos[m.papel]}</Text> : <Selector label={`Papel de ${m.nome}`} isLabelHidden value={m.papel} onChange={(v) => v && alterar(m, v)} options={opcoesDePapel} /> },
+    {
+      key: "papel",
+      header: "Papel",
+      renderCell: (m) => (
+        <VStack gap={1}>
+          {m.papel === "DONO"
+            ? <Text>{rotulos[m.papel]}</Text>
+            : <Selector label={`Papel de ${m.nome}`} isLabelHidden value={m.papel} onChange={(v) => v && alterar(m, v)} options={opcoesDePapel} />}
+          <Text type="supporting" color="secondary">{descricaoDoPapel[m.papel]}</Text>
+        </VStack>
+      ),
+    },
     { key: "criadoEm", header: "Desde", renderCell: (m) => dataLocal(m.criadoEm) },
-    { key: "acao", header: "Ação", renderCell: (m) => m.papel === "DONO" ? <Text color="secondary">Administrador</Text> : <Button label="Remover" variant="secondary" size="sm" onClick={() => remover(m)} /> },
+    {
+      key: "acao",
+      header: "Ação",
+      renderCell: (m) => m.papel === "DONO"
+        ? <Text color="secondary" type="supporting">Dono do negócio (não removível)</Text>
+        : <Button label="Remover" variant="secondary" size="sm" onClick={() => remover(m)} />,
+    },
   ]
 
   return <Layout contentWidth={1120} header={<LayoutHeader hasDivider><Heading level={1}>Equipe</Heading></LayoutHeader>} content={<LayoutContent role="main"><VStack gap={5}>
-    <Text color="secondary">Convide quem ajuda no negócio e escolha o acesso de cada pessoa.</Text>
+    <Text color="secondary">Convide quem ajuda no negócio. O Dono é o administrador e não pode ser removido.</Text>
     {erro ? <Banner status="error" title={erro} collapsible={false} /> : null}
     {mensagem ? <Banner status="success" title={mensagem} description={link || undefined} collapsible={false} endContent={link ? <Button label="Copiar link" variant="secondary" size="sm" onClick={() => navigator.clipboard.writeText(link)} /> : undefined} /> : null}
     <Card padding={5}><VStack gap={4}><Heading level={2}>Convidar membro</Heading><HStack gap={3} wrap="wrap" vAlign="end"><TextInput label="E-mail" value={email} onChange={setEmail} type="email" /><Selector label="Papel" value={papel} onChange={(v) => v && setPapel(v)} options={opcoesDePapel} /><Button label="Gerar link" variant="primary" onClick={convidar} isLoading={salvando} /></HStack><Text type="supporting" color="secondary">O link vale por {7} dias e só pode ser usado uma vez.</Text></VStack></Card>

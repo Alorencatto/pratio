@@ -71,7 +71,11 @@ export function ListaDeClientes({
     {
       key: "endereco",
       header: "Endereço padrão",
-      renderCell: (c) => (c.enderecoPadrao ? formatarEnderecoResumo(c.enderecoPadrao) : "—"),
+      renderCell: (c) => (
+        <Text maxLines={1} hasTruncateTooltip>
+          {c.enderecoPadrao ? formatarEnderecoResumo(c.enderecoPadrao) : "—"}
+        </Text>
+      ),
     },
     {
       key: "origem",
@@ -113,7 +117,7 @@ export function ListaDeClientes({
               <TextInput
                 label="Buscar cliente"
                 isLabelHidden
-                placeholder="Buscar por nome ou telefone"
+                placeholder="Nome ou telefone"
                 startIcon="search"
                 type="search"
                 value={filtros.busca}
@@ -180,10 +184,10 @@ export function ListaDeClientes({
                 ))}
               </List>
             ) : (
-              <Table data={linhas as Linha[]} columns={colunas} idKey="id" hasHover />
+              <Table data={linhas as Linha[]} columns={colunas} idKey="id" hasHover textOverflow="truncate" />
             )}
 
-            <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de clientes" />
+            <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de clientes" totalItens={paginacao.itens.length} />
           </VStack>
         </LayoutContent>
       }

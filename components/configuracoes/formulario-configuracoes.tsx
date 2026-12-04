@@ -4,8 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Layout, LayoutContent, LayoutFooter, LayoutHeader } from "@astryxdesign/core/Layout"
-import { Heading } from "@astryxdesign/core/Text"
 import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
@@ -126,54 +124,38 @@ export function FormularioConfiguracoes({ inicial, podeEditar, onboardingConclui
 
   return (
     <form onSubmit={handleSubmit(salvar, tratarErros)} noValidate>
-      <Layout
-        contentWidth={960}
-        header={
-          <LayoutHeader hasDivider>
-            <HStack gap={3} vAlign="center">
-              <Heading level={1}>Configurações</Heading>
-            </HStack>
-          </LayoutHeader>
-        }
-        content={
-          <LayoutContent role="main">
-            <VStack gap={5}>
-              <BannerDeErro mensagem={erroGeral} />
-              {onboardingConcluido ? null : (
-                <Banner
-                  status="info"
-                  title="Termine a configuração inicial"
-                  description="Ainda faltam alguns passos para o seu negócio ficar pronto."
-                  collapsible={false}
-                  endContent={<Button label="Continuar" href="/onboarding" variant="secondary" size="sm" />}
-                />
-              )}
-              <AbasDeFormulario
-                abas={SECOES.map((secaoDaAba) => ({
-                  id: secaoDaAba.id,
-                  label: secaoDaAba.titulo,
-                  temErro: Object.keys(errors).some((campo) => secaoDoCampo(campo) === secaoDaAba.id),
-                }))}
-                ativa={secao}
-                aoMudar={(id) => setSecao(id as Secao)}
-              >
-                {ativa ? conteudo() : null}
-              </AbasDeFormulario>
-            </VStack>
-          </LayoutContent>
-        }
-        footer={
-          <LayoutFooter hasDivider>
-            <Button
-              label="Salvar alterações"
-              type="submit"
-              variant="primary"
-              isLoading={isSubmitting}
-              isDisabled={!podeEditar}
-            />
-          </LayoutFooter>
-        }
-      />
+      <VStack gap={5}>
+        <BannerDeErro mensagem={erroGeral} />
+        {onboardingConcluido ? null : (
+          <Banner
+            status="info"
+            title="Termine a configuração inicial"
+            description="Ainda faltam alguns passos para o seu negócio ficar pronto."
+            collapsible={false}
+            endContent={<Button label="Continuar" href="/onboarding" variant="secondary" size="sm" />}
+          />
+        )}
+        <AbasDeFormulario
+          abas={SECOES.map((secaoDaAba) => ({
+            id: secaoDaAba.id,
+            label: secaoDaAba.titulo,
+            temErro: Object.keys(errors).some((campo) => secaoDoCampo(campo) === secaoDaAba.id),
+          }))}
+          ativa={secao}
+          aoMudar={(id) => setSecao(id as Secao)}
+        >
+          {ativa ? conteudo() : null}
+        </AbasDeFormulario>
+        <HStack gap={3} hAlign="end">
+          <Button
+            label="Salvar alterações"
+            type="submit"
+            variant="primary"
+            isLoading={isSubmitting}
+            isDisabled={!podeEditar}
+          />
+        </HStack>
+      </VStack>
     </form>
   )
 }

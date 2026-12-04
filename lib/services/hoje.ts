@@ -125,8 +125,7 @@ function totalizarFinanceiro(
     pagos,
     parciais,
     naoPagos,
-    criterio:
-      "Pedidos com entrega na data, sem cancelados. Recebido soma os pagamentos confirmados; a receber é o total menos o recebido. Pagamento parcial conta uma vez em cada lado.",
+    criterio: "Sem cancelados. Recebido = pagos confirmados; a receber = total − recebido.",
   }
 }
 

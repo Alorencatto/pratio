@@ -15,7 +15,7 @@ import type { PapelMembro, StatusPedido, TipoEntrega } from "@/lib/generated/pri
 
 import { CartaoDoPedido } from "./cartao-do-pedido"
 import { DialogoMotivoCancelamento } from "./dialogo-motivo-cancelamento"
-import { STATUS_DO_PEDIDO, varianteDoStatus, type PedidoLinha } from "./pedido-linha"
+import { REAIS, STATUS_DO_PEDIDO, varianteDoStatus, type PedidoLinha } from "./pedido-linha"
 import { useMovimentoDoPedido } from "./use-movimento-do-pedido"
 
 /** Distância (px) que o ponteiro precisa percorrer para um clique virar arrasto. */
@@ -118,12 +118,13 @@ export function QuadroKanban({ pedidos, papel, hoje, onAtualizar }: QuadroKanban
           ? `Solte o pedido #${origem.numero} em uma coluna destacada para mudar o status.`
           : "Arraste um pedido para outra coluna, use o botão do próximo passo ou o menu do card."}
       </Text>
-      <HStack gap={3} isScrollable paddingBlockEnd={2} vAlign="stretch">
+      <HStack gap={2} wrap="wrap" vAlign="stretch">
         {STATUS_DO_PEDIDO.map((coluna) => {
           const cards = pedidos.filter((pedido) => movimento.statusDe(pedido) === coluna.value)
+          const totalCentavos = cards.reduce((soma, pedido) => soma + pedido.totalCentavos, 0)
           return (
             <StackItem key={coluna.value} crossAlignSelf="stretch">
-              <Card ref={registrarColuna(coluna.value)} width="22rem" height="100%" variant={varianteDaColuna(coluna.value)} padding={3}>
+              <Card ref={registrarColuna(coluna.value)} width="16rem" height="100%" variant={varianteDaColuna(coluna.value)} padding={3}>
                 <VStack gap={3}>
                   <HStack gap={2} vAlign="center" hAlign="between">
                     <HStack gap={2} vAlign="center">
@@ -132,6 +133,7 @@ export function QuadroKanban({ pedidos, papel, hoje, onAtualizar }: QuadroKanban
                     </HStack>
                     <Badge label={cards.length} variant="neutral" />
                   </HStack>
+                  <Text type="supporting">{cards.length === 0 ? "Sem pedidos" : `Total ${REAIS(totalCentavos)}`}</Text>
                   {cards.length ? cards.map((pedido) => (
                     <CartaoDoPedido
                       key={pedido.id}

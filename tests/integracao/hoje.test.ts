@@ -52,7 +52,7 @@ describe("painel Hoje RF-501", () => {
       parciais: 1,
       naoPagos: 1,
     })
-    expect(painel.financeiro?.criterio).toContain("parcial conta uma vez em cada lado")
+    expect(painel.financeiro?.criterio).toContain("a receber = total − recebido")
   })
 
   it("Cozinha vê produção e compras, mas nenhum custo nem valor financeiro (D50)", async () => {

@@ -1,10 +1,9 @@
 "use client"
 
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Selector } from "@astryxdesign/core/Selector"
-import { Heading, Text } from "@astryxdesign/core/Text"
+import { Text } from "@astryxdesign/core/Text"
 import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useState } from "react"
@@ -24,8 +23,7 @@ export function SecaoPrecosMargem({ inicial, podeEditar }: { inicial: ConfigFina
     catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível salvar a configuração.") }
     finally { setSalvando(false) }
   }
-  return <Card><VStack gap={4}>
-    <Heading level={2}>Preços e margem</Heading>
+  return <VStack gap={4}>
     <Text type="supporting">A taxa considerada no preço sugerido usa a maior taxa entre Pix e cartão.</Text>
     <NumberInput label="Margem padrão (%)" value={valor.margemPadraoPercent} onChange={(n) => set("margemPadraoPercent", n)} isDisabled={!podeEditar} />
     <NumberInput label="Taxa Pix (%)" value={valor.taxaPixPercent} onChange={(n) => set("taxaPixPercent", n)} isDisabled={!podeEditar} />
@@ -37,5 +35,5 @@ export function SecaoPrecosMargem({ inicial, podeEditar }: { inicial: ConfigFina
     <Selector label="Arredondamento do preço" value={valor.arredondamentoPreco} onChange={(n) => n && set("arredondamentoPreco", n)} isDisabled={!podeEditar} options={[{ value: "NENHUM", label: "Centavo mais próximo" }, { value: "PROXIMO_0_50", label: "Próximo R$ 0,50" }, { value: "PROXIMO_1_00", label: "Próximo real inteiro" }, { value: "TERMINA_90", label: "Termina em ,90" }]} />
     {erro ? <Text color="secondary">{erro}</Text> : null}
     {podeEditar ? <Button label="Salvar preços e margem" variant="primary" isLoading={salvando} onClick={salvar} /> : null}
-  </VStack></Card>
+  </VStack>
 }

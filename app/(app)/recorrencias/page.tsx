@@ -1,6 +1,5 @@
 import { Suspense } from "react"
 import { redirect } from "next/navigation"
-import { Heading } from "@astryxdesign/core/Heading"
 import { Link } from "@astryxdesign/core/Link"
 import { VStack } from "@astryxdesign/core/VStack"
 import { EsqueletoDeLista } from "@/components/comuns/esqueleto-de-lista"
@@ -62,7 +61,6 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Filtros> }) {
   const anteriores = "/recorrencias?" + query
   query.set("cursor", pagina.at(-1)?.id ?? "")
   return <VStack gap={4}>
-    <Heading level={1}>Recorrências de pedidos</Heading>
     <PainelRecorrencias linhas={linhas} clientes={clientes} produtos={produtos} hoje={hojeNoFuso(tenant.timezone)}
       cliente={filtros.cliente ?? ""} situacao={situacao ?? ""} />
     {filtros.cursor && <Link href={anteriores}>Voltar à primeira página</Link>}

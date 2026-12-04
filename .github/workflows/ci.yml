@@ -51,12 +51,14 @@ jobs:
         run: pnpm lint
       - name: Typecheck
         run: pnpm typecheck
+      # `tsc --noEmit` pode passar e o typecheck embutido do `next build` falhar (ex.: TS2321
+      # de união TransactionClient | client Prisma estendido). Por isso o build vem antes dos testes.
+      - name: Build (next build, mesma checagem de tipos da Vercel)
+        run: rm -rf .next && pnpm build
       - name: Testes unitários
         run: pnpm test:unit
       - name: Teste de isolamento de tenant (bloqueia o merge se falhar)
         run: pnpm test:isolamento
-      - name: Build
-        run: pnpm build
 
   e2e:
     name: E2E (Playwright, mobile e desktop)

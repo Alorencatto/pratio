@@ -91,7 +91,9 @@ export async function armazenarLogo(tenantId: string, slug: string, arquivo: Fil
   const destino = path.join(raizLocal(), chave)
   await mkdir(path.dirname(destino), { recursive: true })
   await writeFile(destino, bytes)
-  return { chave, url: `/api/public/${slug}/logo` }
+  // Em desenvolvimento o logo é servido pela rota autenticada do negócio (sem URL pública por slug).
+  void slug
+  return { chave, url: `/api/v1/negocio/logo?v=${chave.split("/").at(-1)?.replace(/\.webp$/i, "") ?? randomUUID()}` }
 }
 
 /** Apaga somente chaves do próprio armazenamento do Pratio; URLs externas nunca são tocadas. */
@@ -107,7 +109,7 @@ export async function removerLogo(tenantId: string, chave: string | null | undef
   }
 }
 
-/** Caminho local exclusivamente para a rota pública de mídia no desenvolvimento. */
+/** Caminho local do logo no desenvolvimento (rota autenticada de mídia). */
 export function caminhoLocalDoLogo(tenantId: string, nomeDoArquivo: string): string | null {
   const chave = `logos/${tenantId}/${nomeDoArquivo}`
   if (!chaveValidaDoTenant(tenantId, chave)) return null

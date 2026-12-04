@@ -29,13 +29,13 @@ const ITENS = [
   },
   {
     chave: "cardapioPublicado",
-    rotulo: "Publicar e compartilhar o cardápio",
-    descricao: "Escolha os dias e envie o link por WhatsApp.",
+    rotulo: "Montar o cardápio da semana",
+    descricao: "Escolha os produtos e os dias de produção.",
     href: "/cardapios",
   },
 ] as const
 
-/** Checklist de ativação com progresso real do catálogo e da vitrine (RF-003). */
+/** Checklist de ativação com progresso real do catálogo (RF-003). */
 export function ChecklistDeAtivacao({ progresso }: { progresso: ProgressoDeAtivacao }) {
   const feitos = ITENS.filter((item) => progresso[item.chave]).length
   return (
@@ -43,7 +43,7 @@ export function ChecklistDeAtivacao({ progresso }: { progresso: ProgressoDeAtiva
       <Banner
         status="success"
         title="Seu negócio está criado"
-        description="Siga os passos abaixo para receber o primeiro pedido. Você pode sair agora e continuar depois."
+        description="Siga os passos abaixo para organizar a operação. Você pode sair agora e continuar depois."
         container="section"
         collapsible={false}
       />

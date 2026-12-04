@@ -30,7 +30,7 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0008](0008-s3-receitas-produtos-preco.md) | S3: receitas, produtos e preço (RF-201 a RF-206, RF-208 e RF-214) | aceita; D29 pendente do dono do produto |
 | [0009](0009-tema-pratio.md) | Tema visual do Pratio (D14) | aceita |
 | [0010](0010-s4-pedidos-cliente-minimo.md) | S4: pedidos e cliente mínimo (RF-401 a RF-410, RF-412 e RF-701) | aceita; confirmações D33, D40 e D44 pendentes |
-| [0011](0011-s5-cardapio-vitrine-publica.md) | S5: cardápios, vitrine pública e checkout | aceita para o MVP; regras de sobreposição e Pix manual a confirmar |
+| [0011](0011-s5-cardapio-vitrine-publica.md) | S5: cardápios, vitrine pública e checkout | aceita para o MVP; parte pública substituída pelo ADR 0059 |
 | [0012](0012-retrocesso-de-status-e-menu-lateral.md) | Retrocesso de status do pedido e menu lateral colapsável (RF-402, RF-403) | aceita |
 | [0013](0013-marca-por-tenant.md) | Marca por tenant antes da S6 (RF-005) | aceita |
 | [0014](0014-s6-producao-lista-compras.md) | Contratos de produção e compras da S6 (RF-501–504, RF-508) | aceita |
@@ -64,3 +64,6 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0054](0054-lista-de-saldos-do-estoque.md) | Lista de saldos do estoque (RF-801/805) | aceita |
 | [0055](0055-importacao-de-nota-de-compra.md) | Importação de nota de compra por foto (RF-806) | aceita |
 | [0056](0056-seed-reutilizavel-e-ids-por-slug.md) | Seed de tenant reutilizável e IDs de compra por slug | aceita |
+| [0057](0057-geracao-de-pedidos-recorrentes.md) | Geração de pedidos recorrentes (RF-411) | aceita |
+| [0058](0058-alertas-inflacao-insumo.md) | Alertas de inflação de insumo | aceita |
+| [0059](0059-remocao-da-vitrine-publica.md) | Remoção da vitrine pública | aceita |

@@ -72,7 +72,7 @@ export function UploadDeLogo({ nomeDoNegocio, logoUrl, podeEditar }: UploadDeLog
         onChange={(arquivos) => void enviar(arquivos)}
         accept="image/png,image/jpeg,image/webp"
         maxSize={2 * 1024 * 1024}
-        description="PNG, JPEG ou WebP de até 2 MB. A imagem é otimizada antes de aparecer na vitrine."
+        description="PNG, JPEG ou WebP de até 2 MB. A imagem é otimizada antes de aparecer no painel e nas etiquetas."
         isDisabled={!podeEditar}
         isLoading={ocupado}
       />

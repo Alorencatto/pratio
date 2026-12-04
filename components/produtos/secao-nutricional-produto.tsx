@@ -52,7 +52,7 @@ export function SecaoNutricionalProduto({
         <NumberInput label="Porções por embalagem" min={0.001} value={porcoesEmbalagem ?? undefined} onChange={(porcoesPorEmbalagem) => set({ porcoesPorEmbalagem })} />
         <TextInput label="Medida caseira" value={medida ?? ""} onChange={(medidaCaseira) => set({ medidaCaseira })} />
       </Campos>
-      <Switch label="Exibir nutrição na vitrine" value={exibir ?? false} onChange={(exibirNutricional) => set({ exibirNutricional })} />
+      <Switch label="Exibir nutrição no produto" value={exibir ?? false} onChange={(exibirNutricional) => set({ exibirNutricional })} />
     </VStack>
   )
 }

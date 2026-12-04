@@ -208,7 +208,7 @@ export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormula
                       />
                     </HStack>
                     <TextInput label="Tags (separadas por vírgula)" value={tagsTexto} onChange={setTagsTexto} placeholder="Ex.: VIP, Fit, Sem lactose" />
-                    <TextArea label="Observações internas" description="Visível apenas para a equipe; nunca aparece na vitrine pública." value={observacoes} onChange={setObservacoes} maxLength={1000} />
+                    <TextArea label="Observações internas" description="Visível apenas para a equipe." value={observacoes} onChange={setObservacoes} maxLength={1000} />
                     {editando ? <Switch label="Cliente ativo" value={ativo} onChange={setAtivo} /> : null}
                   </VStack>
                 </Card>

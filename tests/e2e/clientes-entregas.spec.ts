@@ -9,7 +9,7 @@ function dataFutura(dias = 2) {
 }
 
 test.describe("S7 — clientes completos, LGPD e agenda de entregas (RF-601/603/701-703)", () => {
-  test("checkout público com entrega e consentimento -> cliente -> histórico -> agenda do dia", async ({
+  test("pedido manual com entrega e consentimento -> cliente -> histórico -> agenda do dia", async ({
     page,
   }) => {
     const usuario = await cadastrarPelaTela(page)
@@ -32,55 +32,51 @@ test.describe("S7 — clientes completos, LGPD e agenda de entregas (RF-601/603/
     })
     expect(atualizaNegocio.ok(), await atualizaNegocio.text()).toBe(true)
 
-    // Cria e publica cardápio para a data futura
-    const criado = await page.request.post("/api/v1/cardapios", {
+    // 1. Cadastro de cliente com LGPD, marketing e endereço
+    const clienteResp = await page.request.post("/api/v1/clientes", {
       headers: { Origin: origem },
       data: {
-        titulo: "Cardápio S7 E2E",
-        tipo: "DIA",
-        dataInicio: data,
-        dataFim: data,
-        corteEm: null,
-        mensagemTopo: null,
-        itens: [{ produtoId: produto.id, data: null, precoCentavos: 2500, limiteQuantidade: 10 }],
+        nome: "Mariana S7",
+        telefone: "11987654321",
+        consentimentoLgpd: true,
+        aceitaMarketing: true,
+        enderecos: [
+          {
+            logradouro: "Av. Paulista",
+            numero: "1000",
+            bairro: "Bela Vista",
+            cidade: "São Paulo",
+            uf: "SP",
+            padrao: true,
+          },
+        ],
       },
     })
-    expect(criado.ok(), await criado.text()).toBe(true)
-    const cardapio = (await criado.json()) as { id: string }
-    const pub = await page.request.post(`/api/v1/cardapios/${cardapio.id}/publicar`, {
+    expect(clienteResp.ok(), await clienteResp.text()).toBe(true)
+    const cliente = (await clienteResp.json()) as { id: string }
+
+    // 2. Pedido manual com entrega e taxa fixa
+    const pedidoResp = await page.request.post("/api/v1/pedidos", {
       headers: { Origin: origem },
+      data: {
+        clienteId: cliente.id,
+        itens: [{ produtoId: produto.id, quantidade: 2 }],
+        tipoEntrega: "ENTREGA",
+        dataEntrega: data,
+        taxaEntregaCentavos: 800,
+        enderecoEntrega: {
+          logradouro: "Av. Paulista",
+          numero: "1000",
+          bairro: "Bela Vista",
+          cidade: "São Paulo",
+          uf: "SP",
+        },
+        confirmarAoCriar: true,
+      },
     })
-    expect(pub.ok(), await pub.text()).toBe(true)
+    expect(pedidoResp.ok(), await pedidoResp.text()).toBe(true)
 
-    // 1. Fluxo público: vitrine -> checkout com entrega, taxa fixa visível, LGPD e opt-in marketing
-    await page.goto(`/${produto.slug}`)
-    await page.getByLabel(`Quantidade de ${produto.nome}`).fill("2")
-    await page.getByLabel(`Quantidade de ${produto.nome}`).press("Tab")
-    await page.getByRole("button", { name: "Continuar para checkout" }).click()
-    await expect(page).toHaveURL(new RegExp(`/${produto.slug}/checkout$`))
-
-    await page.getByLabel("Nome").fill("Mariana S7")
-    await page.getByLabel("Telefone com DDD").fill("11987654321")
-    await page.getByLabel("Recebimento").click()
-    await page.getByRole("option", { name: /Entrega \(R\$\s*8,00\)/i }).click()
-
-    await page.getByLabel("Rua").fill("Av. Paulista")
-    await page.getByLabel("Número").fill("1000")
-    await page.getByLabel("Bairro").fill("Bela Vista")
-    await page.getByLabel("Cidade").fill("São Paulo")
-    await page.getByLabel("UF").fill("SP")
-
-    // Taxa fixa e total (2 x 25 + 8 = 58) visíveis antes da confirmação
-    await expect(page.getByText(/Taxa de entrega:\s*R\$\s*8,00/)).toBeVisible()
-    await expect(page.getByText(/Total:\s*R\$\s*58,00/)).toBeVisible()
-
-    // Consentimento LGPD + opt-in marketing
-    await page.getByRole("checkbox", { name: /aceito o uso dos meus dados/i }).click()
-    await page.getByRole("checkbox", { name: /quero receber novidades/i }).click()
-    await page.getByRole("button", { name: "Confirmar pedido" }).click()
-    await expect(page).toHaveURL(new RegExp(`/${produto.slug}/pedido/[^/]+$`))
-
-    // 2. Backoffice: cliente aparece em /clientes e tem endereço, LGPD, marketing e histórico
+    // 3. Backoffice: cliente aparece em /clientes e tem endereço, LGPD, marketing e histórico
     await page.goto("/clientes")
     await expect(page.getByRole("heading", { name: "Clientes", exact: true })).toBeVisible()
     await page.getByRole("link", { name: "Mariana S7" }).click()
@@ -98,7 +94,7 @@ test.describe("S7 — clientes completos, LGPD e agenda de entregas (RF-601/603/
     expect((await revogarResp).ok()).toBe(true)
     await expect(page.getByText("Não aceita comunicações de marketing").first()).toBeVisible()
 
-    // 3. Agenda de entregas do dia mostra o pedido agrupado por bairro
+    // 4. Agenda de entregas do dia mostra o pedido agrupado por bairro
     await page.goto(`/entregas?data=${data}`)
     await expect(page.getByRole("heading", { name: "Entregas do dia", exact: true })).toBeVisible()
     await expect(page.getByRole("heading", { name: /Bela Vista/ })).toBeVisible()

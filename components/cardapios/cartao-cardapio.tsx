@@ -9,8 +9,6 @@ import { StatusDot } from "@astryxdesign/core/StatusDot"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { compartilharLink } from "@/components/comuns/compartilhar"
-
 export interface CardapioResumo {
   id: string
   titulo: string
@@ -18,18 +16,16 @@ export interface CardapioResumo {
   publicado: boolean
   itens: number
   pedidos: number
-  url: string
 }
 
 interface CartaoCardapioProps {
   cardapio: CardapioResumo
   ocupado: boolean
-  onAviso: (texto: string) => void
   onAcao: (acao: "publicar" | "despublicar" | "copiar") => void
 }
 
-/** Card mobile de cardápio com compartilhamento em 1 toque e ações no menu (RF-301, RF-302). */
-export function CartaoCardapio({ cardapio, ocupado, onAviso, onAcao }: CartaoCardapioProps) {
+/** Card mobile de cardápio com ações no menu (RF-301). */
+export function CartaoCardapio({ cardapio, ocupado, onAcao }: CartaoCardapioProps) {
   return (
     <Card>
       <article>
@@ -48,20 +44,7 @@ export function CartaoCardapio({ cardapio, ocupado, onAviso, onAcao }: CartaoCar
             {cardapio.pedidos} {cardapio.pedidos === 1 ? "pedido" : "pedidos"}
           </Text>
           <HStack gap={2} wrap="wrap" vAlign="center">
-            {cardapio.publicado ? (
-              <Button
-                label="Compartilhar"
-                variant="primary"
-                size="lg"
-                onClick={async () => {
-                  const resultado = await compartilharLink({
-                    titulo: cardapio.titulo,
-                    url: cardapio.url,
-                  })
-                  if (resultado === "copiado") onAviso("Link copiado")
-                }}
-              />
-            ) : (
+            {cardapio.publicado ? null : (
               <Button
                 label="Publicar"
                 variant="primary"

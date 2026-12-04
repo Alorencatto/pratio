@@ -4,7 +4,7 @@
  * Dois critérios, porque cada um cobre um risco:
  * - Texto sobre o destaque (botões): o Astryx escolhe preto ou branco, o que contrastar mais. Esse par
  *   sempre atinge 4,5:1 (WCAG AA), então não é o critério que reprova cores.
- * - Destaque sobre o fundo claro da vitrine (links, preços, bordas ativas): precisa de 3:1 contra o
+ * - Destaque sobre o fundo claro do painel (links, preços, bordas ativas): precisa de 3:1 contra o
  *   branco (WCAG 1.4.11, componentes de interface). Cores muito claras ficam invisíveis nesse uso.
  */
 export const CONTRASTE_MINIMO_TEXTO_WCAG_AA = 4.5
@@ -74,7 +74,7 @@ export function melhorTextoSobre(fundo: string): { texto: "#000000" | "#FFFFFF";
   return comPreto >= comBranco ? { texto: "#000000", contraste: comPreto } : { texto: "#FFFFFF", contraste: comBranco }
 }
 
-/** A marca pode ser usada pela vitrine: texto legível sobre ela e visível sobre o fundo branco. */
+/** A marca pode ser usada no painel: texto legível sobre ela e visível sobre o fundo branco. */
 export function corDeMarcaAceitavel(hex: string): boolean {
   return (
     melhorTextoSobre(hex).contraste >= CONTRASTE_MINIMO_TEXTO_WCAG_AA &&

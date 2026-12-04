@@ -2,14 +2,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 
 import { hojeNoFuso, somarDias } from "@/lib/domain/datas"
 import { prisma } from "@/lib/prisma"
-import { esquemaCheckoutPublico, esquemaSalvarCardapio } from "@/lib/schemas/cardapio"
 import { esquemaCliente } from "@/lib/schemas/cliente"
 import { esquemaAtualizarEntrega } from "@/lib/schemas/entrega"
 import { esquemaCriarPedido } from "@/lib/schemas/pedido"
-import { criarCardapio, publicarCardapio } from "@/lib/services/cardapios"
 import { criarCliente } from "@/lib/services/clientes"
 import { atualizarEntrega, listarEntregasDoDia } from "@/lib/services/entregas"
-import { cancelarPedido, criarPedido, criarPedidoDaVitrine, transicionarStatus } from "@/lib/services/pedidos"
+import { cancelarPedido, criarPedido, transicionarStatus } from "@/lib/services/pedidos"
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 
 async function criarProduto(tenantId: string, nome: string, precoVendaCentavos = 2800) {
@@ -27,67 +25,51 @@ describe("taxa fixa e agenda de entregas (RF-601 e RF-603)", () => {
     const { tenant, user } = await criarTenantDeTeste("Taxa Fixa")
     const prod = await criarProduto(tenant.id, "Marmita Fit", 3000)
     const amanha = somarDias(hojeNoFuso("America/Sao_Paulo"), 2)
+    const dono = { userId: user.id, papel: "DONO" as const }
 
     await prisma.tenant.update({
       where: { id: tenant.id },
       data: { aceitaEntrega: true, aceitaRetirada: true, taxaEntregaPadraoCentavos: 0, antecedenciaMinimaHoras: 0 },
     })
 
-    const cardapio = await criarCardapio(
+    const cliZero = await criarCliente(tenant.id, esquemaCliente.parse({ nome: "Cliente Zero", telefone: "11933330001" }))
+    const resZero = await criarPedido(
       tenant.id,
-      user.id,
-      esquemaSalvarCardapio.parse({
-        titulo: "Cardápio Entrega",
-        tipo: "SEMANA",
-        dataInicio: amanha,
-        dataFim: somarDias(amanha, 3),
-        itens: [{ produtoId: prod.id }],
-      }),
-    )
-    await publicarCardapio(tenant.id, user.id, cardapio.id)
-    const itemId = (await prisma.cardapioItem.findFirstOrThrow({ where: { cardapioId: cardapio.id }, select: { id: true } })).id
-
-    // Taxa 0
-    const resZero = await criarPedidoDaVitrine(
-      tenant.id,
-      cardapio.id,
-      "chave-taxa-fixa-zero-0001",
-      esquemaCheckoutPublico.parse({
-        cardapioId: cardapio.id,
-        nome: "Cliente Zero",
-        telefone: "11933330001",
-        dataEntrega: amanha,
+      dono,
+      esquemaCriarPedido.parse({
+        clienteId: cliZero.id,
+        itens: [{ produtoId: prod.id, quantidade: 1 }],
         tipoEntrega: "ENTREGA",
+        dataEntrega: amanha,
+        taxaEntregaCentavos: 0,
         enderecoEntrega: { logradouro: "Rua Um", numero: "1", bairro: "Centro", cidade: "São Paulo", uf: "SP" },
-        itens: [{ cardapioItemId: itemId, quantidade: 1 }],
-        consentimentoLgpd: true,
+        confirmarAoCriar: false,
       }),
     )
-    expect(resZero.pedido.totalCentavos).toBe(3000)
+    expect(resZero.totalCentavos).toBe(3000)
 
-    // Atualiza taxa para R$ 9,50 e cria novo pedido
+    // Taxa padrão do negócio muda, mas o snapshot do pedido novo usa o valor informado na criação
     await prisma.tenant.update({ where: { id: tenant.id }, data: { taxaEntregaPadraoCentavos: 950 } })
-    const resPositiva = await criarPedidoDaVitrine(
+    const cliTaxa = await criarCliente(tenant.id, esquemaCliente.parse({ nome: "Cliente Taxa", telefone: "11933330002" }))
+    const resPositiva = await criarPedido(
       tenant.id,
-      cardapio.id,
-      "chave-taxa-fixa-pos-0002",
-      esquemaCheckoutPublico.parse({
-        cardapioId: cardapio.id,
-        nome: "Cliente Taxa",
-        telefone: "11933330002",
-        dataEntrega: amanha,
+      dono,
+      esquemaCriarPedido.parse({
+        clienteId: cliTaxa.id,
+        itens: [{ produtoId: prod.id, quantidade: 1 }],
         tipoEntrega: "ENTREGA",
+        dataEntrega: amanha,
+        taxaEntregaCentavos: 950,
         enderecoEntrega: { logradouro: "Rua Dois", numero: "2", bairro: "Centro", cidade: "São Paulo", uf: "SP" },
-        itens: [{ cardapioItemId: itemId, quantidade: 1 }],
-        consentimentoLgpd: true,
+        confirmarAoCriar: false,
       }),
     )
-    expect(resPositiva.pedido.totalCentavos).toBe(3950)
+    expect(resPositiva.totalCentavos).toBe(3950)
 
     // Mudar a taxa depois para R$ 15,00 NÃO altera pedidos já gravados
     await prisma.tenant.update({ where: { id: tenant.id }, data: { taxaEntregaPadraoCentavos: 1500 } })
     const salvo = await prisma.pedido.findUniqueOrThrow({
-      where: { id: resPositiva.pedido.id },
+      where: { id: resPositiva.id },
       select: { taxaEntregaCentavos: true, totalCentavos: true },
     })
     expect(salvo.taxaEntregaCentavos).toBe(950)

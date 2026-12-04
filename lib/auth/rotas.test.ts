@@ -10,10 +10,10 @@ describe("rotas protegidas", () => {
     expect(ehRotaProtegida("/pedidos/123")).toBe(true)
     expect(ehRotaProtegida("/hojeee")).toBe(false)
     expect(ehRotaProtegida("/login")).toBe(false)
-    expect(ehRotaProtegida("/doces-da-ana")).toBe(false) // vitrine pública
+    expect(ehRotaProtegida("/doces-da-ana")).toBe(false)
   })
 
-  it("todo prefixo protegido é slug reservado (a vitrine nunca pode ocupá-lo)", () => {
+  it("todo prefixo protegido é slug reservado", () => {
     for (const prefixo of PREFIXOS_PROTEGIDOS) {
       const slug = prefixo.slice(1)
       expect(SLUGS_RESERVADOS.has(slug), `reserve o slug "${slug}"`).toBe(true)

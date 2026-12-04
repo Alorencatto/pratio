@@ -202,7 +202,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
             erros={erros}
           />
           {!id ? (
-            <Banner status="info" title="Pedido manual" description="Prazo, pedido mínimo, retirada, entrega e capacidade da vitrine não bloqueiam este cadastro. Confirme a disponibilidade antes de aceitar." collapsible={false} />
+            <Banner status="info" title="Pedido manual" description="Prazo, pedido mínimo, retirada, entrega e capacidade diária não bloqueiam este cadastro. Confirme a disponibilidade antes de aceitar." collapsible={false} />
           ) : null}
         </>
       }

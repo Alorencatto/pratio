@@ -12,9 +12,7 @@ import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { Selector } from "@astryxdesign/core/Selector"
 import { TextInput } from "@astryxdesign/core/TextInput"
-import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useCallback, useState } from "react"
 
@@ -46,18 +44,13 @@ function formatarPeriodo(inicio: ISODateString, fim: ISODateString, hoje: ISODat
 export function ListaDeCardapios({
   cardapios,
   proximoCursor,
-  slug,
-  urlBase,
   hoje,
 }: {
   cardapios: CardapioLinha[]
   proximoCursor: string | null
-  slug: string
-  urlBase: string
   hoje: ISODateString
 }) {
   const router = useRouter()
-  const avisar = useToast()
   const celular = useMediaQuery("(max-width: 768px)", false)
   const [erro, setErro] = useState("")
   const [ocupado, setOcupado] = useState("")
@@ -90,8 +83,6 @@ export function ListaDeCardapios({
       setOcupado("")
     }
   }
-
-  const urlVitrine = new URL(`/${slug}`, urlBase).toString()
 
   const colunas: TableColumn<CardapioLinha>[] = [
     { key: "titulo", header: "Cardápio", renderCell: (menu) => <Link href={`/cardapios/${menu.id}`}>{menu.titulo}</Link> },
@@ -138,7 +129,7 @@ export function ListaDeCardapios({
         <StackItem size="fill">
           <VStack gap={0}>
             <Heading level={1}>Cardápios</Heading>
-            <Text type="supporting">Organize o que estará disponível na vitrine.</Text>
+            <Text type="supporting">Organize o que estará disponível na produção da semana.</Text>
           </VStack>
         </StackItem>
         <Button label="Criar cardápio" href="/cardapios/novo" variant="primary" size="lg" />
@@ -162,48 +153,19 @@ export function ListaDeCardapios({
                   publicado: menu.publicado,
                   itens: menu.totalItens,
                   pedidos: menu.totalPedidos,
-                  url: urlVitrine,
                 }}
                 ocupado={ocupado.startsWith(`${menu.id}:`)}
-                onAviso={(texto) => avisar({ body: texto, uniqueID: `cardapio-aviso-${menu.id}` })}
                 onAcao={(acao) => void executar(menu.id, acao)}
               />
             ))}
           </VStack>
         ) : (
-          <>
-            <Table data={linhas} columns={colunas} idKey="id" emptyState={<EmptyState title="Nenhum cardápio" />} />
-            {linhas
-              .filter((menu) => menu.publicado)
-              .map((menu) => {
-                const whatsapp = `https://wa.me/?text=${encodeURIComponent(`Confira o cardápio: ${urlVitrine}`)}`
-                return (
-                  <HStack key={menu.id} gap={3} vAlign="center" wrap="wrap">
-                    <Image
-                      src={`/api/v1/cardapios/${menu.id}/qrcode`}
-                      alt={`QR code do cardápio ${menu.titulo}`}
-                      width={112}
-                      height={112}
-                      unoptimized
-                    />
-                    <VStack gap={1}>
-                      <Heading level={3}>Compartilhe {menu.titulo}</Heading>
-                      <Link href={urlVitrine} target="_blank" rel="noreferrer">
-                        {urlVitrine}
-                      </Link>
-                      <Link href={whatsapp} target="_blank" rel="noreferrer">
-                        Compartilhar no WhatsApp
-                      </Link>
-                    </VStack>
-                  </HStack>
-                )
-              })}
-          </>
+          <Table data={linhas} columns={colunas} idKey="id" emptyState={<EmptyState title="Nenhum cardápio" />} />
         )
       ) : paginacao.carregando ? <Text color="secondary">Carregando cardápios…</Text> : (
         <EmptyState
           title={filtros.busca || publicado !== "todos" ? "Nenhum cardápio encontrado" : "Ainda não há cardápios"}
-          description={filtros.busca || publicado !== "todos" ? "Tente outra busca ou limpe os filtros." : "Crie um cardápio para escolher os produtos e abrir a vitrine."}
+          description={filtros.busca || publicado !== "todos" ? "Tente outra busca ou limpe os filtros." : "Crie um cardápio para escolher os produtos da semana."}
           actions={filtros.busca || publicado !== "todos" ? <Button label="Limpar filtros" variant="secondary" onClick={() => filtros.limpar(["busca", "publicado"])} /> : <Button label="Criar cardápio" href="/cardapios/novo" variant="primary" size="lg" />}
         />
       )}

@@ -4,7 +4,6 @@ import { Suspense } from "react"
 
 import { ListaDeCardapios } from "@/components/cardapios/lista-de-cardapios"
 import { EsqueletoDeLista } from "@/components/comuns/esqueleto-de-lista"
-import { env } from "@/lib/config/env"
 import { daDataDoBanco, hojeNoFuso } from "@/lib/domain/datas"
 import { listarCardapios } from "@/lib/services/cardapios"
 import { esquemaFiltrosCardapios } from "@/lib/schemas/cardapio"
@@ -47,8 +46,6 @@ async function Conteudo({ searchParams }: { searchParams: Consulta }) {
     <ListaDeCardapios
       cardapios={linhas}
       proximoCursor={pagina.proximoCursor}
-      slug={negocio?.slug ?? ""}
-      urlBase={env().APP_URL}
       hoje={hoje}
     />
   )

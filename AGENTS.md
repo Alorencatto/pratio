@@ -42,7 +42,7 @@ Na validação local, rode apenas os testes unitários dos arquivos afetados, co
 | Constantes | `UPPER_SNAKE_CASE` |
 | Tipos/Interfaces | `PascalCase` com sufixo descritivo (`PedidoData`, `StatusPedido`) |
 | Models Prisma | Português, `PascalCase`; tabelas em `snake_case` via `@@map` |
-| Rotas de API | `app/api/v1/<recurso>/route.ts`; vitrine em `app/api/public/[slug]/...` |
+| Rotas de API | `app/api/v1/<recurso>/route.ts` |
 | Commits | Conventional Commits (`feat(pedidos): RF-403 máquina de estados`) |
 | Branches | `feat/rf-403-maquina-estados`, `fix/...`, `chore/...` |
 | PR | IDs `RF-xxx`, o que mudou, como testar, prints (mobile e desktop) |

@@ -2,7 +2,7 @@ import { corComContraste, corDeMarcaAceitavel, melhorTextoSobre, normalizarHex }
 
 const COR_PADRAO = "#16A34A"
 
-/** Tokens de marca permitidos na vitrine e no shell, derivados de uma cor já validada. */
+/** Tokens de marca permitidos no shell autenticado, derivados de uma cor já validada. */
 export function cssDaMarca(cor: string | null | undefined, seletor = ":root"): string {
   const normalizada = normalizarHex(cor ?? COR_PADRAO)
   const corNormalizada = normalizada && corDeMarcaAceitavel(normalizada) ? normalizada : COR_PADRAO

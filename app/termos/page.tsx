@@ -29,11 +29,11 @@ export default function PaginaTermos() {
                 cardápios, pedidos, produção e entregas. Cada negócio cadastrado é responsável pelos
                 produtos oferecidos, preços, prazos, preparo, rotulagem e entregas.
               </Text>
-              <Heading level={2}>2. Pedidos pela vitrine</Heading>
+              <Heading level={2}>2. Pedidos e operação</Heading>
               <Text>
-                Ao confirmar um pedido, os dados informados (nome, telefone, itens escolhidos e,
-                quando aplicável, endereço de entrega) são encaminhados exclusivamente ao negócio
-                escolhido para preparo, comunicação sobre o pedido e entrega ou retirada.
+                O Pratio é ferramenta de gestão interna. Pedidos e dados de clientes são registrados
+                pelo próprio negócio para preparo, comunicação, entrega ou retirada. O Pratio não
+                opera um canal público de venda.
               </Text>
               <Heading level={2}>3. Privacidade e dados pessoais</Heading>
               <Text>

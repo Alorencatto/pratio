@@ -1,25 +1,23 @@
 import { exigirCriacaoNoPlano, travarCriacaoNoPlano } from "@/lib/services/uso-do-plano"
 import { movimentarProdutosDoPedido } from "@/lib/services/estoque-produtos"
-import { calcularSinal, percentualDeSinal } from "@/lib/domain/sinal-do-pedido"
-import { createHash, randomBytes } from "node:crypto"
+import { calcularSinal } from "@/lib/domain/sinal-do-pedido"
+import { randomBytes } from "node:crypto"
 import type { Prisma } from "@/lib/generated/prisma/client"
-import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
+import type { CanalPedido, PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import { podeCancelar, podeEditarItens, podeTransicionar } from "@/lib/domain/status-pedido"
 import { custoDoPedido, descontoEmCentavos, descontoExigeAprovacao, margemDoPedido, subtotalDoPedido, taxasDePagamento, totalDoPedido } from "@/lib/domain/pedido"
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
-import { prazoLimite } from "@/lib/domain/cardapio"
 import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import type { DadosAtualizarPedido, DadosCriarPedido, FiltrosDePedidos } from "@/lib/schemas/pedido"
-import type { DadosCheckoutPublico } from "@/lib/schemas/cardapio"
 import { registrarAuditoria } from "@/lib/services/auditoria"
-import { VERSAO_TERMOS_LGPD } from "@/lib/services/clientes"
 import { proximoNumero } from "@/lib/services/contador-sequencial"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 export { transicionarStatus } from "./status-do-pedido"
 
 export type AtorDoPedido = { userId: string | null; papel: PapelMembro }
-type OpcaoPreco = { sinalPercentual?: number; canal?: "MANUAL" | "VITRINE" | "ASSINATURA"; assinaturaId?: string; cardapioId?: string; precos?: Record<string, number>; chaveIdempotencia?: string; hashIdempotencia?: string }
+/** Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse canal. */
+type OpcaoPreco = { sinalPercentual?: number; canal?: CanalPedido; assinaturaId?: string; cardapioId?: string; precos?: Record<string, number>; chaveIdempotencia?: string; hashIdempotencia?: string }
 const incluiPedido = { itens: { orderBy: { id: "asc" as const } }, eventos: { orderBy: { createdAt: "asc" as const } }, pagamentos: { orderBy: { createdAt: "asc" as const } }, entrega: true, cliente: { select: { id: true, nome: true, telefone: true } } }
 
 function validarData(iso: string, timezone: string) {
@@ -82,122 +80,6 @@ export async function criarPedido(tenantId: string, ator: AtorDoPedido, dados: D
 export async function travarCapacidade(tx: Prisma.TransactionClient, tenantId: string, data: string, produtoIds: string[]) {
   for (const produtoId of [...new Set(produtoIds)].sort()) {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`pratio:${tenantId}`}), hashtext(${`${produtoId}:${data}`})) IS NULL AS bloqueado`
-  }
-}
-
-function hashDoCheckout(cardapioId: string, dados: DadosCheckoutPublico): string {
-  const canonico = { ...dados, itens: [...dados.itens].sort((a, b) => a.cardapioItemId.localeCompare(b.cardapioItemId)) }
-  return createHash("sha256").update(JSON.stringify({ ...canonico, cardapioId })).digest("hex")
-}
-
-async function pedidoExistentePorChave(tenantId: string, chave: string, hash: string) {
-  const existente = await prismaDoTenant(tenantId).pedido.findFirst({ where: { chaveIdempotencia: chave }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, totalCentavos: true, publicToken: true, hashIdempotencia: true } })
-  if (existente && existente.hashIdempotencia !== hash) throw new ErroDeNegocio(409, "CHAVE_IDEMPOTENCIA_REUTILIZADA", "Esta chave já foi usada em outro pedido.")
-  return existente
-}
-
-/** Valida e reserva a capacidade do cardápio no mesmo commit que grava o pedido. */
-export async function criarPedidoDaVitrine(tenantId: string, cardapioId: string, chaveIdempotencia: string, dados: DadosCheckoutPublico) {
-  const db = prismaDoTenant(tenantId)
-  const hashIdempotencia = hashDoCheckout(cardapioId, dados)
-  const repetido = await pedidoExistentePorChave(tenantId, chaveIdempotencia, hashIdempotencia)
-  if (repetido) return { pedido: repetido, chavePix: (await db.tenant.findUnique({ where: { id: tenantId }, select: { chavePix: true } }))?.chavePix ?? null, repetido: true }
-
-  const [menu, negocio] = await Promise.all([
-    db.cardapio.findFirst({ where: { id: cardapioId, publicado: true }, include: { itens: { include: { produto: { select: { id: true, nome: true, ativo: true, precoVendaCentavos: true } } } } } }),
-    db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { sinalPadraoPercentual: true, id: true, timezone: true, aceitaRetirada: true, aceitaEntrega: true, taxaEntregaPadraoCentavos: true, pedidoMinimoCentavos: true, antecedenciaMinimaHoras: true, horarioCorte: true, chavePix: true } }),
-  ])
-  if (!menu) throw naoEncontrado("Cardápio publicado")
-  const data = dados.dataEntrega
-  if (data < daDataDoBanco(menu.dataInicio) || data > daDataDoBanco(menu.dataFim)) throw new ErroDeNegocio(422, "DATA_FORA_DO_CARDAPIO", "Escolha uma data dentro do período do cardápio.")
-  const itens = dados.itens.map((linha) => {
-    const item = menu.itens.find((candidato) => candidato.id === linha.cardapioItemId && (!candidato.data || daDataDoBanco(candidato.data) === data))
-    if (!item || !item.produto.ativo) throw new ErroDeNegocio(409, "ITEM_INDISPONIVEL", "Um produto selecionado não está mais disponível para essa data.")
-    return { item, produtoId: item.produtoId, quantidade: linha.quantidade, precoCentavos: item.precoCentavos ?? item.produto.precoVendaCentavos }
-  })
-  if (dados.tipoEntrega === "RETIRADA" && !negocio.aceitaRetirada) throw new ErroDeNegocio(422, "RETIRADA_INDISPONIVEL", "Este negócio não está aceitando retirada.")
-  if (dados.tipoEntrega === "ENTREGA" && !negocio.aceitaEntrega) throw new ErroDeNegocio(422, "ENTREGA_INDISPONIVEL", "Este negócio não está aceitando entrega.")
-  const taxaEntregaCentavos = dados.tipoEntrega === "ENTREGA" ? negocio.taxaEntregaPadraoCentavos : 0
-  const subtotal = itens.reduce((soma, item) => soma + item.precoCentavos * item.quantidade, 0)
-  if (subtotal < negocio.pedidoMinimoCentavos) throw new ErroDeNegocio(422, "PEDIDO_MINIMO", "O total dos produtos está abaixo do pedido mínimo.")
-  if (Date.now() > prazoLimite(data, negocio, { corteEm: menu.corteEm }).getTime()) throw new ErroDeNegocio(409, "CARDAPIO_ENCERRADO", "O prazo para pedir nessa data já terminou.")
-
-  try {
-    const pedido = await db.$transaction(async (transacao) => {
-      await travarCriacaoNoPlano(transacao, tenantId)
-      const tx = transacao as unknown as Prisma.TransactionClient
-      await travarCapacidade(tx, tenantId, data, itens.map((item) => item.produtoId))
-      const dentroDaTransacao = await tx.pedido.findFirst({ where: { chaveIdempotencia }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, totalCentavos: true, publicToken: true, hashIdempotencia: true } })
-      if (dentroDaTransacao) {
-        if (dentroDaTransacao.hashIdempotencia !== hashIdempotencia) throw new ErroDeNegocio(409, "CHAVE_IDEMPOTENCIA_REUTILIZADA", "Esta chave já foi usada em outro pedido.")
-        return dentroDaTransacao
-      }
-
-      await exigirCriacaoNoPlano(transacao, tenantId, "pedidos")
-      const produtos = await tx.produto.findMany({ where: { id: { in: itens.map((item) => item.produtoId) }, ativo: true }, select: { id: true, capacidadeDiaria: true } })
-      for (const produto of produtos) {
-        const quantidadeSolicitada = itens.filter((item) => item.produtoId === produto.id).reduce((soma, item) => soma + item.quantidade, 0)
-        if (produto.capacidadeDiaria !== null) {
-          const reservados = await tx.pedidoItem.aggregate({ where: { produtoId: produto.id, pedido: { is: { tenantId, dataEntrega: paraDataDoBanco(data as ISODateString), status: { not: "CANCELADO" } } } }, _sum: { quantidade: true } })
-          if ((reservados._sum.quantidade ?? 0) + quantidadeSolicitada > produto.capacidadeDiaria) throw new ErroDeNegocio(409, "CAPACIDADE_ESGOTADA", "A capacidade desse produto para a data acabou.")
-        }
-      }
-      for (const linha of itens) {
-        if (linha.item.limiteQuantidade === null) continue
-        const reservados = await tx.pedidoItem.aggregate({ where: { produtoId: linha.produtoId, pedido: { is: { tenantId, cardapioId, dataEntrega: paraDataDoBanco(data as ISODateString), status: { not: "CANCELADO" } } } }, _sum: { quantidade: true } })
-        if ((reservados._sum.quantidade ?? 0) + linha.quantidade > linha.item.limiteQuantidade) throw new ErroDeNegocio(409, "ITEM_ESGOTADO", "A quantidade disponível desse item acabou.")
-      }
-
-      const [clienteAtual] = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM clientes WHERE "tenantId" = ${tenantId} AND telefone = ${dados.telefone} FOR UPDATE
-      `
-      const cliente = clienteAtual ?? await tx.cliente.create({
-        data: {
-          tenantId, nome: dados.nome, telefone: dados.telefone, origem: "VITRINE",
-          consentimentoLgpdEm: new Date(), aceitaMarketing: dados.aceitaMarketing ?? false,
-        },
-        select: { id: true },
-      })
-      if (!clienteAtual && dados.tipoEntrega === "ENTREGA" && dados.enderecoEntrega) {
-        const end = dados.enderecoEntrega
-        await tx.clienteEndereco.create({
-          data: {
-            tenantId, clienteId: cliente.id, logradouro: end.logradouro,
-            numero: end.numero ?? null, complemento: end.complemento ?? null, bairro: end.bairro,
-            cidade: end.cidade, uf: end.uf, cep: end.cep ?? null, referencia: end.referencia ?? null, padrao: true,
-          },
-        })
-      }
-      const dadosPedido: DadosCriarPedido = {
-        clienteId: cliente.id,
-        itens: itens.map((item) => ({ produtoId: item.produtoId, quantidade: item.quantidade })),
-        tipoEntrega: dados.tipoEntrega, dataEntrega: data, enderecoEntrega: dados.enderecoEntrega ?? null,
-        taxaEntregaCentavos, observacoes: dados.observacoes, confirmarAoCriar: false,
-      }
-      const criado = await criarPedidoNaTransacao(tx, tenantId, { userId: null, papel: "ATENDENTE" }, dadosPedido, { clienteId: cliente.id, confirmar: false }, {
-        sinalPercentual: percentualDeSinal(menu.tipo, menu.sinalPercentual, negocio.sinalPadraoPercentual),
-        canal: "VITRINE", cardapioId, precos: Object.fromEntries(itens.map((item) => [item.produtoId, item.precoCentavos])), chaveIdempotencia, hashIdempotencia,
-      })
-      return { ...criado, clienteId: cliente.id, clienteNovo: !clienteAtual }
-    })
-    await registrarAuditoria({ tenantId, entidade: "Pedido", entidadeId: pedido.id, acao: "CRIAR", depois: { eventoProduto: "pedido_criado", canal: "VITRINE" } })
-    if ("clienteId" in pedido && pedido.clienteId) {
-      await registrarAuditoria({
-        tenantId,
-        entidade: pedido.clienteNovo ? "Cliente" : "Pedido",
-        entidadeId: pedido.clienteNovo ? pedido.clienteId : pedido.id,
-        acao: "CONSENTIMENTO",
-        depois: { versaoTermos: VERSAO_TERMOS_LGPD, consentimentoLgpd: true, aceitaMarketing: dados.aceitaMarketing ?? false, origem: "VITRINE" },
-      })
-    }
-    return { pedido, chavePix: negocio.chavePix, repetido: false }
-  } catch (erro) {
-    if (erro instanceof ErroDeNegocio) throw erro
-    if (erro && typeof erro === "object" && "code" in erro && erro.code === "P2002") {
-      const concorrente = await pedidoExistentePorChave(tenantId, chaveIdempotencia, hashIdempotencia)
-      if (concorrente) return { pedido: concorrente, chavePix: negocio.chavePix, repetido: true }
-    }
-    throw erro
   }
 }
 

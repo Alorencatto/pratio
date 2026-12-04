@@ -16,7 +16,7 @@ test.describe("RF-003 onboarding", () => {
     await expect(page).toHaveURL(/\/onboarding$/)
     await expect(page.getByRole("heading", { name: "Configure seu negócio", level: 1 })).toBeVisible()
 
-    await page.getByLabel("Endereço da sua vitrine").fill(`vitrine-${u.id}`)
+    await page.getByLabel("Identificador do negócio").fill(`vitrine-${u.id}`)
     await expect(page.getByText("Endereço disponível.").first()).toBeVisible()
     await page.getByText("Doceria", { exact: true }).click()
     await page.getByRole("button", { name: "Continuar" }).click()
@@ -33,11 +33,11 @@ test.describe("RF-003 onboarding", () => {
   test("endereço já usado mostra o aviso no campo e não avança", async ({ page }) => {
     await cadastrarPelaTela(page)
     await page.goto("/onboarding")
-    await page.getByLabel("Endereço da sua vitrine").fill("hoje")
+    await page.getByLabel("Identificador do negócio").fill("hoje")
     await expect(page.getByText("Esse endereço é reservado pelo sistema.").first()).toBeVisible()
     await page.getByRole("button", { name: "Continuar" }).click()
     await expect(page.getByRole("button", { name: "Concluir configuração" })).toHaveCount(0)
-    await expect(page.getByLabel("Endereço da sua vitrine")).toBeVisible()
+    await expect(page.getByLabel("Identificador do negócio")).toBeVisible()
   })
 })
 

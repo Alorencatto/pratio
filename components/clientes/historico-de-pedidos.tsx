@@ -116,7 +116,7 @@ export function HistoricoDePedidosCliente({
           <EmptyState
             isCompact
             title="Nenhum pedido ainda"
-            description="Os pedidos feitos pela vitrine ou cadastrados manualmente aparecerão aqui."
+            description="Os pedidos deste cliente aparecerão aqui."
           />
         ) : celular ? (
           <List hasDividers>

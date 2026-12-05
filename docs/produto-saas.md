@@ -2797,6 +2797,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D83 | Assistente por chat (Fase 0/1) | Só painel · API + n8n | **API `/api/assistente/v1`** com segredo de servidor + vínculo canal→usuário/tenant; n8n só como protótipo de canal; só leitura nesta fase ([ADR 0060](decisoes/0060-assistente-api-prototipo-n8n.md); #130). |
 | D84 | Lotes de estoque (RF-807) | Saldo agregado e lotes · controle de vencimento | **Primeiro lote a vencer é baixado primeiro. Lotes vencidos ficam fora das baixas automáticas. Estoque e Hoje alertam até sete dias antes da validade.** ([ADR 0061](decisoes/0061-lotes-e-validade-no-estoque.md)). |
 | D85 | Recebimento de compras (RF-808) | Entrada no lançamento · conferência antes da entrada | Uma confirmação por compra, com motivos de divergência e movimentação apenas das quantidades recebidas ([ADR 0062](decisoes/0062-conferencia-no-recebimento-de-compras.md)). |
+| D86 | Correções da revisão Da Gabs (#124) | Itens soltos · pacote coerente | Pedido `ENTREGUE` manda na agenda; quantidades de exibição arredondadas; onboarding por marco ou nome+endereço; checklist sem cardápio; um skip link; previsão de Hoje em uma consulta; faturamento declara taxa de entrega ([ADR 0063](decisoes/0063-correcoes-revisao-da-gabs.md)). |
 
 ---
 

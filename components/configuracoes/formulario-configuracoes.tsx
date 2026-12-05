@@ -130,7 +130,7 @@ export function FormularioConfiguracoes({ inicial, podeEditar, onboardingConclui
           <Banner
             status="info"
             title="Termine a configuração inicial"
-            description="Ainda faltam alguns passos para o seu negócio ficar pronto."
+            description="Ainda faltam alguns passos para o seu negócio ficar pronto. Continue no assistente para ver o que falta."
             collapsible={false}
             endContent={<Button label="Continuar" href="/onboarding" variant="secondary" size="sm" />}
           />

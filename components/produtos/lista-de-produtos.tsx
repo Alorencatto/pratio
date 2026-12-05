@@ -106,7 +106,7 @@ export function ListaDeProdutos({ inicial, podeEditar, verCusto }: { inicial: Pa
                       key={p.id}
                       titulo={p.nome}
                       subtitulo={p.categoria?.nome}
-                      descricao={verCusto ? `Custo: ${p.custoTotalCentavos === null ? "—" : formatarDinheiro(p.custoTotalCentavos)} · Margem real: ${p.margemRealPercent === null ? "—" : `${p.margemRealPercent.toFixed(1)}%`}` : undefined}
+                      descricao={verCusto ? `Custo: ${p.custoTotalCentavos === null ? "—" : formatarDinheiro(p.custoTotalCentavos)} · Margem real: ${p.margemRealPercent === null ? "—" : formatarPercentual(p.margemRealPercent)}` : undefined}
                       valor={formatarDinheiro(p.precoVendaCentavos)}
                       status={p.ativo ? undefined : { variant: "neutral", label: "Inativo" }}
                       href={podeEditar ? `/produtos/${p.id}` : undefined}

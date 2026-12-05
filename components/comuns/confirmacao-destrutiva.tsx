@@ -11,6 +11,7 @@ export function ConfirmacaoDestrutiva({
   rotuloAcao,
   aoConfirmar,
   carregando = false,
+  varianteAcao = "destructive",
 }: {
   aberta: boolean
   aoFechar: () => void
@@ -19,6 +20,8 @@ export function ConfirmacaoDestrutiva({
   rotuloAcao: string
   aoConfirmar: () => void | Promise<void>
   carregando?: boolean
+  /** Padrão destructive (excluir); use primary para ações reversíveis como aplicar preço. */
+  varianteAcao?: "destructive" | "primary" | "secondary"
 }) {
   return (
     <AlertDialog
@@ -30,7 +33,7 @@ export function ConfirmacaoDestrutiva({
       description={descricao}
       actionLabel={rotuloAcao}
       cancelLabel="Cancelar"
-      actionVariant="destructive"
+      actionVariant={varianteAcao}
       isActionLoading={carregando}
       onAction={() => {
         void aoConfirmar()

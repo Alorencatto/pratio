@@ -154,4 +154,16 @@ describe("isolamento entre tenants (Prisma extension)", () => {
     expect(new Set(numeros).size).toBe(25)
     expect(Math.max(...numeros)).toBe(25)
   })
+
+  it("dispensa de alerta de inflação não atravessa tenant (#123)", async () => {
+    const alertaA = await prismaDoTenant(tenantA).alertaInflacaoInsumo.create({
+      data: { tenantId: tenantA, dados: { insumos: [], produtos: [] } },
+    })
+    const resultado = await prismaDoTenant(tenantB).alertaInflacaoInsumo.updateMany({
+      where: { id: alertaA.id, dispensadoEm: null },
+      data: { dispensadoEm: new Date() },
+    })
+    expect(resultado.count).toBe(0)
+    expect((await prisma.alertaInflacaoInsumo.findUniqueOrThrow({ where: { id: alertaA.id } })).dispensadoEm).toBeNull()
+  })
 })

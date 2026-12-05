@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import { agruparEntregasDoDia, formatarJanelaEntrega, ROTULO_SEM_BAIRRO, ROTULO_SEM_JANELA, type ItemEntregaAgenda } from "./entregas"
+import {
+  agruparEntregasDoDia,
+  formatarJanelaEntrega,
+  ROTULO_SEM_BAIRRO,
+  ROTULO_SEM_JANELA,
+  statusEntregaDerivado,
+  type ItemEntregaAgenda,
+} from "./entregas"
 
 function item(parcial: Partial<ItemEntregaAgenda>): ItemEntregaAgenda {
   return {
@@ -22,6 +29,25 @@ function item(parcial: Partial<ItemEntregaAgenda>): ItemEntregaAgenda {
     itensResumo: parcial.itensResumo ?? "1 × Marmita Fit",
   }
 }
+
+describe("statusEntregaDerivado", () => {
+  it("pedido ENTREGUE manda sobre o status gravado na Entrega", () => {
+    expect(statusEntregaDerivado("ENTREGUE", "EM_ROTA")).toBe("ENTREGUE")
+    expect(statusEntregaDerivado("ENTREGUE", "AGUARDANDO")).toBe("ENTREGUE")
+    expect(statusEntregaDerivado("ENTREGUE", null)).toBe("ENTREGUE")
+  })
+
+  it("SAIU_PARA_ENTREGA deriva EM_ROTA e preserva FALHOU registrado", () => {
+    expect(statusEntregaDerivado("SAIU_PARA_ENTREGA", null)).toBe("EM_ROTA")
+    expect(statusEntregaDerivado("SAIU_PARA_ENTREGA", "AGUARDANDO")).toBe("EM_ROTA")
+    expect(statusEntregaDerivado("SAIU_PARA_ENTREGA", "FALHOU")).toBe("FALHOU")
+  })
+
+  it("antes da saída usa o status registrado ou AGUARDANDO", () => {
+    expect(statusEntregaDerivado("PRONTO", "EM_ROTA")).toBe("EM_ROTA")
+    expect(statusEntregaDerivado("PRONTO", null)).toBe("AGUARDANDO")
+  })
+})
 
 describe("agenda de entregas — RF-603", () => {
   it("formata janelas de entrega e fallback sem janela", () => {

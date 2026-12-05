@@ -13,33 +13,51 @@ import { Prisma } from "@/lib/generated/prisma/client"
 
 const ACAO_ONBOARDING = "ONBOARDING_CONCLUIDO"
 
-/** Verdadeiro depois que o onboarding foi concluído uma vez (marcado no AuditLog, sem coluna nova). */
+function enderecoPreenchido(endereco: unknown): boolean {
+  if (!endereco || typeof endereco !== "object") return false
+  return Object.values(endereco as Record<string, unknown>).some((valor) => typeof valor === "string" && valor.trim().length > 0)
+}
+
+/** Verdadeiro com o marco no AuditLog, ou quando nome e endereço físico já estão preenchidos (seeds). */
 export async function onboardingConcluido(tenantId: string): Promise<boolean> {
-  const marca = await prismaDoTenant(tenantId).auditLog.findFirst({
-    where: { entidade: "Tenant", entidadeId: tenantId, acao: ACAO_ONBOARDING },
-    select: { id: true },
-  })
-  return marca !== null
+  const db = prismaDoTenant(tenantId)
+  const [marca, tenant] = await Promise.all([
+    db.auditLog.findFirst({
+      where: { entidade: "Tenant", entidadeId: tenantId, acao: ACAO_ONBOARDING },
+      select: { id: true },
+    }),
+    db.tenant.findUnique({ where: { id: tenantId }, select: { nome: true, endereco: true } }),
+  ])
+  if (marca !== null) return true
+  return Boolean(tenant?.nome?.trim() && enderecoPreenchido(tenant.endereco))
 }
 
 /** Progresso real do checklist de ativação (RF-003), sempre isolado pelo tenant da sessão. */
 export async function progressoDeAtivacao(tenantId: string) {
   const db = prismaDoTenant(tenantId)
-  const [insumos, receitas, produtos, publicados] = await Promise.all([
+  const [insumos, receitas, produtos] = await Promise.all([
     db.insumo.count({ where: { ativo: true } }),
     db.receita.count(),
     db.produto.count(),
-    db.cardapio.count({ where: { publicado: true } }),
   ])
   return {
     insumo: insumos > 0,
     receita: receitas > 0,
     produto: produtos > 0,
-    cardapioPublicado: publicados > 0,
   }
 }
 
 export type ProgressoDeAtivacao = Awaited<ReturnType<typeof progressoDeAtivacao>>
+
+/** Textos curtos do que ainda falta no checklist (banner de Hoje/Configurações). */
+export function faltasDoProgresso(progresso: ProgressoDeAtivacao): string[] {
+  const rotulos: { chave: keyof ProgressoDeAtivacao; rotulo: string }[] = [
+    { chave: "insumo", rotulo: "cadastrar o primeiro insumo" },
+    { chave: "receita", rotulo: "criar a primeira receita" },
+    { chave: "produto", rotulo: "criar o primeiro produto" },
+  ]
+  return rotulos.filter((item) => !progresso[item.chave]).map((item) => item.rotulo)
+}
 
 /**
  * Padrões do tipo de operação, copiados para o tenant (seções 4 e 9.5): módulos, categorias e modelos

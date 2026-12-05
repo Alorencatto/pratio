@@ -1,6 +1,6 @@
 import { extrairEndereco, formatarEnderecoResumo, linkMapaEndereco } from "@/lib/domain/cliente"
 import { hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
-import { agruparEntregasDoDia, type ItemEntregaAgenda } from "@/lib/domain/entregas"
+import { agruparEntregasDoDia, statusEntregaDerivado, type ItemEntregaAgenda } from "@/lib/domain/entregas"
 import { podeAcessarEntregas } from "@/lib/domain/permissoes"
 import type { PapelMembro, StatusEntrega, StatusPedido } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
@@ -11,16 +11,6 @@ import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 type Ator = { userId: string | null; papel: PapelMembro }
 
 const STATUS_VISIVEIS_ENTREGADOR: StatusPedido[] = ["PRONTO", "SAIU_PARA_ENTREGA", "ENTREGUE"]
-
-function statusEntregaDerivado(
-  statusPedido: StatusPedido,
-  statusRegistrado: StatusEntrega | null | undefined,
-): StatusEntrega {
-  if (statusRegistrado) return statusRegistrado
-  if (statusPedido === "ENTREGUE") return "ENTREGUE"
-  if (statusPedido === "SAIU_PARA_ENTREGA") return "EM_ROTA"
-  return "AGUARDANDO"
-}
 
 export async function listarEntregasDoDia(
   tenantId: string,

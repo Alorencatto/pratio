@@ -743,3 +743,61 @@ description: chronological action log per session, consolidated weekly
 | 05:34 | Created docs/rastreabilidade.md | — | ~9598 |
 | 05:34 | Created docs/revisao-estoque-e-compras.md | — | ~991 |
 | 05:34 | Created docs/decisoes/README.md | — | ~1764 |
+
+## Session: 2026-12-05 05:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 05:44 | Created lib/domain/entregas.test.ts | — | ~917 |
+| 05:44 | Created lib/domain/entregas.test.ts | — | ~1170 |
+| 05:44 | Created lib/domain/lista-compras-texto.test.ts | — | ~1020 |
+| 05:44 | Created lib/domain/entregas.ts | — | ~1391 |
+| 05:44 | Created lib/services/entregas.ts | — | ~1876 |
+| 05:44 | Created lib/domain/lista-compras-texto.ts | — | ~1360 |
+| 05:44 | Created lib/services/hoje.ts | — | ~2734 |
+| 05:45 | Created lib/services/hoje.ts | — | ~3124 |
+| 05:45 | Created lib/services/hoje.ts | — | ~3055 |
+| 05:45 | Created lib/services/onboarding.ts | — | ~1546 |
+| 05:45 | Created lib/services/onboarding.ts | — | ~1546 |
+| 05:45 | Created components/onboarding/checklist-de-ativacao.tsx | — | ~589 |
+| 05:45 | Created app/layout.tsx | — | ~256 |
+| 05:45 | Created components/shell/shell-do-app.tsx | — | ~1737 |
+| 05:45 | Created app/(app)/hoje/page.tsx | — | ~806 |
+| 05:45 | Created app/(app)/hoje/page.tsx | — | ~865 |
+| 05:45 | Created components/hoje/alertas-de-inflacao.tsx | — | ~560 |
+| 05:45 | Created components/hoje/alertas-de-inflacao.tsx | — | ~573 |
+| 05:45 | Created components/insumos/dialogo-de-impacto.tsx | — | ~1051 |
+| 05:45 | Created components/insumos/dialogo-de-impacto.tsx | — | ~1065 |
+| 05:45 | Created components/produtos/lista-de-produtos.tsx | — | ~2555 |
+| 05:45 | Created components/cardapios/formulario-cardapio.tsx | — | ~3253 |
+| 05:45 | Created components/estoque/revisao-da-nota.ts | — | ~922 |
+| 05:45 | Created components/estoque/conferencia-de-compra.tsx | — | ~2444 |
+| 05:45 | Created components/configuracoes/custos-indiretos.tsx | — | ~925 |
+| 05:45 | Created components/financeiro/painel-financeiro.tsx | — | ~1757 |
+| 05:45 | Created components/configuracoes/formulario-configuracoes.tsx | — | ~1684 |
+| 05:45 | Created tests/integracao/negocio.test.ts | — | ~3148 |
+| 05:45 | Created components/estoque/revisao-da-nota.ts | — | ~927 |
+| 05:45 | Created components/estoque/conferencia-de-compra.tsx | — | ~2449 |
+| 05:45 | Created components/configuracoes/custos-indiretos.tsx | — | ~931 |
+| 05:45 | Created prisma/seed-demo/geral.ts | — | ~20368 |
+| 05:45 | Created tests/integracao/entregas.test.ts | — | ~3292 |
+| 05:45 | Created tests/integracao/negocio.test.ts | — | ~3296 |
+| 05:46 | Created docs/decisoes/0063-correcoes-revisao-da-gabs.md | — | ~338 |
+| 05:46 | Created docs/produto-saas.md | — | ~54412 |
+| 05:46 | Created docs/rastreabilidade.md | — | ~9624 |
+| 05:46 | Created docs/rastreabilidade.md | — | ~9635 |
+| 05:46 | Created docs/rastreabilidade.md | — | ~9614 |
+| 05:46 | Created docs/rastreabilidade.md | — | ~9617 |
+| 05:46 | Created docs/rastreabilidade.md | — | ~9634 |
+| 05:46 | Created lib/domain/lista-compras-texto.ts | — | ~1362 |
+| 05:46 | Created lib/services/entregas.ts | — | ~1881 |
+| 05:49 | Created lib/services/hoje.ts | — | ~3102 |
+| 05:49 | Created components/comuns/confirmacao-destrutiva.tsx | — | ~305 |
+| 05:50 | Created components/hoje/alertas-de-inflacao.tsx | — | ~2076 |
+| 05:50 | Created tests/integracao/alertas-inflacao.test.ts | — | ~2319 |
+| 05:50 | Created tests/integracao/alertas-inflacao.test.ts | — | ~2307 |
+| 05:50 | Created tests/integracao/isolamento-de-tenant.test.ts | — | ~2503 |
+| 05:50 | Created docs/decisoes/0058-alertas-inflacao-insumo.md | — | ~280 |
+| 05:50 | Created docs/rastreabilidade.md | — | ~9671 |
+| 05:50 | Created tests/integracao/alertas-inflacao.test.ts | — | ~2315 |
+| 05:50 | Created tests/integracao/alertas-inflacao.test.ts | — | ~2326 |

@@ -156,10 +156,10 @@ export function ShellDoApp({
         </SideNav>
       }
       >
-      <main id="main-content" className={celular ? "pratio-conteudo-com-nav" : undefined}>
-        {celular && atualizavel && <Button label="Atualizar" variant="secondary" onClick={() => router.refresh()} />}
+      <VStack gap={3} className={celular ? "pratio-conteudo-com-nav" : undefined}>
+        {celular && atualizavel ? <Button label="Atualizar" variant="secondary" onClick={() => router.refresh()} /> : null}
         {children}
-      </main>
+      </VStack>
       <NavegacaoInferior caminho={caminho} />
       </AppShell>
     </VStack>

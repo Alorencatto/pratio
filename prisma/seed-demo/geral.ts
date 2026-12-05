@@ -963,6 +963,14 @@ async function garantirTenantDemo(config: ConfiguracaoSeedDemo) {
     create: { email: config.email, nome: config.nomeDoUsuario, passwordHash, emailVerifiedAt: agora },
     update: {},
   })
+  const enderecoDemo = {
+    logradouro: "Rua do Seed",
+    numero: "100",
+    bairro: "Centro",
+    cidade: "São Paulo",
+    uf: "SP",
+    cep: "01000-000",
+  }
   const tenant = await prisma.tenant.upsert({
     where: { slug: config.slug },
     create: {
@@ -970,9 +978,10 @@ async function garantirTenantDemo(config: ConfiguracaoSeedDemo) {
       slug: config.slug,
       email: config.email,
       tipoOperacao: config.tipoOperacao,
+      endereco: enderecoDemo,
       trialAteEm: new Date(agora.getTime() + 14 * 86_400_000),
     },
-    update: { tipoOperacao: config.tipoOperacao },
+    update: { tipoOperacao: config.tipoOperacao, endereco: enderecoDemo },
   })
   await prisma.membership.upsert({
     where: { userId_tenantId: { userId: user.id, tenantId: tenant.id } },
@@ -981,6 +990,22 @@ async function garantirTenantDemo(config: ConfiguracaoSeedDemo) {
   })
   await prisma.configFinanceira.upsert({ where: { tenantId: tenant.id }, create: { tenantId: tenant.id }, update: {} })
   await aplicarPadroesDoTenant(tenant.id, config.tipoOperacao)
+  const marco = await prisma.auditLog.findFirst({
+    where: { tenantId: tenant.id, entidade: "Tenant", entidadeId: tenant.id, acao: "ONBOARDING_CONCLUIDO" },
+    select: { id: true },
+  })
+  if (!marco) {
+    await prisma.auditLog.create({
+      data: {
+        tenantId: tenant.id,
+        userId: user.id,
+        entidade: "Tenant",
+        entidadeId: tenant.id,
+        acao: "ONBOARDING_CONCLUIDO",
+        depois: { eventoProduto: "onboarding_passo", canal: "SEED", passo: "CONCLUSAO", nome: config.negocio, slug: config.slug },
+      },
+    })
+  }
   return { userId: user.id, tenantId: tenant.id }
 }
 

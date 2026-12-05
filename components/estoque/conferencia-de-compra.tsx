@@ -61,7 +61,7 @@ export function ConferenciaDeCompra({ compra, aoAtualizar }: {
   function preencherEsperado() {
     setLinhas((atual) => Object.fromEntries(compra.itens.map((item) => [
       item.insumoId,
-      { ...atual[item.insumoId], quantidade: item.quantidade, valor: (item.precoTotalCentavos / 100).toFixed(2), motivo: "" },
+      { ...atual[item.insumoId], quantidade: item.quantidade, valor: new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(item.precoTotalCentavos / 100), motivo: "" },
     ])))
   }
 

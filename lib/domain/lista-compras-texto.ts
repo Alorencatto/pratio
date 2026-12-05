@@ -28,7 +28,8 @@ export interface ListaParaExportar {
   custoEstimadoCentavos?: number
 }
 
-const numero = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 })
+const numeroInteiro = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 })
+const numeroAteDuasCasas = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 })
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
 
 export const dataBrasileira = (iso: string): string => iso.split("-").reverse().join("/")
@@ -37,17 +38,23 @@ export function dinheiro(centavos: number): string {
   return moeda.format(centavos / 100).replace(/\u00a0/g, " ")
 }
 
-/** 1600 g → "1,6 kg"; 250 ml → "250 ml"; 12 un → "12 un". */
+/** Só exibição: g/ml/un em inteiro (ceil); kg/L com até 2 casas. O cálculo continua em Decimal. */
 export function formatarQuantidade(valor: number, unidade: UnidadeDaLista): string {
-  if (unidade === "G") return valor >= 1000 ? `${numero.format(valor / 1000)} kg` : `${numero.format(valor)} g`
-  if (unidade === "ML") return valor >= 1000 ? `${numero.format(valor / 1000)} L` : `${numero.format(valor)} ml`
-  return `${numero.format(valor)} un`
+  if (unidade === "G") {
+    if (valor >= 1000) return `${numeroAteDuasCasas.format(valor / 1000)} kg`
+    return `${numeroInteiro.format(Math.ceil(valor))} g`
+  }
+  if (unidade === "ML") {
+    if (valor >= 1000) return `${numeroAteDuasCasas.format(valor / 1000)} L`
+    return `${numeroInteiro.format(Math.ceil(valor))} ml`
+  }
+  return `${numeroInteiro.format(Math.ceil(valor))} un`
 }
 
 export function descreverEmbalagens(item: Pick<ItemParaExportar, "embalagens" | "embalagem" | "unidade">): string {
   if (item.embalagens === 0) return "Coberto pelo estoque"
   const rotulo = item.embalagens === 1 ? "embalagem" : "embalagens"
-  return `${numero.format(item.embalagens)} ${rotulo} de ${formatarQuantidade(item.embalagem.quantidade, item.unidade)}`
+  return `${numeroInteiro.format(item.embalagens)} ${rotulo} de ${formatarQuantidade(item.embalagem.quantidade, item.unidade)}`
 }
 
 export function descreverAbatimento(item: {

@@ -88,7 +88,7 @@ export function PainelFinanceiro({ resumo, margens }: { resumo: Resumo; margens:
     header={<LayoutHeader hasDivider>
       <VStack gap={1}>
         <Heading level={1}>Financeiro</Heading>
-        <Text color="secondary">Por data de entrega, sem cancelados.</Text>
+        <Text color="secondary">Por data de entrega, sem pendentes nem cancelados. O faturamento inclui a taxa de entrega.</Text>
       </VStack>
     </LayoutHeader>}
     content={<LayoutContent role="main">

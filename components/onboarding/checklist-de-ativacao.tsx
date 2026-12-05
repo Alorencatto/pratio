@@ -27,12 +27,6 @@ const ITENS = [
     descricao: "Custo calculado e preço sugerido.",
     href: "/produtos/novo",
   },
-  {
-    chave: "cardapioPublicado",
-    rotulo: "Montar o cardápio da semana",
-    descricao: "Escolha os produtos e os dias de produção.",
-    href: "/cardapios",
-  },
 ] as const
 
 /** Checklist de ativação com progresso real do catálogo (RF-003). */

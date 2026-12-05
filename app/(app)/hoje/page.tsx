@@ -12,7 +12,7 @@ import { PainelDeHojeTela } from "@/components/hoje/painel-de-hoje"
 import { ehDataValida, hojeNoFuso, type ISODateString } from "@/lib/domain/datas"
 import { obterNegocio } from "@/lib/services/negocio"
 import { obterPainelDeHoje } from "@/lib/services/hoje"
-import { onboardingConcluido } from "@/lib/services/onboarding"
+import { faltasDoProgresso, onboardingConcluido, progressoDeAtivacao } from "@/lib/services/onboarding"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
 export const metadata: Metadata = { title: "Hoje" }
@@ -30,10 +30,11 @@ export default function HojePage({ searchParams }: { searchParams: Promise<{ dat
 
 async function Conteudo({ searchParams }: { searchParams: Promise<{ data?: string | string[] }> }) {
   const contexto = await exigirContextoDoTenantNaPagina()
-  const [parametros, negocio, concluido] = await Promise.all([
+  const [parametros, negocio, concluido, progresso] = await Promise.all([
     searchParams,
     obterNegocio(contexto.tenantId),
     onboardingConcluido(contexto.tenantId),
+    progressoDeAtivacao(contexto.tenantId),
   ])
   const hoje = hojeNoFuso(negocio?.timezone ?? "America/Sao_Paulo")
   const pedida = Array.isArray(parametros.data) ? parametros.data[0] : parametros.data
@@ -43,6 +44,10 @@ async function Conteudo({ searchParams }: { searchParams: Promise<{ data?: strin
     contexto.modulos.includes("ESTOQUE") && podeAcessarEstoque(contexto.papel)
       ? listarLotesDeEstoque(contexto.tenantId, hoje) : null,
   ])
+  const faltas = faltasDoProgresso(progresso)
+  const descricaoBanner = faltas.length
+    ? `Ainda falta ${faltas.join(", ")}.`
+    : "Termine a configuração inicial para liberar os próximos passos."
 
   return (
     <VStack gap={5}>
@@ -50,7 +55,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<{ data?: strin
         <Banner
           status="info"
           title="Falta pouco para o seu negócio ficar pronto"
-          description="Termine a configuração inicial para liberar os próximos passos."
+          description={descricaoBanner}
           collapsible={false}
           endContent={<Button label="Continuar configuração" href="/onboarding" variant="primary" size="sm" />}
         />

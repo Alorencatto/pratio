@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-05T08:34:40.728Z",
-    "fileCount": 213,
+    "lastScanned": "2026-12-05T08:50:53.118Z",
+    "fileCount": 233,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "06869ec1c42d3fc6b5c335fcbd44f3c9a8cacf9b9877f0c33e37c9c5e77e05ff",
-    "storeUpdatedAt": "2026-12-05T08:34:40.738Z",
-    "rootHash": "ddc6bca532f05ec7"
+    "renderedHash": "64e58bde99d375af2f1daf2087b105cdd409e77301efb6e7e5b3860b8525ed47",
+    "storeUpdatedAt": "2026-12-05T08:50:53.125Z",
+    "rootHash": "315709844f1a7cba"
   },
   "files": {
     "AGENTS.md": {
@@ -30,11 +30,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 50921,
-      "hash": "8bd6820299f72edf",
-      "size": 208232,
-      "mtimeMs": 1796459678895.4214,
-      "updatedAt": "2026-12-05T08:34:39.037Z",
+      "tokens": 51011,
+      "hash": "0d5f31bb0d2ebbab",
+      "size": 208600,
+      "mtimeMs": 1796460364227.2573,
+      "updatedAt": "2026-12-05T08:46:04.344Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -75,11 +75,11 @@
     },
     "app/layout.tsx": {
       "description": "Deve ser o primeiro import: declara a ordem das camadas CSS (seção 21.3).",
-      "tokens": 154,
-      "hash": "5702fce8e7711711",
-      "size": 540,
-      "mtimeMs": 1796032908544.5105,
-      "updatedAt": "2026-11-30T10:01:48.598Z",
+      "tokens": 256,
+      "hash": "141efb4d13a5e39f",
+      "size": 903,
+      "mtimeMs": 1796460313075.1814,
+      "updatedAt": "2026-12-05T08:45:13.353Z",
       "source": "hook"
     },
     "next.config.ts": {
@@ -318,11 +318,11 @@
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 8998,
-      "hash": "f2bd37a780a7b53d",
-      "size": 36348,
-      "mtimeMs": 1796459679407.8972,
-      "updatedAt": "2026-12-05T08:34:39.517Z",
+      "tokens": 9067,
+      "hash": "ec26df48186b0d72",
+      "size": 36623,
+      "mtimeMs": 1796460625003.1165,
+      "updatedAt": "2026-12-05T08:50:25.063Z",
       "source": "hook"
     },
     "README.md": {
@@ -490,11 +490,11 @@
     },
     "tests/integracao/negocio.test.ts": {
       "description": "RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos.",
-      "tokens": 2427,
-      "hash": "191a245aa3f1d724",
-      "size": 8532,
-      "mtimeMs": 1796038848541.1228,
-      "updatedAt": "2026-11-30T11:40:48.605Z",
+      "tokens": 3296,
+      "hash": "41e2f6b628aeea52",
+      "size": 11581,
+      "mtimeMs": 1796460354327.1118,
+      "updatedAt": "2026-12-05T08:45:54.430Z",
       "source": "hook"
     },
     "tests/e2e/negocio.spec.ts": {
@@ -1609,82 +1609,96 @@
     },
     "lib/services/hoje.ts": {
       "description": "Painel \"Hoje\" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio.",
-      "tokens": 2712,
-      "hash": "da70a342f0ce07b0",
-      "size": 9508,
-      "mtimeMs": 1796413340946.9026,
-      "updatedAt": "2026-12-04T19:42:21.002Z",
+      "tokens": 3102,
+      "hash": "1a131af776b600f1",
+      "size": 10880,
+      "mtimeMs": 1796460591043.8215,
+      "updatedAt": "2026-12-05T08:49:51.121Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PedidoDoDia",
           "kind": "section",
-          "startLine": 36,
-          "endLine": 44,
+          "startLine": 41,
+          "endLine": 49,
           "tokens": 48
         },
         {
           "name": "PedidoQueExigeAcao",
           "kind": "section",
-          "startLine": 45,
-          "endLine": 52,
+          "startLine": 50,
+          "endLine": 57,
           "tokens": 39
         },
         {
           "name": "PainelDeProducao",
           "kind": "section",
-          "startLine": 53,
-          "endLine": 61,
+          "startLine": 58,
+          "endLine": 66,
           "tokens": 105
         },
         {
           "name": "PainelFinanceiro",
           "kind": "section",
-          "startLine": 62,
-          "endLine": 70,
+          "startLine": 67,
+          "endLine": 75,
           "tokens": 48
         },
         {
           "name": "PainelDeHoje",
           "kind": "section",
-          "startLine": 71,
-          "endLine": 87,
+          "startLine": 76,
+          "endLine": 92,
           "tokens": 177
         },
         {
           "name": "janelaDoPedido",
           "kind": "fn",
-          "startLine": 88,
-          "endLine": 92,
+          "startLine": 93,
+          "endLine": 97,
           "tokens": 48
+        },
+        {
+          "name": "painelDeProducaoDe",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 118,
+          "tokens": 272
         },
         {
           "name": "montarProducao",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 120,
-          "tokens": 403
+          "startLine": 119,
+          "endLine": 123,
+          "tokens": 110
+        },
+        {
+          "name": "montarPrevisaoProducao",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 151,
+          "tokens": 411
         },
         {
           "name": "totalizarFinanceiro",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 147,
+          "startLine": 152,
+          "endLine": 178,
           "tokens": 224
         },
         {
           "name": "sobreOPedido",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 152,
+          "startLine": 179,
+          "endLine": 183,
           "tokens": 66
         },
         {
           "name": "obterPainelDeHoje",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 248,
-          "tokens": 1124
+          "startLine": 184,
+          "endLine": 278,
+          "tokens": 1054
         }
       ]
     },
@@ -1835,47 +1849,47 @@
     },
     "components/cardapios/formulario-cardapio.tsx": {
       "description": "horaLocal",
-      "tokens": 3058,
-      "hash": "186d037005f9fdf8",
-      "size": 10732,
-      "mtimeMs": 1796245795366.6875,
-      "updatedAt": "2026-12-02T21:09:55.430Z",
+      "tokens": 3253,
+      "hash": "4962ad69def37a82",
+      "size": 11420,
+      "mtimeMs": 1796460327162.0745,
+      "updatedAt": "2026-12-05T08:45:27.282Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Produto",
           "kind": "section",
-          "startLine": 24,
-          "endLine": 24,
+          "startLine": 26,
+          "endLine": 26,
           "tokens": 54
         },
         {
           "name": "Item",
           "kind": "section",
-          "startLine": 25,
-          "endLine": 25,
+          "startLine": 27,
+          "endLine": 27,
           "tokens": 35
         },
         {
           "name": "Inicial",
           "kind": "section",
-          "startLine": 26,
-          "endLine": 27,
+          "startLine": 28,
+          "endLine": 29,
           "tokens": 56
         },
         {
           "name": "horaLocal",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 34,
+          "startLine": 30,
+          "endLine": 36,
           "tokens": 100
         },
         {
           "name": "FormularioCardapio",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 130,
-          "tokens": 2481
+          "startLine": 37,
+          "endLine": 139,
+          "tokens": 2629
         }
       ]
     },
@@ -2387,11 +2401,11 @@
     },
     "components/shell/shell-do-app.tsx": {
       "description": "Preferência salva do menu lateral (cookie); começa recolhido quando verdadeira.",
-      "tokens": 1546,
-      "hash": "378f547dc4dff2e7",
-      "size": 5418,
-      "mtimeMs": 1796308821353.697,
-      "updatedAt": "2026-12-03T14:40:21.426Z",
+      "tokens": 1737,
+      "hash": "8b3db3cd9b4aea79",
+      "size": 6085,
+      "mtimeMs": 1796460313840.21,
+      "updatedAt": "2026-12-05T08:45:13.945Z",
       "source": "hook",
       "symbols": [
         {
@@ -2412,8 +2426,8 @@
           "name": "ShellDoApp",
           "kind": "fn",
           "startLine": 42,
-          "endLine": 152,
-          "tokens": 1061
+          "endLine": 168,
+          "tokens": 1248
         }
       ]
     },
@@ -3121,11 +3135,11 @@
     },
     "components/comuns/confirmacao-destrutiva.tsx": {
       "description": "Confirmação modal para excluir/desativar/anonimizar (padrão do formulário canônico).",
-      "tokens": 252,
-      "hash": "da000654de13f44f",
-      "size": 886,
-      "mtimeMs": 1796378480786.8086,
-      "updatedAt": "2026-12-04T10:01:20.852Z",
+      "tokens": 305,
+      "hash": "fc476d9fd63176b5",
+      "size": 1075,
+      "mtimeMs": 1796460593294.2373,
+      "updatedAt": "2026-12-05T08:49:53.441Z",
       "source": "hook"
     },
     "components/insumos/campos-do-insumo.tsx": {
@@ -4486,33 +4500,33 @@
     },
     "components/estoque/revisao-da-nota.ts": {
       "description": "Exports InsumoDaRevisao, LinhaRevisao, UNIDADES_DA_NOTA, centavosDaNota + 2 more",
-      "tokens": 883,
-      "hash": "c2dddc9b2e16f698",
-      "size": 3089,
-      "mtimeMs": 1796394700789.2031,
-      "updatedAt": "2026-12-04T14:31:40.877Z",
+      "tokens": 927,
+      "hash": "a74ef8ae55e33ed7",
+      "size": 3244,
+      "mtimeMs": 1796460341580.2053,
+      "updatedAt": "2026-12-05T08:45:41.683Z",
       "source": "hook",
       "symbols": [
         {
           "name": "centavosDaNota",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 43,
+          "startLine": 37,
+          "endLine": 44,
           "tokens": 90
         },
         {
           "name": "reaisDeCentavosDaNota",
           "kind": "fn",
-          "startLine": 44,
-          "endLine": 48,
-          "tokens": 50
+          "startLine": 45,
+          "endLine": 49,
+          "tokens": 74
         },
         {
           "name": "montarLinhasDaNota",
           "kind": "fn",
-          "startLine": 49,
-          "endLine": 93,
-          "tokens": 497
+          "startLine": 50,
+          "endLine": 94,
+          "tokens": 498
         }
       ]
     },
@@ -5002,27 +5016,27 @@
       "source": "hook"
     },
     "components/hoje/alertas-de-inflacao.tsx": {
-      "description": "reais",
-      "tokens": 530,
-      "hash": "f045eff6348db74d",
-      "size": 1857,
-      "mtimeMs": 1796413336224.6765,
-      "updatedAt": "2026-12-04T19:42:16.277Z",
+      "description": "pontosPercentuais",
+      "tokens": 2076,
+      "hash": "33f47d4ef3763ba4",
+      "size": 7291,
+      "mtimeMs": 1796460601002.94,
+      "updatedAt": "2026-12-05T08:50:01.092Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "reais",
+          "name": "pontosPercentuais",
           "kind": "fn",
-          "startLine": 12,
-          "endLine": 13,
-          "tokens": 36
+          "startLine": 26,
+          "endLine": 28,
+          "tokens": 46
         },
         {
           "name": "AlertasDeInflacao",
           "kind": "fn",
-          "startLine": 14,
-          "endLine": 42,
-          "tokens": 381
+          "startLine": 29,
+          "endLine": 182,
+          "tokens": 1782
         }
       ]
     },
@@ -5051,6 +5065,626 @@
       "size": 3785,
       "mtimeMs": 1796459679661.2085,
       "updatedAt": "2026-12-05T08:34:39.768Z",
+      "source": "hook"
+    },
+    "lib/domain/entregas.test.ts": {
+      "description": "ItemEntregaAgenda: item",
+      "tokens": 1170,
+      "hash": "b14f88ac503288c4",
+      "size": 4107,
+      "mtimeMs": 1796460279516.249,
+      "updatedAt": "2026-12-05T08:44:39.592Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "item",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 76,
+          "tokens": 1107
+        }
+      ]
+    },
+    "lib/domain/lista-compras-texto.test.ts": {
+      "description": "ListaParaExportar: semCusto",
+      "tokens": 1020,
+      "hash": "3fca5134a2c1ab69",
+      "size": 3584,
+      "mtimeMs": 1796460281253.393,
+      "updatedAt": "2026-12-05T08:44:41.378Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "semCusto",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 76,
+          "tokens": 764
+        }
+      ]
+    },
+    "lib/domain/entregas.ts": {
+      "description": "Status exibido na agenda: pedido terminal manda (ENTREGUE).",
+      "tokens": 1391,
+      "hash": "81db0698dc51c2a6",
+      "size": 4873,
+      "mtimeMs": 1796460287036.2976,
+      "updatedAt": "2026-12-05T08:44:47.091Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "statusEntregaDerivado",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 24,
+          "tokens": 109
+        },
+        {
+          "name": "ItemEntregaAgenda",
+          "kind": "section",
+          "startLine": 25,
+          "endLine": 43,
+          "tokens": 146
+        },
+        {
+          "name": "GrupoBairroEntregas",
+          "kind": "section",
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 25
+        },
+        {
+          "name": "GrupoJanelaEntregas",
+          "kind": "section",
+          "startLine": 49,
+          "endLine": 55,
+          "tokens": 36
+        },
+        {
+          "name": "ResumoEntregasDoDia",
+          "kind": "section",
+          "startLine": 56,
+          "endLine": 63,
+          "tokens": 38
+        },
+        {
+          "name": "formatarJanelaEntrega",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 70,
+          "tokens": 71
+        },
+        {
+          "name": "chaveOrdenacaoJanela",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 75,
+          "tokens": 52
+        },
+        {
+          "name": "compararTextoPtBr",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 83,
+          "tokens": 82
+        },
+        {
+          "name": "agruparEntregasDoDia",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 150,
+          "tokens": 702
+        }
+      ]
+    },
+    "lib/services/entregas.ts": {
+      "description": "Atualiza uma entrega respeitando estritamente a máquina de estados de `Pedido` (seção 10.9).",
+      "tokens": 1881,
+      "hash": "e8cab3f4af6aa0e6",
+      "size": 6597,
+      "mtimeMs": 1796460394494.734,
+      "updatedAt": "2026-12-05T08:46:34.553Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "listarEntregasDoDia",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 93,
+          "tokens": 731
+        },
+        {
+          "name": "atualizarEntrega",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 185,
+          "tokens": 907
+        }
+      ]
+    },
+    "lib/domain/lista-compras-texto.ts": {
+      "description": "Texto e formatação da lista de compras (RF-508). Funções puras sobre a lista JÁ projetada por papel",
+      "tokens": 1362,
+      "hash": "1aae7a12d579c775",
+      "size": 4788,
+      "mtimeMs": 1796460376996.7576,
+      "updatedAt": "2026-12-05T08:46:17.053Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ItemParaExportar",
+          "kind": "section",
+          "startLine": 9,
+          "endLine": 20,
+          "tokens": 86
+        },
+        {
+          "name": "ListaParaExportar",
+          "kind": "section",
+          "startLine": 21,
+          "endLine": 36,
+          "tokens": 165
+        },
+        {
+          "name": "dinheiro",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 62
+        },
+        {
+          "name": "formatarQuantidade",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 53,
+          "tokens": 135
+        },
+        {
+          "name": "descreverEmbalagens",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 59,
+          "tokens": 107
+        },
+        {
+          "name": "descreverAbatimento",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 68,
+          "tokens": 104
+        },
+        {
+          "name": "descreverPeriodo",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 73,
+          "tokens": 62
+        },
+        {
+          "name": "descreverPendentes",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 80,
+          "tokens": 97
+        },
+        {
+          "name": "agruparPorCategoria",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 90,
+          "tokens": 150
+        },
+        {
+          "name": "montarTextoDaLista",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 113,
+          "tokens": 312
+        }
+      ]
+    },
+    "lib/services/onboarding.ts": {
+      "description": "Verdadeiro com o marco no AuditLog, ou quando nome e endereço físico já estão preenchidos (seeds).",
+      "tokens": 1546,
+      "hash": "eb58aac6bd78b772",
+      "size": 5446,
+      "mtimeMs": 1796460311244.926,
+      "updatedAt": "2026-12-05T08:45:11.305Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "enderecoPreenchido",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 21,
+          "tokens": 103
+        },
+        {
+          "name": "onboardingConcluido",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 35,
+          "tokens": 177
+        },
+        {
+          "name": "progressoDeAtivacao",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 52,
+          "tokens": 151
+        },
+        {
+          "name": "faltasDoProgresso",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 65,
+          "tokens": 176
+        },
+        {
+          "name": "aplicarPadroesDoTenant",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 94,
+          "tokens": 263
+        },
+        {
+          "name": "concluirOnboarding",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 129,
+          "tokens": 436
+        }
+      ]
+    },
+    "components/onboarding/checklist-de-ativacao.tsx": {
+      "description": "Checklist de ativação com progresso real do catálogo (RF-003).",
+      "tokens": 589,
+      "hash": "38edf0124c7cc3f8",
+      "size": 2072,
+      "mtimeMs": 1796460311953.8962,
+      "updatedAt": "2026-12-05T08:45:12.091Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ChecklistDeAtivacao",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 70,
+          "tokens": 327
+        }
+      ]
+    },
+    "app/(app)/hoje/page.tsx": {
+      "description": "metadata",
+      "tokens": 865,
+      "hash": "2ee84bc403a74949",
+      "size": 3041,
+      "mtimeMs": 1796460316877.9941,
+      "updatedAt": "2026-12-05T08:45:17.024Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "HojePage",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 30,
+          "tokens": 71
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 68,
+          "tokens": 449
+        }
+      ]
+    },
+    "components/insumos/dialogo-de-impacto.tsx": {
+      "description": "DialogoDeImpacto — renders table, modal",
+      "tokens": 1065,
+      "hash": "df4f65777182f052",
+      "size": 3744,
+      "mtimeMs": 1796460322896.7524,
+      "updatedAt": "2026-12-05T08:45:22.971Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ProdutoImpactado",
+          "kind": "section",
+          "startLine": 14,
+          "endLine": 15,
+          "tokens": 90
+        },
+        {
+          "name": "DialogoDeImpacto",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 36,
+          "tokens": 806
+        }
+      ]
+    },
+    "components/produtos/lista-de-produtos.tsx": {
+      "description": "ListaDeProdutos — renders table",
+      "tokens": 2555,
+      "hash": "4610c9100a089350",
+      "size": 8969,
+      "mtimeMs": 1796460323357.54,
+      "updatedAt": "2026-12-05T08:45:23.495Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Produto",
+          "kind": "section",
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 99
+        },
+        {
+          "name": "ListaDeProdutos",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 132,
+          "tokens": 2075
+        }
+      ]
+    },
+    "components/estoque/conferencia-de-compra.tsx": {
+      "description": "STATUS_COMPRA",
+      "tokens": 2449,
+      "hash": "3d471a3eec4f1c69",
+      "size": 8588,
+      "mtimeMs": 1796460341596.928,
+      "updatedAt": "2026-12-05T08:45:41.699Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "quantidadeFormatada",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 34,
+          "tokens": 44
+        },
+        {
+          "name": "parseValor",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 38,
+          "tokens": 34
+        },
+        {
+          "name": "ConferenciaDeCompra",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 157,
+          "tokens": 2008
+        }
+      ]
+    },
+    "components/configuracoes/custos-indiretos.tsx": {
+      "description": "tipos",
+      "tokens": 931,
+      "hash": "08c0aec8223d44fd",
+      "size": 3261,
+      "mtimeMs": 1796460342114.0342,
+      "updatedAt": "2026-12-05T08:45:42.197Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CustosIndiretos",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 63,
+          "tokens": 728
+        }
+      ]
+    },
+    "components/financeiro/painel-financeiro.tsx": {
+      "description": "formatarPercentual — renders table",
+      "tokens": 1757,
+      "hash": "e10dc252fd68806c",
+      "size": 6160,
+      "mtimeMs": 1796460329366.7349,
+      "updatedAt": "2026-12-05T08:45:29.614Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "TabelaDeMargens",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 62,
+          "tokens": 262
+        },
+        {
+          "name": "PainelFinanceiro",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 119,
+          "tokens": 759
+        }
+      ]
+    },
+    "components/configuracoes/formulario-configuracoes.tsx": {
+      "description": "Seção que contém o campo com erro (para levar o produtor até ele).",
+      "tokens": 1684,
+      "hash": "39b4248d0b2cafa3",
+      "size": 5909,
+      "mtimeMs": 1796460330101.597,
+      "updatedAt": "2026-12-05T08:45:30.283Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "secaoDoCampo",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 40,
+          "tokens": 45
+        },
+        {
+          "name": "InicialConfiguracoes",
+          "kind": "section",
+          "startLine": 41,
+          "endLine": 48,
+          "tokens": 50
+        },
+        {
+          "name": "Props",
+          "kind": "section",
+          "startLine": 49,
+          "endLine": 55,
+          "tokens": 60
+        },
+        {
+          "name": "FormularioConfiguracoes",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 162,
+          "tokens": 998
+        }
+      ]
+    },
+    "prisma/seed-demo/geral.ts": {
+      "description": "Quando ausente, usa SEED_DEMO_SENHA ou a senha de desenvolvimento.",
+      "tokens": 20368,
+      "hash": "2f26f5c94c5d38c8",
+      "size": 71430,
+      "mtimeMs": 1796460345084.6963,
+      "updatedAt": "2026-12-05T08:45:45.179Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "idDeCompraDoSeed",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 956,
+          "tokens": 8418
+        },
+        {
+          "name": "garantirTenantDemo",
+          "kind": "fn",
+          "startLine": 957,
+          "endLine": 1011,
+          "tokens": 564
+        },
+        {
+          "name": "semearInsumos",
+          "kind": "fn",
+          "startLine": 1012,
+          "endLine": 1027,
+          "tokens": 209
+        },
+        {
+          "name": "semearReceitas",
+          "kind": "fn",
+          "startLine": 1028,
+          "endLine": 1307,
+          "tokens": 4291
+        },
+        {
+          "name": "semearProdutos",
+          "kind": "fn",
+          "startLine": 1308,
+          "endLine": 1603,
+          "tokens": 3197
+        },
+        {
+          "name": "semearComprasExtras",
+          "kind": "fn",
+          "startLine": 1604,
+          "endLine": 1670,
+          "tokens": 740
+        },
+        {
+          "name": "semearClientes",
+          "kind": "fn",
+          "startLine": 1671,
+          "endLine": 1706,
+          "tokens": 339
+        },
+        {
+          "name": "semearEstoqueDeProdutos",
+          "kind": "fn",
+          "startLine": 1707,
+          "endLine": 1722,
+          "tokens": 186
+        },
+        {
+          "name": "semearPedidos",
+          "kind": "fn",
+          "startLine": 1723,
+          "endLine": 1813,
+          "tokens": 1335
+        },
+        {
+          "name": "semearCatalogoGeral",
+          "kind": "fn",
+          "startLine": 1814,
+          "endLine": 1852,
+          "tokens": 422
+        }
+      ]
+    },
+    "tests/integracao/entregas.test.ts": {
+      "description": "Declares criarProduto",
+      "tokens": 3292,
+      "hash": "f2a890f6a23a831e",
+      "size": 11558,
+      "mtimeMs": 1796460353448.8184,
+      "updatedAt": "2026-12-05T08:45:53.612Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "criarProduto",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 279,
+          "tokens": 3109
+        }
+      ]
+    },
+    "docs/decisoes/0063-correcoes-revisao-da-gabs.md": {
+      "description": "ADR 0063 — Correções da revisão Da Gabs (#124)",
+      "tokens": 316,
+      "hash": "00c3850e7b9ed147",
+      "size": 1301,
+      "mtimeMs": 1796460361294.2654,
+      "updatedAt": "2026-12-05T08:46:01.450Z",
+      "source": "hook"
+    },
+    "tests/integracao/alertas-inflacao.test.ts": {
+      "description": "Replica a rota POST /alertas-inflacao/[id]/dispensar.",
+      "tokens": 2326,
+      "hash": "63c1d4e96169d826",
+      "size": 8152,
+      "mtimeMs": 1796460653038.4314,
+      "updatedAt": "2026-12-05T08:50:53.118Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "dispensarAlerta",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 189,
+          "tokens": 1851
+        }
+      ]
+    },
+    "tests/integracao/isolamento-de-tenant.test.ts": {
+      "description": "Teste de vazamento entre tenants (seção 8.3). É a garantia real do isolamento; a extension é a",
+      "tokens": 2503,
+      "hash": "b4228ed64bcd1355",
+      "size": 8813,
+      "mtimeMs": 1796460621679.4424,
+      "updatedAt": "2026-12-05T08:50:21.748Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0058-alertas-inflacao-insumo.md": {
+      "description": "0058 — Alertas de alta no custo dos insumos",
+      "tokens": 263,
+      "hash": "a21432516021273e",
+      "size": 1080,
+      "mtimeMs": 1796460623580.059,
+      "updatedAt": "2026-12-05T08:50:23.636Z",
       "source": "hook"
     }
   },

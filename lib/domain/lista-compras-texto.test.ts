@@ -31,11 +31,14 @@ function semCusto(lista: ListaParaExportar): ListaParaExportar {
 }
 
 describe("formatação da lista de compras RF-508", () => {
-  it("converte g e ml para kg e L a partir de 1000 e usa vírgula decimal", () => {
-    expect(formatarQuantidade(1600, "G")).toBe("1,6 kg")
+  it("arredonda g/ml/un para cima em inteiros e kg/L com até 2 casas", () => {
+    expect(formatarQuantidade(157.143, "G")).toBe("158 g")
     expect(formatarQuantidade(250, "G")).toBe("250 g")
+    expect(formatarQuantidade(1250, "G")).toBe("1,25 kg")
+    expect(formatarQuantidade(1600, "G")).toBe("1,6 kg")
     expect(formatarQuantidade(1000, "ML")).toBe("1 L")
-    expect(formatarQuantidade(500.5, "ML")).toBe("500,5 ml")
+    expect(formatarQuantidade(500.5, "ML")).toBe("501 ml")
+    expect(formatarQuantidade(0.5, "UN")).toBe("1 un")
     expect(formatarQuantidade(12, "UN")).toBe("12 un")
   })
 

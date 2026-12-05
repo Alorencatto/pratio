@@ -50,7 +50,7 @@ export function CustosIndiretos({ inicial }: { inicial: Custo[] }) {
       setId(v ?? "")
       setNome(custo?.nome ?? "")
       setTipo(custo?.tipo ?? "FIXO")
-      setValor(custo ? (custo.valorMensalCentavos / 100).toFixed(2).replace(".", ",") : "")
+      setValor(custo ? new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(custo.valorMensalCentavos / 100) : "")
     }} />
     <TextInput label="Nome do custo" value={nome} onChange={setNome} />
     <Selector label="Tipo de custo" value={tipo} onChange={(v) => setTipo(v ?? "FIXO")} options={tipos} />

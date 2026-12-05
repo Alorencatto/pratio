@@ -230,4 +230,49 @@ describe("taxa fixa e agenda de entregas (RF-601 e RF-603)", () => {
     expect(entregue.statusPedido).toBe("ENTREGUE")
     expect(entregue.entrega?.status).toBe("ENTREGUE")
   })
+
+  it("transicionarStatus pelo kanban sincroniza Entrega e a agenda deriva ENTREGUE (#124)", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Sync Entrega")
+    const prod = await criarProduto(tenant.id, "Marmita Sync", 3000)
+    const cli = await criarCliente(tenant.id, esquemaCliente.parse({ nome: "Cliente Sync", telefone: "11944440001" }))
+    const hoje = hojeNoFuso("America/Sao_Paulo")
+    const dono = { userId: user.id, papel: "DONO" as const }
+
+    await prisma.tenant.update({
+      where: { id: tenant.id },
+      data: { aceitaEntrega: true, antecedenciaMinimaHoras: 0 },
+    })
+
+    const pedido = await criarPedido(
+      tenant.id,
+      dono,
+      esquemaCriarPedido.parse({
+        clienteId: cli.id,
+        itens: [{ produtoId: prod.id, quantidade: 1 }],
+        tipoEntrega: "ENTREGA",
+        dataEntrega: hoje,
+        taxaEntregaCentavos: 500,
+        enderecoEntrega: { logradouro: "Rua Sync", numero: "1", bairro: "Centro", cidade: "São Paulo", uf: "SP" },
+        confirmarAoCriar: true,
+      }),
+    )
+    await transicionarStatus(tenant.id, dono, pedido.id, "EM_PRODUCAO")
+    await transicionarStatus(tenant.id, dono, pedido.id, "PRONTO")
+    await transicionarStatus(tenant.id, dono, pedido.id, "SAIU_PARA_ENTREGA")
+    await transicionarStatus(tenant.id, dono, pedido.id, "ENTREGUE")
+
+    const entrega = await prisma.entrega.findUniqueOrThrow({ where: { pedidoId: pedido.id } })
+    expect(entrega.status).toBe("ENTREGUE")
+    expect(entrega.entregueEm).not.toBeNull()
+
+    // Divergência legada: Entrega EM_ROTA com Pedido ENTREGUE — o derivado segue o pedido.
+    await prisma.entrega.update({ where: { pedidoId: pedido.id }, data: { status: "EM_ROTA", entregueEm: null } })
+    const agenda = await listarEntregasDoDia(tenant.id, "DONO", hoje)
+    const item = agenda.itens.find((i) => i.pedidoId === pedido.id)
+    expect(item?.statusEntrega).toBe("ENTREGUE")
+    expect(agenda.resumo.entregues).toBeGreaterThanOrEqual(1)
+    expect(agenda.resumo.total).toBe(
+      agenda.resumo.aguardando + agenda.resumo.emRota + agenda.resumo.entregues + agenda.resumo.falhas,
+    )
+  })
 })

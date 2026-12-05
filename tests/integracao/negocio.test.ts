@@ -86,6 +86,16 @@ describe("negócio: onboarding, configurações e módulos (RF-003 a RF-005)", (
       expect(await onboardingConcluido(b.id)).toBe(false)
     })
 
+    it("considera onboarding concluído quando nome e endereço físico estão preenchidos (#124)", async () => {
+      const { tenant } = await criarTenantDeTeste("Com Endereco")
+      expect(await onboardingConcluido(tenant.id)).toBe(false)
+      await prismaDoTenant(tenant.id).tenant.update({
+        where: { id: tenant.id },
+        data: { endereco: { logradouro: "Rua Teste", numero: "1", bairro: "Centro", cidade: "SP", uf: "SP" } },
+      })
+      expect(await onboardingConcluido(tenant.id)).toBe(true)
+    })
+
     it("progresso de ativação reflete o catálogo do tenant sem vazar outros negócios", async () => {
       const { tenant: a } = await criarTenantDeTeste("ProgA")
       const { tenant: b } = await criarTenantDeTeste("ProgB")
@@ -93,7 +103,6 @@ describe("negócio: onboarding, configurações e módulos (RF-003 a RF-005)", (
         insumo: false,
         receita: false,
         produto: false,
-        cardapioPublicado: false,
       })
 
       await prismaDoTenant(a.id).insumo.create({
@@ -112,13 +121,11 @@ describe("negócio: onboarding, configurações e módulos (RF-003 a RF-005)", (
         insumo: true,
         receita: false,
         produto: false,
-        cardapioPublicado: false,
       })
       expect(await progressoDeAtivacao(b.id)).toEqual({
         insumo: false,
         receita: false,
         produto: false,
-        cardapioPublicado: false,
       })
     })
   })

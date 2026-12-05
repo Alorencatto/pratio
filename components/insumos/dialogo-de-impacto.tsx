@@ -8,11 +8,11 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useState } from "react"
+import { formatarPercentual, formatarReais } from "@/lib/domain/rotulos"
 import { postar } from "@/lib/http/cliente"
 
 export interface ProdutoImpactado { id: string; nome: string; custoAntesCentavos: number; custoDepoisCentavos: number; margemAntesPercent: number; margemDepoisPercent: number; precoAtualCentavos: number; precoSugeridoCentavos: number; precoManual: boolean }
 type Linha = ProdutoImpactado & Record<string, unknown>
-const reais = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v / 100)
 export function DialogoDeImpacto({ itens, alertas = [], onClose }: { itens: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[]; onClose: () => void }) {
   const [selecionados, setSelecionados] = useState(() => new Set(itens.filter((i) => !i.precoManual).map((i) => i.id)))
   const [aplicando, setAplicando] = useState(false)
@@ -21,9 +21,9 @@ export function DialogoDeImpacto({ itens, alertas = [], onClose }: { itens: Prod
   const colunas: TableColumn<Linha>[] = [
     { key: "selecionar", header: "Aplicar", renderCell: (p) => <Switch label={`Aplicar sugerido em ${p.nome}`} value={selecionados.has(p.id)} onChange={(checked) => setSelecionados((s) => { const novo = new Set(s); if (checked) novo.add(p.id); else novo.delete(p.id); return novo })} /> },
     { key: "nome", header: "Produto", renderCell: (p) => p.nome },
-    { key: "custo", header: "Custo antes → depois", renderCell: (p) => `${reais(p.custoAntesCentavos)} → ${reais(p.custoDepoisCentavos)}` },
-    { key: "margem", header: "Margem antes → depois", renderCell: (p) => `${p.margemAntesPercent.toFixed(1)}% → ${p.margemDepoisPercent.toFixed(1)}%` },
-    { key: "preco", header: "Preço atual / sugerido", renderCell: (p) => `${reais(p.precoAtualCentavos)} / ${reais(p.precoSugeridoCentavos)}` },
+    { key: "custo", header: "Custo antes → depois", renderCell: (p) => `${formatarReais(p.custoAntesCentavos)} → ${formatarReais(p.custoDepoisCentavos)}` },
+    { key: "margem", header: "Margem antes → depois", renderCell: (p) => `${formatarPercentual(p.margemAntesPercent)} → ${formatarPercentual(p.margemDepoisPercent)}` },
+    { key: "preco", header: "Preço atual / sugerido", renderCell: (p) => `${formatarReais(p.precoAtualCentavos)} / ${formatarReais(p.precoSugeridoCentavos)}` },
   ]
   async function aplicar() {
     setErro(""); setAplicando(true)

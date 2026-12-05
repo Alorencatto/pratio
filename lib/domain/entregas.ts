@@ -5,6 +5,23 @@ import type { EnderecoFormatavel } from "./cliente"
 export const ROTULO_SEM_JANELA = "Sem janela definida"
 export const ROTULO_SEM_BAIRRO = "Bairro não informado"
 
+/**
+ * Status exibido na agenda: pedido terminal manda (ENTREGUE).
+ * CANCELADO não entra na agenda (filtro na query). Demais status usam o
+ * registro de Entrega quando existir; SAIU_PARA_ENTREGA vira EM_ROTA.
+ */
+export function statusEntregaDerivado(
+  statusPedido: StatusPedido,
+  statusRegistrado: StatusEntrega | null | undefined,
+): StatusEntrega {
+  if (statusPedido === "ENTREGUE") return "ENTREGUE"
+  if (statusPedido === "SAIU_PARA_ENTREGA") {
+    return statusRegistrado === "FALHOU" ? "FALHOU" : "EM_ROTA"
+  }
+  if (statusRegistrado) return statusRegistrado
+  return "AGUARDANDO"
+}
+
 export interface ItemEntregaAgenda {
   pedidoId: string
   entregaId: string | null

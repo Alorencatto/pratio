@@ -17,10 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" data-astryx-theme={defaultThemeSlug}>
       <body>
-        {/* eslint-disable-next-line react/forbid-elements -- Skip link precisa de <a> nativo para funcionar antes da hidratação do React */}
-        <a href="#main-content" className="pratio-skip-link">
-          Pular para o conteúdo
-        </a>
+        {/* Skip link fica no AppShell autenticado; páginas públicas usam landmark main próprio. */}
         <Providers>{children}</Providers>
       </body>
     </html>

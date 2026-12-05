@@ -44,7 +44,7 @@ export function centavosDaNota(valor: string) {
 
 export function reaisDeCentavosDaNota(centavosValor: number | null) {
   if (centavosValor === null) return ""
-  return (centavosValor / 100).toFixed(2).replace(".", ",")
+  return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(centavosValor / 100)
 }
 
 export function montarLinhasDaNota(

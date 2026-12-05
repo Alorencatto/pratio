@@ -70,3 +70,8 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0060](0060-assistente-api-prototipo-n8n.md) | API do assistente (protótipo n8n, só leitura) | aceita |
 | [0061](0061-lotes-e-validade-no-estoque.md) | Lotes e validade no estoque (RF-807) | aceita |
 | [0062](0062-conferencia-no-recebimento-de-compras.md) | Conferência no recebimento de compras (RF-808) | aceita |
+| [0063](0063-correcoes-revisao-da-gabs.md) | Correções da revisão Da Gabs (#124) | aceita |
+| [0064](0064-estoque-minimo-na-lista-de-compras.md) | Estoque mínimo na lista de compras | aceita |
+| [0065](0065-auditoria-de-mensagens-do-assistente.md) | Auditoria de mensagens do assistente | aceita |
+| [0066](0066-marcacao-de-compras-confirmada-no-assistente.md) | Marcação de compras confirmada no assistente | aceita |
+| [0067](0067-hoje-e-producao-desktop.md) | Hoje e Produção com o desktop como referência | aceita |

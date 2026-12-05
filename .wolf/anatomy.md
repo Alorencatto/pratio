@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T13:15:29.070Z
-> Files: 244 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T14:28:16.078Z
+> Files: 252 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -33,7 +33,7 @@
 ## app/
 
 - `global-error.tsx` — GlobalError (~222 tok)
-- `globals.css` — Styles: 10 rules, 2 vars (~2384 tok)
+- `globals.css` — Styles: 10 rules, 2 vars (~2605 tok)
 - `layout.tsx` — Deve ser o primeiro import: declara a ordem das camadas CSS (seção 21.3). (~256 tok)
 - `page.tsx` — Page (~70 tok)
 
@@ -47,7 +47,7 @@
 
 ## app/(app)/hoje/
 
-- `page.tsx` — metadata (~865 tok)
+- `page.tsx` — metadata (~874 tok)
 
 ## app/(app)/insumos/[id]/
 
@@ -169,8 +169,13 @@
 
 ## components/hoje/
 
+- `acoes-rapidas-de-hoje.tsx` — Barra de ações do Hoje: um primário, no máximo dois secundários e o resto em "Mais". (~558 tok)
 - `alertas-de-inflacao.tsx` — pontosPercentuais (~2076 tok)
-- `painel-de-hoje.tsx` — Painel "Hoje" (RF-501). Hierarquia no celular: produzir, comprar, exigem ação, entregas e pagamentos (~1535 tok)
+- `cartoes-de-hoje.tsx` — Quatro cartões clicáveis do Hoje (RF-501). O financeiro só aparece quando o servidor entrega. (~950 tok)
+- `painel-de-hoje.tsx` — Painel "Hoje" (RF-501): saudação, KPIs, "Precisa de você" e demais seções. (~1468 tok)
+- `precisa-de-voce.tsx` — Caixa única de urgências do Hoje (RF-501 / RF-807). (~2195 tok)
+- `secao-de-producao.tsx` — "O que produzir": necessidade planejada pelos pedidos do dia, não quantidade produzida (RF-502). (~871 tok)
+- `secoes-de-pedidos.tsx` — Entregas e retiradas do dia, ordenadas pela janela combinada. (~534 tok)
 
 ## components/insumos/
 
@@ -248,8 +253,8 @@
 ## docs/
 
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6737 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~51011 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~9067 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~51592 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~9418 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 
 ## docs/decisoes/
@@ -269,8 +274,9 @@
 - `0061-lotes-e-validade-no-estoque.md` — ADR 0061 — Lotes e validade no estoque (~278 tok)
 - `0062-conferencia-no-recebimento-de-compras.md` — ADR 0062 — Conferência no recebimento de compras (~316 tok)
 - `0063-correcoes-revisao-da-gabs.md` — ADR 0063 — Correções da revisão Da Gabs (#124) (~316 tok)
+- `0067-hoje-e-producao-desktop.md` — 0067 — Hoje e Produção com o desktop como referência (~358 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1931 tok)
-- `README.md` — Project documentation (~1653 tok)
+- `README.md` — Project documentation (~1784 tok)
 
 ## docs/padroes/
 
@@ -298,6 +304,8 @@
 - `catalogo-nutrientes.ts` — Exports CATALOGO_NUTRIENTES, ChaveDeNutriente, UnidadeDeCatalogo, metadadosDoNutriente (~987 tok)
 - `entregas.test.ts` — ItemEntregaAgenda: item (~1170 tok)
 - `entregas.ts` — Status exibido na agenda: pedido terminal manda (ENTREGUE). (~1391 tok)
+- `hoje-resumo.test.ts` (~510 tok)
+- `hoje-resumo.ts` — Primeiro nome para saudação (ex.: "Maria Silva" → "Maria"). (~695 tok)
 - `lista-compras-texto.test.ts` — ListaParaExportar: semCusto (~1020 tok)
 - `lista-compras-texto.ts` — Texto e formatação da lista de compras (RF-508). Funções puras sobre a lista JÁ projetada por papel (~1362 tok)
 - `normalizar-proposta-da-nota.test.ts` (~700 tok)
@@ -359,7 +367,7 @@
 - `explicacao-nutricional.ts` — Exports explicarNutricao, simularComposicao (~1688 tok)
 - `garantir-calculo-nutricional.ts` — Se o cache do produto está DESATUALIZADO, tenta recalcular antes de exibir ou validar o rótulo. (~154 tok)
 - `hash-entrada-nutricional.ts` — Exports hashEntradaNutricional (~399 tok)
-- `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~3102 tok)
+- `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~3137 tok)
 - `insumos-nutricao.ts` — Exports LinhaNutricionalDoInsumo, obterCadastroNutricional, sobrescreverNutrientesDoInsumo (~1904 tok)
 - `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4881 tok)
 - `onboarding.ts` — Verdadeiro com o marco no AuditLog, ou quando nome e endereço físico já estão preenchidos (seeds). (~1546 tok)

@@ -234,6 +234,10 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-506 | Impressão de etiquetas por pedido | F2 |
 | RF-507 | Previsão de produção da semana com base no histórico | F3 |
 | RF-508 | Compartilhar lista de compras (texto ou PDF) | MVP |
+| RF-509 | Marcar a quantidade produzida por produto e dia, sem exigir o módulo Estoque e sem baixa de insumo (#146) | F2 |
+| RF-510 | Gerar, de uma só vez, as ordens de produção diárias dos dias de um período (adiada, #147) | F2 |
+| RF-511 | Imprimir a produção do dia ou do período pelo navegador, sem comparação com a semana anterior (#148) | F2 |
+| RF-512 | Busca global no topo do painel (pedido, cliente e produto) com atalho Ctrl K (#152) | F2 |
 
 ### 5.7 M6 — Entregas
 
@@ -2801,6 +2805,10 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D87 | Estoque mínimo na lista de compras (RF-503, RF-504) | Apenas demanda · demanda e reposição | Repor o mínimo de estoque em novas versões, inclusive sem demanda. Painel e assistente usam o mesmo snapshot ([ADR 0064](decisoes/0064-estoque-minimo-na-lista-de-compras.md)). |
 | D88 | Auditoria do assistente (#137) | Logs no n8n · registros no Pratio | Uma linha por mensagem e por chamada de modelo, com atribuição ao usuário do vínculo e retenção do texto por 90 dias ([ADR 0065](decisoes/0065-auditoria-de-mensagens-do-assistente.md)). |
 | D89 | Marcação confirmada no assistente (RF-504, #137) | Escrita direta · prévia persistida | Ação confirmada e auditada em transação, com reversão por cinco minutos ([ADR 0066](decisoes/0066-marcacao-de-compras-confirmada-no-assistente.md)). |
+| D90 | Layout de Hoje e Produção (#143, #144) | Mobile-first nestas telas · desktop como referência | **Desktop como referência em `/hoje` e `/producao`, celular em uma coluna**, estendendo a ADR 0038. A ADR 0067 entra na primeira PR de #143 ou #144. Decisão do Augusto em 05/12/2026. |
+| D91 | Marcar produzido sem Estoque (RF-509, #146) | Só com Estoque (ADR 0025) · marcação leve | **Marcação leve por produto e dia, sem baixa de insumo.** Com Estoque ligado, a ordem e a baixa continuam iguais (D59, ADR 0025). Decisão do Augusto em 05/12/2026. |
+| D92 | Ordens de produção da semana (RF-510, #147) | Uma por dia · gerar as diárias de uma vez · ordem semanal única | **Adiada para a Fase 2.** Se voltar, a opção é gerar as ordens diárias dos dias com pedidos, não uma ordem semanal única. Decisão do Augusto em 05/12/2026. |
+| D93 | Impressão da produção (RF-511, #148) | Não imprimir · folha no navegador · PDF no servidor | **Folha do dia ou do período pelo navegador.** Comparação com a semana anterior e PDF no servidor ficam de fora. Decisão do Augusto em 05/12/2026. |
 
 ---
 

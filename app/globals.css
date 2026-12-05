@@ -288,4 +288,38 @@
       scroll-padding-block: 0.5rem;
     }
   }
+
+  /*
+   * Hoje e Produção com desktop como referência (ADR 0067 / D90).
+   * Ordem no DOM: Precisa de você → principal (mesma ordem de leitura no celular).
+   * A partir de 1024 px a grade coloca o principal à esquerda e Precisa à direita.
+   */
+  .pratio-hoje-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .pratio-hoje-corpo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .pratio-hoje-precisa {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: 0;
+      align-self: start;
+    }
+
+    .pratio-hoje-principal {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+    }
+  }
 }

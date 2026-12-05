@@ -45,6 +45,8 @@ export interface PedidoDoDia {
   status: StatusPedido
   tipoEntrega: "RETIRADA" | "ENTREGA"
   janela: string | null
+  janelaInicio: string | null
+  janelaFim: string | null
 }
 
 export interface PedidoQueExigeAcao {
@@ -241,6 +243,8 @@ export async function obterPainelDeHoje(tenantId: string, papel: PapelMembro, da
       status: p.status,
       tipoEntrega: p.tipoEntrega,
       janela: janelaDoPedido(p.janelaInicio, p.janelaFim),
+      janelaInicio: p.janelaInicio,
+      janelaFim: p.janelaFim,
     }))
 
   const painel: PainelDeHoje = {

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-05T13:15:29.070Z",
-    "fileCount": 244,
+    "lastScanned": "2026-12-05T14:28:16.078Z",
+    "fileCount": 252,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "4305d2b0d6987d84e8832f8038a18cc251f24975b31bcdfbf14271502ea0e82a",
-    "storeUpdatedAt": "2026-12-05T13:15:29.078Z",
-    "rootHash": "20f0960d72741c87"
+    "renderedHash": "ad226fbbdb30e7f27470ef8705edef3183a1480d2fe5284824c64ac5824a1b30",
+    "storeUpdatedAt": "2026-12-05T14:28:16.103Z",
+    "rootHash": "1849c13f2a7ce8dd"
   },
   "files": {
     "AGENTS.md": {
@@ -30,11 +30,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 51011,
-      "hash": "0d5f31bb0d2ebbab",
-      "size": 208600,
-      "mtimeMs": 1796460364227.2573,
-      "updatedAt": "2026-12-05T08:46:04.344Z",
+      "tokens": 51592,
+      "hash": "44ae15931d52c1aa",
+      "size": 210993,
+      "mtimeMs": 1796480589902.731,
+      "updatedAt": "2026-12-05T14:23:09.975Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -57,11 +57,11 @@
     },
     "app/globals.css": {
       "description": "Styles: 10 rules, 2 vars",
-      "tokens": 2384,
-      "hash": "f3f96545b5712f1f",
-      "size": 8376,
-      "mtimeMs": 1796338046684.054,
-      "updatedAt": "2026-12-03T22:47:26.759Z",
+      "tokens": 2605,
+      "hash": "05a7de139a6d7b74",
+      "size": 9157,
+      "mtimeMs": 1796480661289.8,
+      "updatedAt": "2026-12-05T14:24:21.494Z",
       "source": "hook"
     },
     "providers.tsx": {
@@ -309,20 +309,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 1653,
-      "hash": "652c8cac5b00ff7c",
-      "size": 6708,
-      "mtimeMs": 1796459680409.3333,
-      "updatedAt": "2026-12-05T08:34:40.727Z",
+      "tokens": 1784,
+      "hash": "4b0fbd57c1a9034c",
+      "size": 7238,
+      "mtimeMs": 1796480587228.9878,
+      "updatedAt": "2026-12-05T14:23:07.285Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 9067,
-      "hash": "ec26df48186b0d72",
-      "size": 36623,
-      "mtimeMs": 1796460625003.1165,
-      "updatedAt": "2026-12-05T08:50:25.063Z",
+      "tokens": 9418,
+      "hash": "e3719568ee5efebd",
+      "size": 38041,
+      "mtimeMs": 1796480682301.3262,
+      "updatedAt": "2026-12-05T14:24:42.651Z",
       "source": "hook"
     },
     "README.md": {
@@ -1609,121 +1609,114 @@
     },
     "lib/services/hoje.ts": {
       "description": "Painel \"Hoje\" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio.",
-      "tokens": 3102,
-      "hash": "1a131af776b600f1",
-      "size": 10880,
-      "mtimeMs": 1796460591043.8215,
-      "updatedAt": "2026-12-05T08:49:51.121Z",
+      "tokens": 3137,
+      "hash": "056302d5a347fd12",
+      "size": 11003,
+      "mtimeMs": 1796480593251.1533,
+      "updatedAt": "2026-12-05T14:23:13.330Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PedidoDoDia",
           "kind": "section",
           "startLine": 41,
-          "endLine": 49,
-          "tokens": 48
+          "endLine": 51,
+          "tokens": 64
         },
         {
           "name": "PedidoQueExigeAcao",
           "kind": "section",
-          "startLine": 50,
-          "endLine": 57,
+          "startLine": 52,
+          "endLine": 59,
           "tokens": 39
         },
         {
           "name": "PainelDeProducao",
           "kind": "section",
-          "startLine": 58,
-          "endLine": 66,
+          "startLine": 60,
+          "endLine": 68,
           "tokens": 105
         },
         {
           "name": "PainelFinanceiro",
           "kind": "section",
-          "startLine": 67,
-          "endLine": 75,
+          "startLine": 69,
+          "endLine": 77,
           "tokens": 48
         },
         {
           "name": "PainelDeHoje",
           "kind": "section",
-          "startLine": 76,
-          "endLine": 92,
+          "startLine": 78,
+          "endLine": 94,
           "tokens": 177
         },
         {
           "name": "janelaDoPedido",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 97,
+          "startLine": 95,
+          "endLine": 99,
           "tokens": 48
         },
         {
           "name": "painelDeProducaoDe",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 118,
+          "startLine": 100,
+          "endLine": 120,
           "tokens": 272
         },
         {
           "name": "montarProducao",
           "kind": "fn",
-          "startLine": 119,
-          "endLine": 123,
+          "startLine": 121,
+          "endLine": 125,
           "tokens": 110
         },
         {
           "name": "montarPrevisaoProducao",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 151,
+          "startLine": 126,
+          "endLine": 153,
           "tokens": 411
         },
         {
           "name": "totalizarFinanceiro",
           "kind": "fn",
-          "startLine": 152,
-          "endLine": 178,
+          "startLine": 154,
+          "endLine": 180,
           "tokens": 224
         },
         {
           "name": "sobreOPedido",
           "kind": "fn",
-          "startLine": 179,
-          "endLine": 183,
+          "startLine": 181,
+          "endLine": 185,
           "tokens": 66
         },
         {
           "name": "obterPainelDeHoje",
           "kind": "fn",
-          "startLine": 184,
-          "endLine": 278,
-          "tokens": 1054
+          "startLine": 186,
+          "endLine": 282,
+          "tokens": 1073
         }
       ]
     },
     "components/hoje/painel-de-hoje.tsx": {
-      "description": "Painel \"Hoje\" (RF-501). Hierarquia no celular: produzir, comprar, exigem ação, entregas e pagamentos",
-      "tokens": 1535,
-      "hash": "aed6268efe8d2855",
-      "size": 5388,
-      "mtimeMs": 1796476147512.7366,
-      "updatedAt": "2026-12-05T13:09:07.685Z",
+      "description": "Painel \"Hoje\" (RF-501): saudação, KPIs, \"Precisa de você\" e demais seções.",
+      "tokens": 1468,
+      "hash": "c7e4a59adb67cf59",
+      "size": 5150,
+      "mtimeMs": 1796480895977.4985,
+      "updatedAt": "2026-12-05T14:28:16.077Z",
       "source": "hook",
       "symbols": [
-        {
-          "name": "resumoDosPedidos",
-          "kind": "fn",
-          "startLine": 24,
-          "endLine": 37,
-          "tokens": 212
-        },
         {
           "name": "PainelDeHojeTela",
           "kind": "fn",
           "startLine": 38,
-          "endLine": 104,
-          "tokens": 974
+          "endLine": 140,
+          "tokens": 1051
         }
       ]
     },
@@ -5356,26 +5349,26 @@
     },
     "app/(app)/hoje/page.tsx": {
       "description": "metadata",
-      "tokens": 865,
-      "hash": "2ee84bc403a74949",
-      "size": 3041,
-      "mtimeMs": 1796460316877.9941,
-      "updatedAt": "2026-12-05T08:45:17.024Z",
+      "tokens": 874,
+      "hash": "56405b0976d9c8a4",
+      "size": 3071,
+      "mtimeMs": 1796480646177.363,
+      "updatedAt": "2026-12-05T14:24:06.278Z",
       "source": "hook",
       "symbols": [
         {
           "name": "HojePage",
           "kind": "fn",
-          "startLine": 23,
-          "endLine": 30,
+          "startLine": 22,
+          "endLine": 29,
           "tokens": 71
         },
         {
           "name": "Conteudo",
           "kind": "fn",
-          "startLine": 31,
-          "endLine": 68,
-          "tokens": 449
+          "startLine": 30,
+          "endLine": 74,
+          "tokens": 478
         }
       ]
     },
@@ -5964,6 +5957,195 @@
           "startLine": 23,
           "endLine": 79,
           "tokens": 788
+        }
+      ]
+    },
+    "lib/domain/hoje-resumo.ts": {
+      "description": "Primeiro nome para saudação (ex.: \"Maria Silva\" → \"Maria\").",
+      "tokens": 695,
+      "hash": "f0fba05cb4fdaae9",
+      "size": 2446,
+      "mtimeMs": 1796480758314.4392,
+      "updatedAt": "2026-12-05T14:25:58.488Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "primeiroNome",
+          "kind": "fn",
+          "startLine": 6,
+          "endLine": 11,
+          "tokens": 58
+        },
+        {
+          "name": "saudacaoDoHorario",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 20,
+          "tokens": 102
+        },
+        {
+          "name": "horarioAmigavel",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 40,
+          "tokens": 159
+        },
+        {
+          "name": "resumoDoDia",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 59,
+          "tokens": 268
+        },
+        {
+          "name": "totalPrecisaDeVoce",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 68,
+          "tokens": 66
+        }
+      ]
+    },
+    "lib/domain/hoje-resumo.test.ts": {
+      "description": "",
+      "tokens": 510,
+      "hash": "4e175598f02f246e",
+      "size": 1790,
+      "mtimeMs": 1796480584596.2734,
+      "updatedAt": "2026-12-05T14:23:04.658Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0067-hoje-e-producao-desktop.md": {
+      "description": "0067 — Hoje e Produção com o desktop como referência",
+      "tokens": 358,
+      "hash": "e5cc2586a3602be4",
+      "size": 1471,
+      "mtimeMs": 1796480586092.469,
+      "updatedAt": "2026-12-05T14:23:06.147Z",
+      "source": "hook"
+    },
+    "components/hoje/cartoes-de-hoje.tsx": {
+      "description": "Quatro cartões clicáveis do Hoje (RF-501). O financeiro só aparece quando o servidor entrega.",
+      "tokens": 950,
+      "hash": "96c8acd4723b656e",
+      "size": 3340,
+      "mtimeMs": 1796480601012.865,
+      "updatedAt": "2026-12-05T14:23:21.107Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CartaoNumero",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 34,
+          "tokens": 170
+        },
+        {
+          "name": "CartoesDeHoje",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 97,
+          "tokens": 670
+        }
+      ]
+    },
+    "components/hoje/precisa-de-voce.tsx": {
+      "description": "Caixa única de urgências do Hoje (RF-501 / RF-807).",
+      "tokens": 2195,
+      "hash": "56dc0be63ded166f",
+      "size": 7706,
+      "mtimeMs": 1796480722579.6873,
+      "updatedAt": "2026-12-05T14:25:22.923Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "verboDoPedido",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 73
+        },
+        {
+          "name": "badgeDoPedido",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 43,
+          "tokens": 128
+        },
+        {
+          "name": "PrecisaDeVoce",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 202,
+          "tokens": 1707
+        }
+      ]
+    },
+    "components/hoje/acoes-rapidas-de-hoje.tsx": {
+      "description": "Barra de ações do Hoje: um primário, no máximo dois secundários e o resto em \"Mais\".",
+      "tokens": 558,
+      "hash": "2d4b2dc53d3f9e99",
+      "size": 1961,
+      "mtimeMs": 1796480622642.39,
+      "updatedAt": "2026-12-05T14:23:42.828Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "AcoesRapidasDeHoje",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 64,
+          "tokens": 388
+        }
+      ]
+    },
+    "components/hoje/secoes-de-pedidos.tsx": {
+      "description": "Entregas e retiradas do dia, ordenadas pela janela combinada.",
+      "tokens": 534,
+      "hash": "115f7a687c6dce23",
+      "size": 1868,
+      "mtimeMs": 1796480624417.1128,
+      "updatedAt": "2026-12-05T14:23:44.505Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "varianteDoBadge",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 20,
+          "tokens": 114
+        },
+        {
+          "name": "SecaoDeEntregas",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 50,
+          "tokens": 307
+        }
+      ]
+    },
+    "components/hoje/secao-de-producao.tsx": {
+      "description": "\"O que produzir\": necessidade planejada pelos pedidos do dia, não quantidade produzida (RF-502).",
+      "tokens": 871,
+      "hash": "bdbc71969a5eed0b",
+      "size": 3069,
+      "mtimeMs": 1796480679428.2275,
+      "updatedAt": "2026-12-05T14:24:39.677Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SecaoDeProducao",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 40,
+          "tokens": 276
+        },
+        {
+          "name": "SecaoDeCompras",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 76,
+          "tokens": 422
         }
       ]
     }

@@ -1,5 +1,7 @@
 "use client"
 
+import type { listarLotesDeEstoque } from "@/lib/services/consulta-de-lotes"
+import { LotesDeEstoque } from "./lotes-de-estoque"
 import { useState, type ComponentProps } from "react"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -14,7 +16,7 @@ import { ImportacaoDeNota } from "./importacao-de-nota"
 import { ListaDeSaldos, type TipoEstoqueLista } from "./lista-de-saldos"
 import type { ItemDeEstoque } from "./seletor-de-item-de-estoque"
 
-type Compras = Omit<ComponentProps<typeof ComprasRegistradas>, "aoRegistrar" | "revisao">
+type Compras = Omit<ComponentProps<typeof ComprasRegistradas>, "aoRegistrar" | "revisao" | "compraId" | "aoMudarCompra" | "aoImportarNota">
 type Vista = "lista" | "item" | "compras" | "nota"
 
 function lerTipo(valor: string | null): TipoEstoqueLista {
@@ -26,11 +28,15 @@ export function PainelDeEstoque({
   inicialInsumos,
   inicialProdutos,
   itemInicial,
+  lotes = [],
+  podeImprimirLotes,
   compras,
 }: {
   inicialInsumos: PaginaComCursor<ItemDeEstoque>
   inicialProdutos: PaginaComCursor<ItemDeEstoque>
   itemInicial?: ItemDeEstoque | null
+  lotes?: Awaited<ReturnType<typeof listarLotesDeEstoque>>
+  podeImprimirLotes?: boolean
   compras?: Compras
 }) {
   const router = useRouter()
@@ -80,7 +86,7 @@ export function PainelDeEstoque({
 
   function aoVoltarLista() {
     setItemEmEdicao(null)
-    navegar({ item: null, vista: null })
+    navegar({ item: null, vista: null, compra: null, origem: null })
     setRevisaoLista((n) => n + 1)
   }
 
@@ -100,7 +106,7 @@ export function PainelDeEstoque({
           />
         </>
       ) : vista !== "item" ? (
-        <Button label="Voltar à lista" variant="secondary" onClick={aoVoltarLista} />
+        <Button label="Voltar ao estoque" variant="secondary" onClick={aoVoltarLista} />
       ) : null}
     </HStack>
   ) : null
@@ -112,8 +118,10 @@ export function PainelDeEstoque({
         <LayoutHeader hasDivider>
           <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
             <VStack gap={1}>
-              <Heading level={1}>Estoque</Heading>
-              <Text type="supporting">Saldos e movimentações. O cadastro de itens fica em Insumos e Produtos.</Text>
+              <Heading level={1}>{vista === "compras" ? "Compras" : vista === "nota" ? "Importar nota de compra" : "Estoque"}</Heading>
+              {vista === "lista" || vista === "item" ? (
+                <Text type="supporting">Saldos e movimentações. O cadastro de itens fica em Insumos e Produtos.</Text>
+              ) : null}
             </VStack>
             {acoesCabecalho}
           </HStack>
@@ -133,17 +141,28 @@ export function PainelDeEstoque({
             ) : null}
             {vista === "item" && itemAtivo ? (
               <GerenciarItemDeEstoque
-                key={itemAtivo.id}
+                key={`${itemAtivo.id}-${revisaoLista}`}
                 tipo={tipo}
                 itemInicial={itemAtivo}
                 aoVoltar={aoVoltarLista}
               />
             ) : null}
+            {vista === "lista" || (vista === "item" && itemInicial?.id === itemId) ? (
+              <LotesDeEstoque key={itemId ?? "alertas"} lotes={lotes} doItem={vista === "item"} podeRegistrarPerda
+                podeImprimir={podeImprimirLotes} aoRegistrarPerda={() => {
+                  setItemEmEdicao(null)
+                  setRevisaoLista((n) => n + 1)
+                }} />
+            ) : null}
             {vista === "compras" && compras ? (
               <ComprasRegistradas
                 {...compras}
                 revisao={revisaoCompras}
+                compraId={searchParams.get("compra") ?? undefined}
+                aoMudarCompra={(compra) => navegar({ compra })}
+                aoImportarNota={() => navegar({ vista: "nota", compra: null, origem: "compras" })}
                 aoRegistrar={async () => {
+                  router.refresh()
                   setRevisaoCompras((n) => n + 1)
                   setRevisaoLista((n) => n + 1)
                 }}
@@ -154,12 +173,14 @@ export function PainelDeEstoque({
                 hoje={compras.hoje}
                 fornecedores={compras.fornecedores}
                 insumos={compras.insumos}
-                aoConcluir={() => {
+                aoConcluir={(compra) => {
                   setRevisaoCompras((n) => n + 1)
                   setRevisaoLista((n) => n + 1)
-                  aoVoltarLista()
+                  navegar({ vista: "compras", item: null, compra, origem: null })
                 }}
-                aoCancelar={aoVoltarLista}
+                aoCancelar={() => searchParams.get("origem") === "compras"
+                  ? navegar({ vista: "compras", compra: null, origem: null })
+                  : aoVoltarLista()}
               />
             ) : null}
           </VStack>

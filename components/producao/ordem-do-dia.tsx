@@ -1,5 +1,6 @@
 "use client"
 
+import { CamposDoLote, type DadosDoLote } from "@/components/estoque/campos-do-lote"
 import { useState } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
@@ -20,6 +21,7 @@ export function OrdemDoDia({ inicial, periodo, podeGerar }: {
   podeGerar: boolean
 }) {
   const [ordem, setOrdem] = useState(inicial)
+  const [lotes, setLotes] = useState<Record<string, DadosDoLote>>({})
   const [edicoes, setEdicoes] = useState<Record<string, string>>({})
   const [ocupado, setOcupado] = useState(false)
   const [confirmando, setConfirmando] = useState(false)
@@ -45,7 +47,7 @@ export function OrdemDoDia({ inicial, periodo, podeGerar }: {
   function salvar(concluir: boolean) {
     if (!ordem || !valido || ocupado) return
     return executar(() => aplicarParcial(`${ROTA}/${ordem.id}/itens`, {
-      concluir, itens: ordem.itens.map((item) => ({ id: item.id, quantidade: Number(quantidade(item)) })),
+      concluir, itens: ordem.itens.map((item) => ({ id: item.id, quantidade: Number(quantidade(item)), ...(concluir && item.estocavel && Number(quantidade(item)) > 0 ? lotes[item.id] : {}) })),
     }))
   }
 
@@ -77,6 +79,10 @@ export function OrdemDoDia({ inicial, periodo, podeGerar }: {
                   onChange={(valor) => setEdicoes((atuais) => ({ ...atuais, [item.id]: valor }))}
                 />
               )}
+              {!encerrada && item.estocavel && Number(quantidade(item)) > 0 ? (
+                <CamposDoLote dados={lotes[item.id] ?? {}} item={item.nome} ocupado={ocupado || confirmando}
+                  aoAlterar={(dados) => setLotes((atuais) => ({ ...atuais, [item.id]: { ...atuais[item.id], ...dados } }))} />
+              ) : null}
             </HStack>
           ))}
           {confirmando ? (

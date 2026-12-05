@@ -1,3 +1,4 @@
+import { movimentarLotes } from "./lotes-estoque"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import Decimal from "decimal.js"
 import type { z } from "zod"
@@ -62,7 +63,7 @@ export async function listarMovimentacoesDeInsumo(tenantId: string, insumoId: st
   const registros = await db.movimentacaoEstoque.findMany({
     where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: limite + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    select: { id: true, tipo: true, motivo: true, quantidade: true, saldoAnterior: true, saldoAtual: true, createdAt: true },
+    select: { id: true, tipo: true, motivo: true, quantidade: true, saldoAnterior: true, saldoAtual: true, createdAt: true, loteId: true },
   })
   const itens = registros.slice(0, limite).map((m) => ({
     ...m, createdAt: m.createdAt.toISOString(), quantidade: m.quantidade.toString(),
@@ -77,7 +78,7 @@ export async function registrarMovimentacaoManual(tenantId: string, userId: stri
   for (let tentativa = 0; tentativa < 4; tentativa++) {
     try {
       return await db.$transaction(async (tx) => {
-        const insumo = await tx.insumo.findFirst({ where: { id: dados.insumoId, ativo: true }, select: { unidadeBase: true } })
+        const insumo = await tx.insumo.findFirst({ where: { id: dados.insumoId, ativo: true }, select: { unidadeBase: true, exigeValidade: true } })
         if (!insumo) throw naoEncontrado("Insumo ativo")
         if (insumo.unidadeBase === "UN" && !new Decimal(dados.quantidade).isInteger()) {
           throw new ErroDeNegocio(422, "QUANTIDADE_FRACIONARIA", "Para insumos em unidades, informe uma quantidade inteira.")
@@ -91,10 +92,9 @@ export async function registrarMovimentacaoManual(tenantId: string, userId: stri
         if (quantidadeMovimentada.isZero()) throw conflito("SALDO_INALTERADO", "O saldo informado já corresponde ao estoque.")
         const qtdeAtual = saldoAtual.toFixed(3)
         await tx.estoqueInsumo.upsert({ where, create: { tenantId, ...where, qtdeAtual }, update: { qtdeAtual } })
-        const registro = await tx.movimentacaoEstoque.create({
-          data: { tenantId, userId, ...where, tipoItem: "INSUMO", tipo: dados.tipo, motivo: dados.motivo, quantidade: quantidadeMovimentada.toFixed(3), saldoAnterior, saldoAtual: qtdeAtual },
-          select: { id: true },
-        })
+        const registro = await movimentarLotes(tx, {
+          tenantId, userId, ...where, tipoItem: "INSUMO", tipo: dados.tipo, motivo: dados.motivo,
+        }, saldoAnterior, qtdeAtual, { ...dados, exigeValidade: insumo.exigeValidade })
         return { id: registro.id, saldoAnterior, saldoAtual: qtdeAtual }
       }, { isolationLevel: "Serializable" })
     } catch (erro) {

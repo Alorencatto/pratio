@@ -68,3 +68,5 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0058](0058-alertas-inflacao-insumo.md) | Alertas de inflação de insumo | aceita |
 | [0059](0059-remocao-da-vitrine-publica.md) | Remoção da vitrine pública | aceita |
 | [0060](0060-assistente-api-prototipo-n8n.md) | API do assistente (protótipo n8n, só leitura) | aceita |
+| [0061](0061-lotes-e-validade-no-estoque.md) | Lotes e validade no estoque (RF-807) | aceita |
+| [0062](0062-conferencia-no-recebimento-de-compras.md) | Conferência no recebimento de compras (RF-808) | aceita |

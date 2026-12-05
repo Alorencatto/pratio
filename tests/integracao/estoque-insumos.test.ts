@@ -1,3 +1,4 @@
+import { listarLotesDeEstoque } from "@/lib/services/consulta-de-lotes"
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { GET, PATCH } from "@/app/api/v1/estoque/insumos/route"
 import { GET as historico, POST } from "@/app/api/v1/estoque/movimentacoes/route"
@@ -36,6 +37,30 @@ const movimentar = (insumoId: string, tipo: string, quantidade: string) =>
 describe("RF-801/RF-802 estoque de insumos", () => {
   beforeEach(limparBanco)
   afterAll(() => prisma.$disconnect())
+
+  it("exige validade e isola a consulta e a perda direcionada por lote", async () => {
+    const { tenant, id } = await cenario()
+    const db = prismaDoTenant(tenant.id)
+    await db.insumo.update({ where: { id }, data: { exigeValidade: true } })
+    expect((await movimentar(id, "ENTRADA", "4")).status).toBe(409)
+    expect(await db.estoqueInsumo.count()).toBe(0)
+
+    const registrar = (dados: object) => POST(req("POST", "/api/v1/estoque/movimentacoes", dados), params)
+    expect((await registrar({ insumoId: id, tipo: "ENTRADA", quantidade: "4", validade: "2000-01-01", codigoLote: "V1", motivo: "Recebimento" })).status).toBe(201)
+    const [lote] = await listarLotesDeEstoque(tenant.id, "2026-12-04")
+    expect(lote).toMatchObject({ codigo: "V1", alerta: "vencidos", quantidade: "4" })
+    const outro = await criarTenantDeTeste("Outro estoque")
+    const outroId = await criarInsumo(outro.tenant.id, outro.user.id, base)
+    Object.assign(sessao, { tenantId: outro.tenant.id, userId: outro.user.id })
+    expect(await listarLotesDeEstoque(outro.tenant.id, "2026-12-04")).toEqual([])
+    expect((await movimentar(outroId, "ENTRADA", "4")).status).toBe(201)
+    expect((await registrar({ insumoId: outroId, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte" })).status).toBe(409)
+    expect((await db.loteEstoque.findUniqueOrThrow({ where: { id: lote!.id } })).quantidade.toNumber()).toBe(4)
+    Object.assign(sessao, { tenantId: tenant.id })
+    expect((await registrar({ insumoId: id, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte" })).status).toBe(201)
+    expect((await db.estoqueInsumo.findUniqueOrThrow({ where: { insumoId: id } })).qtdeAtual.toNumber()).toBe(0)
+    expect(await listarLotesDeEstoque(tenant.id, "2026-12-04")).toEqual([])
+  })
 
   it("registra contagem inicial, perda, mínimo e histórico com saldos", async () => {
     const { tenant, user, id } = await cenario()

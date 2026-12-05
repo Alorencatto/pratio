@@ -5,6 +5,14 @@ Código canônico: `components/receitas/`.
 
 Use este guia ao criar um módulo novo ou ao alinhar um módulo existente (insumos, produtos, clientes, fornecedores, etc.). Exceções documentadas (kanban operacional de pedidos, ADR 0053; estoque com Typeahead) não substituem este padrão em listas e formulários clássicos. A lista de pedidos segue este guia.
 
+### Uma tarefa por aba
+
+Não empilhe formulários ou tabelas independentes na mesma tela, inclusive quando um formulário aparece junto de uma tabela. Coloque cada tarefa ou visão em uma aba e mostre somente o conteúdo da aba ativa. Assim, o usuário pode trocar de tarefa sem rolar a página para encontrar onde ela começa.
+
+- **Etapas de uma tarefa:** use abas numeradas na ordem do trabalho e ofereça **Continuar** ou **Salvar e continuar** quando houver uma próxima etapa.
+- **Visões independentes:** use rótulos que descrevam o que a pessoa pode fazer ou consultar, como **Compras registradas** e **Nova compra**. Permita trocar diretamente de aba.
+- Mantenha o título e a identificação do registro visíveis ao trocar de aba. Preserve os dados já preenchidos ao navegar entre etapas do mesmo formulário.
+
 ## 1. Lista
 
 ### Comportamento
@@ -63,6 +71,8 @@ A ação de remoção aparece na **listagem inicial** e no **formulário de edi�
 ## 3. Checklist (PR / issue)
 
 Copie e marque:
+
+- [ ] Formulários e tabelas de tarefas distintas estão em abas próprias. A aba ativa indica onde o usuário está e como seguir ou trocar de tarefa.
 
 **Lista**
 

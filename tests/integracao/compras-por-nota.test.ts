@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { POST } from "@/app/api/v1/compras/por-nota/route"
+import { POST as receber } from "@/app/api/v1/compras/[id]/recebimento/route"
 import { GET } from "@/app/api/v1/estoque/insumos/route"
 import { env } from "@/lib/config/env"
 import { prisma } from "@/lib/prisma"
@@ -25,7 +26,7 @@ describe("RF-806 compra por nota", () => {
   beforeEach(limparBanco)
   afterAll(() => prisma.$disconnect())
 
-  it("cria insumo novo, vincula existente e aumenta o saldo no tenant da sessão", async () => {
+  it("lança a nota e atualiza saldo e custo apenas na conferência", async () => {
     const base = await montarCenarioDeProducao("Nota")
     Object.assign(sessao, { tenantId: base.tenant.id, userId: base.user.id, papel: "DONO", modulos: ["ESTOQUE"] })
     const db = prismaDoTenant(base.tenant.id)
@@ -43,6 +44,8 @@ describe("RF-806 compra por nota", () => {
           unidadeBase: "G",
           quantidade: "500.000",
           precoTotalCentavos: 400,
+          validade: "2026-12-08",
+          codigoLote: "NOTA-1",
           atualizaCusto: false,
         },
         {
@@ -53,16 +56,24 @@ describe("RF-806 compra por nota", () => {
           embalagemPrecoCentavos: 350,
           quantidade: "1000.000",
           precoTotalCentavos: 350,
-          atualizaCusto: false,
+          atualizaCusto: true,
         },
       ],
     }), params)
 
     expect(resposta.status, await resposta.text()).toBe(201)
-    expect((await db.estoqueInsumo.findFirstOrThrow({ where: { insumoId: base.farinhaId } })).qtdeAtual.toString()).toBe("500")
+    expect(await db.movimentacaoEstoque.count({ where: { compraId: id } })).toBe(0)
     const novo = await db.insumo.findFirstOrThrow({ where: { nome: "Sal grosso da nota" } })
-    expect(novo.unidadeBase).toBe("G")
-    expect(novo.ativo).toBe(true)
+    expect(novo).toMatchObject({ unidadeBase: "G", ativo: true, embalagemPrecoCentavos: 0 })
+    expect(await db.insumoPrecoHistorico.count({ where: { insumoId: novo.id } })).toBe(0)
+    const confirmacao = await receber(req({ itens: [
+      { insumoId: base.farinhaId, quantidadeRecebida: "500", precoRecebidoCentavos: 400, validade: "2026-12-08", codigoLote: "NOTA-1", motivoDivergencia: "" },
+      { insumoId: novo.id, quantidadeRecebida: "1000", precoRecebidoCentavos: 400, motivoDivergencia: "Valor da entrega" },
+    ] }), { params: Promise.resolve({ id }) })
+    expect(confirmacao.status).toBe(200)
+    expect((await db.estoqueInsumo.findFirstOrThrow({ where: { insumoId: base.farinhaId } })).qtdeAtual.toString()).toBe("500")
+    expect(await db.loteEstoque.findFirstOrThrow({ where: { insumoId: base.farinhaId } })).toMatchObject({ codigo: "NOTA-1", compraItemId: expect.any(String) })
+    expect((await db.insumo.findFirstOrThrow({ where: { id: novo.id } })).embalagemPrecoCentavos).toBe(400)
     expect((await db.estoqueInsumo.findFirstOrThrow({ where: { insumoId: novo.id } })).qtdeAtual.toString()).toBe("1000")
 
     const outro = await montarCenarioDeProducao("Outro")

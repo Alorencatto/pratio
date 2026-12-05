@@ -8,7 +8,7 @@ import type { DadosInsumo, DadosPrecosEmLote, FiltrosInsumos } from "@/lib/schem
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { recalcularCascata } from "@/lib/services/cascata"
 import { marcarCalculosNutricionaisDesatualizadosPorInsumos } from "@/lib/services/nutricao"
-import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
 /** Campos de exibição e de custo. Custo fica fora da visão de quem não edita o catálogo (seção 8.4). */
 const SELECAO_BASE = {
@@ -24,6 +24,7 @@ const SELECAO_BASE = {
   fatorCorrecao: true,
   fatorCoccao: true,
   ativo: true,
+  exigeValidade: true,
   categoria: { select: { id: true, nome: true } },
 } as const
 
@@ -41,6 +42,7 @@ export interface ItemDeInsumo {
   fatorCorrecao: number
   fatorCoccao: number
   ativo: boolean
+  exigeValidade: boolean
   categoria: { id: string; nome: string } | null
   embalagemPrecoCentavos: number | null
   custoPorUnidadeBaseCentavos: number | null
@@ -58,6 +60,7 @@ function paraItem(linha: LinhaDeInsumo, verCusto: boolean): ItemDeInsumo {
     fatorCorrecao: linha.fatorCorrecao.toNumber(),
     fatorCoccao: linha.fatorCoccao.toNumber(),
     ativo: linha.ativo,
+    exigeValidade: linha.exigeValidade,
     categoria: linha.categoria,
     embalagemPrecoCentavos: verCusto ? linha.embalagemPrecoCentavos : null,
     custoPorUnidadeBaseCentavos: verCusto ? linha.custoPorUnidadeBaseCentavos.toNumber() : null,
@@ -117,45 +120,48 @@ async function garantirCategoria(tenantId: string, categoriaId: string | null) {
   if (!achada) throw new ErroDeNegocio(422, "CATEGORIA_INVALIDA", "A categoria escolhida não existe.")
 }
 
-/** Cadastro (RF-101). O primeiro preço entra no histórico (RF-106 só lê; aqui apenas grava). */
+/** Cadastro (RF-101). O primeiro preço entra no histórico. */
 export async function criarInsumo(tenantId: string, userId: string, dados: DadosInsumo): Promise<string> {
-  const db = prismaDoTenant(tenantId)
   await garantirNomeLivre(tenantId, dados.nome)
   await garantirCategoria(tenantId, dados.categoriaId)
-  const { qtdeBase, custo, unidadeBase } = calcular(dados)
+  return prismaDoTenant(tenantId).$transaction((tx) => criarInsumoNaTransacao(tx, tenantId, userId, dados))
+}
 
-  const criado = await db.$transaction(async (tx) => {
-    const insumo = await tx.insumo.create({
-      data: {
-        tenantId,
-        nome: dados.nome,
-        tipo: dados.tipo,
-        categoriaId: dados.categoriaId,
-        unidadeBase,
-        embalagemQtde: qtdeBase.toFixed(3),
-        embalagemPrecoCentavos: dados.embalagemPrecoCentavos,
-        custoPorUnidadeBaseCentavos: custo.toFixed(6),
-        fatorCorrecao: dados.fatorCorrecao.toFixed(3),
-        fatorCoccao: dados.fatorCoccao.toFixed(3),
-        ativo: dados.ativo,
-      },
-      select: { id: true },
-    })
-    await tx.insumoPrecoHistorico.create({
-      data: {
-        tenantId,
-        insumoId: insumo.id,
-        unidadeBase,
-        embalagemQtde: qtdeBase.toFixed(3),
-        embalagemPrecoCentavos: dados.embalagemPrecoCentavos,
-        custoPorUnidadeBaseCentavos: custo.toFixed(6),
-        origem: "MANUAL",
-      },
-    })
-    return insumo
+/** O importador de compras já verifica nome e usa categoria nula. */
+export async function criarInsumoNaTransacao(tx: TransacaoDoTenant, tenantId: string, userId: string, dados: DadosInsumo, { adiarPreco = false } = {}) {
+  const { qtdeBase, custo, unidadeBase } = calcular(dados)
+  const insumo = await tx.insumo.create({
+    data: {
+      tenantId,
+      nome: dados.nome,
+      tipo: dados.tipo,
+      categoriaId: dados.categoriaId,
+      unidadeBase,
+      embalagemQtde: qtdeBase.toFixed(3),
+      embalagemPrecoCentavos: adiarPreco ? 0 : dados.embalagemPrecoCentavos,
+      custoPorUnidadeBaseCentavos: adiarPreco ? "0" : custo.toFixed(6),
+      fatorCorrecao: dados.fatorCorrecao.toFixed(3),
+      fatorCoccao: dados.fatorCoccao.toFixed(3),
+      ativo: dados.ativo,
+      exigeValidade: dados.exigeValidade,
+    },
+    select: { id: true },
   })
-  await registrarAuditoria({ tenantId, userId, entidade: "Insumo", entidadeId: criado.id, acao: "CRIAR" })
-  return criado.id
+  if (!adiarPreco) await tx.insumoPrecoHistorico.create({
+    data: {
+      tenantId,
+      insumoId: insumo.id,
+      unidadeBase,
+      embalagemQtde: qtdeBase.toFixed(3),
+      embalagemPrecoCentavos: dados.embalagemPrecoCentavos,
+      custoPorUnidadeBaseCentavos: custo.toFixed(6),
+      origem: "MANUAL",
+    },
+  })
+  await tx.auditLog.create({ data: {
+    tenantId, userId, entidade: "Insumo", entidadeId: insumo.id, acao: "CRIAR",
+  } })
+  return insumo.id
 }
 
 /**
@@ -195,6 +201,7 @@ export async function atualizarInsumo(tenantId: string, userId: string, id: stri
         fatorCorrecao: dados.fatorCorrecao.toFixed(3),
         fatorCoccao: dados.fatorCoccao.toFixed(3),
         ativo: dados.ativo,
+        exigeValidade: dados.exigeValidade,
       },
     })
     if (precoMudou) {

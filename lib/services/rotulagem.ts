@@ -1,3 +1,4 @@
+import { obterValidadeParaEtiqueta } from "./consulta-de-lotes"
 import { jsPDF } from "jspdf"
 import autoTable, { type CellDef } from "jspdf-autotable"
 
@@ -231,7 +232,7 @@ export async function gerarFichaTecnicaPdf(tenantId: string, produtoId: string) 
   return { nomeDoArquivo: `ficha-tecnica-${ficha.produto.id}.pdf`, pdf: new Uint8Array(doc.output("arraybuffer")) }
 }
 
-export function desenharEtiqueta(doc: jsPDF, dados: Awaited<ReturnType<typeof carregarDados>>) {
+export function desenharEtiqueta(doc: jsPDF, dados: Awaited<ReturnType<typeof carregarDados>>, validade?: string) {
   doc.setTextColor(0)
   doc.setFontSize(11)
   doc.text(dados.produto.nome, 5, 9, { maxWidth: 70 })
@@ -254,10 +255,10 @@ export function desenharEtiqueta(doc: jsPDF, dados: Awaited<ReturnType<typeof ca
     doc.text(`ALTO EM: ${alertas.join(", ")}`, 15, y)
     y += 7
   }
-  desenharTabelaDaEtiqueta(doc, dados, y, 235)
+  desenharTabelaDaEtiqueta(doc, dados, y, 235, validade)
 }
 
-function desenharTabelaDaEtiqueta(doc: jsPDF, dados: Awaited<ReturnType<typeof carregarDados>>, y: number, fundo: number) {
+function desenharTabelaDaEtiqueta(doc: jsPDF, dados: Awaited<ReturnType<typeof carregarDados>>, y: number, fundo: number, validade?: string) {
   doc.setFontSize(8)
   doc.text("INFORMAÇÃO NUTRICIONAL", 5, y)
   y += 4
@@ -275,17 +276,19 @@ function desenharTabelaDaEtiqueta(doc: jsPDF, dados: Awaited<ReturnType<typeof c
   const fim = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y + 60
   doc.setFontSize(8)
   doc.setFont("helvetica", "normal")
-  doc.text(textoRodapeEtiqueta(dados), 5, fim + 8, { maxWidth: 70 })
+  doc.text(textoRodapeEtiqueta(dados, validade), 5, fim + 8, { maxWidth: 70 })
 }
 
-function textoRodapeEtiqueta(dados: Awaited<ReturnType<typeof carregarDados>>) {
-  return `Valores estimados. O produtor é responsável pela revisão do rótulo. * Percentual de valores diários fornecidos pela porção. Validade: ${dados.entrada.produto.validadeDias} dias. Checklist ${VERSAO_CHECKLIST}`
+function textoRodapeEtiqueta(dados: Awaited<ReturnType<typeof carregarDados>>, validade?: string) {
+  return `Valores estimados. O produtor é responsável pela revisão do rótulo. * Percentual de valores diários fornecidos pela porção. Validade: ${validade?.split("-").reverse().join("/") ?? `${dados.entrada.produto.validadeDias} dias`}. Checklist ${VERSAO_CHECKLIST}`
 }
 
-export async function gerarEtiquetaPdf(tenantId: string, produtoId: string, formato: "termica" | "colorida" = "termica", quantidade = 1) {
+export async function gerarEtiquetaPdf(tenantId: string, produtoId: string, formato: "termica" | "colorida" = "termica", quantidade = 1, loteId?: string) {
+  const validade = loteId === undefined ? undefined : await obterValidadeParaEtiqueta(tenantId, produtoId, loteId)
   const dados = await carregarDados(tenantId, produtoId)
-  if (!dados.prontidao.pronta) {
-    throw new ErroDeNegocio(422, "ETIQUETA_NAO_PRONTA", "A etiqueta não pode ser gerada enquanto houver requisitos pendentes.", { details: dados.prontidao.bloqueios })
+  const bloqueios = dados.prontidao.bloqueios.filter((bloqueio) => !validade || bloqueio.codigo !== "VALIDADE_AUSENTE")
+  if (bloqueios.length) {
+    throw new ErroDeNegocio(422, "ETIQUETA_NAO_PRONTA", "A etiqueta não pode ser gerada enquanto houver requisitos pendentes.", { details: bloqueios })
   }
   const colorida = formato === "colorida"
   const produto = dados.entrada.produto
@@ -302,8 +305,8 @@ export async function gerarEtiquetaPdf(tenantId: string, produtoId: string, form
         { texto: `ALÉRGICOS: ${textoAlergenicos(dados.alergenicos)}`, tamanho: 8, negrito: true },
         ...alertas.length ? [{ texto: `ALTO EM: ${alertas.join(", ")}`, tamanho: 9, negrito: true }] : [],
       ],
-      desenharTabela: (pdf, y) => desenharTabelaDaEtiqueta(pdf, dados, y, 255),
-      rodape: textoRodapeEtiqueta(dados),
+      desenharTabela: (pdf, y) => desenharTabelaDaEtiqueta(pdf, dados, y, 255, validade),
+      rodape: textoRodapeEtiqueta(dados, validade),
     }, {
       cor: normalizarHex(dados.produto.tenant.corPrimaria ?? "") ?? "#16A34A",
       logo: await lerLogoParaPdf(tenantId, dados.produto.tenant.logoChave),
@@ -311,7 +314,7 @@ export async function gerarEtiquetaPdf(tenantId: string, produtoId: string, form
     : new jsPDF({ unit: "mm", format: [80, 180] })
   for (let indice = 0; !colorida && indice < quantidade; indice++) {
     if (indice > 0) doc.addPage([80, 180], "portrait")
-    desenharEtiqueta(doc, dados)
+    desenharEtiqueta(doc, dados, validade)
   }
   const nomeDoArquivo = `etiqueta-${dados.produto.id}${colorida ? "-colorida" : ""}.pdf`
   return { nomeDoArquivo, pdf: new Uint8Array(doc.output("arraybuffer")) }

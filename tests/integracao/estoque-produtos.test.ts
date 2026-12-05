@@ -84,7 +84,43 @@ describe("RF-805 estoque de produtos prontos", () => {
     await pronto()
     await cancelarPedido(tenant.id, ator, id, "Cliente desistiu")
     expect(await saldo()).toBe(6)
-    expect(await db.movimentacaoEstoque.count({ where: { pedidoId: id } })).toBe(4)
+    expect(await db.movimentacaoEstoque.count({ where: { pedidoId: id } })).toBe(8)
+  })
+
+  it("bloqueia lotes vencidos, usa a validade primeiro e estorna nos lotes originais", async () => {
+    const { pedido, tenant, ator, produtoId, db } = await cenario()
+    const { id } = await pedido(1, 3, "EM_PRODUCAO")
+    const entrada = (codigoLote: string, quantidade: string, validade?: string) => POST(
+      req("POST", `${rota}/movimentacoes`, { produtoId, tipo: "ENTRADA", quantidade, motivo: "Recebimento", validade, codigoLote }), params,
+    )
+    expect((await entrada("vencido", "10", "2000-01-01")).status).toBe(201)
+    expect((await entrada("sem-data", "2")).status).toBe(201)
+    const pronto = () => transicionarStatus(tenant.id, ator, id, "PRONTO")
+    await expect(pronto()).rejects.toMatchObject({ code: "SALDO_PRODUTO_INSUFICIENTE" })
+    expect((await entrada("vigente", "2", "2099-12-31")).status).toBe(201)
+    const lotes = async () => Object.fromEntries((await db.loteEstoque.findMany({ where: { produtoId } }))
+      .map((lote) => [lote.codigo, lote.quantidade.toNumber()]))
+    await pronto()
+    expect(await lotes()).toEqual({ vencido: 10, vigente: 0, "sem-data": 1 })
+    await transicionarStatus(tenant.id, ator, id, "EM_PRODUCAO")
+    expect(await lotes()).toEqual({ vencido: 10, vigente: 2, "sem-data": 2 })
+    expect((await db.estoqueProduto.findUniqueOrThrow({ where: { produtoId } })).qtdeAtual).toBe(14)
+  })
+
+  it("repõe uma baixa histórica sem lote em um lote sem validade", async () => {
+    const { pedido, tenant, ator, produtoId, db } = await cenario()
+    const { id } = await pedido(1, 3, "EM_PRODUCAO")
+    await movimentar(produtoId, "ENTRADA", "3")
+    await transicionarStatus(tenant.id, ator, id, "PRONTO")
+    await db.loteEstoque.deleteMany({ where: { produtoId } })
+    await transicionarStatus(tenant.id, ator, id, "EM_PRODUCAO")
+    expect((await POST(req("POST", `${rota}/movimentacoes`, {
+      produtoId, tipo: "ENTRADA", quantidade: "3", validade: "2099-12-31", motivo: "Lote vigente",
+    }), params)).status).toBe(201)
+    await transicionarStatus(tenant.id, ator, id, "PRONTO")
+    await cancelarPedido(tenant.id, ator, id, "Estorno após nova baixa")
+    expect(await db.loteEstoque.findFirstOrThrow({ where: { produtoId, validade: null } })).toMatchObject({ validade: null })
+    expect((await db.loteEstoque.aggregate({ where: { produtoId }, _sum: { quantidade: true } }))._sum.quantidade?.toNumber()).toBe(6)
   })
 
   it("permite apenas uma baixa quando dois pedidos disputam as mesmas unidades", async () => {

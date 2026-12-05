@@ -13,6 +13,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import type { ISODateString } from "@/lib/domain/datas"
 import { descreverPendentes, descreverPeriodo } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 import { ErroApi, atualizar } from "@/lib/http/cliente"
@@ -20,6 +21,7 @@ import { ErroApi, atualizar } from "@/lib/http/cliente"
 import { AcoesDeCompartilhamento } from "./acoes-de-compartilhamento"
 import { DialogoNovaVersao } from "./dialogo-nova-versao"
 import { ItensDaLista } from "./itens-da-lista"
+import { ReceberItensDaLista } from "./receber-itens-da-lista"
 import type { DadosDaListaDeCompras, StatusDaLista } from "./tipos"
 
 const ROTULO_DO_STATUS: Record<StatusDaLista, { rotulo: string; cor: "neutral" | "accent" | "success" }> = {
@@ -42,7 +44,7 @@ function statusDoProgresso(comprados: number, total: number): StatusDaLista {
  * Lista de compras (RF-504/508): snapshot do momento da geração, marcação otimista de "comprado" e
  * compartilhamento. Se a API recusar a marcação, o item volta ao valor anterior e o motivo aparece.
  */
-export function TelaDaLista({ lista, fuso }: { lista: DadosDaListaDeCompras; fuso: string }) {
+export function TelaDaLista({ lista, fuso, hojeRecebimento }: { lista: DadosDaListaDeCompras; fuso: string; hojeRecebimento?: ISODateString }) {
   const router = useRouter()
   const celular = useMediaQuery("(max-width: 768px)", false)
   const [marcados, setMarcados] = useState<Record<string, boolean>>(() =>
@@ -121,6 +123,9 @@ export function TelaDaLista({ lista, fuso }: { lista: DadosDaListaDeCompras; fus
       {erro ? <Banner status="error" title="Marcação não salva" description={erro} collapsible={false} /> : null}
 
       <AcoesDeCompartilhamento listaId={lista.id} />
+      {hojeRecebimento && aComprar.length > 0
+        ? <ReceberItensDaLista listaId={lista.id} itens={aComprar} hoje={hojeRecebimento} />
+        : null}
 
       {itens.length === 0 ? (
         <EmptyState isCompact title="Lista sem itens" description="Esta versão não tem insumos para comprar." />

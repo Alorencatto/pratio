@@ -267,6 +267,8 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-804 | Registro de compras com atualização do custo do insumo (opcional por item) | F2 |
 | RF-805 | Estoque de produtos prontos (ex.: marmitas congeladas) | F2 |
 | RF-806 | Importação de compra por foto da nota, com revisão humana antes de registrar | F3 |
+| RF-807 | Lotes e validade de insumos e produtos prontos, baixa por vencimento, alertas e etiqueta de produção | F2 |
+| RF-808 | Conferir a quantidade e o valor recebidos por item, registrar divergências e dar entrada somente após a confirmação (#132, prioridade Depois) | F3 |
 
 ### 5.10 M9 — Financeiro leve
 
@@ -2308,13 +2310,15 @@ A lista representa necessidade planejada, não quantidade efetivamente produzida
 
 Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantidade informada. Cada sub-receita segue a mesma regra nos próprios itens. Insumo direto de produto já é bruto.
 
-**Estoque manual e compra registrada (RF-801, RF-802, RF-804).** Com Estoque ativo, o saldo é mantido na unidade base. A compra registrada cria entradas no momento da confirmação. Quando o operador marca a atualização de custo, o valor e a quantidade recebidos determinam o custo unitário e o preço equivalente da embalagem cadastrada. A quantidade da embalagem é preservada. A atualização afeta listas geradas depois da alteração e conserva o preço de venda até aplicação explícita. Veja [revisão de estoque e compras](revisao-estoque-e-compras.md).
+**Estoque manual e compra registrada (RF-801, RF-802, RF-804).** Com Estoque ativo, o saldo é mantido na unidade base. A compra cria entradas no momento da confirmação do recebimento (RF-808). Quando o operador marca a atualização de custo, o valor e a quantidade recebidos determinam o custo unitário e o preço equivalente da embalagem cadastrada. A quantidade da embalagem é preservada. A atualização afeta listas geradas depois da alteração e conserva o preço de venda até aplicação explícita. Veja [revisão de estoque e compras](revisao-estoque-e-compras.md).
 
 **Saldo na lista (RF-504/801).** Cada versão registra o saldo usado para estimar a compra. Insumos cobertos ficam disponíveis para conferência, fora do checklist e dos compartilhamentos. Uma lista totalmente coberta é concluída na geração. [ADR 0027](decisoes/0027-estoque-na-lista-de-compras.md).
 
 **Ordem de produção (RF-505/803).** Com Estoque ativo, a ordem diária congela o consumo bruto por produto. A baixa usa as quantidades produzidas e soma o consumo por insumo. A conclusão e as movimentações são atômicas e preservam os estados dos pedidos. Consulte o [ADR 0025](decisoes/0025-ordens-de-producao.md).
 
 **Produtos prontos (RF-805/408).** O controle começa com o primeiro lançamento ou a definição do mínimo. A conclusão de produção credita o saldo. O pedido dá baixa ao ficar pronto e estorna a baixa registrada ao voltar para Em produção ou ao cancelar, com Estoque ativo. Consulte o [ADR 0026](decisoes/0026-estoque-de-produtos-prontos.md).
+
+**Lotes e validade (RF-807).** O saldo total soma os lotes. Baixas de produção e pedidos consomem primeiro o lote vigente com menor validade. Lotes sem validade são usados por último. Saldos vencidos ficam disponíveis para baixa manual. A validade inclui o próprio dia e usa o fuso do negócio. O estorno repõe o lote original. [ADR 0061](decisoes/0061-lotes-e-validade-no-estoque.md).
 
 ### 10.12 Assinaturas de cliente (Fase 2)
 
@@ -2791,6 +2795,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D81 | Geração recorrente (RF-411) | Cron diário | A janela abre até 24 horas antes do corte. O painel registra pedidos, pulos e avisos ([ADR 0057](decisoes/0057-geracao-de-pedidos-recorrentes.md)). |
 | D82 | Canal de venda próprio | Vitrine pública · só gestão interna | **Sem vitrine/checkout público.** Pedidos entram por canais externos ou cadastro manual; `CanalPedido.VITRINE` permanece só para histórico ([ADR 0059](decisoes/0059-remocao-da-vitrine-publica.md)). Extensível para iFood (#128). |
 | D83 | Assistente por chat (Fase 0/1) | Só painel · API + n8n | **API `/api/assistente/v1`** com segredo de servidor + vínculo canal→usuário/tenant; n8n só como protótipo de canal; só leitura nesta fase ([ADR 0060](decisoes/0060-assistente-api-prototipo-n8n.md); #130). |
+| D84 | Lotes de estoque (RF-807) | Saldo agregado e lotes · controle de vencimento | **Primeiro lote a vencer é baixado primeiro. Lotes vencidos ficam fora das baixas automáticas. Estoque e Hoje alertam até sete dias antes da validade.** ([ADR 0061](decisoes/0061-lotes-e-validade-no-estoque.md)). |
+| D85 | Recebimento de compras (RF-808) | Entrada no lançamento · conferência antes da entrada | Uma confirmação por compra, com motivos de divergência e movimentação apenas das quantidades recebidas ([ADR 0062](decisoes/0062-conferencia-no-recebimento-de-compras.md)). |
 
 ---
 
@@ -3187,7 +3193,7 @@ Consequências para o projeto:
 10. **Páginas finas, componentes ≤ 300 linhas** (máx. 500), funções com responsabilidade única.
 11. **Não reintroduzir** o nome "Smart Meals" em nenhum lugar.
 12. **Documente decisões** em `docs/decisoes/NNNN-titulo.md` (ADR curto) e atualize a seção 19 deste documento.
-13. **CRUD do painel.** Listas e formulários multi-etapa seguem o módulo de **receitas** como referência ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md), checklist em [`docs/padroes/backoffice-crud.md`](padroes/backoffice-crud.md)). Limite padrão de lista: `LIMITE_PADRAO_LISTA` (15). Listagem inicial e edição incluem excluir/desativar com confirmação quando o domínio permite remoção (D77). Exceções (kanban operacional de pedidos em Astryx, ADR 0053; estoque com lista de saldos, ADR 0054) têm ADR própria.
+13. **CRUD do painel.** Listas e formulários multi-etapa seguem o módulo de **receitas** como referência ([ADR 0050](decisoes/0050-receitas-como-padrao-do-backoffice.md), checklist em [`docs/padroes/backoffice-crud.md`](padroes/backoffice-crud.md)). Formulários e tabelas de tarefas distintas ocupam [abas próprias](padroes/backoffice-crud.md#uma-tarefa-por-aba), com apenas uma aba visível por vez. Limite padrão de lista: `LIMITE_PADRAO_LISTA` (15). Listagem inicial e edição incluem excluir/desativar com confirmação quando o domínio permite remoção (D77). Exceções (kanban operacional de pedidos em Astryx, ADR 0053; estoque com lista de saldos, ADR 0054) têm ADR própria.
 
 ### 22.2 Convenções
 

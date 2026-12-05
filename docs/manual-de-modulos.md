@@ -160,16 +160,16 @@ Em `/estoque`, siga as abas numeradas com **Continuar para…**. O histórico e 
 O sistema bloqueia saldo negativo. Com Estoque ativo, a lista de compras desconta o saldo dos insumos antes de arredondar a falta em embalagens. O saldo fica registrado na versão gerada. Se a contagem mudar, use **Gerar nova lista** para atualizar a estimativa. [ADR 0023](decisoes/0023-estoque-manual-de-insumos.md)
 
 
-### Registrar e consultar compras (RF-804)
+### Lançar e conferir compras (RF-804 e RF-808)
 
 1. Com Estoque ativo, abra **Estoque → Compras registradas** como Dono ou Gerente.
 2. Informe a data, o fornecedor se houver e as observações. Use a busca da tela de estoque para localizar os insumos, depois adicione até 50 itens.
-3. Lance uma linha por insumo com a quantidade total em g, ml ou un e o valor total pago pela linha em reais. Confira o total da compra.
-4. Marque **Atualizar custo** apenas nas linhas que devem substituir a referência de compra atual. A opção começa desligada. O sistema calcula o custo unitário pelo total pago e mantém a quantidade da embalagem cadastrada. Por exemplo, uma compra de 10 kg a R$ 100 atualiza uma embalagem cadastrada de 1 kg para R$ 10. As próximas listas continuam calculando quantas embalagens de 1 kg são necessárias.
-5. Confirme a compra. O estoque e os registros de todos os itens são gravados juntos. Se o custo unitário mudar, confira os produtos recalculados e decida se quer aplicar o preço sugerido.
-6. Na lista **Compras registradas**, confira data, fornecedor, total e itens. Se a confirmação não responder, verifique o histórico antes de lançar novamente, especialmente após fechar o painel ou recarregar.
+3. Lance uma linha por insumo com a quantidade esperada em g, ml ou un e o valor total esperado em reais. A revisão de nota e a lista de compras também permitem iniciar uma conferência.
+4. Marque **Atualizar custo** apenas nas linhas que devem substituir a referência de compra atual. O sistema calcula o custo unitário pelo total conferido e mantém a quantidade da embalagem cadastrada. Por exemplo, uma compra de 10 kg a R$ 100 atualiza uma embalagem cadastrada de 1 kg para R$ 10. As próximas listas continuam calculando quantas embalagens de 1 kg são necessárias.
+5. Escolha **Lançar compra**. Quando a mercadoria chegar, abra **Conferir** na lista de compras registradas. Informe quantidade e valor recebidos por item. Se um item faltar, informe zero nos dois campos. Descreva o motivo de cada divergência e preencha o lote quando aplicável.
+6. Escolha **Confirmar recebimento** para dar entrada no estoque e encerrar a compra. Se o custo mudar, confira os produtos recalculados. Para desistir antes de receber, use **Cancelar compra**.
 
-O lançamento dá entrada na confirmação, mesmo com data retroativa. Compras confirmadas ficam disponíveis para consulta. Um ajuste manual pode corrigir a contagem física, mas não reverte a compra ou o preço registrado. Veja [ADR 0024](decisoes/0024-compras-registradas.md) e [revisão de estoque e compras](revisao-estoque-e-compras.md).
+A confirmação registra apenas o que chegou. Em caso de entrega incompleta, o registro guarda a divergência e uma entrega posterior é lançada como outra compra. [ADR 0062](decisoes/0062-conferencia-no-recebimento-de-compras.md)
 
 ### Concluir a ordem de produção do dia (RF-505/803)
 

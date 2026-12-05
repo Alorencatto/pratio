@@ -57,6 +57,7 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
         fatorCorrecao: insumo.fatorCorrecao,
         fatorCoccao: insumo.fatorCoccao,
         ativo: insumo.ativo,
+        exigeValidade: insumo.exigeValidade,
       }}
       conteudoNutricao={cadastroNutricional ? <FormularioNutricionalInsumo insumoId={id} cadastro={cadastroNutricional} /> : undefined}
       conteudoAjustes={

@@ -4,6 +4,7 @@ import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Selector } from "@astryxdesign/core/Selector"
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
 import { Switch } from "@astryxdesign/core/Switch"
 import { Heading } from "@astryxdesign/core/Text"
 import { TextArea } from "@astryxdesign/core/TextArea"
@@ -46,6 +47,7 @@ interface Form {
   margemAlvoPercent?: number
   precoVendaCentavos?: number
   ativo: boolean
+  exigeValidade?: boolean
   pesoLiquidoG?: number | null
   porcaoQuantidade?: number | null
   porcaoUnidade?: "G" | "ML" | "UN" | null
@@ -198,6 +200,7 @@ export function FormularioProduto({
           </section>
           <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-3">
             <NumberInput id={idDoCampo("validadeDias")} label="Validade (dias)" isOptional min={0} isIntegerOnly value={form.validadeDias ?? null} onChange={(validadeDias) => set({ validadeDias })} status={statusDoCampo(erros, "validadeDias")} />
+            <CheckboxInput label="Exigir validade no estoque" value={form.exigeValidade ?? false} onChange={(exigeValidade) => set({ exigeValidade })} />
             <Switch label="Produto ativo" value={form.ativo} onChange={(ativo) => set({ ativo })} />
           </section>
           {proxima ? <Button label={rotuloDoContinuarDoProduto(proxima)} variant="secondary" onClick={() => setAbaAtiva(proxima)} /> : null}

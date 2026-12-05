@@ -5,6 +5,7 @@ import { Grid } from "@astryxdesign/core/Grid"
 import { HStack } from "@astryxdesign/core/HStack"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Selector } from "@astryxdesign/core/Selector"
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
 import { Switch } from "@astryxdesign/core/Switch"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
@@ -120,6 +121,9 @@ export function CamposEmbalagemInsumo({
   return (
     <>
       <Heading level={2}>Embalagem e preço</Heading>
+      <Controller control={control} name="exigeValidade" render={({ field }) => (
+        <CheckboxInput label="Exigir validade no estoque" value={field.value ?? false} onChange={field.onChange} />
+      )} />
       <Grid columns={{ minWidth: 240 }} gap={4}>
         <Controller
           control={control}

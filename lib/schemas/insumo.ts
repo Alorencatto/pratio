@@ -40,6 +40,7 @@ export const esquemaInsumo = z
       .max(5, "O fator de cocção pode ser de no máximo 5.")
       .refine(ateTresCasas, "Use no máximo 3 casas decimais."),
     ativo: z.boolean(),
+    exigeValidade: z.boolean().optional(),
   })
   .refine((d) => d.unidadeEntrada !== "UN" || Number.isInteger(d.embalagemQuantidade), {
     message: "Para unidades, use um número inteiro.",

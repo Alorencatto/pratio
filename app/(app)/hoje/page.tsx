@@ -1,3 +1,6 @@
+import { LotesDeEstoque } from "@/components/estoque/lotes-de-estoque"
+import { podeAcessarEstoque } from "@/lib/domain/permissoes"
+import { listarLotesDeEstoque } from "@/lib/services/consulta-de-lotes"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -35,7 +38,11 @@ async function Conteudo({ searchParams }: { searchParams: Promise<{ data?: strin
   const hoje = hojeNoFuso(negocio?.timezone ?? "America/Sao_Paulo")
   const pedida = Array.isArray(parametros.data) ? parametros.data[0] : parametros.data
   const data = pedida && ehDataValida(pedida) ? (pedida as ISODateString) : hoje
-  const painel = await obterPainelDeHoje(contexto.tenantId, contexto.papel, data)
+  const [painel, lotes] = await Promise.all([
+    obterPainelDeHoje(contexto.tenantId, contexto.papel, data),
+    contexto.modulos.includes("ESTOQUE") && podeAcessarEstoque(contexto.papel)
+      ? listarLotesDeEstoque(contexto.tenantId, hoje) : null,
+  ])
 
   return (
     <VStack gap={5}>
@@ -48,6 +55,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<{ data?: strin
           endContent={<Button label="Continuar configuração" href="/onboarding" variant="primary" size="sm" />}
         />
       )}
+      {lotes ? <LotesDeEstoque lotes={lotes} /> : null}
       <PainelDeHojeTela painel={painel} hoje={hoje} />
     </VStack>
   )

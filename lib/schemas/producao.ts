@@ -1,3 +1,4 @@
+import { camposDoLote } from "./lote-estoque"
 import { z } from "zod"
 
 import { ehDataValida, type ISODateString } from "@/lib/domain/datas"
@@ -53,5 +54,6 @@ export const esquemaAtualizarOrdem = z.object({
   itens: z.array(z.object({
     id: z.string().min(1),
     quantidade: z.number().int().min(0).max(2147483647),
+    ...camposDoLote,
   })).min(1),
 }).refine(({ itens }) => new Set(itens.map(({ id }) => id)).size === itens.length, "Cada item deve aparecer uma única vez.")

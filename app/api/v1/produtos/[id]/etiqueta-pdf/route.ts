@@ -1,3 +1,4 @@
+import { exigirEstoqueNaApi } from "@/lib/tenant/guard-estoque"
 import { MENSAGEM_QUANTIDADE_ETIQUETAS, quantidadeDeEtiquetas } from "@/lib/domain/quantidade-etiquetas"
 import { ErroDeNegocio } from "@/lib/http/erros"
 import { rota } from "@/lib/http/rota"
@@ -12,7 +13,9 @@ export const GET = rota<Params>(async ({ params, request }) => {
   const quantidade = quantidadeDeEtiquetas(consulta.get("quantidade"))
   if (quantidade === null) throw new ErroDeNegocio(422, "QUANTIDADE_ETIQUETAS_INVALIDA", MENSAGEM_QUANTIDADE_ETIQUETAS)
   const formato = consulta.get("formato") === "colorida" ? "colorida" : "termica"
-  const { nomeDoArquivo, pdf } = await gerarEtiquetaPdf(contexto.tenantId, params.id, formato, quantidade)
+  const loteId = consulta.get("loteId")
+  if (loteId !== null) await exigirEstoqueNaApi()
+  const { nomeDoArquivo, pdf } = await gerarEtiquetaPdf(contexto.tenantId, params.id, formato, quantidade, loteId ?? undefined)
   const conteudo = pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer
   return new Response(conteudo, {
     headers: {

@@ -40,7 +40,7 @@ export function ImportacaoDeNota({
   hoje: ISODateString
   fornecedores: { id: string; nome: string }[]
   insumos: Insumo[]
-  aoConcluir: () => void
+  aoConcluir: (id: string) => void
   aoCancelar: () => void
 }) {
   const [ocupado, setOcupado] = useState(false)
@@ -109,6 +109,8 @@ export function ImportacaoDeNota({
           quantidade: linha.quantidade.trim().replace(",", "."),
           precoTotalCentavos: preco,
           atualizaCusto: linha.atualizaCusto,
+          validade: linha.validade,
+          codigoLote: linha.codigoLote,
         }
       }
       const embalagemQuantidade = Number(linha.embalagemQuantidade.trim().replace(",", "."))
@@ -124,16 +126,16 @@ export function ImportacaoDeNota({
         embalagemPrecoCentavos: embalagemPreco,
         quantidade: linha.quantidade.trim().replace(",", "."),
         precoTotalCentavos: preco,
-        atualizaCusto: linha.atualizaCusto,
+        atualizaCusto: linha.atualizaCusto, validade: linha.validade, codigoLote: linha.codigoLote,
       }
     })
     if (itens.some((item) => !item.quantidade || Number(item.quantidade) <= 0)) {
       throw new Error("Informe a quantidade na unidade base para cada item.")
     }
-    await postar<Resultado>("/api/v1/compras/por-nota", {
+    const resultado = await postar<Resultado>("/api/v1/compras/por-nota", {
       id, data, fornecedorId: fornecedor || null, observacoes, itens,
     })
-    aoConcluir()
+    aoConcluir(resultado.compra.id)
   }
 
   return (
@@ -202,7 +204,7 @@ export function ImportacaoDeNota({
           </Text>
           <HStack gap={3} wrap="wrap">
             <Button
-              label="Confirmar entrada no estoque"
+              label="Lançar compra da nota"
               variant="destructive"
               isDisabled={ocupado || linhas.length === 0}
               onClick={() => setConfirmar(true)}
@@ -216,7 +218,7 @@ export function ImportacaoDeNota({
         aberta={confirmar}
         aoFechar={() => setConfirmar(false)}
         titulo="Registrar compra da nota?"
-        descricao="Os insumos novos serão cadastrados e a compra dará entrada nos saldos. Esta ação não pode ser desfeita por esta tela."
+        descricao="Os insumos novos serão cadastrados e a compra ficará aguardando conferência do recebimento."
         rotuloAcao="Registrar compra"
         carregando={ocupado}
         aoConfirmar={async () => {

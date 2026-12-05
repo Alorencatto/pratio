@@ -1,3 +1,4 @@
+import type { DadosDoLote } from "./campos-do-lote"
 import type { UnidadeBase, UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
 import {
   quantidadeNaBaseDaNota,
@@ -11,7 +12,7 @@ export type InsumoDaRevisao = {
   unidadeBase: string
 }
 
-export type LinhaRevisao = {
+export type LinhaRevisao = DadosDoLote & {
   chave: string
   descricao: string
   modo: "existente" | "novo"
@@ -86,7 +87,7 @@ export function montarLinhasDaNota(
       embalagemPreco: reaisDeCentavosDaNota(item.precoTotalCentavos),
       quantidade,
       valor: reaisDeCentavosDaNota(item.precoTotalCentavos),
-      atualizaCusto: false,
+      atualizaCusto: !vinculado,
     }
   })
 }

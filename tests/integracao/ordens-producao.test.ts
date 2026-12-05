@@ -1,3 +1,4 @@
+import { daDataDoBanco, somarDias } from "@/lib/domain/datas"
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { PATCH } from "@/app/api/v1/producao/ordens/[id]/itens/route"
 import { GET, POST } from "@/app/api/v1/producao/ordens/route"
@@ -58,6 +59,7 @@ describe("RF-505/803 ordens de produção e baixa de insumos", () => {
     expect(ordem!.itens).toMatchObject([{ qtdePlanejada: 3 }])
     expect(await db.ordemProducao.count()).toBe(1)
 
+    await db.produto.update({ where: { id: produtoId }, data: { exigeValidade: true, validadeDias: 3 } })
     await db.estoqueProduto.create({ data: { tenantId: sessao.tenantId, produtoId } })
     await abastecer(farinhaId, "2000")
     await abastecer(caixaId, "5")
@@ -73,6 +75,9 @@ describe("RF-505/803 ordens de produção e baixa de insumos", () => {
     expect((await db.estoqueProduto.findUniqueOrThrow({ where: { produtoId } })).qtdeAtual).toBe(2)
     expect((await db.estoqueInsumo.findUniqueOrThrow({ where: { insumoId: farinhaId } })).qtdeAtual.toString()).toBe("1360")
     expect((await db.estoqueInsumo.findUniqueOrThrow({ where: { insumoId: caixaId } })).qtdeAtual.toString()).toBe("3")
+    const lote = await db.loteEstoque.findFirstOrThrow({ where: { produtoId, ordemProducaoId: ordem!.id } })
+    expect(lote.quantidade.toNumber()).toBe(2)
+    expect(daDataDoBanco(lote.validade!)).toBe(somarDias(ordem!.data, 3))
     expect((await atualizar(ordem!, 3)).status).toBe(409)
   })
 

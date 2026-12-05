@@ -1,5 +1,7 @@
 "use client"
 
+import { useRouter } from "next/navigation"
+import { CamposDoLote, type DadosDoLote } from "@/components/estoque/campos-do-lote"
 import { useState } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
@@ -59,6 +61,10 @@ export function GerenciarItemDeEstoque({
   const [tipoMovimento, setTipoMovimento] = useState("ENTRADA")
   const sensivel = ["PERDA", "AJUSTE", "SAIDA"].includes(tipoMovimento)
   const [quantidade, setQuantidade] = useState("")
+  const entrada = tipoMovimento === "ENTRADA"
+    || (tipoMovimento === "AJUSTE" && Number(normalizar(quantidade)) > Number(selecionado.saldo))
+  const router = useRouter()
+  const [lote, setLote] = useState<DadosDoLote>({})
   const [motivo, setMotivo] = useState("")
   const [minimo, setMinimo] = useState(itemInicial.minimo)
   const [ocupado, setOcupado] = useState(false)
@@ -100,11 +106,14 @@ export function GerenciarItemDeEstoque({
       tipo: tipoMovimento,
       quantidade: normalizar(quantidade),
       motivo,
+      ...(entrada ? lote : {}),
     })
     atualizarLinha(selecionado, resposta.saldoAtual, selecionado.minimo)
     setQuantidade("")
     setMotivo("")
+    setLote({})
     setAviso("Movimentação registrada.")
+    router.refresh()
     setRevisao((atual) => atual + 1)
   }
 
@@ -208,6 +217,9 @@ export function GerenciarItemDeEstoque({
                     value={quantidade}
                     onChange={setQuantidade}
                   />
+                  {entrada
+                    ? <CamposDoLote dados={lote} aoAlterar={(dados) => setLote((atual) => ({ ...atual, ...dados }))} ocupado={ocupado} />
+                    : null}
                   <TextInput label="Motivo" value={motivo} onChange={setMotivo} />
                   <Button
                     label="Registrar movimentação"

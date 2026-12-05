@@ -288,6 +288,7 @@ enum StatusAssinaturaSaas {
 // ============================================================
 
 model Tenant {
+  lotesEstoque LoteEstoque[]
   sinalPadraoPercentual     Int          @default(0)
   id                        String       @id @default(cuid())
   nome                      String
@@ -659,6 +660,8 @@ model Fornecedor {
 }
 
 model Insumo {
+  exigeValidade Boolean @default(false)
+  lotesEstoque LoteEstoque[]
   xicaraNaBase                Decimal?        @db.Decimal(12, 3)
   colherNaBase                Decimal?        @db.Decimal(12, 3)
   id                          String          @id @default(cuid())
@@ -856,6 +859,8 @@ model ReceitaItem {
 }
 
 model Produto {
+  exigeValidade Boolean @default(false)
+  lotesEstoque LoteEstoque[]
   id                        String         @id @default(cuid())
   tenantId                  String
   nome                      String
@@ -1446,6 +1451,31 @@ model ListaComprasItem {
 // ESTOQUE E COMPRAS REGISTRADAS — módulo ESTOQUE
 // ============================================================
 
+model LoteEstoque {
+  id              String         @id @default(cuid())
+  tenantId        String
+  tipoItem        TipoItemEstoque
+  insumoId        String?
+  produtoId       String?
+  quantidade      Decimal        @db.Decimal(12, 3)
+  validade        DateTime?      @db.Date
+  codigo          String
+  compraItemId    String?
+  ordemProducaoId String?
+  criadoEm        DateTime       @default(now())
+
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  insumo        Insumo?               @relation(fields: [insumoId], references: [id], onDelete: Cascade)
+  produto       Produto?              @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+  compraItem    CompraItem?           @relation(fields: [compraItemId], references: [id], onDelete: SetNull)
+  movimentacoes MovimentacaoEstoque[]
+
+  @@index([tenantId, insumoId, validade])
+  @@index([tenantId, produtoId, validade])
+  @@index([tenantId, validade])
+  @@map("lotes_estoque")
+}
+
 model EstoqueInsumo {
   id         String   @id @default(cuid())
   tenantId   String
@@ -1479,6 +1509,10 @@ model EstoqueProduto {
 }
 
 model MovimentacaoEstoque {
+  loteId String?
+  lote LoteEstoque? @relation(fields: [loteId], references: [id])
+
+  @@index([tenantId, loteId])
   id              String           @id @default(cuid())
   tenantId        String
   tipoItem        TipoItemEstoque
@@ -1506,7 +1540,18 @@ model MovimentacaoEstoque {
   @@map("movimentacoes_estoque")
 }
 
+enum StatusCompra {
+  LANCADA
+  RECEBIDA
+  DIVERGENTE
+  CANCELADA
+}
+
 model Compra {
+  status                StatusCompra @default(LANCADA)
+  totalRecebidoCentavos Int?
+  recebidoEm            DateTime?
+  recebidoPorUserId     String?
   id             String   @id @default(cuid())
   tenantId       String
   fornecedorId   String?
@@ -1528,6 +1573,15 @@ model Compra {
 }
 
 model CompraItem {
+  unidadeBase           UnidadeMedida
+  quantidadeRecebida    Decimal? @db.Decimal(12, 3)
+  precoRecebidoCentavos  Int?
+  motivoDivergencia      String?
+  validadeRecebida      DateTime? @db.Date
+  codigoLoteRecebido     String?
+  validade DateTime? @db.Date
+  codigoLote String?
+  lotesEstoque LoteEstoque[]
   id                 String  @id @default(cuid())
   tenantId           String
   compraId           String

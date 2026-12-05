@@ -10,6 +10,11 @@ budget_tokens: 1000
 
 - #130 Fase 0/1: API `/api/assistente/v1` (leitura + vínculo), models CodigoVinculo/VinculoCanal, Configurações → Assistente, ADR 0060. PR #135.
 
+- #132 (RF-808): compras manuais, por nota e pela lista ficam pendentes de conferência. Confirmação única movimenta estoque e lote pelo recebido, guarda divergências e aplica o custo opcional. ADR 0062 e migração `20261205120000_recebimento_compras`. Passaram 22 testes unitários, typecheck, ESLint dos arquivos afetados, validação Prisma e Astryx Doctor. Aplicação da migração e conferência visual autenticada pendentes.
+
+- #131 (RF-807): lotes de insumos e produtos, baixa por validade, perda por lote, alertas no Estoque e Hoje e etiqueta de produção. ADR 0061. A migração preservou saldos em PostgreSQL embarcado. Aplicação no ambiente de destino e suíte de isolamento pendentes.
+
+- #128: a documentação do iFood confirma app e loja de teste automáticos no Portal do Desenvolvedor. Pedidos de teste geram eventos por webhook e polling. A homologação de Order + Events usa o app de produção PDV e exige os fluxos operacionais da Fase 2. Financial tem ambiente de teste e homologação própria. Acesso com conta do Pratio ainda não verificado.
 
 - Documentação consolidada do sistema em `docs/documentacao-do-sistema.md` (módulos M0–M12, funcionalidades, regras, APIs, dados, operação e pendências), com README, manual e seção 14 do plano apontando para ela. Manual teve os estados de M0–M11 atualizados. Versão de produto para análise e apresentação ao PM em `docs/modulos-e-funcionalidades.md`, sem códigos de RF, com status, lacunas, roadmap, decisões e roteiro de demonstração.
 

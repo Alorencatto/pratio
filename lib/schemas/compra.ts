@@ -1,3 +1,4 @@
+import { camposDoLote } from "./lote-estoque"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import { z } from "zod"
 import { ehDataValida, type ISODateString } from "@/lib/domain/datas"
@@ -11,14 +12,15 @@ export const esquemaCompra = z.object({
     insumoId: z.string().min(1),
     unidadeBase: z.enum(["G", "ML", "UN"]),
     quantidade: z.string().regex(/^\d{1,9}(\.\d{1,3})?$/).refine((quantidade) => Number(quantidade) > 0),
-    precoTotalCentavos: z.number().int().min(1).max(100_000_000),
+    precoTotalCentavos: z.number().int().min(0).max(100_000_000),
+    ...camposDoLote,
     atualizaCusto: z.boolean(),
   })).min(1, "Inclua ao menos um insumo.").max(50),
 }).refine((d) => new Set(d.itens.map((item) => item.insumoId)).size === d.itens.length, {
   path: ["itens"], message: "Informe quantidade e valor totais em uma única linha por insumo.",
 })
 
-export type DadosCompra = z.infer<typeof esquemaCompra>
+export type DadosCompra = z.infer<typeof esquemaCompra> & { listaComprasId?: string }
 
 const ateTresCasas = (valor: number) => Math.abs(Math.round(valor * 1000) - valor * 1000) < 1e-6
 
@@ -28,6 +30,7 @@ const itemExistenteDaNota = z.object({
   unidadeBase: z.enum(["G", "ML", "UN"]),
   quantidade: z.string().regex(/^\d{1,9}(\.\d{1,3})?$/).refine((quantidade) => Number(quantidade) > 0),
   precoTotalCentavos: z.number().int().min(1).max(100_000_000),
+  ...camposDoLote,
   atualizaCusto: z.boolean(),
 })
 
@@ -43,6 +46,7 @@ const itemNovoDaNota = z.object({
   embalagemPrecoCentavos: z.number().int().min(1).max(100_000_000),
   quantidade: z.string().regex(/^\d{1,9}(\.\d{1,3})?$/).refine((quantidade) => Number(quantidade) > 0),
   precoTotalCentavos: z.number().int().min(1).max(100_000_000),
+  ...camposDoLote,
   atualizaCusto: z.boolean(),
 }).refine((d) => d.unidadeEntrada !== "UN" || Number.isInteger(d.embalagemQuantidade), {
   message: "Para unidades, use um número inteiro.",
@@ -75,3 +79,27 @@ export const esquemaListaComprasRegistradas = z.object({
   cursor: z.uuid().optional(),
   limite: z.coerce.number().int().min(1).max(100).default(LIMITE_PADRAO_LISTA),
 })
+
+export const esquemaOrigemLista = z.object({
+  id: z.uuid(),
+  listaComprasId: z.string().min(1),
+  data: esquemaCompra.shape.data,
+  atualizaCusto: z.boolean().default(false),
+  itensDaLista: z.array(z.string().min(1)).min(1).max(50),
+}).refine((dados) => new Set(dados.itensDaLista).size === dados.itensDaLista.length, {
+  path: ["itensDaLista"], message: "Selecione cada item uma única vez.",
+})
+
+export const esquemaRecebimento = z.object({
+  itens: z.array(z.object({
+    insumoId: z.string().min(1),
+    quantidadeRecebida: z.string().regex(/^\d{1,9}(\.\d{1,3})?$/),
+    precoRecebidoCentavos: z.number().int().min(0).max(100_000_000),
+    motivoDivergencia: z.string().trim().max(250),
+    ...camposDoLote,
+  })).min(1).max(50),
+}).refine((dados) => new Set(dados.itens.map((item) => item.insumoId)).size === dados.itens.length, {
+  path: ["itens"], message: "Confira cada insumo uma única vez.",
+})
+
+export type DadosRecebimento = z.infer<typeof esquemaRecebimento>

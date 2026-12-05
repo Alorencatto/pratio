@@ -1,3 +1,4 @@
+import { listarLotesDeEstoque } from "@/lib/services/consulta-de-lotes"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
@@ -65,19 +66,19 @@ async function Conteudo({
     }
   }
 
-  if (!podeVerCusto(contexto.papel)) {
-    return (
-      <PainelDeEstoque
-        inicialInsumos={inicialInsumos}
-        inicialProdutos={inicialProdutos}
-        itemInicial={itemInicial}
-      />
-    )
-  }
-
   const db = prismaDoTenant(contexto.tenantId)
-  const [negocio, fornecedores, insumosCompra, compras] = await Promise.all([
-    db.tenant.findUniqueOrThrow({ where: { id: contexto.tenantId }, select: { timezone: true } }),
+  const negocio = await db.tenant.findUniqueOrThrow({ where: { id: contexto.tenantId }, select: { timezone: true } })
+  const hoje = hojeNoFuso(negocio.timezone)
+  const lotes = await listarLotesDeEstoque(contexto.tenantId, hoje, itemInicial && itemId
+    ? { id: itemId, produto: tipo === "PRODUTOS" }
+    : undefined)
+  const estoque = {
+    inicialInsumos, inicialProdutos, itemInicial, lotes,
+    podeImprimirLotes: contexto.modulos.includes("NUTRICAO"),
+  }
+  if (!podeVerCusto(contexto.papel)) return <PainelDeEstoque {...estoque} />
+
+  const [fornecedores, insumosCompra, compras] = await Promise.all([
     db.fornecedor.findMany({
       where: { ativo: true },
       orderBy: { nome: "asc" },
@@ -87,17 +88,5 @@ async function Conteudo({
     listarComprasRegistradas(contexto.tenantId),
   ])
 
-  return (
-    <PainelDeEstoque
-      inicialInsumos={inicialInsumos}
-      inicialProdutos={inicialProdutos}
-      itemInicial={itemInicial}
-      compras={{
-        hoje: hojeNoFuso(negocio.timezone),
-        fornecedores,
-        inicial: compras,
-        insumos: insumosCompra.itens,
-      }}
-    />
-  )
+  return <PainelDeEstoque {...estoque} compras={{ hoje, fornecedores, inicial: compras, insumos: insumosCompra.itens }} />
 }

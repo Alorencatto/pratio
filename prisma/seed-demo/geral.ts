@@ -1604,7 +1604,7 @@ async function semearComprasExtras(
           atualizaCusto: false,
         }
       }),
-    })
+    }, true)
   }
 }
 
@@ -1680,9 +1680,18 @@ async function semearClientes(tenantId: string) {
 }
 
 async function semearEstoqueDeProdutos(tenantId: string, produtos: Map<string, string>) {
-  await prisma.estoqueProduto.createMany({
-    data: [...produtos.values()].map((produtoId) => ({ tenantId, produtoId, qtdeAtual: 10, qtdeMinima: 2 })),
-    skipDuplicates: true,
+  await prisma.$transaction(async (tx) => {
+    const saldos = await tx.estoqueProduto.createManyAndReturn({
+      data: [...produtos.values()].map((produtoId) => ({ tenantId, produtoId, qtdeAtual: 10, qtdeMinima: 2 })),
+      skipDuplicates: true,
+      select: { produtoId: true, qtdeAtual: true },
+    })
+    if (!saldos.length) return
+    await tx.loteEstoque.createMany({
+      data: saldos.map(({ produtoId, qtdeAtual }) => ({
+        tenantId, produtoId, tipoItem: "PRODUTO", quantidade: qtdeAtual, codigo: `SEED-${produtoId}`,
+      })),
+    })
   })
 }
 

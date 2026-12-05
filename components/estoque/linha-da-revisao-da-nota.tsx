@@ -1,5 +1,6 @@
 "use client"
 
+import { CamposDoLote } from "@/components/estoque/campos-do-lote"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Selector } from "@astryxdesign/core/Selector"
@@ -42,7 +43,7 @@ export function LinhaDaRevisaoDaNota({
         label={`Destino de ${linha.descricao}`}
         value={linha.modo}
         onChange={(valor) => {
-          if (valor === "novo") aoAlterar({ modo: "novo", insumoId: "" })
+          if (valor === "novo") aoAlterar({ modo: "novo", insumoId: "", atualizaCusto: true })
           else aoAlterar({ modo: "existente" })
         }}
         options={[
@@ -102,6 +103,7 @@ export function LinhaDaRevisaoDaNota({
           onChange={(valor) => aoAlterar({ valor })}
           isDisabled={ocupado}
         />
+        <CamposDoLote dados={linha} item={linha.descricao} ocupado={ocupado} aoAlterar={aoAlterar} />
         <Switch
           label={`Atualizar custo de ${linha.descricao}`}
           value={linha.atualizaCusto}

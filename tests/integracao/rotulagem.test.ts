@@ -68,6 +68,30 @@ describe("ficha técnica e etiqueta nutricional (RF-210/RF-211/RF-1002)", () => 
     expect(new TextDecoder().decode(new Uint8Array(await etiqueta.arrayBuffer()))).toContain("%PDF")
   })
 
+  it("imprime a validade do lote nos dois formatos apenas para quem acessa seu estoque", async () => {
+    const { tenant, produto } = await criarProdutoCompleto()
+    const lote = await prisma.loteEstoque.create({ data: {
+      tenantId: tenant.id, produtoId: produto.id, tipoItem: "PRODUTO", quantidade: 1,
+      codigo: "PROD-1", validade: new Date(Date.UTC(2026, 11, 12)), ordemProducaoId: "ordem-de-teste",
+    } })
+    const params = { params: Promise.resolve({ id: produto.id }) }
+    const etiqueta = (formato: string) => GET_ETIQUETA(
+      requisicao(`/api/v1/produtos/${produto.id}/etiqueta-pdf?loteId=${lote.id}&formato=${formato}`), params,
+    )
+    expect((await etiqueta("termica")).status).toBe(403)
+    sessao.modulos.push("ESTOQUE")
+    for (const formato of ["termica", "colorida"]) {
+      const resposta = await etiqueta(formato)
+      expect(resposta.status).toBe(200)
+      expect(new TextDecoder().decode(await resposta.arrayBuffer())).toContain("12/12/2026")
+    }
+    sessao.papel = "ATENDENTE"
+    expect((await etiqueta("termica")).status).toBe(403)
+    const outro = await criarTenantDeTeste("Outra rotulagem")
+    Object.assign(sessao, { tenantId: outro.tenant.id, userId: outro.user.id, papel: "DONO" })
+    expect((await etiqueta("termica")).status).toBe(404)
+  })
+
   it("emite ficha como prévia, mas bloqueia etiqueta incompleta", async () => {
     const { tenant, user } = await criarTenantDeTeste("Rotulagem incompleta")
     const produto = await prisma.produto.create({ data: { tenantId: tenant.id, nome: "Produto pendente", precoVendaCentavos: 1000 } })

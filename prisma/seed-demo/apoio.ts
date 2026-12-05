@@ -187,7 +187,7 @@ export async function semearEstoqueInicial(
         precoTotalCentavos: item.embalagemPrecoCentavos,
         atualizaCusto: true,
       })),
-    })
+    }, true)
   }
 
   for (const item of dados.itens) {

@@ -109,7 +109,7 @@ export function ListaDeReceitas({ inicial, podeEditar, verCusto }: Props) {
             ) : (
               <EmptyState title="Nenhuma receita cadastrada" description="Adicione receitas para compor seus produtos e calcular custos." actions={podeEditar ? <Button label="Cadastrar receita" variant="primary" href="/receitas/nova" /> : undefined} />
             )}
-            <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de receitas" totalItens={paginacao.itens.length} />
+            <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de receitas" totalItens={paginacao.total} />
           </VStack>
         </LayoutContent>
       }

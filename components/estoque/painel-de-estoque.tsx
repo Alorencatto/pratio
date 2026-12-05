@@ -6,6 +6,7 @@ import { useState, type ComponentProps } from "react"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
+import { Link } from "@astryxdesign/core/Link"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
@@ -120,7 +121,12 @@ export function PainelDeEstoque({
             <VStack gap={1}>
               <Heading level={1}>{vista === "compras" ? "Compras" : vista === "nota" ? "Importar nota de compra" : "Estoque"}</Heading>
               {vista === "lista" || vista === "item" ? (
-                <Text type="supporting">Saldos e movimentações. O cadastro de itens fica em Insumos e Produtos.</Text>
+                <Text type="supporting">
+                  Saldos e movimentações. Cadastre itens em{" "}
+                  <Link href="/insumos" type="supporting">Insumos</Link>
+                  {" "}e{" "}
+                  <Link href="/produtos" type="supporting">Produtos</Link>.
+                </Text>
               ) : null}
             </VStack>
             {acoesCabecalho}

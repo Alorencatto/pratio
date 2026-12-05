@@ -98,14 +98,16 @@ describe("usePaginacaoPorCursor", () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
       urls.push(url)
       return resposta(url.includes("cursor=cursor-inicial")
-        ? { itens: ["segunda"], proximoCursor: "cursor-segunda" }
-        : { itens: ["primeira"], proximoCursor: "cursor-inicial" })
+        ? { itens: ["segunda"], proximoCursor: "cursor-segunda", total: 3 }
+        : { itens: ["primeira"], proximoCursor: "cursor-inicial", total: 3 })
     }))
     await act(async () => raiz.render(<TelaDeTeste filtrosChave="todos" />))
     await act(async () => estado.irParaPagina(2))
     expect(estadoVisivel()).toMatchObject({ itens: ["segunda"], paginaAtual: 2, temProxima: true })
+    expect(estado.total).toBe(3)
     await act(async () => estado.irParaPagina(1))
     expect(estadoVisivel()).toMatchObject({ itens: ["primeira"], paginaAtual: 1 })
+    expect(estado.total).toBe(3)
     expect(urls).toEqual([
       "/api/lista?cursor=cursor-inicial&limite=10&filtro=todos",
       "/api/lista?cursor=&limite=10&filtro=todos",

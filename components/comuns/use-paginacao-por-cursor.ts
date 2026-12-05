@@ -9,7 +9,7 @@ import {
   type CursoresPorPagina,
 } from "@/lib/domain/paginacao"
 
-export type PaginaComCursor<T> = { itens: T[]; proximoCursor: string | null }
+export type PaginaComCursor<T> = { itens: T[]; proximoCursor: string | null; total?: number }
 
 type OpcoesPaginacao<T> = {
   inicial: PaginaComCursor<T>
@@ -27,6 +27,7 @@ export function usePaginacaoPorCursor<T>({
   montarUrl,
 }: OpcoesPaginacao<T>) {
   const [itens, setItens] = useState(inicial.itens)
+  const [total, setTotal] = useState(inicial.total)
   const [paginaAtual, setPaginaAtual] = useState(1)
   const [temProxima, setTemProxima] = useState(inicial.proximoCursor !== null)
   const [carregando, setCarregando] = useState(false)
@@ -45,6 +46,7 @@ export function usePaginacaoPorCursor<T>({
     if (chaveDaConsulta !== filtrosDosDados) {
       setPaginaAtual(1)
       setItens([])
+      setTotal(undefined)
       setTemProxima(false)
     }
     const idRequisicao = ++requisicao.current
@@ -56,6 +58,7 @@ export function usePaginacaoPorCursor<T>({
       const dados = (await resposta.json()) as PaginaComCursor<T>
       if (idRequisicao !== requisicao.current) return
       setItens(dados.itens)
+      setTotal(dados.total)
       setFiltrosDosDados(chaveDaConsulta)
       setPaginaAtual(pagina)
       setTemProxima(dados.proximoCursor !== null)
@@ -65,6 +68,7 @@ export function usePaginacaoPorCursor<T>({
     } catch (causa) {
       if (idRequisicao !== requisicao.current) return
       setItens([])
+      setTotal(undefined)
       setTemProxima(false)
       setFiltrosDosDados(chaveDaConsulta)
       setErro(causa instanceof Error ? causa.message : "Ocorreu um erro ao carregar esta página.")
@@ -103,6 +107,7 @@ export function usePaginacaoPorCursor<T>({
 
   return {
     itens: filtrosPendentes ? [] : itens,
+    total: filtrosPendentes ? undefined : total,
     paginaAtual: paginaVisivel,
     temAnterior: paginaVisivel > 1,
     temProxima: filtrosPendentes ? false : temProxima,

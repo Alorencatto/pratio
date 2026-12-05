@@ -8,25 +8,17 @@ import { DateInput } from "@astryxdesign/core/DateInput"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
-import { Link } from "@astryxdesign/core/Link"
-import { StatusDot } from "@astryxdesign/core/StatusDot"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { LegendaDeStatus } from "@/components/comuns/legenda-de-status"
 import { somarDias, type ISODateString } from "@/lib/domain/datas"
 import type { GrupoJanelaEntregas, ItemEntregaAgenda, ResumoEntregasDoDia } from "@/lib/domain/entregas"
-import {
-  corDoStatus,
-  corDoStatusEntrega,
-  dataAmigavel,
-  formatarReais,
-  ROTULO_STATUS_ENTREGA,
-  ROTULO_STATUS_PEDIDO,
-} from "@/lib/domain/rotulos"
-import { podeTransicionar } from "@/lib/domain/status-pedido"
+import { dataAmigavel, formatarReais } from "@/lib/domain/rotulos"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
 import { aplicarParcial, consultar } from "@/lib/http/cliente"
-import { formatarTelefoneBR } from "@/lib/domain/telefone"
+
+import { CartaoItemEntrega } from "./cartao-item-entrega"
 
 type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
 
@@ -38,10 +30,22 @@ export interface AgendaEntregasDados {
   itens: ItemEntregaAgenda[]
 }
 
+const LEGENDA_PEDIDO = [
+  { variant: "warning" as const, label: "Pendente", descricao: "Aguardando confirmação" },
+  { variant: "accent" as const, label: "Em andamento", descricao: "Confirmado até saiu para entrega" },
+  { variant: "success" as const, label: "Entregue", descricao: "Pedido concluído" },
+  { variant: "error" as const, label: "Cancelado", descricao: "Pedido cancelado" },
+]
+
+const LEGENDA_ENTREGA = [
+  { variant: "warning" as const, label: "Aguardando saída", descricao: "Ainda não saiu" },
+  { variant: "accent" as const, label: "Em rota", descricao: "Saiu para entrega" },
+  { variant: "success" as const, label: "Entregue", descricao: "Entrega concluída" },
+  { variant: "error" as const, label: "Não entregue", descricao: "Falha na entrega" },
+]
+
 export function AgendaDeEntregas({
-  inicial,
-  hoje,
-  papel,
+  inicial, hoje, papel,
 }: {
   inicial: AgendaEntregasDados
   hoje: ISODateString
@@ -56,10 +60,7 @@ export function AgendaDeEntregas({
     setCarregando(true)
     setErro("")
     try {
-      const dados = await consultar<AgendaEntregasDados>(
-        `/api/v1/entregas?data=${encodeURIComponent(novaData)}`,
-      )
-      setAgenda(dados)
+      setAgenda(await consultar<AgendaEntregasDados>(`/api/v1/entregas?data=${encodeURIComponent(novaData)}`))
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível carregar a agenda de entregas.")
     } finally {
@@ -71,8 +72,7 @@ export function AgendaDeEntregas({
     setOcupadoId(item.pedidoId)
     setErro("")
     try {
-      const destino = item.entregaId ?? item.pedidoId
-      await aplicarParcial(`/api/v1/entregas/${destino}`, { status: novoStatus })
+      await aplicarParcial(`/api/v1/entregas/${item.entregaId ?? item.pedidoId}`, { status: novoStatus })
       await carregarData(agenda.data)
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível atualizar a entrega.")
@@ -91,40 +91,15 @@ export function AgendaDeEntregas({
               <Heading level={1}>Entregas do dia</Heading>
               <Text type="supporting">
                 {dataAmigavel(agenda.data, hoje)} · Taxa fixa padrão:{" "}
-                {agenda.taxaEntregaPadraoCentavos > 0
-                  ? formatarReais(agenda.taxaEntregaPadraoCentavos)
-                  : "Grátis"}
+                {agenda.taxaEntregaPadraoCentavos > 0 ? formatarReais(agenda.taxaEntregaPadraoCentavos) : "Grátis"}
               </Text>
             </VStack>
             <HStack gap={2} wrap="wrap" vAlign="end">
-              <Button
-                label="Anterior"
-                variant="secondary"
-                size="sm"
-                isDisabled={carregando}
-                onClick={() => void carregarData(somarDias(agenda.data, -1))}
-              />
-              <DateInput
-                label="Data"
-                value={agenda.data as DataAstryx}
-                onChange={(v) => v && void carregarData(v as ISODateString)}
-                presentation="adaptive-bottom-sheet"
-              />
-              <Button
-                label="Próximo"
-                variant="secondary"
-                size="sm"
-                isDisabled={carregando}
-                onClick={() => void carregarData(somarDias(agenda.data, 1))}
-              />
+              <Button label="Anterior" variant="secondary" size="sm" isDisabled={carregando} onClick={() => void carregarData(somarDias(agenda.data, -1))} />
+              <DateInput label="Data" value={agenda.data as DataAstryx} onChange={(v) => v && void carregarData(v as ISODateString)} presentation="adaptive-bottom-sheet" />
+              <Button label="Próximo" variant="secondary" size="sm" isDisabled={carregando} onClick={() => void carregarData(somarDias(agenda.data, 1))} />
               {agenda.data !== hoje ? (
-                <Button
-                  label="Hoje"
-                  variant="ghost"
-                  size="sm"
-                  isDisabled={carregando}
-                  onClick={() => void carregarData(hoje)}
-                />
+                <Button label="Hoje" variant="ghost" size="sm" isDisabled={carregando} onClick={() => void carregarData(hoje)} />
               ) : null}
             </HStack>
           </HStack>
@@ -139,13 +114,7 @@ export function AgendaDeEntregas({
                 title="Não foi possível atualizar as entregas"
                 description={erro}
                 collapsible={false}
-                endContent={
-                  <Button
-                    label="Tentar de novo"
-                    variant="secondary"
-                    onClick={() => void carregarData(agenda.data)}
-                  />
-                }
+                endContent={<Button label="Tentar de novo" variant="secondary" onClick={() => void carregarData(agenda.data)} />}
               />
             ) : null}
 
@@ -158,125 +127,38 @@ export function AgendaDeEntregas({
               </HStack>
             </Card>
 
+            {agenda.grupos.length > 0 ? (
+              <VStack gap={3}>
+                <LegendaDeStatus titulo="Legenda do pedido" itens={LEGENDA_PEDIDO} />
+                <LegendaDeStatus titulo="Legenda da entrega" itens={LEGENDA_ENTREGA} />
+              </VStack>
+            ) : null}
+
             {carregando ? <Text color="secondary">Carregando agenda…</Text> : null}
 
             {agenda.grupos.length === 0 ? (
               <EmptyState
                 title="Nenhuma entrega para esta data"
                 description="Pedidos com retirada ou cancelados não aparecem na agenda de entregas."
-                actions={
-                  papel !== "ENTREGADOR" ? (
-                    <Button label="Ver pedidos" variant="secondary" href="/pedidos" />
-                  ) : undefined
-                }
+                actions={papel !== "ENTREGADOR" ? <Button label="Ver pedidos" variant="secondary" href="/pedidos" /> : undefined}
               />
             ) : (
               agenda.grupos.map((grupo) => (
                 <VStack key={grupo.chave} gap={3}>
-                  <Heading level={2}>
-                    {grupo.rotulo} ({grupo.total})
-                  </Heading>
-
+                  <Heading level={2}>{grupo.rotulo} ({grupo.total})</Heading>
                   {grupo.bairros.map((blocoBairro) => (
                     <Card key={`${grupo.chave}-${blocoBairro.bairro}`}>
                       <VStack gap={3}>
-                        <Heading level={3}>
-                          {blocoBairro.bairro} ({blocoBairro.itens.length})
-                        </Heading>
-
-                        {blocoBairro.itens.map((item) => {
-                          const podeSair = podeTransicionar(
-                            item.statusPedido,
-                            "SAIU_PARA_ENTREGA",
-                            "ENTREGA",
-                            papel,
-                          ).ok
-                          const podeEntregar = podeTransicionar(
-                            item.statusPedido,
-                            "ENTREGUE",
-                            "ENTREGA",
-                            papel,
-                          ).ok
-                          const telLimpo = item.cliente.telefone.replace(/\D/g, "")
-
-                          return (
-                            <Card key={item.pedidoId}>
-                              <VStack gap={2}>
-                                <HStack gap={2} wrap="wrap" vAlign="center" hAlign="between">
-                                  <HStack gap={2} wrap="wrap" vAlign="center">
-                                    <Link href={`/pedidos/${item.pedidoId}`}>
-                                      Pedido #{item.numero}
-                                    </Link>
-                                    <Text>· {item.cliente.nome}</Text>
-                                  </HStack>
-                                  <HStack gap={2} wrap="wrap">
-                                    <StatusDot
-                                      variant={corDoStatus(item.statusPedido)}
-                                      label={ROTULO_STATUS_PEDIDO[item.statusPedido]}
-                                    />
-                                    <StatusDot
-                                      variant={corDoStatusEntrega(item.statusEntrega)}
-                                      label={ROTULO_STATUS_ENTREGA[item.statusEntrega]}
-                                    />
-                                  </HStack>
-                                </HStack>
-
-                                <Text>{item.enderecoResumo || "Endereço não informado"}</Text>
-                                <Text type="supporting">
-                                  Itens: {item.itensResumo} · Taxa:{" "}
-                                  {item.taxaEntregaCentavos > 0
-                                    ? formatarReais(item.taxaEntregaCentavos)
-                                    : "Grátis"}{" "}
-                                  · Total: {formatarReais(item.totalCentavos)}
-                                </Text>
-                                {item.observacaoEntrega ? (
-                                  <Text type="supporting">
-                                    Obs. entrega: {item.observacaoEntrega}
-                                  </Text>
-                                ) : null}
-                                {item.observacaoPedido ? (
-                                  <Text type="supporting">
-                                    Obs. pedido: {item.observacaoPedido}
-                                  </Text>
-                                ) : null}
-
-                                <HStack gap={2} wrap="wrap" vAlign="center">
-                                  <Link href={`tel:${item.cliente.telefone}`}>
-                                    Ligar ({formatarTelefoneBR(item.cliente.telefone)})
-                                  </Link>
-                                  {telLimpo ? (
-                                    <Link href={`https://wa.me/${telLimpo}`} target="_blank">
-                                      WhatsApp
-                                    </Link>
-                                  ) : null}
-                                  {item.linkMapa ? (
-                                    <Link href={item.linkMapa} target="_blank">
-                                      Abrir mapa
-                                    </Link>
-                                  ) : null}
-                                  {podeSair ? (
-                                    <Button
-                                      label="Saiu para entrega"
-                                      variant="secondary"
-                                      size="sm"
-                                      isLoading={ocupadoId === item.pedidoId}
-                                      onClick={() => void atualizarStatus(item, "EM_ROTA")}
-                                    />
-                                  ) : null}
-                                  {podeEntregar ? (
-                                    <Button
-                                      label="Marcar entregue"
-                                      variant="primary"
-                                      size="sm"
-                                      isLoading={ocupadoId === item.pedidoId}
-                                      onClick={() => void atualizarStatus(item, "ENTREGUE")}
-                                    />
-                                  ) : null}
-                                </HStack>
-                              </VStack>
-                            </Card>
-                          )
-                        })}
+                        <Heading level={3}>{blocoBairro.bairro} ({blocoBairro.itens.length})</Heading>
+                        {blocoBairro.itens.map((item) => (
+                          <CartaoItemEntrega
+                            key={item.pedidoId}
+                            item={item}
+                            papel={papel}
+                            ocupado={ocupadoId === item.pedidoId}
+                            onStatus={(alvo, status) => void atualizarStatus(alvo, status)}
+                          />
+                        ))}
                       </VStack>
                     </Card>
                   ))}

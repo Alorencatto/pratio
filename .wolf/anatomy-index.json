@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-05T11:39:02.569Z",
-    "fileCount": 235,
+    "lastScanned": "2026-12-05T13:15:29.070Z",
+    "fileCount": 244,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "72c0f3860806a6493c152fddc179f3ba1366e49acdc538715bd54de5f7ec8e8d",
-    "storeUpdatedAt": "2026-12-05T11:39:02.588Z",
-    "rootHash": "6ce328af65d33c70"
+    "renderedHash": "4305d2b0d6987d84e8832f8038a18cc251f24975b31bcdfbf14271502ea0e82a",
+    "storeUpdatedAt": "2026-12-05T13:15:29.078Z",
+    "rootHash": "20f0960d72741c87"
   },
   "files": {
     "AGENTS.md": {
@@ -1163,11 +1163,11 @@
     },
     "lib/services/produtos.ts": {
       "description": "Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto",
-      "tokens": 5367,
-      "hash": "53a6f5c4f28f1ae7",
-      "size": 18808,
-      "mtimeMs": 1796413311796.8,
-      "updatedAt": "2026-12-04T19:41:51.896Z",
+      "tokens": 5437,
+      "hash": "e3ccf3dca541570d",
+      "size": 19054,
+      "mtimeMs": 1796476137652.365,
+      "updatedAt": "2026-12-05T13:08:57.928Z",
       "source": "hook",
       "symbols": [
         {
@@ -1188,57 +1188,57 @@
           "name": "listarProdutos",
           "kind": "fn",
           "startLine": 97,
-          "endLine": 107,
-          "tokens": 413
+          "endLine": 122,
+          "tokens": 454
         },
         {
           "name": "obterProduto",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 113,
+          "startLine": 123,
+          "endLine": 128,
           "tokens": 288
         },
         {
           "name": "criarProduto",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 114,
+          "startLine": 129,
+          "endLine": 129,
           "tokens": 42
         },
         {
           "name": "atualizarProduto",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 115,
+          "startLine": 130,
+          "endLine": 130,
           "tokens": 46
         },
         {
           "name": "gravarProduto",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 180,
-          "tokens": 1574
+          "startLine": 131,
+          "endLine": 195,
+          "tokens": 1584
         },
         {
           "name": "desativarProduto",
           "kind": "fn",
-          "startLine": 181,
-          "endLine": 181,
+          "startLine": 196,
+          "endLine": 196,
           "tokens": 81
         },
         {
           "name": "duplicarProduto",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 186,
-          "tokens": 328
+          "startLine": 197,
+          "endLine": 201,
+          "tokens": 338
         },
         {
           "name": "recalcularProduto",
           "kind": "fn",
-          "startLine": 187,
-          "endLine": 198,
-          "tokens": 473
+          "startLine": 202,
+          "endLine": 213,
+          "tokens": 482
         }
       ]
     },
@@ -1704,26 +1704,26 @@
     },
     "components/hoje/painel-de-hoje.tsx": {
       "description": "Painel \"Hoje\" (RF-501). Hierarquia no celular: produzir, comprar, exigem ação, entregas e pagamentos",
-      "tokens": 1399,
-      "hash": "ec5e780401456b31",
-      "size": 4909,
-      "mtimeMs": 1796245764624.0315,
-      "updatedAt": "2026-12-02T21:09:24.692Z",
+      "tokens": 1535,
+      "hash": "aed6268efe8d2855",
+      "size": 5388,
+      "mtimeMs": 1796476147512.7366,
+      "updatedAt": "2026-12-05T13:09:07.685Z",
       "source": "hook",
       "symbols": [
         {
           "name": "resumoDosPedidos",
           "kind": "fn",
-          "startLine": 23,
-          "endLine": 36,
+          "startLine": 24,
+          "endLine": 37,
           "tokens": 212
         },
         {
           "name": "PainelDeHojeTela",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 99,
-          "tokens": 854
+          "startLine": 38,
+          "endLine": 104,
+          "tokens": 974
         }
       ]
     },
@@ -2517,11 +2517,11 @@
     },
     "lib/services/receitas.ts": {
       "description": "RF-202: opções de sub-receita válidas para inclusão no editor.",
-      "tokens": 3547,
-      "hash": "fb0a77db0e1c264f",
-      "size": 12432,
-      "mtimeMs": 1796332011305.785,
-      "updatedAt": "2026-12-03T21:06:51.428Z",
+      "tokens": 3592,
+      "hash": "bfac4a2b589f24f4",
+      "size": 12591,
+      "mtimeMs": 1796476138908.6104,
+      "updatedAt": "2026-12-05T13:08:59.060Z",
       "source": "hook",
       "symbols": [
         {
@@ -2542,63 +2542,63 @@
           "name": "listarReceitas",
           "kind": "fn",
           "startLine": 50,
-          "endLine": 58,
-          "tokens": 326
+          "endLine": 72,
+          "tokens": 372
         },
         {
           "name": "listarSubReceitas",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 67,
+          "startLine": 73,
+          "endLine": 81,
           "tokens": 166
         },
         {
           "name": "obterReceita",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 73,
+          "startLine": 82,
+          "endLine": 87,
           "tokens": 285
         },
         {
           "name": "calcularReceita",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 80,
+          "startLine": 88,
+          "endLine": 94,
           "tokens": 249
         },
         {
           "name": "criarReceita",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 81,
+          "startLine": 95,
+          "endLine": 95,
           "tokens": 42
         },
         {
           "name": "atualizarReceita",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 83,
+          "startLine": 96,
+          "endLine": 97,
           "tokens": 46
         },
         {
           "name": "gravarReceita",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 107,
+          "startLine": 98,
+          "endLine": 121,
           "tokens": 672
         },
         {
           "name": "desativarReceita",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 116,
+          "startLine": 122,
+          "endLine": 130,
           "tokens": 243
         },
         {
           "name": "duplicarReceita",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 122,
+          "startLine": 131,
+          "endLine": 136,
           "tokens": 244
         }
       ]
@@ -2979,26 +2979,26 @@
     },
     "components/insumos/lista-de-insumos.tsx": {
       "description": "A tabela genérica exige linhas com índice de string; o item tipado continua sendo a fonte.",
-      "tokens": 2756,
-      "hash": "755113dc9fc2b198",
-      "size": 9680,
-      "mtimeMs": 1796378109334.7651,
-      "updatedAt": "2026-12-04T09:55:09.465Z",
+      "tokens": 2710,
+      "hash": "0fd59fcef6b5a13e",
+      "size": 9515,
+      "mtimeMs": 1796476148905.7017,
+      "updatedAt": "2026-12-05T13:09:10.023Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 35,
-          "endLine": 42,
-          "tokens": 64
+          "startLine": 32,
+          "endLine": 40,
+          "tokens": 72
         },
         {
           "name": "ListaDeInsumos",
           "kind": "fn",
-          "startLine": 43,
-          "endLine": 206,
-          "tokens": 2189
+          "startLine": 41,
+          "endLine": 200,
+          "tokens": 2190
         }
       ]
     },
@@ -3067,11 +3067,11 @@
     },
     "docs/padroes/backoffice-crud.md": {
       "description": "Padrão de CRUD do backoffice (referência: receitas)",
-      "tokens": 1368,
-      "hash": "ec6be773cb5f99b1",
-      "size": 5686,
-      "mtimeMs": 1796392962599.027,
-      "updatedAt": "2026-12-04T14:02:42.660Z",
+      "tokens": 1642,
+      "hash": "20ec43de935bf4e6",
+      "size": 6808,
+      "mtimeMs": 1796476165905.4094,
+      "updatedAt": "2026-12-05T13:09:26.098Z",
       "source": "hook"
     },
     "lib/schemas/receita.ts": {
@@ -3085,11 +3085,11 @@
     },
     "components/receitas/lista-de-receitas.tsx": {
       "description": "ListaDeReceitas — renders table",
-      "tokens": 1898,
-      "hash": "14994608b8780480",
-      "size": 6657,
-      "mtimeMs": 1796378101788.213,
-      "updatedAt": "2026-12-04T09:55:01.896Z",
+      "tokens": 2303,
+      "hash": "798274eb574f3e7f",
+      "size": 8077,
+      "mtimeMs": 1796476154533.072,
+      "updatedAt": "2026-12-05T13:09:14.700Z",
       "source": "hook",
       "symbols": [
         {
@@ -3097,7 +3097,7 @@
           "kind": "section",
           "startLine": 23,
           "endLine": 25,
-          "tokens": 66
+          "tokens": 82
         },
         {
           "name": "Props",
@@ -3110,8 +3110,8 @@
           "name": "ListaDeReceitas",
           "kind": "fn",
           "startLine": 28,
-          "endLine": 86,
-          "tokens": 1470
+          "endLine": 119,
+          "tokens": 1848
         }
       ]
     },
@@ -3286,11 +3286,11 @@
     },
     "tests/integracao/receitas-produtos.test.ts": {
       "description": "Declares dadosInsumo",
-      "tokens": 3352,
-      "hash": "efeab4dbbc30df03",
-      "size": 11739,
-      "mtimeMs": 1796393039862.3896,
-      "updatedAt": "2026-12-04T14:03:59.945Z",
+      "tokens": 3391,
+      "hash": "b0269d4c8091ba2e",
+      "size": 11877,
+      "mtimeMs": 1796476160827.0427,
+      "updatedAt": "2026-12-05T13:09:20.971Z",
       "source": "hook"
     },
     "components/produtos/revisao-alergenicos.ts": {
@@ -3914,33 +3914,33 @@
     },
     "app/(app)/producao/page.tsx": {
       "description": "metadata",
-      "tokens": 1053,
-      "hash": "58753b3fe13041cc",
-      "size": 3689,
-      "mtimeMs": 1796393799093.2922,
-      "updatedAt": "2026-12-04T14:16:39.149Z",
+      "tokens": 1176,
+      "hash": "fcff7d5253bea323",
+      "size": 4120,
+      "mtimeMs": 1796476208828.49,
+      "updatedAt": "2026-12-05T13:10:09.081Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PaginaDeProducao",
           "kind": "fn",
-          "startLine": 26,
-          "endLine": 33,
+          "startLine": 28,
+          "endLine": 35,
           "tokens": 68
         },
         {
           "name": "primeiro",
           "kind": "fn",
-          "startLine": 34,
-          "endLine": 35,
+          "startLine": 36,
+          "endLine": 37,
           "tokens": 29
         },
         {
           "name": "Conteudo",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 85,
-          "tokens": 614
+          "startLine": 38,
+          "endLine": 95,
+          "tokens": 700
         }
       ]
     },
@@ -4178,26 +4178,26 @@
     },
     "components/estoque/painel-de-estoque.tsx": {
       "description": "Painel de estoque: lista de saldos, gestão do item, compras e importação da nota.",
-      "tokens": 1567,
-      "hash": "8e29df8a4932feea",
-      "size": 5487,
-      "mtimeMs": 1796394632759.114,
-      "updatedAt": "2026-12-04T14:30:32.851Z",
+      "tokens": 2093,
+      "hash": "d3d90880a97b21da",
+      "size": 7328,
+      "mtimeMs": 1796476151084.2104,
+      "updatedAt": "2026-12-05T13:09:11.264Z",
       "source": "hook",
       "symbols": [
         {
           "name": "lerTipo",
           "kind": "fn",
-          "startLine": 20,
-          "endLine": 24,
+          "startLine": 23,
+          "endLine": 27,
           "tokens": 59
         },
         {
           "name": "PainelDeEstoque",
           "kind": "fn",
-          "startLine": 25,
-          "endLine": 168,
-          "tokens": 1230
+          "startLine": 28,
+          "endLine": 198,
+          "tokens": 1689
         }
       ]
     },
@@ -5406,11 +5406,11 @@
     },
     "components/produtos/lista-de-produtos.tsx": {
       "description": "ListaDeProdutos — renders table",
-      "tokens": 2555,
-      "hash": "4610c9100a089350",
-      "size": 8969,
-      "mtimeMs": 1796460323357.54,
-      "updatedAt": "2026-12-05T08:45:23.495Z",
+      "tokens": 2553,
+      "hash": "ee2f844588beec49",
+      "size": 8962,
+      "mtimeMs": 1796476148037.437,
+      "updatedAt": "2026-12-05T13:09:08.208Z",
       "source": "hook",
       "symbols": [
         {
@@ -5425,7 +5425,7 @@
           "kind": "fn",
           "startLine": 28,
           "endLine": 132,
-          "tokens": 2075
+          "tokens": 2073
         }
       ]
     },
@@ -5748,6 +5748,222 @@
           "startLine": 18,
           "endLine": 288,
           "tokens": 4562
+        }
+      ]
+    },
+    "components/comuns/use-paginacao-por-cursor.ts": {
+      "description": "Exports PaginaComCursor, usePaginacaoPorCursor",
+      "tokens": 1223,
+      "hash": "8af93af16fb5acb3",
+      "size": 4282,
+      "mtimeMs": 1796476130681.1128,
+      "updatedAt": "2026-12-05T13:08:50.748Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "usePaginacaoPorCursor",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 120,
+          "tokens": 1073
+        }
+      ]
+    },
+    "components/comuns/paginacao-de-lista.tsx": {
+      "description": "Total filtrado no servidor; não use o tamanho da página atual.",
+      "tokens": 402,
+      "hash": "c09f69bc6ab5f863",
+      "size": 1409,
+      "mtimeMs": 1796476132222.1968,
+      "updatedAt": "2026-12-05T13:08:52.440Z",
+      "source": "hook"
+    },
+    "components/producao/tela-de-producao.tsx": {
+      "description": "Produção planejada do período e o que comprar (RF-502 a RF-504). Texto sempre \"necessidade planejada",
+      "tokens": 932,
+      "hash": "2a18152fcbf2a9d6",
+      "size": 3269,
+      "mtimeMs": 1796476141430.8936,
+      "updatedAt": "2026-12-05T13:09:01.524Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "TelaDeProducao",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 78,
+          "tokens": 653
+        }
+      ]
+    },
+    "components/producao/acao-gerar-lista.tsx": {
+      "description": "Gera (ou reabre) a lista de compras do período (RF-504). Se já existe lista para o mesmo período e",
+      "tokens": 514,
+      "hash": "d0eb8a2422aefcd2",
+      "size": 1811,
+      "mtimeMs": 1796476142345.6282,
+      "updatedAt": "2026-12-05T13:09:02.771Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Resposta",
+          "kind": "section",
+          "startLine": 12,
+          "endLine": 20,
+          "tokens": 80
+        },
+        {
+          "name": "AcaoGerarLista",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 60,
+          "tokens": 332
+        }
+      ]
+    },
+    "components/entregas/agenda-de-entregas.tsx": {
+      "description": "LEGENDA_PEDIDO",
+      "tokens": 2100,
+      "hash": "311905d0ab763d65",
+      "size": 7370,
+      "mtimeMs": 1796476529010.5203,
+      "updatedAt": "2026-12-05T13:15:29.070Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "AgendaEntregasDados",
+          "kind": "section",
+          "startLine": 25,
+          "endLine": 46,
+          "tokens": 274
+        },
+        {
+          "name": "AgendaDeEntregas",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 174,
+          "tokens": 1499
+        }
+      ]
+    },
+    "components/comuns/use-paginacao-por-cursor.test.tsx": {
+      "description": "TelaDeTeste",
+      "tokens": 1572,
+      "hash": "ddf93e529e712393",
+      "size": 5505,
+      "mtimeMs": 1796476189865.425,
+      "updatedAt": "2026-12-05T13:09:49.967Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "TelaDeTeste",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 33,
+          "tokens": 205
+        },
+        {
+          "name": "adiavel",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 39,
+          "tokens": 48
+        },
+        {
+          "name": "resposta",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 43,
+          "tokens": 37
+        },
+        {
+          "name": "estadoVisivel",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 131,
+          "tokens": 1063
+        }
+      ]
+    },
+    "components/configuracoes/secao-uso-assistente.tsx": {
+      "description": "SecaoUsoAssistente",
+      "tokens": 1786,
+      "hash": "f5232c6ba44c7a92",
+      "size": 6269,
+      "mtimeMs": 1796476518267.1812,
+      "updatedAt": "2026-12-05T13:15:18.376Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SecaoUsoAssistente",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 161,
+          "tokens": 1525
+        }
+      ]
+    },
+    "components/configuracoes/partes-uso-assistente.tsx": {
+      "description": "origem — renders table",
+      "tokens": 2186,
+      "hash": "99584ec3071fe4a6",
+      "size": 7680,
+      "mtimeMs": 1796476513220.8647,
+      "updatedAt": "2026-12-05T13:15:13.293Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "formatarCusto",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 29,
+          "tokens": 103
+        },
+        {
+          "name": "resumirCusto",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 46,
+          "tokens": 333
+        },
+        {
+          "name": "Indicador",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 57,
+          "tokens": 90
+        },
+        {
+          "name": "ResultadoUsoAssistente",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 137,
+          "tokens": 957
+        },
+        {
+          "name": "HistoricoUsoAssistente",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 177,
+          "tokens": 410
+        }
+      ]
+    },
+    "components/entregas/cartao-item-entrega.tsx": {
+      "description": "CartaoItemEntrega",
+      "tokens": 1005,
+      "hash": "fa53f05dcdde0536",
+      "size": 3521,
+      "mtimeMs": 1796476521539.058,
+      "updatedAt": "2026-12-05T13:15:21.698Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CartaoItemEntrega",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 79,
+          "tokens": 788
         }
       ]
     }

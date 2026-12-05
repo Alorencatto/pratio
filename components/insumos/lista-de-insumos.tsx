@@ -104,7 +104,10 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, perm
           <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
             <VStack gap={1}>
               <Heading level={1}>Insumos</Heading>
-              <Text type="supporting">Cadastro de ingredientes e embalagens usados nas receitas. Os saldos ficam em Estoque.</Text>
+              <Text type="supporting">
+                Cadastro de ingredientes e embalagens usados nas receitas. Saldos e movimentações ficam em{" "}
+                <Link href="/estoque" type="supporting">Estoque</Link>.
+              </Text>
             </VStack>
             <HStack gap={2} wrap="wrap">
               {podeEditar ? <Button label={importando ? "Fechar importação" : "Importar insumos"} variant="secondary" onClick={() => setImportando(!importando)} /> : null}

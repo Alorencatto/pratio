@@ -811,3 +811,51 @@ description: chronological action log per session, consolidated weekly
 | 08:38 | Created tests/integracao/listas-compras-assistente.test.ts | — | ~1499 |
 | 08:38 | Created tests/integracao/listas-compras.test.ts | — | ~5920 |
 | 08:39 | Created tests/integracao/listas-compras.test.ts | — | ~4820 |
+
+## Session: 2026-12-05 10:01
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:08 | Created components/comuns/use-paginacao-por-cursor.ts | — | ~1186 |
+| 10:08 | Created components/comuns/use-paginacao-por-cursor.ts | — | ~1209 |
+| 10:08 | Created components/comuns/use-paginacao-por-cursor.ts | — | ~1223 |
+| 10:08 | Created components/comuns/paginacao-de-lista.tsx | — | ~402 |
+| 10:08 | Created lib/services/produtos.ts | — | ~5437 |
+| 10:08 | Created lib/services/receitas.ts | — | ~3592 |
+| 10:09 | Created components/producao/tela-de-producao.tsx | — | ~932 |
+| 10:09 | Created components/producao/acao-gerar-lista.tsx | — | ~514 |
+| 10:09 | Created components/producao/acao-gerar-lista.tsx | — | ~514 |
+| 10:09 | Created components/hoje/painel-de-hoje.tsx | — | ~1535 |
+| 10:09 | Created components/produtos/lista-de-produtos.tsx | — | ~2553 |
+| 10:09 | Created components/insumos/lista-de-insumos.tsx | — | ~2710 |
+| 10:09 | Created components/estoque/painel-de-estoque.tsx | — | ~2038 |
+| 10:09 | Created components/estoque/painel-de-estoque.tsx | — | ~2093 |
+| 10:09 | Created components/receitas/lista-de-receitas.tsx | — | ~2303 |
+| 10:09 | Created components/entregas/agenda-de-entregas.tsx | — | ~3408 |
+| 10:09 | Created components/entregas/agenda-de-entregas.tsx | — | ~3750 |
+| 10:09 | Created components/entregas/agenda-de-entregas.tsx | — | ~3884 |
+| 10:09 | Created tests/integracao/receitas-produtos.test.ts | — | ~3372 |
+| 10:09 | Created tests/integracao/receitas-produtos.test.ts | — | ~3391 |
+| 10:09 | Created docs/padroes/backoffice-crud.md | — | ~1739 |
+| 10:09 | Created docs/padroes/backoffice-crud.md | — | ~1751 |
+| 10:09 | Created components/comuns/use-paginacao-por-cursor.test.tsx | — | ~1572 |
+| 10:10 | Created app/(app)/producao/page.tsx | — | ~1090 |
+| 10:10 | Created app/(app)/producao/page.tsx | — | ~1176 |
+
+## Session: 2026-12-05 10:12
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:13 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~3858 |
+| 10:13 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~3882 |
+| 10:13 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~3885 |
+| 10:13 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~3914 |
+
+## Session: 2026-12-05 10:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:15 | Created components/configuracoes/partes-uso-assistente.tsx | — | ~2186 |
+| 10:15 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~1786 |
+| 10:15 | Created components/entregas/cartao-item-entrega.tsx | — | ~1005 |
+| 10:15 | Created components/entregas/agenda-de-entregas.tsx | — | ~2100 |

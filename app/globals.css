@@ -290,11 +290,22 @@
   }
 
   /*
-   * Hoje e Produção com desktop como referência (ADR 0067 / D90).
+   * Hoje com desktop como referência (ADR 0067 / D90 / #143).
    * Ordem no DOM: Precisa de você → principal (mesma ordem de leitura no celular).
    * A partir de 1024 px a grade coloca o principal à esquerda e Precisa à direita.
    */
   .pratio-hoje-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  /*
+   * Produção com desktop como referência (ADR 0067 / #144).
+   * Ordem no DOM: produzir → comprar (mesma ordem no celular).
+   * A partir de 1024 px a grade coloca compras à direita, sticky ao rolar.
+   */
+  .pratio-producao-corpo {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
@@ -319,6 +330,28 @@
     .pratio-hoje-principal {
       grid-column: 1;
       grid-row: 1;
+      min-width: 0;
+    }
+
+    .pratio-producao-corpo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .pratio-producao-compras {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-inline-start: 1.5rem;
+      border-inline-start: 1px solid var(--color-border);
+    }
+
+    .pratio-producao-principal {
       min-width: 0;
     }
   }

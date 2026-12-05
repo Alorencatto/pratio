@@ -8,12 +8,13 @@ budget_tokens: 1000
 
 ## Em andamento
 
-- **#143 (RF-501):** Hoje com hierarquia desktop — branch `feat/rf-501-hoje-hierarquia`. Saudação, KPIs clicáveis, “Precisa de você” (pedidos + nutrição + inflação + validade), ações hierárquicas, grade 2 colunas ≥1024 px (ADR 0067), docs RF-509–512 / D90–D93. Unitários `hoje-resumo` 5/5; ESLint e typecheck dos arquivos afetados verdes. Pendente: prints 1440/1280/390, `pnpm build`, PR e marcar Q2/Q3/Q4/Q7/Q8 na #138.
+- Merge das PRs #154 (#143 Hoje) e #153 (#144 Produção) na `main`.
 
 ## Done
 
-- Documentação da primeira PR #143/#144: ADR 0067, RF-509–512 e D90–D93 em `docs/produto-saas.md`, índice de ADRs.
+- #143 / PR #154: Hoje com hierarquia, ADR 0067, RF-509–512 / D90–D93.
+- #144 / PR #153: Produção sem ruído (faltantes, cobertos, atalhos, sticky).
 
 ## Próximo
 
-- Abrir PR da #143; validar visualmente com seed Da Gabs; coordenar marcação na #138.
+- Marcar Q2/Q3/Q4/Q7/Q8 na #138; prints e validação com seed Da Gabs se ainda pendentes.

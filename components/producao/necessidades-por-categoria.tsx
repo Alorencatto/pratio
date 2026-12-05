@@ -1,38 +1,156 @@
 "use client"
 
+import { useState } from "react"
+import { Collapsible } from "@astryxdesign/core/Collapsible"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { List, ListItem } from "@astryxdesign/core/List"
-import { Table, type TableColumn } from "@astryxdesign/core/Table"
+import { Table, useTableGroupedRows, type TableColumn } from "@astryxdesign/core/Table"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import {
+  chaveDaCategoria,
+  separarNecessidadesDeCompra,
+} from "@/lib/domain/producao-compras"
 import { agruparPorCategoria, descreverAbatimento, descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 
 import type { NecessidadePlanejada } from "./tipos"
 
-type Linha = NecessidadePlanejada & Record<string, unknown>
+type Linha = NecessidadePlanejada & Record<string, unknown> & { categoriaChave: string }
 
 function colunas(mostraCusto: boolean): TableColumn<Linha>[] {
   return [
-    { key: "nome", header: "Insumo" },
-    { key: "necessidade", header: "Necessidade", renderCell: (n) => formatarQuantidade(n.quantidadeNecessaria, n.unidade) },
-    { key: "embalagens", header: "Embalagens", renderCell: (n) => n.embalagens === 0 ? "Coberto pelo estoque" : `${n.embalagens} ${n.embalagens === 1 ? "embalagem" : "embalagens"}` },
-    { key: "fornecedor", header: "Fornecedor", renderCell: (n) => n.fornecedorPadrao ?? "" },
+    { key: "nome", header: "Insumo", renderCell: (n) => n.nome },
+    {
+      key: "necessidade",
+      header: "Necessidade",
+      renderCell: (n) => (n.insumoId ? formatarQuantidade(n.quantidadeNecessaria, n.unidade) : ""),
+    },
+    {
+      key: "embalagens",
+      header: "Embalagens",
+      renderCell: (n) =>
+        n.insumoId
+          ? `${n.embalagens} ${n.embalagens === 1 ? "embalagem" : "embalagens"}`
+          : "",
+    },
     ...(mostraCusto
       ? [
           {
             key: "custo",
             header: "Custo estimado",
-            renderCell: (n: Linha) => (n.custoEstimadoCentavos === undefined ? "" : formatarReais(n.custoEstimadoCentavos)),
+            renderCell: (n: Linha) =>
+              n.insumoId && n.custoEstimadoCentavos !== undefined
+                ? formatarReais(n.custoEstimadoCentavos)
+                : "",
           },
         ]
       : []),
   ]
 }
 
-/** Insumos por categoria, com embalagens inteiras a comprar. Custo só quando a API enviou (Dono e Gerente). */
-export function NecessidadesPorCategoria({ necessidades, celular }: { necessidades: NecessidadePlanejada[]; celular: boolean }) {
+function ListaMobile({ itens, mostraCusto }: { itens: NecessidadePlanejada[]; mostraCusto: boolean }) {
+  return (
+    <VStack gap={4}>
+      {agruparPorCategoria(itens).map((grupo) => (
+        <VStack key={grupo.categoria} gap={2}>
+          <Heading level={3}>{grupo.categoria}</Heading>
+          <List hasDividers>
+            {grupo.itens.map((n) => (
+              <ListItem
+                key={n.insumoId}
+                href={`/insumos/${n.insumoId}`}
+                label={n.nome}
+                description={[descreverEmbalagens(n), descreverAbatimento(n)].filter(Boolean).join(" · ")}
+                endContent={
+                  <Text weight="semibold">
+                    {formatarQuantidade(n.quantidadeNecessaria, n.unidade)}
+                    {mostraCusto && n.custoEstimadoCentavos !== undefined
+                      ? ` · ${formatarReais(n.custoEstimadoCentavos)}`
+                      : ""}
+                  </Text>
+                }
+              />
+            ))}
+          </List>
+        </VStack>
+      ))}
+    </VStack>
+  )
+}
+
+function TabelaAgrupada({ itens, mostraCusto }: { itens: NecessidadePlanejada[]; mostraCusto: boolean }) {
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
+  const linhas: Linha[] = itens.map((item) => ({
+    ...item,
+    categoriaChave: chaveDaCategoria(item.categoria),
+  }))
+  const grouped = useTableGroupedRows({
+    data: linhas,
+    groupBy: (row) => row.categoriaChave,
+    collapsedGroups: collapsed,
+    onToggleGroup: (key) =>
+      setCollapsed((atual) => {
+        const proximo = new Set(atual)
+        if (proximo.has(key)) proximo.delete(key)
+        else proximo.add(key)
+        return proximo
+      }),
+    getRowKey: (row) => row.insumoId,
+    renderGroupHeader: (grupo, total) => (
+      <Text weight="semibold">
+        {grupo} ({total})
+      </Text>
+    ),
+  })
+
+  return (
+    <Table
+      data={grouped.data}
+      columns={colunas(mostraCusto)}
+      idKey={grouped.idKey}
+      plugins={{ grouped: grouped.plugin }}
+    />
+  )
+}
+
+function ListaCobertos({ cobertos }: { cobertos: NecessidadePlanejada[] }) {
+  const rotulo =
+    cobertos.length === 1
+      ? "1 item já está no estoque"
+      : `${cobertos.length} itens já estão no estoque`
+
+  return (
+    <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">{rotulo}</Text>}>
+      <List hasDividers density="compact">
+        {cobertos.map((n) => (
+          <ListItem
+            key={n.insumoId}
+            href={`/insumos/${n.insumoId}`}
+            label={n.nome}
+            description={[descreverAbatimento(n), n.categoria ?? undefined].filter(Boolean).join(" · ")}
+            endContent={
+              <Text color="secondary">{formatarQuantidade(n.quantidadeNecessaria, n.unidade)}</Text>
+            }
+          />
+        ))}
+      </List>
+    </Collapsible>
+  )
+}
+
+/**
+ * O que comprar na Produção (RF-503 / #144): faltantes no topo, cobertos recolhidos.
+ * Uma tabela agrupada por categoria; fornecedor fica no detalhe do insumo.
+ */
+export function NecessidadesPorCategoria({
+  necessidades,
+  celular,
+}: {
+  necessidades: NecessidadePlanejada[]
+  celular: boolean
+}) {
   if (necessidades.length === 0) {
     return (
       <EmptyState
@@ -42,34 +160,24 @@ export function NecessidadesPorCategoria({ necessidades, celular }: { necessidad
       />
     )
   }
+
+  const { faltantes, cobertos } = separarNecessidadesDeCompra(necessidades)
   const mostraCusto = necessidades.some((n) => n.custoEstimadoCentavos !== undefined)
 
   return (
-    <VStack gap={5}>
-      {agruparPorCategoria(necessidades).map((grupo) => (
-        <VStack key={grupo.categoria} gap={2}>
-          <Heading level={3}>{grupo.categoria}</Heading>
-          {celular ? (
-            <List hasDividers>
-              {grupo.itens.map((n) => (
-                <ListItem
-                  key={n.insumoId}
-                  label={n.nome}
-                  description={[descreverEmbalagens(n), descreverAbatimento(n)].filter(Boolean).join(" · ")}
-                  endContent={
-                    <Text weight="semibold">
-                      {formatarQuantidade(n.quantidadeNecessaria, n.unidade)}
-                      {n.custoEstimadoCentavos === undefined ? "" : ` · ${formatarReais(n.custoEstimadoCentavos)}`}
-                    </Text>
-                  }
-                />
-              ))}
-            </List>
-          ) : (
-            <Table data={grupo.itens as Linha[]} columns={colunas(mostraCusto)} idKey="insumoId" />
-          )}
-        </VStack>
-      ))}
+    <VStack gap={4}>
+      {faltantes.length === 0 ? (
+        <EmptyState
+          isCompact
+          title="Nada para comprar neste período"
+          description="Tudo o que a produção pede já está coberto pelo estoque."
+        />
+      ) : celular ? (
+        <ListaMobile itens={faltantes} mostraCusto={mostraCusto} />
+      ) : (
+        <TabelaAgrupada itens={faltantes} mostraCusto={mostraCusto} />
+      )}
+      {cobertos.length > 0 ? <ListaCobertos cobertos={cobertos} /> : null}
     </VStack>
   )
 }

@@ -49,7 +49,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   if (!analise.success) {
     return (
       <Layout
-        contentWidth={1120}
+        contentWidth="100%"
         header={<LayoutHeader hasDivider><Heading level={1}>Produção</Heading></LayoutHeader>}
         content={
           <LayoutContent role="main">
@@ -61,7 +61,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
                 collapsible={false}
                 endContent={<Button label="Ver a semana atual" href="/producao" variant="secondary" size="sm" />}
               />
-              <FiltrosDeProducao periodo={{ de: hoje, ate: hoje, incluirPendentes: false }} />
+              <FiltrosDeProducao periodo={{ de: hoje, ate: hoje, incluirPendentes: false }} hoje={hoje} />
             </VStack>
           </LayoutContent>
         }
@@ -77,6 +77,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   ])
   return (
     <TelaDeProducao
+      hoje={hoje}
       ordem={exibirOrdem ? (
         <OrdemDoDia key={`${contexto.tenantId}/${periodo.de}/${ordem?.id ?? ""}`} inicial={ordem} periodo={periodo} podeGerar={producao.produtos.length > 0} />
       ) : null}

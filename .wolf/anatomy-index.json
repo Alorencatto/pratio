@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-05T13:15:29.070Z",
-    "fileCount": 244,
+    "lastScanned": "2026-12-05T14:39:49.829Z",
+    "fileCount": 248,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "4305d2b0d6987d84e8832f8038a18cc251f24975b31bcdfbf14271502ea0e82a",
-    "storeUpdatedAt": "2026-12-05T13:15:29.078Z",
-    "rootHash": "20f0960d72741c87"
+    "renderedHash": "31c547d57473cd3a38a1c0210de169f2086af918fb29ba003ebdcde9587aaaf4",
+    "storeUpdatedAt": "2026-12-05T14:39:49.871Z",
+    "rootHash": "b4d89671f5620628"
   },
   "files": {
     "AGENTS.md": {
@@ -57,11 +57,11 @@
     },
     "app/globals.css": {
       "description": "Styles: 10 rules, 2 vars",
-      "tokens": 2384,
-      "hash": "f3f96545b5712f1f",
-      "size": 8376,
-      "mtimeMs": 1796338046684.054,
-      "updatedAt": "2026-12-03T22:47:26.759Z",
+      "tokens": 2631,
+      "hash": "8675d02feb613424",
+      "size": 9247,
+      "mtimeMs": 1796481582132.1714,
+      "updatedAt": "2026-12-05T14:39:42.469Z",
       "source": "hook"
     },
     "providers.tsx": {
@@ -318,11 +318,11 @@
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 9067,
-      "hash": "ec26df48186b0d72",
-      "size": 36623,
-      "mtimeMs": 1796460625003.1165,
-      "updatedAt": "2026-12-05T08:50:25.063Z",
+      "tokens": 9386,
+      "hash": "5592b27f2322f066",
+      "size": 37909,
+      "mtimeMs": 1796481589056.869,
+      "updatedAt": "2026-12-05T14:39:49.823Z",
       "source": "hook"
     },
     "README.md": {
@@ -3914,11 +3914,11 @@
     },
     "app/(app)/producao/page.tsx": {
       "description": "metadata",
-      "tokens": 1176,
-      "hash": "fcff7d5253bea323",
-      "size": 4120,
-      "mtimeMs": 1796476208828.49,
-      "updatedAt": "2026-12-05T13:10:09.081Z",
+      "tokens": 1184,
+      "hash": "50287e51df3f1739",
+      "size": 4150,
+      "mtimeMs": 1796481573880.9675,
+      "updatedAt": "2026-12-05T14:39:34.071Z",
       "source": "hook",
       "symbols": [
         {
@@ -3939,8 +3939,8 @@
           "name": "Conteudo",
           "kind": "fn",
           "startLine": 38,
-          "endLine": 95,
-          "tokens": 700
+          "endLine": 96,
+          "tokens": 708
         }
       ]
     },
@@ -5779,20 +5779,20 @@
       "source": "hook"
     },
     "components/producao/tela-de-producao.tsx": {
-      "description": "Produção planejada do período e o que comprar (RF-502 a RF-504). Texto sempre \"necessidade planejada",
-      "tokens": 932,
-      "hash": "2a18152fcbf2a9d6",
-      "size": 3269,
-      "mtimeMs": 1796476141430.8936,
-      "updatedAt": "2026-12-05T13:09:01.524Z",
+      "description": "Produção planejada do período e o que comprar (RF-502 a RF-504 / #144).",
+      "tokens": 1310,
+      "hash": "fa3cc545aed7cda6",
+      "size": 4607,
+      "mtimeMs": 1796481559604.0825,
+      "updatedAt": "2026-12-05T14:39:20.138Z",
       "source": "hook",
       "symbols": [
         {
           "name": "TelaDeProducao",
           "kind": "fn",
-          "startLine": 22,
-          "endLine": 78,
-          "tokens": 653
+          "startLine": 33,
+          "endLine": 114,
+          "tokens": 872
         }
       ]
     },
@@ -5964,6 +5964,132 @@
           "startLine": 23,
           "endLine": 79,
           "tokens": 788
+        }
+      ]
+    },
+    "lib/domain/producao-compras.ts": {
+      "description": "Item mínimo para separar faltantes e cobertos (RF-503 / #144).",
+      "tokens": 804,
+      "hash": "6049ed06bdc113c7",
+      "size": 2835,
+      "mtimeMs": 1796481527936.26,
+      "updatedAt": "2026-12-05T14:38:48.296Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "separarNecessidadesDeCompra",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 24,
+          "tokens": 136
+        },
+        {
+          "name": "atalhoDoPeriodo",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 37,
+          "tokens": 140
+        },
+        {
+          "name": "periodoDoAtalho",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 54,
+          "tokens": 148
+        },
+        {
+          "name": "tituloCurtoDaProducao",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 70,
+          "tokens": 217
+        },
+        {
+          "name": "chaveDaCategoria",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 74,
+          "tokens": 31
+        }
+      ]
+    },
+    "lib/domain/producao-compras.test.ts": {
+      "description": "",
+      "tokens": 525,
+      "hash": "bb08a5f97b511b7a",
+      "size": 1846,
+      "mtimeMs": 1796481530354.3884,
+      "updatedAt": "2026-12-05T14:38:54.583Z",
+      "source": "hook"
+    },
+    "components/producao/necessidades-por-categoria.tsx": {
+      "description": "O que comprar na Produção (RF-503 / #144): faltantes no topo, cobertos recolhidos.",
+      "tokens": 1660,
+      "hash": "5b65e0c1f3ba7590",
+      "size": 5831,
+      "mtimeMs": 1796481544848.5952,
+      "updatedAt": "2026-12-05T14:39:05.022Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "colunas",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 52,
+          "tokens": 242
+        },
+        {
+          "name": "ListaMobile",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 82,
+          "tokens": 305
+        },
+        {
+          "name": "TabelaAgrupada",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 117,
+          "tokens": 281
+        },
+        {
+          "name": "ListaCobertos",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 146,
+          "tokens": 282
+        },
+        {
+          "name": "NecessidadesPorCategoria",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 184,
+          "tokens": 308
+        }
+      ]
+    },
+    "components/producao/filtros-de-producao.tsx": {
+      "description": "Filtros da tela de produção. O período vai para a URL; o servidor recalcula com os mesmos critérios ",
+      "tokens": 903,
+      "hash": "5699801fb2549b07",
+      "size": 3172,
+      "mtimeMs": 1796481572855.9617,
+      "updatedAt": "2026-12-05T14:39:33.064Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Periodo",
+          "kind": "section",
+          "startLine": 20,
+          "endLine": 26,
+          "tokens": 59
+        },
+        {
+          "name": "FiltrosDeProducao",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 92,
+          "tokens": 652
         }
       ]
     }

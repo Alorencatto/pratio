@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T13:15:29.070Z
-> Files: 244 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T14:39:49.829Z
+> Files: 248 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -33,7 +33,7 @@
 ## app/
 
 - `global-error.tsx` — GlobalError (~222 tok)
-- `globals.css` — Styles: 10 rules, 2 vars (~2384 tok)
+- `globals.css` — Styles: 10 rules, 2 vars (~2631 tok)
 - `layout.tsx` — Deve ser o primeiro import: declara a ordem das camadas CSS (seção 21.3). (~256 tok)
 - `page.tsx` — Page (~70 tok)
 
@@ -63,7 +63,7 @@
 
 ## app/(app)/producao/
 
-- `page.tsx` — metadata (~1176 tok)
+- `page.tsx` — metadata (~1184 tok)
 
 ## app/(app)/produtos/[id]/
 
@@ -204,7 +204,9 @@
 ## components/producao/
 
 - `acao-gerar-lista.tsx` — Gera (ou reabre) a lista de compras do período (RF-504). Se já existe lista para o mesmo período e (~514 tok)
-- `tela-de-producao.tsx` — Produção planejada do período e o que comprar (RF-502 a RF-504). Texto sempre "necessidade planejada (~932 tok)
+- `filtros-de-producao.tsx` — Filtros da tela de produção. O período vai para a URL; o servidor recalcula com os mesmos critérios  (~903 tok)
+- `necessidades-por-categoria.tsx` — O que comprar na Produção (RF-503 / #144): faltantes no topo, cobertos recolhidos. (~1660 tok)
+- `tela-de-producao.tsx` — Produção planejada do período e o que comprar (RF-502 a RF-504 / #144). (~1310 tok)
 
 ## components/produtos/
 
@@ -249,7 +251,7 @@
 
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6737 tok)
 - `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~51011 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~9067 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~9386 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 
 ## docs/decisoes/
@@ -310,6 +312,8 @@
 - `pendencias-nutricionais.ts` — Exports PendenciaOrdenavel, intervaloDaSemana, cardapioCobreSemana, ordenarPendencias (~294 tok)
 - `previa-nutricional.test.ts` — Declares linhas (~271 tok)
 - `previa-nutricional.ts` — Exports MACROS_DA_PREVIA, ValorDePrevia, LinhaDePrevia, compararMacros (~192 tok)
+- `producao-compras.test.ts` (~525 tok)
+- `producao-compras.ts` — Item mínimo para separar faltantes e cobertos (RF-503 / #144). (~804 tok)
 - `producao.test.ts` — PedidoParaProducao: pedido (~2414 tok)
 - `producao.ts` — Produção planejada (RF-502, seção 10.11, ADR 0014): é a NECESSIDADE a partir dos pedidos, (~1827 tok)
 - `rotulagem.ts` — Exports EstadoNutrienteRotulagem, TipoProdutoRotulagem, EntradaRotulagem, BloqueioRotulagem + 2 more (~1322 tok)

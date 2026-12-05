@@ -859,3 +859,15 @@ description: chronological action log per session, consolidated weekly
 | 10:15 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~1786 |
 | 10:15 | Created components/entregas/cartao-item-entrega.tsx | — | ~1005 |
 | 10:15 | Created components/entregas/agenda-de-entregas.tsx | — | ~2100 |
+| 11:38 | Created lib/domain/producao-compras.ts | — | ~804 |
+| 11:38 | Created lib/domain/producao-compras.test.ts | — | ~525 |
+| 11:39 | Created components/producao/necessidades-por-categoria.tsx | — | ~1660 |
+| 11:39 | Created components/producao/filtros-de-producao.tsx | — | ~900 |
+| 11:39 | Created components/producao/tela-de-producao.tsx | — | ~1310 |
+| 11:39 | Created app/(app)/producao/page.tsx | — | ~1184 |
+| 11:39 | Created components/producao/filtros-de-producao.tsx | — | ~903 |
+| 11:39 | Created app/(app)/producao/page.tsx | — | ~1184 |
+| 11:39 | Created app/globals.css | — | ~2631 |
+| 11:39 | Created docs/rastreabilidade.md | — | ~10012 |
+<!-- session:YmNkNWIyZDktYjQ3Mi00NzRiLTg2ZDYtNWIwMjViYTQ1N2Nj -->
+| 2026-12-05T14:42:04.844Z | RF-502/503/504 Produção sem ruído: faltantes primeiro, cobertos recolhidos, atalhos de período, sticky ≥1024, contentWidth 100% | components/producao/tela-de-producao.tsx,components/producao/necessidades-por-categoria.tsx,components/producao/filtros-de-producao.tsx,lib/domain/producao-compras.ts,app/globals.css,app/(app)/producao/page.tsx | unitários producao-compras 4/4; eslint/tsc ok; UI Doces da Ana com atalhos e empty state; docs ADR 0067 ficam na #143 |

@@ -1,5 +1,7 @@
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
+import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
+import { Heading } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
@@ -46,16 +48,24 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   })
   if (!analise.success) {
     return (
-      <VStack gap={4}>
-        <Banner
-          status="error"
-          title="Período inválido"
-          description={analise.error.issues[0]?.message ?? "Revise as datas informadas."}
-          collapsible={false}
-          endContent={<Button label="Ver a semana atual" href="/producao" variant="secondary" size="sm" />}
-        />
-        <FiltrosDeProducao periodo={{ de: hoje, ate: hoje, incluirPendentes: false }} />
-      </VStack>
+      <Layout
+        contentWidth={1120}
+        header={<LayoutHeader hasDivider><Heading level={1}>Produção</Heading></LayoutHeader>}
+        content={
+          <LayoutContent role="main">
+            <VStack gap={4}>
+              <Banner
+                status="error"
+                title="Período inválido"
+                description={analise.error.issues[0]?.message ?? "Revise as datas informadas."}
+                collapsible={false}
+                endContent={<Button label="Ver a semana atual" href="/producao" variant="secondary" size="sm" />}
+              />
+              <FiltrosDeProducao periodo={{ de: hoje, ate: hoje, incluirPendentes: false }} />
+            </VStack>
+          </LayoutContent>
+        }
+      />
     )
   }
 

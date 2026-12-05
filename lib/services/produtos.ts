@@ -95,14 +95,29 @@ async function calcularProduto(tenantId: string, dados: Pick<DadosProduto, "iten
 export async function simularPreco(tenantId: string, dados: DadosSimulacao) { return calcularProduto(tenantId, dados) }
 
 export async function listarProdutos(tenantId: string, filtros: FiltrosProdutos, verCusto: boolean) {
-  const [linhas, config] = await Promise.all([prismaDoTenant(tenantId).produto.findMany({ where: { ...(filtros.ativo === "todos" ? {} : { ativo: filtros.ativo === "true" }), ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" } } : {}) }, orderBy: [{ nome: "asc" }, { id: "asc" }], take: filtros.limite + 1, ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}), include: { categoria: { select: { id: true, nome: true } } } }), verCusto ? obterConfigFinanceira(tenantId) : Promise.resolve(null)])
+  const db = prismaDoTenant(tenantId)
+  const where = {
+    ...(filtros.ativo === "todos" ? {} : { ativo: filtros.ativo === "true" }),
+    ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" as const } } : {}),
+  }
+  const [linhas, config, total] = await Promise.all([
+    db.produto.findMany({
+      where,
+      orderBy: [{ nome: "asc" }, { id: "asc" }],
+      take: filtros.limite + 1,
+      ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}),
+      include: { categoria: { select: { id: true, nome: true } } },
+    }),
+    verCusto ? obterConfigFinanceira(tenantId) : Promise.resolve(null),
+    db.produto.count({ where }),
+  ])
   const hasMore = linhas.length > filtros.limite
   const itens = linhas.slice(0, filtros.limite).map((p) => {
     const taxa = config ? Math.max(config.taxaPixPercent, config.taxaCartaoPercent) : 0
     const alvo = p.margemAlvoPercent?.toNumber() ?? config?.margemPadraoPercent ?? 0
     return { id: p.id, nome: p.nome, tipo: p.tipo, categoria: p.categoria, precoVendaCentavos: p.precoVendaCentavos, custoTotalCentavos: verCusto ? n(p.custoTotalCentavos) : null, precoSugeridoCentavos: verCusto ? p.precoSugeridoCentavos : null, margemAlvoPercent: verCusto ? alvo : null, margemRealPercent: verCusto ? margemReal(p.precoVendaCentavos, n(p.custoTotalCentavos), taxa, config?.impostoPercent ?? 0) : null, ativo: p.ativo }
   })
-  return { itens, proximoCursor: hasMore ? itens.at(-1)?.id ?? null : null }
+  return { itens, total, proximoCursor: hasMore ? itens.at(-1)?.id ?? null : null }
 }
 
 export async function obterProduto(tenantId: string, id: string, verCusto: boolean) {

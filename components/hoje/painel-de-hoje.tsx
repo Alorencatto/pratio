@@ -52,7 +52,7 @@ export function PainelDeHojeTela({ painel, hoje }: { painel: PainelDeHoje; hoje:
         <SeletorDeData data={painel.data} hoje={hoje} />
       </HStack>
 
-      <HStack gap={2} wrap="wrap">
+      <HStack gap={2} wrap="wrap" vAlign="center">
         {PAPEIS_QUE_CRIAM_PEDIDO.includes(painel.papel) ? (
           <Button label="Novo pedido" href="/pedidos/novo" variant="primary" size="lg" />
         ) : null}
@@ -61,11 +61,13 @@ export function PainelDeHojeTela({ painel, hoje }: { painel: PainelDeHoje; hoje:
           <AcaoGerarLista
             periodo={{ de: painel.data, ate: painel.data, incluirPendentes: false }}
             desabilitado={producao.produtos.length === 0}
+            variant="secondary"
           />
         ) : null}
         {financeiro ? <Button label="Cardápios" href="/cardapios" variant="secondary" size="lg" /> : null}
-        {painel.pendenciasNutricionais ? <Button label="Ficha da semana" href="/api/v1/nutricao/ficha-semana-pdf" variant="secondary" size="lg" /> : null}
-        {producao ? <Button label="Etiquetas do cardápio" href="/cardapios" variant="secondary" size="lg" /> : null}
+        {painel.pendenciasNutricionais ? (
+          <Button label="Ficha da semana" href="/api/v1/nutricao/ficha-semana-pdf" variant="ghost" size="lg" />
+        ) : null}
       </HStack>
 
       {vazio && !producao ? (

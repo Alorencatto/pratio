@@ -1,54 +1,45 @@
 "use client"
 
+import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { DateInput } from "@astryxdesign/core/DateInput"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
-import { useState } from "react"
+import { useState, type ComponentProps } from "react"
 
+import { dataBrasileira } from "@/lib/domain/lista-compras-texto"
 import { consultar } from "@/lib/http/cliente"
-import type { consultarUsoDoAssistente, listarMensagensDoAssistente } from "@/lib/services/assistente/uso"
 
-type Uso = Awaited<ReturnType<typeof consultarUsoDoAssistente>>
-type Historico = Awaited<ReturnType<typeof listarMensagensDoAssistente>>
-type Linha = Uso["chamadas"][number] & { id: string; usuario: string }
+import {
+  HistoricoUsoAssistente,
+  ResultadoUsoAssistente,
+  type Historico,
+  type Linha,
+  type Uso,
+} from "./partes-uso-assistente"
 
-const origem = { FATURADO: "Faturado", ESTIMADO: "Estimado" } as Record<string, string>
-const numero = new Intl.NumberFormat("pt-BR")
-const dataLocal = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" })
-
-function formatarCusto(linha: Linha) {
-  if (!linha.moeda || linha.custoEmMicrounidades === null) return "Indisponível"
-  const valor = new Intl.NumberFormat("pt-BR", {
-    style: "currency", currency: linha.moeda, maximumFractionDigits: 6,
-  }).format(Number(linha.custoEmMicrounidades) / 1_000_000)
-  return `${valor} · ${origem[linha.origemCusto] ?? linha.origemCusto}`
-}
-
-const colunas: TableColumn<Linha>[] = [
-  { key: "usuario", header: "Usuário", renderCell: (linha) => linha.usuario },
-  { key: "modelo", header: "Modelo", renderCell: (linha) => `${linha.modelo} · ${linha.provedor}` },
-  { key: "chamadas", header: "Chamadas", renderCell: (linha) => numero.format(linha.total) },
-  { key: "tokens", header: "Tokens totais", renderCell: (linha) => linha.tokensTotal === null ? "Indisponível" : numero.format(linha.tokensTotal) },
-  { key: "custo", header: "Custo", renderCell: formatarCusto },
-]
+type DataAstryx = NonNullable<ComponentProps<typeof DateInput>["value"]>
+type Acao = "uso" | "historico" | null
 
 export function SecaoUsoAssistente() {
-  const [de, setDe] = useState("")
-  const [ate, setAte] = useState("")
+  const [de, setDe] = useState<DataAstryx | undefined>()
+  const [ate, setAte] = useState<DataAstryx | undefined>()
   const [modelo, setModelo] = useState("")
   const [buscaUsuario, setBuscaUsuario] = useState("")
   const [uso, setUso] = useState<Uso | null>(null)
   const [historico, setHistorico] = useState<Historico | null>(null)
   const [usuarioHistorico, setUsuarioHistorico] = useState("")
   const [erro, setErro] = useState("")
-  const [ocupado, setOcupado] = useState(false)
+  const [acao, setAcao] = useState<Acao>(null)
 
   const nomes = new Map(uso?.usuarios.map(({ id, nome }) => [id, nome]))
-  const corresponde = (id: string) => (nomes.get(id) ?? id).toLocaleLowerCase("pt-BR").includes(buscaUsuario.trim().toLocaleLowerCase("pt-BR"))
-  const linhas = uso?.chamadas.filter((linha) => corresponde(linha.userId)).map((linha) => ({
+  const corresponde = (id: string) =>
+    (nomes.get(id) ?? id).toLocaleLowerCase("pt-BR").includes(buscaUsuario.trim().toLocaleLowerCase("pt-BR"))
+  const linhas: Linha[] = uso?.chamadas.filter((linha) => corresponde(linha.userId)).map((linha) => ({
     ...linha,
     usuario: nomes.get(linha.userId) ?? linha.userId,
     id: JSON.stringify([linha.userId, linha.modelo, linha.provedor, linha.moeda, linha.origemCusto]),
@@ -56,7 +47,7 @@ export function SecaoUsoAssistente() {
   const usuariosComMensagens = [...new Set(uso?.mensagens.map((item) => item.userId) ?? [])].filter(corresponde)
 
   async function carregarUso() {
-    setOcupado(true)
+    setAcao("uso")
     setErro("")
     try {
       const params = new URLSearchParams()
@@ -65,16 +56,21 @@ export function SecaoUsoAssistente() {
       if (modelo.trim()) params.set("modelo", modelo.trim())
       setUso(await consultar<Uso>(`/api/v1/assistente/uso?${params}`))
       setHistorico(null)
+      setUsuarioHistorico("")
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível consultar o uso de IA.")
     } finally {
-      setOcupado(false)
+      setAcao(null)
     }
   }
 
   async function carregarHistorico(userId: string, cursor?: string) {
-    setOcupado(true)
+    setAcao("historico")
     setErro("")
+    if (!cursor) {
+      setHistorico(null)
+      setUsuarioHistorico(userId)
+    }
     try {
       const params = new URLSearchParams({ userId })
       if (cursor) params.set("cursor", cursor)
@@ -87,50 +83,77 @@ export function SecaoUsoAssistente() {
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível consultar as mensagens.")
     } finally {
-      setOcupado(false)
+      setAcao(null)
     }
   }
 
   return (
-    <VStack gap={4}>
-      <Heading level={3}>Uso de IA</Heading>
-      <HStack gap={3} wrap="wrap">
-        <TextInput label="Data inicial" value={de} onChange={setDe} placeholder="AAAA-MM-DD" />
-        <TextInput label="Data final" value={ate} onChange={setAte} placeholder="AAAA-MM-DD" />
-        <TextInput label="Modelo" value={modelo} onChange={setModelo} />
-        <TextInput label="Usuário" value={buscaUsuario} onChange={setBuscaUsuario} />
-      </HStack>
-      <Button label="Consultar uso" onClick={carregarUso} isLoading={ocupado} />
-      {erro ? <Text role="alert">{erro}</Text> : null}
-      {uso ? (
-        <VStack gap={3}>
-          <Text>Período: {uso.periodo.de} a {uso.periodo.ate}</Text>
-          {linhas.length ? <Table data={linhas} columns={colunas} idKey="id" /> : <Text>Nenhuma chamada encontrada.</Text>}
-          {usuariosComMensagens.map((userId) => {
-            const mensagens = uso.mensagens.filter((item) => item.userId === userId)
-            const nome = nomes.get(userId) ?? userId
-            const entradas = mensagens.find((item) => item.direcao === "ENTRADA")?.total ?? 0
-            const saidas = mensagens.find((item) => item.direcao === "SAIDA")?.total ?? 0
-            return (
-              <HStack key={userId} gap={3} wrap="wrap">
-                <Text>{nome} · {entradas} recebidas · {saidas} respostas registradas</Text>
-                <Button label={`Ver histórico de ${nome}`} onClick={() => carregarHistorico(userId)} isDisabled={ocupado} />
-              </HStack>
-            )
-          })}
+    <VStack gap={5}>
+      <VStack gap={2}>
+        <Heading level={3}>Uso de IA</Heading>
+        <Text type="supporting" color="secondary">
+          Consulte chamadas, tokens e custo por usuário e modelo. Sem datas, o período padrão é o mês atual até
+          hoje. O texto das mensagens expira após 90 dias; as métricas permanecem.
+        </Text>
+      </VStack>
+
+      <Card padding={5}>
+        <VStack gap={4}>
+          <Heading level={4}>Filtros</Heading>
+          <HStack gap={3} wrap="wrap" vAlign="end">
+            <DateInput label="Data inicial" value={de} onChange={setDe} hasClear isOptional presentation="adaptive-bottom-sheet" />
+            <DateInput label="Data final" value={ate} onChange={setAte} hasClear isOptional presentation="adaptive-bottom-sheet" />
+            <TextInput label="Modelo" value={modelo} onChange={setModelo} placeholder="Opcional" isOptional />
+            <TextInput
+              label="Filtrar usuário"
+              value={buscaUsuario}
+              onChange={setBuscaUsuario}
+              placeholder="Nome na tabela"
+              isOptional
+              description={uso ? "Filtra o resultado já carregado." : undefined}
+            />
+          </HStack>
+          <HStack gap={3} wrap="wrap" vAlign="center">
+            <Button label="Consultar uso" variant="primary" onClick={() => void carregarUso()} isLoading={acao === "uso"} isDisabled={acao === "historico"} />
+            {uso ? (
+              <Text type="supporting" color="secondary">
+                Período: {dataBrasileira(uso.periodo.de)} a {dataBrasileira(uso.periodo.ate)}
+              </Text>
+            ) : null}
+          </HStack>
         </VStack>
-      ) : null}
+      </Card>
+
+      {erro ? <Banner status="error" title={erro} collapsible={false} /> : null}
+
+      {!uso ? (
+        <EmptyState
+          isCompact
+          title="Nenhuma consulta ainda"
+          description="Escolha um período, se quiser, e consulte o uso para ver chamadas, tokens e histórico."
+          actions={<Button label="Consultar período padrão" variant="secondary" onClick={() => void carregarUso()} isLoading={acao === "uso"} />}
+        />
+      ) : (
+        <ResultadoUsoAssistente
+          uso={uso}
+          linhas={linhas}
+          buscaUsuario={buscaUsuario}
+          usuariosComMensagens={usuariosComMensagens}
+          nomes={nomes}
+          usuarioHistorico={usuarioHistorico}
+          acao={acao}
+          ocupado={acao !== null}
+          onHistorico={(userId) => void carregarHistorico(userId)}
+        />
+      )}
+
       {historico ? (
-        <VStack gap={3}>
-          <Heading level={4}>Histórico de {nomes.get(usuarioHistorico) ?? usuarioHistorico}</Heading>
-          {historico.mensagens.map((mensagem) => (
-            <VStack key={mensagem.id} gap={1}>
-              <Text>{dataLocal.format(new Date(mensagem.ocorreuEm))} · {mensagem.direcao === "ENTRADA" ? "Usuário" : "Assistente"}</Text>
-              <Text>{mensagem.texto ?? "Texto indisponível."}</Text>
-            </VStack>
-          ))}
-          {historico.proximoCursor ? <Button label="Carregar mais" isDisabled={ocupado} onClick={() => carregarHistorico(usuarioHistorico, historico.proximoCursor ?? undefined)} /> : null}
-        </VStack>
+        <HistoricoUsoAssistente
+          historico={historico}
+          nome={nomes.get(usuarioHistorico) ?? usuarioHistorico}
+          carregando={acao === "historico"}
+          onMais={() => void carregarHistorico(usuarioHistorico, historico.proximoCursor ?? undefined)}
+        />
       ) : null}
     </VStack>
   )

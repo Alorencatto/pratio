@@ -48,10 +48,24 @@ async function calcularEValidar(tenantId: string, receitaId: string, dados: Dado
 }
 
 export async function listarReceitas(tenantId: string, filtros: FiltrosReceitas, verCusto: boolean) {
-  const linhas = await prismaDoTenant(tenantId).receita.findMany({ where: { ...(filtros.ativo === "todos" ? {} : { ativo: filtros.ativo === "true" }), ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" } } : {}) }, orderBy: [{ nome: "asc" }, { id: "asc" }], take: filtros.limite + 1, ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}), include: { itens: { select: { id: true } } } })
+  const db = prismaDoTenant(tenantId)
+  const where = {
+    ...(filtros.ativo === "todos" ? {} : { ativo: filtros.ativo === "true" }),
+    ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" as const } } : {}),
+  }
+  const [linhas, total] = await Promise.all([
+    db.receita.findMany({
+      where,
+      orderBy: [{ nome: "asc" }, { id: "asc" }],
+      take: filtros.limite + 1,
+      ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}),
+      include: { itens: { select: { id: true } } },
+    }),
+    db.receita.count({ where }),
+  ])
   const mais = linhas.length > filtros.limite
   const itens = linhas.slice(0, filtros.limite).map((r) => ({ id: r.id, nome: r.nome, rendimentoQtde: n(r.rendimentoQtde), rendimentoUnidade: r.rendimentoUnidade, quantidadeItens: r.itens.length, custoPorRendimentoCentavos: verCusto ? n(r.custoPorRendimentoCentavos) : null, ativo: r.ativo }))
-  return { itens, proximoCursor: mais ? itens.at(-1)?.id ?? null : null }
+  return { itens, total, proximoCursor: mais ? itens.at(-1)?.id ?? null : null }
 }
 
 /** RF-202: opções de sub-receita válidas para inclusão no editor. */

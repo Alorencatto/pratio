@@ -19,7 +19,7 @@ Não empilhe formulários ou tabelas independentes na mesma tela, inclusive quan
 
 1. Página Server Component carrega a **primeira página** com o mesmo schema de filtros da API.
 2. Cliente: `useFiltrosDaUrl` (busca, situação, etc. na query string).
-3. Cliente: `usePaginacaoPorCursor` + `PaginacaoDeLista` (prev/next; sem inventar total).
+3. Cliente: `usePaginacaoPorCursor` + `PaginacaoDeLista` (prev/next). Se a API expuser `total` filtrado no servidor, passe em `totalItens`; não invente total a partir do tamanho da página.
 4. Limite: `LIMITE_PADRAO_LISTA` (`lib/ui/limites-de-lista.ts`) = **15** no schema Zod (`.default`) e no hook.
 5. Desktop: `Table` com `idKey`, link no nome quando editável, custo só se `podeVerCusto`.
 6. Mobile (`max-width: 768px`): `CartaoDeLista` com a mesma consulta.
@@ -97,6 +97,6 @@ Copie e marque:
 - Limite 50 (ou maior) em lista nova: a paginação some em tenants pequenos.
 - “Continuar” que só salva e recarrega a primeira aba.
 - Paginar só no client com o conjunto inteiro baixado.
-- Inventar contagem total quando a API só tem cursor.
+- Inventar contagem total a partir do tamanho da página quando a API só tem cursor (sem `total`).
 - Misturar padrões de layout (painel denso ADR 0038 vs formulário 640) na mesma tela sem ADR.
 - Excluir sem confirmação, ou omitir a ação destrutiva no formulário de edição quando o domínio permite remoção.

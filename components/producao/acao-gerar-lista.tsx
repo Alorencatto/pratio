@@ -21,9 +21,11 @@ interface Resposta {
 export function AcaoGerarLista({
   periodo,
   desabilitado,
+  variant = "primary",
 }: {
   periodo: { de: ISODateString; ate: ISODateString; incluirPendentes: boolean }
   desabilitado: boolean
+  variant?: "primary" | "secondary"
 }) {
   const router = useRouter()
   const [enviando, setEnviando] = useState(false)
@@ -45,7 +47,7 @@ export function AcaoGerarLista({
     <VStack gap={2}>
       <Button
         label="Gerar lista de compras"
-        variant="primary"
+        variant={variant}
         size="lg"
         isLoading={enviando}
         isDisabled={desabilitado || enviando}

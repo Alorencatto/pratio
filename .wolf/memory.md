@@ -859,15 +859,36 @@ description: chronological action log per session, consolidated weekly
 | 10:15 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~1786 |
 | 10:15 | Created components/entregas/cartao-item-entrega.tsx | — | ~1005 |
 | 10:15 | Created components/entregas/agenda-de-entregas.tsx | — | ~2100 |
-| 11:38 | Created lib/domain/producao-compras.ts | — | ~804 |
-| 11:38 | Created lib/domain/producao-compras.test.ts | — | ~525 |
-| 11:39 | Created components/producao/necessidades-por-categoria.tsx | — | ~1660 |
-| 11:39 | Created components/producao/filtros-de-producao.tsx | — | ~900 |
-| 11:39 | Created components/producao/tela-de-producao.tsx | — | ~1310 |
-| 11:39 | Created app/(app)/producao/page.tsx | — | ~1184 |
-| 11:39 | Created components/producao/filtros-de-producao.tsx | — | ~903 |
-| 11:39 | Created app/(app)/producao/page.tsx | — | ~1184 |
-| 11:39 | Created app/globals.css | — | ~2631 |
-| 11:39 | Created docs/rastreabilidade.md | — | ~10012 |
+| 11:23 | Created lib/domain/hoje-resumo.ts | — | ~708 |
+| 11:23 | Created lib/domain/hoje-resumo.test.ts | — | ~510 |
+| 11:23 | Created docs/decisoes/0067-hoje-e-producao-desktop.md | — | ~382 |
+| 11:23 | Created docs/decisoes/README.md | — | ~1903 |
+| 11:23 | Created docs/produto-saas.md | — | ~54744 |
+| 11:23 | Created docs/produto-saas.md | — | ~55032 |
+| 11:23 | Created lib/services/hoje.ts | — | ~3118 |
+| 11:23 | Created lib/services/hoje.ts | — | ~3137 |
+| 11:23 | Created components/hoje/cartoes-de-hoje.tsx | — | ~953 |
+| 11:23 | Created components/hoje/cartoes-de-hoje.tsx | — | ~946 |
+| 11:23 | Created components/hoje/cartoes-de-hoje.tsx | — | ~950 |
+| 11:23 | Created components/hoje/precisa-de-voce.tsx | — | ~2200 |
+| 11:23 | Created components/hoje/precisa-de-voce.tsx | — | ~2194 |
+| 11:23 | Created components/hoje/precisa-de-voce.tsx | — | ~2200 |
+| 11:23 | Created components/hoje/acoes-rapidas-de-hoje.tsx | — | ~558 |
+| 11:23 | Created components/hoje/secoes-de-pedidos.tsx | — | ~534 |
+| 11:23 | Created components/hoje/painel-de-hoje.tsx | — | ~1592 |
+| 11:24 | Created components/hoje/painel-de-hoje.tsx | — | ~1477 |
+| 11:24 | Created app/(app)/hoje/page.tsx | — | ~874 |
+| 11:24 | Created components/hoje/secao-de-producao.tsx | — | ~908 |
+| 11:24 | Created components/hoje/secao-de-producao.tsx | — | ~893 |
+| 11:24 | Created app/globals.css | — | ~2605 |
+| 11:24 | Created components/hoje/secao-de-producao.tsx | — | ~887 |
+| 11:24 | Created components/hoje/painel-de-hoje.tsx | — | ~1471 |
+| 11:24 | Created components/hoje/secao-de-producao.tsx | — | ~871 |
+| 11:24 | Created docs/rastreabilidade.md | — | ~10017 |
+| 11:24 | Created docs/rastreabilidade.md | — | ~10046 |
+| 11:25 | Created components/hoje/painel-de-hoje.tsx | — | ~1466 |
+| 11:25 | Created components/hoje/precisa-de-voce.tsx | — | ~2195 |
+| 11:25 | Created lib/domain/hoje-resumo.ts | — | ~695 |
+| 11:28 | Created components/hoje/painel-de-hoje.tsx | — | ~1468 |
 <!-- session:YmNkNWIyZDktYjQ3Mi00NzRiLTg2ZDYtNWIwMjViYTQ1N2Nj -->
-| 2026-12-05T14:42:04.844Z | RF-502/503/504 Produção sem ruído: faltantes primeiro, cobertos recolhidos, atalhos de período, sticky ≥1024, contentWidth 100% | components/producao/tela-de-producao.tsx,components/producao/necessidades-por-categoria.tsx,components/producao/filtros-de-producao.tsx,lib/domain/producao-compras.ts,app/globals.css,app/(app)/producao/page.tsx | unitários producao-compras 4/4; eslint/tsc ok; UI Doces da Ana com atalhos e empty state; docs ADR 0067 ficam na #143 |
+| 2026-12-05T14:34:25.757Z | RF-501 Hoje: saudação, KPIs, Precisa de você, grade desktop ADR 0067 e docs RF-509–512/D90–D93 | components/hoje/painel-de-hoje.tsx,components/hoje/precisa-de-voce.tsx,components/hoje/cartoes-de-hoje.tsx,components/hoje/acoes-rapidas-de-hoje.tsx,lib/domain/hoje-resumo.ts,app/(app)/hoje/page.tsx,app/globals.css,docs/decisoes/0067-hoje-e-producao-desktop.md | unitários hoje-resumo 5/5; eslint/tsc ok; UI conferida em Doces da Ana; prints formais e PR pendentes |

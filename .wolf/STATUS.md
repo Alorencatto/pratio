@@ -8,10 +8,13 @@ budget_tokens: 1000
 
 ## Em andamento
 
-- **#144 (RF-502/503/504):** Produção sem ruído — branch `feat/rf-502-producao-sem-ruido`. Faltantes primeiro, cobertos em Collapsible, tabela agrupada, atalhos Hoje/Amanhã/Esta semana, cabeçalho curto, `contentWidth="100%"` (causa: 1120 centrava no shell), painel de compras sticky ≥1024 px. Docs ADR 0067 **não** repetidos (ficam no stash da #143). Unitários `producao-compras` 4/4; eslint/tsc ok.
+- Merge das PRs #154 (#143 Hoje) e #153 (#144 Produção) na `main`.
 
-- **#143 (RF-501):** stash `wip #143 Hoje hierarquia` na branch `feat/rf-501-hoje-hierarquia` (inclui ADR 0067 e RF-509–512). Restaurar com `git stash pop` nessa branch.
+## Done
+
+- #143 / PR #154: Hoje com hierarquia, ADR 0067, RF-509–512 / D90–D93.
+- #144 / PR #153: Produção sem ruído (faltantes, cobertos, atalhos, sticky).
 
 ## Próximo
 
-- Validar Produção com seed Da Gabs; prints; PR #144; depois retomar #143 (stash) e PR.
+- Marcar Q2/Q3/Q4/Q7/Q8 na #138; prints e validação com seed Da Gabs se ainda pendentes.

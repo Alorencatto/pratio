@@ -1,11 +1,9 @@
-import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { List, ListItem } from "@astryxdesign/core/List"
 import { Text } from "@astryxdesign/core/Text"
 
 import { descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
-import type { ISODateString } from "@/lib/domain/datas"
 import type { PainelDeProducao } from "@/lib/services/hoje"
 
 import { SecaoDoPainel } from "./secao-do-painel"
@@ -13,12 +11,11 @@ import { SecaoDoPainel } from "./secao-do-painel"
 const quantidade = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 })
 
 /** "O que produzir": necessidade planejada pelos pedidos do dia, não quantidade produzida (RF-502). */
-export function SecaoDeProducao({ producao, data }: { producao: PainelDeProducao; data: ISODateString }) {
+export function SecaoDeProducao({ producao }: { producao: PainelDeProducao }) {
   return (
     <SecaoDoPainel
       titulo="Produzir"
       apoio="Necessidade planejada pelos pedidos confirmados, em produção ou prontos."
-      acao={<Button label="Ver produção" href={`/producao?de=${data}`} variant="secondary" size="md" />}
     >
       {producao.produtos.length === 0 ? (
         <EmptyState isCompact title="Nada para produzir" description="Nenhum pedido confirmado para esta data." />

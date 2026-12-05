@@ -5,7 +5,7 @@ import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import type { DadosGerarListaCompras, DadosMarcarComprados } from "@/lib/schemas/lista-compras"
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { calcularCompras, calcularPlanoDoPeriodo, exigirAcessoAProducao as exigirAcesso } from "@/lib/services/producao"
-import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
 /**
  * Lista de compras versionada (RF-504, D49, ADR 0014/0015). A geração congela pedidos, quantidades,
@@ -42,7 +42,9 @@ async function ultimaVersao(db: DbDoTenant, de: ISODateString, ate: ISODateStrin
   })
 }
 
-async function criarVersao(tenantId: string, ator: Ator, dados: DadosGerarListaCompras): Promise<{ id: string; criada: boolean }> {
+type OpcoesGerarLista = { canal?: "PAINEL" | "ASSISTENTE" }
+
+async function criarVersao(tenantId: string, ator: Ator, dados: DadosGerarListaCompras, opcoes: OpcoesGerarLista): Promise<{ id: string; criada: boolean }> {
   const calculado = await calcularPlanoDoPeriodo(tenantId, dados)
   const compras = calcularCompras(calculado)
   if (compras.length === 0) {
@@ -105,7 +107,7 @@ async function criarVersao(tenantId: string, ator: Ator, dados: DadosGerarListaC
       entidade: "ListaCompras",
       acao: "CRIAR",
       entidadeId: resultado.id,
-      depois: { eventoProduto: "lista_compras_gerada", canal: "PAINEL", de: dados.de, ate: dados.ate, incluirPendentes: dados.incluirPendentes, itens: compras.length },
+      depois: { eventoProduto: "lista_compras_gerada", canal: opcoes.canal ?? "PAINEL", de: dados.de, ate: dados.ate, incluirPendentes: dados.incluirPendentes, itens: compras.length },
     })
   }
   return resultado
@@ -115,7 +117,7 @@ async function criarVersao(tenantId: string, ator: Ator, dados: DadosGerarListaC
  * POST: abre a versão mais recente do período e dos critérios; só cria se não houver ou se
  * `novaVersao` for explícito. Versões anteriores e suas marcações permanecem.
  */
-export async function gerarOuAbrirLista(tenantId: string, ator: Ator, dados: DadosGerarListaCompras) {
+export async function gerarOuAbrirLista(tenantId: string, ator: Ator, dados: DadosGerarListaCompras, opcoes: OpcoesGerarLista = {}) {
   exigirAcesso(ator.papel)
   const db = prismaDoTenant(tenantId)
   if (!dados.novaVersao) {
@@ -123,7 +125,7 @@ export async function gerarOuAbrirLista(tenantId: string, ator: Ator, dados: Dad
     if (existente) return { criada: false, lista: await obterLista(tenantId, ator.papel, existente.id) }
   }
   try {
-    const { id, criada } = await criarVersao(tenantId, ator, dados)
+    const { id, criada } = await criarVersao(tenantId, ator, dados, opcoes)
     return { criada, lista: await obterLista(tenantId, ator.papel, id) }
   } catch (erro) {
     if (!ehConflitoDeUnico(erro)) throw erro
@@ -198,10 +200,22 @@ export type ListaDeCompras = Awaited<ReturnType<typeof obterLista>>
 
 /** PUT: altera apenas `comprado` (e o status derivado da lista). Quantidades e custos ficam intactos. */
 export async function marcarComprados(tenantId: string, ator: Ator, id: string, dados: DadosMarcarComprados) {
-  exigirAcesso(ator.papel)
   const db = prismaDoTenant(tenantId)
-  if (!(await db.listaCompras.findFirst({ where: { id }, select: { id: true } }))) throw naoEncontrado("Lista de compras")
-  const itensDaLista = await db.listaComprasItem.findMany({ where: { listaId: id }, select: { id: true, embalagensComprar: true } })
+  for (let tentativa = 0; tentativa < 4; tentativa++) {
+    try {
+      await db.$transaction((tx) => marcarCompradosNaTransacao(tx, ator, id, dados), { isolationLevel: "Serializable" })
+      return obterLista(tenantId, ator.papel, id)
+    } catch (erro) {
+      if (!erro || typeof erro !== "object" || !("code" in erro) || erro.code !== "P2034") throw erro
+    }
+  }
+  throw erroDeConcorrencia()
+}
+
+export async function marcarCompradosNaTransacao(tx: TransacaoDoTenant, ator: Ator, id: string, dados: DadosMarcarComprados) {
+  exigirAcesso(ator.papel)
+  if (!(await tx.listaCompras.findFirst({ where: { id }, select: { id: true } }))) throw naoEncontrado("Lista de compras")
+  const itensDaLista = await tx.listaComprasItem.findMany({ where: { listaId: id }, select: { id: true, embalagensComprar: true } })
   const existentes = new Set(itensDaLista.map((i) => i.id))
   const desconhecido = dados.itens.find((i) => !existentes.has(i.id))
   if (desconhecido) throw new ErroDeNegocio(422, "ITEM_DE_OUTRA_LISTA", "Um dos itens não pertence a esta lista de compras.")
@@ -213,15 +227,12 @@ export async function marcarComprados(tenantId: string, ator: Ator, id: string, 
   const ultimo = new Map(dados.itens.map((i) => [i.id, i.comprado]))
   const idsComprados = [...ultimo].filter(([, comprado]) => comprado).map(([itemId]) => itemId)
   const idsPendentes = [...ultimo].filter(([, comprado]) => !comprado).map(([itemId]) => itemId)
-  await db.$transaction(async (tx) => {
-    if (idsComprados.length) await tx.listaComprasItem.updateMany({ where: { listaId: id, id: { in: idsComprados } }, data: { comprado: true } })
-    if (idsPendentes.length) await tx.listaComprasItem.updateMany({ where: { listaId: id, id: { in: idsPendentes } }, data: { comprado: false } })
-    const [total, comprados] = await Promise.all([
-      tx.listaComprasItem.count({ where: { listaId: id, embalagensComprar: { gt: 0 } } }),
-      tx.listaComprasItem.count({ where: { listaId: id, comprado: true, embalagensComprar: { gt: 0 } } }),
-    ])
-    const status = comprados === 0 ? "RASCUNHO" : comprados === total ? "CONCLUIDA" : "EM_ANDAMENTO"
-    await tx.listaCompras.updateMany({ where: { id }, data: { status } })
-  })
-  return obterLista(tenantId, ator.papel, id)
+  if (idsComprados.length) await tx.listaComprasItem.updateMany({ where: { listaId: id, id: { in: idsComprados } }, data: { comprado: true } })
+  if (idsPendentes.length) await tx.listaComprasItem.updateMany({ where: { listaId: id, id: { in: idsPendentes } }, data: { comprado: false } })
+  const [total, comprados] = await Promise.all([
+    tx.listaComprasItem.count({ where: { listaId: id, embalagensComprar: { gt: 0 } } }),
+    tx.listaComprasItem.count({ where: { listaId: id, comprado: true, embalagensComprar: { gt: 0 } } }),
+  ])
+  const status = comprados === 0 ? "RASCUNHO" : comprados === total ? "CONCLUIDA" : "EM_ANDAMENTO"
+  await tx.listaCompras.updateMany({ where: { id }, data: { status } })
 }

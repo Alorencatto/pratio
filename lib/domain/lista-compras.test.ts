@@ -27,3 +27,9 @@ describe("compra por embalagens RF-504 (seção 10.11)", () => {
     expect(() => calcularCompraDoInsumo("abc", { quantidade: 100, precoCentavos: 1 })).toThrow("A necessidade do insumo precisa ser um número válido.")
   })
 })
+
+it("repõe o mínimo mesmo sem demanda", () => {
+  const compra = calcularCompraDoInsumo(0, { quantidade: 500, precoCentavos: 200 }, 200, 900)
+  expect(compra.quantidadeAComprar.toString()).toBe("700")
+  expect(compra.embalagens).toBe(2)
+})

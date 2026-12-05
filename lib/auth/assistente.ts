@@ -81,7 +81,7 @@ export function aplicarRateLimitDoAssistente(request: Request, identidade?: { ca
 }
 
 /** Resolve o vínculo ativo a partir dos headers do canal. Sem vínculo → 401 VINCULO_NAO_ENCONTRADO. */
-export async function exigirContextoDoAssistente(request: Request): Promise<ContextoAssistente> {
+export async function exigirContextoDoAssistente(request: Request, opcoes: { atualizarChat?: boolean } = {}): Promise<ContextoAssistente> {
   exigirSegredoDoAssistente(request)
   const identidade = lerIdentidadeDoCanal(request)
   aplicarRateLimitDoAssistente(request, identidade)
@@ -109,7 +109,7 @@ export async function exigirContextoDoAssistente(request: Request): Promise<Cont
     throw new ErroDeNegocio(401, "VINCULO_NAO_ENCONTRADO", "Vínculo do canal não encontrado. Envie /start com o código gerado em Configurações → Assistente.")
   }
 
-  if (vinculo.chatId !== identidade.chatId) {
+  if (opcoes.atualizarChat !== false && vinculo.chatId !== identidade.chatId) {
     await prisma.vinculoCanal.update({
       where: { id: vinculo.id },
       data: { chatId: identidade.chatId },

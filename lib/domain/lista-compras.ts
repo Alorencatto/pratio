@@ -20,7 +20,7 @@ export interface CompraDoInsumo {
   custoEstimadoCentavos: number
 }
 
-export function calcularCompraDoInsumo(necessidade: EntradaDecimal, embalagem: EmbalagemDeCompra, saldo: EntradaDecimal = 0): CompraDoInsumo {
+export function calcularCompraDoInsumo(necessidade: EntradaDecimal, embalagem: EmbalagemDeCompra, saldo: EntradaDecimal = 0, minimo: EntradaDecimal = 0): CompraDoInsumo {
   const necessaria = paraDecimal(necessidade, "A necessidade do insumo")
   const tamanho = paraDecimal(embalagem.quantidade, "A quantidade da embalagem")
   if (necessaria.lt(0)) throw new Error("A necessidade do insumo não pode ser negativa.")
@@ -30,7 +30,9 @@ export function calcularCompraDoInsumo(necessidade: EntradaDecimal, embalagem: E
   }
   const disponivel = paraDecimal(saldo, "O saldo do insumo")
   if (disponivel.lt(0)) throw new Error("O saldo do insumo não pode ser negativo.")
-  const falta = necessaria.minus(disponivel)
+  const estoqueMinimo = paraDecimal(minimo, "O estoque mínimo do insumo")
+  if (estoqueMinimo.lt(0)) throw new Error("O estoque mínimo do insumo não pode ser negativo.")
+  const falta = necessaria.plus(estoqueMinimo).minus(disponivel)
   const quantidadeAComprar = falta.lt(0) ? zero() : falta
   const embalagens = quantidadeAComprar.div(tamanho).ceil().toNumber()
   return {

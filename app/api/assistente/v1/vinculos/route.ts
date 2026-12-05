@@ -1,7 +1,7 @@
 import { lerIdentidadeDoCanal } from "@/lib/auth/assistente"
 import { jsonAssistente, rotaAssistenteComSegredo } from "@/lib/http/rota-assistente"
 import { esquemaConsumirCodigo } from "@/lib/schemas/assistente"
-import { consumirCodigoDeVinculo } from "@/lib/services/plataforma/assistente-vinculos"
+import { consumirCodigoDeVinculo, revogarVinculoPeloCanal } from "@/lib/services/plataforma/assistente-vinculos"
 
 /** POST /api/assistente/v1/vinculos — consome código de vínculo (n8n → Pratio). Sem CSRF. */
 export const POST = rotaAssistenteComSegredo(async ({ request, corpo }) => {
@@ -24,4 +24,9 @@ export const POST = rotaAssistenteComSegredo(async ({ request, corpo }) => {
       nomeNegocio: resultado.nomeNegocio,
     },
   })
+})
+
+export const DELETE = rotaAssistenteComSegredo(async ({ request }) => {
+  await revogarVinculoPeloCanal(lerIdentidadeDoCanal(request))
+  return jsonAssistente({ ok: true, texto: "Vínculo encerrado. Para voltar, gere um código em Configurações → Assistente." })
 })

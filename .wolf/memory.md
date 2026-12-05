@@ -801,3 +801,13 @@ description: chronological action log per session, consolidated weekly
 | 05:50 | Created docs/rastreabilidade.md | — | ~9671 |
 | 05:50 | Created tests/integracao/alertas-inflacao.test.ts | — | ~2315 |
 | 05:50 | Created tests/integracao/alertas-inflacao.test.ts | — | ~2326 |
+<!-- session:MGEwYTNhZGQtMzNiNy00MWViLWIxZjEtZTM0M2ViOWYyMzVk -->
+| 2026-12-05T08:54:37.802Z | Correções #123/#124; regenerou Prisma client (CanalAssistente/VinculoCanal) para typecheck do commit | components/hoje/alertas-de-inflacao.tsx,lib/services/hoje.ts,lib/domain/entregas.ts,lib/domain/lista-compras-texto.ts,lib/services/onboarding.ts,docs/decisoes/0063-correcoes-revisao-da-gabs.md,tests/integracao/alertas-inflacao.test.ts | typecheck ok após prisma generate; testes integração alertas/entregas/negocio ok |
+
+## Session: 2026-12-05 05:58
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:38 | Created tests/integracao/listas-compras-assistente.test.ts | — | ~1499 |
+| 08:38 | Created tests/integracao/listas-compras.test.ts | — | ~5920 |
+| 08:39 | Created tests/integracao/listas-compras.test.ts | — | ~4820 |

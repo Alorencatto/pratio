@@ -2798,6 +2798,9 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D84 | Lotes de estoque (RF-807) | Saldo agregado e lotes · controle de vencimento | **Primeiro lote a vencer é baixado primeiro. Lotes vencidos ficam fora das baixas automáticas. Estoque e Hoje alertam até sete dias antes da validade.** ([ADR 0061](decisoes/0061-lotes-e-validade-no-estoque.md)). |
 | D85 | Recebimento de compras (RF-808) | Entrada no lançamento · conferência antes da entrada | Uma confirmação por compra, com motivos de divergência e movimentação apenas das quantidades recebidas ([ADR 0062](decisoes/0062-conferencia-no-recebimento-de-compras.md)). |
 | D86 | Correções da revisão Da Gabs (#124) | Itens soltos · pacote coerente | Pedido `ENTREGUE` manda na agenda; quantidades de exibição arredondadas; onboarding por marco ou nome+endereço; checklist sem cardápio; um skip link; previsão de Hoje em uma consulta; faturamento declara taxa de entrega ([ADR 0063](decisoes/0063-correcoes-revisao-da-gabs.md)). |
+| D87 | Estoque mínimo na lista de compras (RF-503, RF-504) | Apenas demanda · demanda e reposição | Repor o mínimo de estoque em novas versões, inclusive sem demanda. Painel e assistente usam o mesmo snapshot ([ADR 0064](decisoes/0064-estoque-minimo-na-lista-de-compras.md)). |
+| D88 | Auditoria do assistente (#137) | Logs no n8n · registros no Pratio | Uma linha por mensagem e por chamada de modelo, com atribuição ao usuário do vínculo e retenção do texto por 90 dias ([ADR 0065](decisoes/0065-auditoria-de-mensagens-do-assistente.md)). |
+| D89 | Marcação confirmada no assistente (RF-504, #137) | Escrita direta · prévia persistida | Ação confirmada e auditada em transação, com reversão por cinco minutos ([ADR 0066](decisoes/0066-marcacao-de-compras-confirmada-no-assistente.md)). |
 
 ---
 

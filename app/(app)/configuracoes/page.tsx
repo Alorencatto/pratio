@@ -61,6 +61,7 @@ async function ConteudoDasConfiguracoes() {
       custosInicial={custosIndiretos}
       vinculosInicial={vinculos.itens}
       podeEditarNegocio={podeEditarNegocio}
+      podeVerUsoAssistente={podeEditarNegocio || contexto.papel === "GERENTE"}
     />
   )
 }

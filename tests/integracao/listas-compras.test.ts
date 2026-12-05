@@ -73,7 +73,7 @@ describe("lista de compras snapshot RF-504", () => {
     expect(caixa).toMatchObject({ quantidadeEmEstoque: 8, quantidadeAComprar: 0, embalagens: 0 })
     expect(lista).toMatchObject({ custoEstimadoCentavos: 500, resumo: { itens: 1, comprados: 0 } })
     const texto = await gerarTextoDaLista(c.tenant.id, "COZINHA", lista.id)
-    expect(texto.texto).toContain("Farinha: 499,875 g")
+    expect(texto.texto).toContain("Farinha: 500 g")
     expect(texto.texto).not.toContain("Caixa")
     await expect(marcarComprados(c.tenant.id, c.ator, lista.id, marcar([{ id: caixa.id, comprado: true }])))
       .rejects.toMatchObject({ code: "ITEM_SEM_COMPRA" })

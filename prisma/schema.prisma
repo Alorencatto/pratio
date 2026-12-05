@@ -1424,7 +1424,7 @@ model ListaComprasItem {
   insumoId                       String
   unidade                        UnidadeMedida // unidade base do insumo
   qtdeNecessaria                 Decimal       @db.Decimal(12, 3) // bruta, já com FC
-  qtdeEmEstoque                  Decimal       @default(0) @db.Decimal(12, 3) // S6: sempre 0 (estoque real é F2)
+  qtdeEmEstoque                  Decimal       @default(0) @db.Decimal(12, 3) // Saldo na data da geração da lista.
   qtdeComprar                    Decimal       @db.Decimal(12, 3)
   // Snapshot da embalagem na geração (D49): mudar preço ou embalagem depois não altera a lista.
   embalagemQtdeSnapshot          Decimal       @db.Decimal(12, 3)
@@ -1738,4 +1738,72 @@ model VinculoCanal {
   @@index([tenantId, userId])
   @@index([canal, resumoDiarioAtivo, revogadoEm])
   @@map("vinculos_canal")
+}
+
+model MensagemAssistente {
+  id           String          @id @default(cuid())
+  tenantId     String
+  userId       String
+  vinculoId    String
+  canal        CanalAssistente
+  chatId       String
+  mensagemId   String
+  interacaoId  String
+  direcao      String
+  status       String
+  texto        String?
+  ocorreuEm    DateTime
+  createdAt    DateTime        @default(now())
+
+  @@unique([tenantId, canal, chatId, direcao, mensagemId], map: "mensagens_assistente_identidade_key")
+  @@index([tenantId, ocorreuEm])
+  @@index([tenantId, vinculoId, interacaoId])
+  @@map("mensagens_assistente")
+}
+
+model ChamadaModeloAssistente {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  userId              String
+  vinculoId           String
+  interacaoId         String
+  execucaoId          String
+  chamadaId           String
+  provedor            String
+  modelo              String
+  tokensEntrada       Int?
+  tokensSaida         Int?
+  tokensTotal         Int?
+  latenciaMs          Int?
+  moeda               String?
+  custoEmMicrounidades BigInt?
+  origemCusto         String
+  ocorreuEm           DateTime
+  createdAt           DateTime @default(now())
+
+  @@unique([tenantId, execucaoId, chamadaId], map: "chamadas_modelo_assistente_identidade_key")
+  @@index([tenantId, userId, ocorreuEm])
+  @@index([tenantId, ocorreuEm])
+  @@map("chamadas_modelo_assistente")
+}
+
+model AcaoAssistente {
+  id           String   @id @default(cuid())
+  tenantId     String
+  vinculoId    String
+  userId       String
+  chatId       String
+  chavePreparo String
+  tipo         String
+  parametros   Json
+  previa       Json
+  status       String   @default("PENDENTE")
+  expiraEm     DateTime
+  executadaEm  DateTime?
+  resultado    Json?
+  createdAt    DateTime @default(now())
+
+  @@unique([tenantId, vinculoId, chavePreparo], map: "acoes_assistente_preparo_key")
+  @@index([tenantId, vinculoId, status], map: "acoes_assistente_vinculo_status_idx")
+  @@map("acoes_assistente")
 }

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T08:50:53.118Z
-> Files: 233 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T11:39:02.569Z
+> Files: 235 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -413,6 +413,8 @@
 - `global-setup.ts` — Roda uma vez antes de toda a suíte de integração (DATABASE_URL já aponta para o banco de testes). (~110 tok)
 - `insumos.test.ts` — RF-101 a RF-104 e RF-110: insumos, categorias e preço em lote, com isolamento de tenant. (~3061 tok)
 - `isolamento-de-tenant.test.ts` — Teste de vazamento entre tenants (seção 8.3). É a garantia real do isolamento; a extension é a (~2503 tok)
+- `listas-compras-assistente.test.ts` — gerar: cenarioComLista (~1499 tok)
+- `listas-compras.test.ts` — gerar: cenarioComLista (~4820 tok)
 - `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~3296 tok)
 - `nutricao-usavel.test.ts` — sessao: requisicao (~3241 tok)
 - `pedidos.test.ts` — Declares cliente (~2928 tok)

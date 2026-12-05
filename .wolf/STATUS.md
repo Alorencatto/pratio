@@ -4,7 +4,11 @@ budget_tokens: 1000
 ---
 # STATUS — pratio
 
-> Last updated: 2026-12-04
+> Last updated: 2026-12-05
+
+## Em andamento
+
+- #137: reposição de mínimo e consulta de lista pelo assistente, revogação pelo canal e infraestrutura de auditoria por mensagem/chamada no workspace (ADRs 0064 e 0065). A tela Uso de IA expõe totais e histórico restritos ao tenant, com expurgo de texto em 90 dias. Marcação de compras tem prévia, confirmação, cancelamento e reversão na API (ADR 0066). Ferramenta lista_de_compras validada e conectada no rascunho do n8n CtL1kA53QYGuA584; publicar após disponibilizar a API compatível. Pendentes: ações de estoque, entrega e pedido, avisos completos de compras, instrumentação/reconciliação do n8n e validação no Telegram.
 
 ## Done
 

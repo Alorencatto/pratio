@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { POST as POSTVinculo } from "@/app/api/assistente/v1/vinculos/route"
+import { POST as POSTAuditoria } from "@/app/api/assistente/v1/auditoria/route"
+import { DELETE as DELETEVinculo, POST as POSTVinculo } from "@/app/api/assistente/v1/vinculos/route"
 import { GET as GETHoje } from "@/app/api/assistente/v1/hoje/route"
 import { GET as GETMargens } from "@/app/api/assistente/v1/margens/route"
 import { GET as GETPedidos } from "@/app/api/assistente/v1/pedidos/route"
@@ -120,6 +121,49 @@ describe("API do assistente (#130)", () => {
     const corpo = await pedidos.json()
     expect(corpo.ok).toBe(true)
     expect(corpo.dados.itens).toEqual([])
+  })
+
+  it("deduplica mensagens e consumo, isola o chat e revoga o vínculo uma única vez", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Auditoria do assistente")
+    const { codigo } = await gerarCodigoDeVinculo(tenant.id, user.id)
+    const params = { params: Promise.resolve({}) }
+    const vinculo = "http://localhost/api/assistente/v1/vinculos"
+    const vinculado = await POSTVinculo(new Request(vinculo, {
+      method: "POST", headers: headersCanal(), body: JSON.stringify({ codigo }),
+    }), params)
+    expect(vinculado.status).toBe(200)
+
+    const enviarAuditoria = (body: object, headers = headersCanal()) => POSTAuditoria(new Request(
+      "http://localhost/api/assistente/v1/auditoria", {
+        method: "POST", headers, body: JSON.stringify({ ...body, ocorreuEm: new Date().toISOString() }),
+      },
+    ), params)
+    const entrada = { tipo: "ENTRADA", mensagemId: "mensagem", texto: "O que comprar?" }
+    expect((await enviarAuditoria(entrada)).status).toBe(200)
+    expect((await enviarAuditoria(entrada)).status).toBe(200)
+
+    const chamada = {
+      tipo: "CHAMADA_MODELO", interacaoId: "mensagem", execucaoId: "execucao", chamadaId: "chamada",
+      provedor: "Vercel AI Gateway", modelo: "openai/gpt-4.1-mini", tokensEntrada: 10,
+      tokensSaida: 5, tokensTotal: 15, latenciaMs: 300, custo: null,
+    }
+    expect((await enviarAuditoria(chamada, headersCanal({ "x-pratio-chat-id": "outro" }))).status).toBe(404)
+    expect((await enviarAuditoria(chamada)).status).toBe(200)
+    expect((await enviarAuditoria(chamada)).status).toBe(200)
+
+    const db = prismaDoTenant(tenant.id)
+    expect(await db.mensagemAssistente.count()).toBe(1)
+    const chamadas = await db.chamadaModeloAssistente.findMany()
+    expect(chamadas).toHaveLength(1)
+    expect(chamadas[0]).toMatchObject({ userId: user.id, tokensTotal: 15, origemCusto: "INDISPONIVEL" })
+
+    for (let tentativa = 0; tentativa < 2; tentativa++) {
+      expect((await DELETEVinculo(new Request(vinculo, {
+        method: "DELETE", headers: headersCanal(),
+      }), params)).status).toBe(200)
+    }
+    expect(await db.auditLog.count({ where: { acao: "REVOGAR_VINCULO", userId: user.id } })).toBe(1)
+    expect((await enviarAuditoria(entrada)).status).toBe(401)
   })
 
   it("papel sem permissão de custo não vê margens", async () => {

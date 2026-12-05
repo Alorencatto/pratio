@@ -9,15 +9,15 @@ import {
 } from "@/lib/auth/assistente"
 import { rota, type ContextoDaRota } from "@/lib/http/rota"
 
-type HandlerComVinculo = (ctx: ContextoDaRota & { assistente: ContextoAssistente }) => Promise<Response>
+type HandlerComVinculo<P extends Record<string, string>> = (ctx: ContextoDaRota<P> & { assistente: ContextoAssistente }) => Promise<Response>
 type HandlerSoSegredo = (ctx: ContextoDaRota) => Promise<Response>
 
 /**
  * Rotas server-to-server do assistente: sem CSRF, com segredo + vínculo resolvido no Pratio.
  */
-export function rotaAssistente(handler: HandlerComVinculo) {
-  return rota(async (ctx) => {
-    const assistente = await exigirContextoDoAssistente(ctx.request)
+export function rotaAssistente<P extends Record<string, string> = Record<string, string>>(handler: HandlerComVinculo<P>, opcoes: { atualizarChat?: boolean } = {}) {
+  return rota<P>(async (ctx) => {
+    const assistente = await exigirContextoDoAssistente(ctx.request, opcoes)
     return handler({ ...ctx, assistente })
   }, { csrf: false })
 }

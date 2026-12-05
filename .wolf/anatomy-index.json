@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-05T08:50:53.118Z",
-    "fileCount": 233,
+    "lastScanned": "2026-12-05T11:39:02.569Z",
+    "fileCount": 235,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "64e58bde99d375af2f1daf2087b105cdd409e77301efb6e7e5b3860b8525ed47",
-    "storeUpdatedAt": "2026-12-05T08:50:53.125Z",
-    "rootHash": "315709844f1a7cba"
+    "renderedHash": "72c0f3860806a6493c152fddc179f3ba1366e49acdc538715bd54de5f7ec8e8d",
+    "storeUpdatedAt": "2026-12-05T11:39:02.588Z",
+    "rootHash": "6ce328af65d33c70"
   },
   "files": {
     "AGENTS.md": {
@@ -5686,6 +5686,70 @@
       "mtimeMs": 1796460623580.059,
       "updatedAt": "2026-12-05T08:50:23.636Z",
       "source": "hook"
+    },
+    "tests/integracao/listas-compras-assistente.test.ts": {
+      "description": "gerar: cenarioComLista",
+      "tokens": 1499,
+      "hash": "e650cc91c4f16170",
+      "size": 5266,
+      "mtimeMs": 1796470736057.583,
+      "updatedAt": "2026-12-05T11:38:56.237Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "gerar",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 14,
+          "tokens": 48
+        },
+        {
+          "name": "marcar",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 16,
+          "tokens": 30
+        },
+        {
+          "name": "cenarioComLista",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 112,
+          "tokens": 1264
+        }
+      ]
+    },
+    "tests/integracao/listas-compras.test.ts": {
+      "description": "gerar: cenarioComLista",
+      "tokens": 4820,
+      "hash": "2ca6666ed2bc0a41",
+      "size": 16921,
+      "mtimeMs": 1796470742236.133,
+      "updatedAt": "2026-12-05T11:39:02.567Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "gerar",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 15,
+          "tokens": 48
+        },
+        {
+          "name": "marcar",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 17,
+          "tokens": 30
+        },
+        {
+          "name": "cenarioComLista",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 288,
+          "tokens": 4562
+        }
+      ]
     }
   },
   "preamble": [

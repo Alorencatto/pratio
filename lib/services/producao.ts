@@ -1,5 +1,6 @@
 import { daDataDoBanco, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import type { CatalogoDeProducao } from "@/lib/domain/explosao-insumos"
+import { paraDecimal } from "@/lib/domain/decimal"
 import { calcularCompraDoInsumo } from "@/lib/domain/lista-compras"
 import { podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
 import {
@@ -29,6 +30,7 @@ export interface InsumoDoPlano {
   categoria: string | null
   fornecedorPadrao: string | null
   saldo: string
+  minimo: string
   embalagemQtde: string
   embalagemPrecoCentavos: number
 }
@@ -94,7 +96,10 @@ async function carregarCatalogo(db: PrismaDoTenant, produtoIds: string[], consid
   const receitasDb = [...nivel1, ...nivel2]
   const insumosDb = await db.insumo.findMany({
     where: {
-      id: { in: soUnicos([...produtosDb.flatMap((p) => p.itens.map((i) => i.insumoId)), ...receitasDb.flatMap((r) => r.itens.map((i) => i.insumoId))]) },
+      OR: [
+        { id: { in: soUnicos([...produtosDb.flatMap((p) => p.itens.map((i) => i.insumoId)), ...receitasDb.flatMap((r) => r.itens.map((i) => i.insumoId))]) } },
+        ...(considerarEstoque ? [{ estoque: { is: { qtdeMinima: { gt: 0 } } } }] : []),
+      ],
     },
     select: {
       id: true,
@@ -103,7 +108,7 @@ async function carregarCatalogo(db: PrismaDoTenant, produtoIds: string[], consid
       unidadeBase: true,
       fatorCorrecao: true,
       embalagemQtde: true,
-      estoque: considerarEstoque ? { select: { qtdeAtual: true } } : false,
+      estoque: considerarEstoque ? { select: { qtdeAtual: true, qtdeMinima: true } } : false,
       embalagemPrecoCentavos: true,
       categoria: { select: { nome: true } },
       fornecedorPadrao: { select: { nome: true } },
@@ -128,6 +133,7 @@ async function carregarCatalogo(db: PrismaDoTenant, produtoIds: string[], consid
           categoria: i.categoria?.nome ?? null,
           fornecedorPadrao: i.fornecedorPadrao?.nome ?? null,
           saldo: i.estoque?.qtdeAtual.toString() ?? "0",
+          minimo: i.estoque?.qtdeMinima.toString() ?? "0",
           embalagemQtde: i.embalagemQtde.toString(),
           embalagemPrecoCentavos: i.embalagemPrecoCentavos,
         },
@@ -165,13 +171,19 @@ export async function calcularPlanoDoPeriodo(tenantId: string, periodo: PeriodoD
 
 /** Embalagens inteiras e custo estimado de cada insumo, ordenados por categoria e nome. */
 export function calcularCompras(calculado: PlanoCalculado): CompraCalculada[] {
-  const compras = calculado.plano.necessidades.map((necessidade): CompraCalculada => {
-    const insumo = calculado.insumos.get(necessidade.insumoId)
+  const necessidades = new Map(calculado.plano.necessidades.map((item) => [item.insumoId, item.quantidade]))
+  for (const insumo of calculado.insumos.values()) {
+    if (!necessidades.has(insumo.id) && paraDecimal(insumo.minimo, "O estoque mínimo").gt(insumo.saldo)) {
+      necessidades.set(insumo.id, paraDecimal(0, "A necessidade"))
+    }
+  }
+  const compras = Array.from(necessidades, ([insumoId, quantidade]): CompraCalculada => {
+    const insumo = calculado.insumos.get(insumoId)
     if (!insumo) throw new ErroDeNegocio(422, "FICHA_TECNICA_INVALIDA", "Um insumo da ficha técnica não foi encontrado.")
-    const compra = calcularCompraDoInsumo(necessidade.quantidade, { quantidade: insumo.embalagemQtde, precoCentavos: insumo.embalagemPrecoCentavos }, insumo.saldo)
+    const compra = calcularCompraDoInsumo(quantidade, { quantidade: insumo.embalagemQtde, precoCentavos: insumo.embalagemPrecoCentavos }, insumo.saldo, insumo.minimo)
     return {
       insumo,
-      quantidadeNecessaria: necessidade.quantidade.toString(),
+      quantidadeNecessaria: quantidade.toString(),
       quantidadeAComprar: compra.quantidadeAComprar.toString(),
       embalagens: compra.embalagens,
       quantidadeComprada: compra.quantidadeComprada.toString(),

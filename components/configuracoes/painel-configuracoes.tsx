@@ -8,6 +8,7 @@ import { useState } from "react"
 import { FormularioConfiguracoes, type InicialConfiguracoes } from "./formulario-configuracoes"
 import { SecaoPrecosMargem, type ConfigFinanceiraUI } from "./secao-precos-margem"
 import { CustosIndiretos } from "./custos-indiretos"
+import { SecaoUsoAssistente } from "./secao-uso-assistente"
 import { SecaoAssistente } from "./secao-assistente"
 
 type Custo = { id: string; nome: string; tipo: string; valorMensalCentavos: number; ativo: boolean }
@@ -29,6 +30,7 @@ interface Props {
   vinculosInicial: VinculoInicial[]
   /** Só o Dono edita negócio, preços e custos; os demais veem só o Assistente. */
   podeEditarNegocio: boolean
+  podeVerUsoAssistente: boolean
 }
 
 export function PainelConfiguracoes({
@@ -37,6 +39,7 @@ export function PainelConfiguracoes({
   custosInicial,
   vinculosInicial,
   podeEditarNegocio,
+  podeVerUsoAssistente,
 }: Props) {
   const [abaAtiva, setAbaAtiva] = useState(podeEditarNegocio ? "negocio" : "assistente")
 
@@ -74,7 +77,12 @@ export function PainelConfiguracoes({
               <CustosIndiretos inicial={custosInicial} />
             ) : null}
 
-            {abaAtiva === "assistente" ? <SecaoAssistente inicial={vinculosInicial} /> : null}
+            {abaAtiva === "assistente" ? (
+              <VStack gap={5}>
+                <SecaoAssistente inicial={vinculosInicial} />
+                {podeVerUsoAssistente ? <SecaoUsoAssistente /> : null}
+              </VStack>
+            ) : null}
           </VStack>
         </LayoutContent>
       }

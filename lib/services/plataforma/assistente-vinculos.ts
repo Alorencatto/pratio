@@ -202,3 +202,30 @@ export async function listarVinculosComResumo(canal: CanalAssistente) {
     },
   })
 }
+
+export async function revogarVinculoPeloCanal(identidade: { canal: CanalAssistente; usuarioCanal: string; chatId: string }) {
+  await prisma.$transaction(async (tx) => {
+    const vinculo = await tx.vinculoCanal.findUnique({
+      where: { canal_usuarioCanal: { canal: identidade.canal, usuarioCanal: identidade.usuarioCanal } },
+      select: { id: true, tenantId: true, userId: true, chatId: true, revogadoEm: true },
+    })
+    if (!vinculo || vinculo.revogadoEm || vinculo.chatId !== identidade.chatId) return
+
+    const revogado = await tx.vinculoCanal.updateMany({
+      where: { id: vinculo.id, tenantId: vinculo.tenantId, chatId: identidade.chatId, revogadoEm: null },
+      data: { revogadoEm: new Date(), resumoDiarioAtivo: false },
+    })
+    if (revogado.count === 0) return
+
+    await tx.auditLog.create({
+      data: {
+        tenantId: vinculo.tenantId,
+        userId: vinculo.userId,
+        entidade: "VinculoCanal",
+        entidadeId: vinculo.id,
+        acao: "REVOGAR_VINCULO",
+        depois: { origem: "ASSISTENTE", canal: identidade.canal },
+      },
+    })
+  })
+}

@@ -732,3 +732,14 @@ description: chronological action log per session, consolidated weekly
 | 16:42 | Created lib/services/hoje.ts | — | ~2680 |
 | 16:42 | Created components/hoje/alertas-de-inflacao.tsx | — | ~530 |
 | 16:42 | Created lib/services/hoje.ts | — | ~2712 |
+| 17:28 | Session end: 1 writes across 1 files (garantir-calculo-nutricional.ts) | 28 reads | ~38396 tok |
+| 17:29 | Session end: 21 writes across 20 files (lista-de-saldos.tsx, gerenciar-item-de-estoque.tsx, painel-de-estoque.tsx, nota-de-compra.ts, nota-de-compra.test.ts) | 65 reads | ~123926 tok |
+| 05:34 | Created docs/decisoes/0061-lotes-e-validade-no-estoque.md | — | ~296 |
+| 05:34 | Created docs/decisoes/0062-conferencia-no-recebimento-de-compras.md | — | ~337 |
+| 05:34 | Created docs/produto-saas.md | — | ~54330 |
+| 05:34 | Created docs/produto-saas.md | — | ~54316 |
+| 05:34 | Created docs/rastreabilidade.md | — | ~9598 |
+| 05:34 | Created docs/manual-de-modulos.md | — | ~7186 |
+| 05:34 | Created docs/rastreabilidade.md | — | ~9598 |
+| 05:34 | Created docs/revisao-estoque-e-compras.md | — | ~991 |
+| 05:34 | Created docs/decisoes/README.md | — | ~1764 |

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-04T19:42:21.003Z
-> Files: 210 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-05T08:34:40.728Z
+> Files: 213 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -215,9 +215,10 @@
 
 ## docs/
 
-- `manual-de-modulos.md` — Pratio — Manual dos módulos (~6355 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~48589 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~8484 tok)
+- `manual-de-modulos.md` — Pratio — Manual dos módulos (~6737 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~50921 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~8998 tok)
+- `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 
 ## docs/decisoes/
 
@@ -232,8 +233,10 @@
 - `0053-pedidos-no-padrao-do-painel.md` — ADR 0053 — Pedidos no padrão visual do painel (~392 tok)
 - `0054-lista-de-saldos-do-estoque.md` — ADR 0054 — Lista de saldos do estoque (~290 tok)
 - `0055-importacao-de-nota-de-compra.md` — ADR 0055 — Importação de nota de compra por foto (~297 tok)
+- `0061-lotes-e-validade-no-estoque.md` — ADR 0061 — Lotes e validade no estoque (~278 tok)
+- `0062-conferencia-no-recebimento-de-compras.md` — ADR 0062 — Conferência no recebimento de compras (~316 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1931 tok)
-- `README.md` — Project documentation (~1479 tok)
+- `README.md` — Project documentation (~1653 tok)
 
 ## docs/padroes/
 

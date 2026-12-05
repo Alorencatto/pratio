@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-04T19:42:21.003Z",
-    "fileCount": 210,
+    "lastScanned": "2026-12-05T08:34:40.728Z",
+    "fileCount": 213,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "743566b2789e70d9a2886fad80a114571168feb339ea08ab2af69715e2962375",
-    "storeUpdatedAt": "2026-12-04T19:42:21.008Z",
-    "rootHash": "f3a2fc9591f1a173"
+    "renderedHash": "06869ec1c42d3fc6b5c335fcbd44f3c9a8cacf9b9877f0c33e37c9c5e77e05ff",
+    "storeUpdatedAt": "2026-12-05T08:34:40.738Z",
+    "rootHash": "ddc6bca532f05ec7"
   },
   "files": {
     "AGENTS.md": {
@@ -30,11 +30,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 48589,
-      "hash": "d292d23feac08b66",
-      "size": 198602,
-      "mtimeMs": 1796394385701.3154,
-      "updatedAt": "2026-12-04T14:26:25.768Z",
+      "tokens": 50921,
+      "hash": "8bd6820299f72edf",
+      "size": 208232,
+      "mtimeMs": 1796459678895.4214,
+      "updatedAt": "2026-12-05T08:34:39.037Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -309,20 +309,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 1479,
-      "hash": "58eb393379aabbf7",
-      "size": 5998,
-      "mtimeMs": 1796394386550.205,
-      "updatedAt": "2026-12-04T14:26:26.620Z",
+      "tokens": 1653,
+      "hash": "652c8cac5b00ff7c",
+      "size": 6708,
+      "mtimeMs": 1796459680409.3333,
+      "updatedAt": "2026-12-05T08:34:40.727Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 8484,
-      "hash": "3ab3a5ec00e668d8",
-      "size": 34270,
-      "mtimeMs": 1796394389911.2793,
-      "updatedAt": "2026-12-04T14:26:29.970Z",
+      "tokens": 8998,
+      "hash": "f2bd37a780a7b53d",
+      "size": 36348,
+      "mtimeMs": 1796459679407.8972,
+      "updatedAt": "2026-12-05T08:34:39.517Z",
       "source": "hook"
     },
     "README.md": {
@@ -3103,11 +3103,11 @@
     },
     "docs/manual-de-modulos.md": {
       "description": "Pratio — Manual dos módulos",
-      "tokens": 6355,
-      "hash": "3f2329af9bb763e7",
-      "size": 26120,
-      "mtimeMs": 1796378130424.1316,
-      "updatedAt": "2026-12-04T09:55:30.613Z",
+      "tokens": 6737,
+      "hash": "4246a1679d56121c",
+      "size": 27690,
+      "mtimeMs": 1796459679386.9148,
+      "updatedAt": "2026-12-05T08:34:39.503Z",
       "source": "hook"
     },
     "docs/padroes/prompt-alinhar-modulo-ao-crud.md": {
@@ -5025,6 +5025,33 @@
           "tokens": 381
         }
       ]
+    },
+    "docs/decisoes/0061-lotes-e-validade-no-estoque.md": {
+      "description": "ADR 0061 — Lotes e validade no estoque",
+      "tokens": 278,
+      "hash": "b0049ec0f5ed8d08",
+      "size": 1137,
+      "mtimeMs": 1796459674564.5952,
+      "updatedAt": "2026-12-05T08:34:34.746Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0062-conferencia-no-recebimento-de-compras.md": {
+      "description": "ADR 0062 — Conferência no recebimento de compras",
+      "tokens": 316,
+      "hash": "6bafedca0b1ecd52",
+      "size": 1300,
+      "mtimeMs": 1796459674740.4534,
+      "updatedAt": "2026-12-05T08:34:34.892Z",
+      "source": "hook"
+    },
+    "docs/revisao-estoque-e-compras.md": {
+      "description": "Revisão de estoque e compras (RF-801, RF-802 e RF-804)",
+      "tokens": 929,
+      "hash": "70f9dff5b88e7643",
+      "size": 3785,
+      "mtimeMs": 1796459679661.2085,
+      "updatedAt": "2026-12-05T08:34:39.768Z",
+      "source": "hook"
     }
   },
   "preamble": [

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T23:00:14.609Z
-> Files: 732 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T23:10:37.959Z
+> Files: 734 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -844,7 +844,7 @@
 
 ## app/api/v1/produtos/[id]/etiqueta-pdf/
 
-- `route.ts` — Next.js API route (~574 tok)
+- `route.ts` — Next.js API route (~600 tok)
 
 ## app/api/v1/produtos/[id]/ficha-pdf/
 
@@ -1403,7 +1403,7 @@
 - `entregas.ts` — Atualiza uma entrega respeitando estritamente a máquina de estados de `Pedido` (seção 10.9). (~1881 tok)
 - `estoque-insumos.ts` — RF-801/RF-802: saldo e histórico mudam na mesma transação, com repetição em conflito concorrente. (~2205 tok)
 - `estoque-produtos.ts` — Exports listarEstoqueDeProdutos, obterItemDeEstoqueProduto, listarHistoricoDeProduto, salvarMinimoDe (~2575 tok)
-- `etiqueta-colorida.ts` — Conteúdo estruturado no layout da referência (#163). (~2890 tok)
+- `etiqueta-colorida.ts` — Conteúdo estruturado no layout da referência (#163). (~2941 tok)
 - `explicacao-nutricional.ts` — Exports explicarNutricao, simularComposicao (~1688 tok)
 - `financeiro.ts` — RF-906: fechamento do período sem dupla contagem (custo direto + indiretos reais). (~1569 tok)
 - `garantir-calculo-nutricional.ts` — Se o cache do produto está DESATUALIZADO, tenta recalcular antes de exibir ou validar o rótulo. (~154 tok)
@@ -1422,9 +1422,9 @@
 - `producao.ts` — Produção planejada e necessidades de insumos (RF-502/503, ADR 0014). Lê só pelo client do tenant, (~4033 tok)
 - `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto (~6068 tok)
 - `receitas.ts` — RF-202: opções de sub-receita válidas para inclusão no editor. (~3771 tok)
-- `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1608 tok)
-- `rotulagem-etiqueta.ts` — Acrescenta uma etiqueta (com marca ou térmica) a um PDF multipágina do cardápio. (~3077 tok)
-- `rotulagem.ts` — Exports FormatoEtiqueta, VERSAO_CHECKLIST, ROTULOS_NUTRIENTES, carregarDados + 6 more (~2851 tok)
+- `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1637 tok)
+- `rotulagem-etiqueta.ts` — Acrescenta uma etiqueta (com marca ou térmica) a um PDF multipágina do cardápio. (~3095 tok)
+- `rotulagem.ts` — Exports FormatoEtiqueta, VERSAO_CHECKLIST, ROTULOS_NUTRIENTES, carregarDados + 6 more (~2855 tok)
 - `status-do-pedido.ts` — Exports aplicarTransicaoDeStatus, transicionarStatus (~1149 tok)
 - `vitrine-publica.ts` — Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. (~3479 tok)
 
@@ -1447,6 +1447,10 @@
 - `catalogo-nutricional.ts` — Garante o catálogo global usado pelo cadastro manual. Não grava valor de alimento. (~265 tok)
 - `importacao-nutricional.ts` — Importa uma fonte global somente depois do gate de termos e checksum. RF-105. (~3299 tok)
 - `saude.ts` — Verifica as dependências críticas. Usado por `GET /api/health` (healthcheck do deploy). (~157 tok)
+
+## lib/storage/
+
+- `logos.ts` — Armazena sempre uma versão WebP normalizada; no desenvolvimento usa disco local. (~1944 tok)
 
 ## lib/tenant/
 
@@ -1487,6 +1491,7 @@
 
 ## scripts/
 
+- `debug-logo-etiqueta.ts` — Declares loadEnv (~660 tok)
 - `repro-nutricao-receita.mjs` — Declares receitaId (~177 tok)
 
 ## tests/

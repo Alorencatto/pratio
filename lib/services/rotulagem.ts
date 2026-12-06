@@ -69,7 +69,7 @@ export async function carregarDados(tenantId: string, produtoId: string) {
           },
         },
       },
-      tenant: { select: { nome: true, documento: true, corPrimaria: true, logoChave: true, timezone: true } },
+      tenant: { select: { nome: true, documento: true, corPrimaria: true, logoChave: true, logoUrl: true, timezone: true } },
     },
   })
   if (!produto) throw naoEncontrado("Produto")

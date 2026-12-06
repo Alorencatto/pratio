@@ -3,6 +3,7 @@ import { MENSAGEM_QUANTIDADE_ETIQUETAS, quantidadeDeEtiquetas } from "@/lib/doma
 import { ErroDeNegocio } from "@/lib/http/erros"
 import { rota } from "@/lib/http/rota"
 import { formatoPadraoDaEtiqueta, gerarEtiquetaPdf, type FormatoEtiqueta } from "@/lib/services/rotulagem-etiqueta"
+import { negocioTemLogo } from "@/lib/storage/logos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { exigirNutricaoNaApi } from "@/lib/tenant/guard-nutricao"
 
@@ -20,9 +21,9 @@ export const GET = rota<Params>(async ({ params, request }) => {
   if (quantidade === null) throw new ErroDeNegocio(422, "QUANTIDADE_ETIQUETAS_INVALIDA", MENSAGEM_QUANTIDADE_ETIQUETAS)
   const negocio = await prismaDoTenant(contexto.tenantId).tenant.findUniqueOrThrow({
     where: { id: contexto.tenantId },
-    select: { logoChave: true },
+    select: { logoChave: true, logoUrl: true },
   })
-  const formato = lerFormato(consulta.get("formato"), Boolean(negocio.logoChave))
+  const formato = lerFormato(consulta.get("formato"), negocioTemLogo(negocio.logoChave, negocio.logoUrl))
   const loteId = consulta.get("loteId")
   if (loteId !== null) await exigirEstoqueNaApi()
   const fabricacao = consulta.get("fabricacao") ?? undefined

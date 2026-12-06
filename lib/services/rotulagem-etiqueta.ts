@@ -156,11 +156,11 @@ async function montarPaginaComMarca(
   let logo = null as Awaited<ReturnType<typeof lerLogoParaPdf>>
   let avisoLogo = false
   try {
-    logo = await lerLogoParaPdf(tenantId, dados.produto.tenant.logoChave)
+    logo = await lerLogoParaPdf(tenantId, dados.produto.tenant.logoChave, dados.produto.tenant.logoUrl)
   } catch {
     avisoLogo = true
   }
-  if (dados.produto.tenant.logoChave && !logo) avisoLogo = true
+  if ((dados.produto.tenant.logoChave || dados.produto.tenant.logoUrl) && !logo) avisoLogo = true
   const porcaoTexto = [
     produto.porcaoQuantidade !== null && produto.porcaoQuantidade !== undefined ? `${produto.porcaoQuantidade} ${(produto.porcaoUnidade ?? "g").toLowerCase()}` : null,
     produto.medidaCaseira ? `(${produto.medidaCaseira})` : null,

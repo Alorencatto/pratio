@@ -378,4 +378,82 @@
       padding-block-end: 0.25rem;
     }
   }
+
+  /* RF-501/#149: linha do tempo das entregas no Hoje. */
+  .pratio-timeline {
+    --pratio-timeline-row: 5.5rem;
+    --pratio-timeline-gap: 0.5rem;
+    --pratio-timeline-faixas: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pratio-timeline-eixo {
+    position: relative;
+    height: 1.25rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .pratio-timeline-marca {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .pratio-timeline-faixa {
+    position: relative;
+    min-height: calc(
+      var(--pratio-timeline-faixas) * (var(--pratio-timeline-row) + var(--pratio-timeline-gap))
+    );
+  }
+
+  .pratio-timeline-cartao {
+    position: absolute;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .pratio-hoje-grafico {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* RF-509: alvo de toque ≥ 44 px no controle de marcação. */
+  .pratio-marcacao-produzido button,
+  .pratio-marcacao-produzido input {
+    min-height: 44px;
+  }
+
+  /* RF-511: folha enxuta de impressão da produção (sem shell). */
+  .pratio-folha-impressao {
+    min-height: 100dvh;
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+
+  @media print {
+    .pratio-folha-nao-imprimir {
+      display: none !important;
+    }
+
+    .pratio-folha-impressao,
+    .pratio-folha-impressao * {
+      color: #000 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+
+    .pratio-folha-impressao {
+      max-width: none;
+      margin: 0;
+    }
+
+    @page {
+      margin: 12mm;
+      size: A4;
+    }
+  }
 }

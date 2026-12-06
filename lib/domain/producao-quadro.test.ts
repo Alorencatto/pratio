@@ -112,6 +112,32 @@ describe("producao-quadro", () => {
     expect(cartao?.custoEstimadoCentavos).toBeUndefined()
   })
 
+  it("usa a marcação leve quando não há ordem (RF-509)", () => {
+    const marcacoesPorData = new Map([
+      ["2026-12-08" as const, new Map([["p1", 2]])],
+    ])
+    const colunas = montarQuadroPorDia({
+      periodo: { de: "2026-12-08", ate: "2026-12-08" },
+      hoje: "2026-12-08",
+      pedidos: [
+        {
+          id: "ped-1",
+          numero: 1,
+          status: "CONFIRMADO",
+          dataEntrega: "2026-12-08",
+          itens: [{ produtoId: "p1", quantidade: 4 }],
+        },
+      ],
+      produtos,
+      marcacoesPorData,
+    })
+    expect(colunas[0]?.cartoes[0]).toMatchObject({
+      quantidadeConcluida: 2,
+      fonteProgresso: "marcacao",
+      textoProgresso: "2 de 4 unidades marcadas como produzidas",
+    })
+  })
+
   it("agrega múltiplos itens do mesmo produto dentro de um mesmo pedido sem duplicar origem", () => {
     const colunas = montarQuadroPorDia({
       periodo: { de: "2026-12-08", ate: "2026-12-08" },

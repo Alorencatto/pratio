@@ -16,7 +16,7 @@ export interface PedidoOrigemDoCartao {
   quantidade: number
 }
 
-export type FonteDoProgresso = "pedidos" | "ordem"
+export type FonteDoProgresso = "pedidos" | "ordem" | "marcacao"
 
 export interface CartaoDoQuadroDeProducao {
   produtoId: string
@@ -76,13 +76,15 @@ function formatarTextoProgresso(
     const base = `${quantidadeConcluida} de ${quantidadePlanejada} unidades na ordem de produção`
     return divergente ? `${base} · ${unidadesEmPedidosProntos} em pedidos prontos` : base
   }
+  if (fonte === "marcacao") {
+    return `${quantidadeConcluida} de ${quantidadePlanejada} unidades marcadas como produzidas`
+  }
   return `${unidadesEmPedidosProntos} de ${quantidadePlanejada} unidades em pedidos prontos`
 }
 
 /**
  * Monta as colunas do quadro por dia (uma coluna por data do período, incluindo dias livres).
- * Sem Estoque ou sem ordem do dia, o progresso usa pedidos em status "Pronto" ou além.
- * Com Estoque e ordem existente na data, a ordem é a fonte da quantidade produzida.
+ * Prioridade do progresso: ordem (Estoque) → marcação leve (RF-509) → pedidos prontos.
  */
 export function montarQuadroPorDia(entrada: {
   periodo: { de: ISODateString; ate: ISODateString }
@@ -90,6 +92,8 @@ export function montarQuadroPorDia(entrada: {
   pedidos: readonly PedidoParaQuadro[]
   produtos: ReadonlyMap<string, { id: string; nome: string; custoTotalCentavos?: number }>
   ordensPorData?: ReadonlyMap<ISODateString, ReadonlyMap<string, OrdemPorProdutoNoDia>>
+  /** Quantidade marcada por produto em cada data (só sem Estoque / RF-509). */
+  marcacoesPorData?: ReadonlyMap<ISODateString, ReadonlyMap<string, number>>
   verCusto?: boolean
 }): ColunaDoQuadroDeProducao[] {
   const datas = listarDatasDoPeriodo(entrada.periodo.de, entrada.periodo.ate)
@@ -146,8 +150,16 @@ export function montarQuadroPorDia(entrada: {
       if (grupo.data !== data) continue
       const produto = entrada.produtos.get(grupo.produtoId)
       const itemOrdem = ordemDoDia?.get(grupo.produtoId)
-      const fonteProgresso: FonteDoProgresso = itemOrdem ? "ordem" : "pedidos"
-      const quantidadeConcluida = itemOrdem ? itemOrdem.qtdeProduzida : grupo.unidadesEmPedidosProntos
+      const quantidadeMarcada = entrada.marcacoesPorData?.get(data)?.get(grupo.produtoId)
+      let fonteProgresso: FonteDoProgresso = "pedidos"
+      let quantidadeConcluida = grupo.unidadesEmPedidosProntos
+      if (itemOrdem) {
+        fonteProgresso = "ordem"
+        quantidadeConcluida = itemOrdem.qtdeProduzida
+      } else if (quantidadeMarcada !== undefined) {
+        fonteProgresso = "marcacao"
+        quantidadeConcluida = quantidadeMarcada
+      }
       const divergente = Boolean(itemOrdem && itemOrdem.qtdeProduzida !== grupo.unidadesEmPedidosProntos)
       const pedidosOrdenados = [...grupo.pedidosPorId.values()].sort((a, b) => a.numero - b.numero)
 

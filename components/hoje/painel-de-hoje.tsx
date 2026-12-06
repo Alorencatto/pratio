@@ -12,6 +12,7 @@ import type { PainelDeHoje } from "@/lib/services/hoje"
 
 import { AcoesRapidasDeHoje } from "./acoes-rapidas-de-hoje"
 import { CartoesDeHoje } from "./cartoes-de-hoje"
+import { GraficoProximosDias } from "./grafico-proximos-dias"
 import { PrecisaDeVoce } from "./precisa-de-voce"
 import { SecaoFinanceira } from "./secao-financeira"
 import { SecaoDeCompras, SecaoDeProducao } from "./secao-de-producao"
@@ -77,14 +78,16 @@ export function PainelDeHojeTela({
         <SeletorDeData data={painel.data} hoje={hoje} />
       </HStack>
 
-      <AcoesRapidasDeHoje
-        papel={painel.papel}
-        data={painel.data}
-        temProducao={Boolean(producao)}
-        temProdutosParaComprar={Boolean(producao && producao.produtos.length > 0)}
-        temFinanceiro={Boolean(financeiro)}
-        temNutricao={painel.pendenciasNutricionais !== undefined && painel.pendenciasNutricionais !== null}
-      />
+      {entregador ? null : (
+        <AcoesRapidasDeHoje
+          papel={painel.papel}
+          data={painel.data}
+          temProducao={Boolean(producao)}
+          temProdutosParaComprar={Boolean(producao && producao.produtos.length > 0)}
+          temFinanceiro={Boolean(financeiro)}
+          temNutricao={painel.pendenciasNutricionais !== undefined && painel.pendenciasNutricionais !== null}
+        />
+      )}
 
       {entregador ? null : <CartoesDeHoje painel={painel} />}
 
@@ -100,7 +103,7 @@ export function PainelDeHojeTela({
         )}
 
         <VStack gap={5} className="pratio-hoje-principal">
-          {vazio ? (
+          {vazio && !entregador ? (
             <EmptyState
               title="Nenhum pedido nesta data"
               description="Crie o primeiro pedido do dia para preencher produção, entregas e cobrança."
@@ -111,26 +114,21 @@ export function PainelDeHojeTela({
               }
             />
           ) : null}
-          {!vazio && producao ? <SecaoDeProducao producao={producao} /> : null}
+          {!vazio && producao ? <SecaoDeProducao producao={producao} data={painel.data} /> : null}
           {!vazio && producao ? <SecaoDeCompras producao={producao} /> : null}
-          {painel.previsaoProducao?.length ? (
-            <VStack gap={3}>
-              <Heading level={2}>Próximos sete dias</Heading>
-              {painel.previsaoProducao.map(({ data, producao: previsao }) => (
-                <Text key={data}>
-                  {dataAmigavel(data, hoje)} ·{" "}
-                  {previsao.produtos.reduce((soma, item) => soma + item.quantidade, 0)} unidades para
-                  produzir · {previsao.totalDeInsumos} insumos para comprar
-                </Text>
-              ))}
-            </VStack>
-          ) : null}
-          {vazio ? null : (
-            <SecaoDeEntregas
-              pedidos={painel.entregas}
-              titulo={entregador ? "Entregas" : "Entregas e retiradas"}
+          {producao ? (
+            <GraficoProximosDias
+              hoje={hoje}
+              previsao={painel.previsaoProducao?.map(({ data, producao: dia }) => ({
+                data,
+                unidades: dia.unidades,
+              }))}
             />
-          )}
+          ) : null}
+          <SecaoDeEntregas
+            pedidos={painel.entregas}
+            titulo={entregador ? "Entregas" : "Entregas e retiradas"}
+          />
           {!vazio && financeiro ? <SecaoFinanceira financeiro={financeiro} /> : null}
         </VStack>
       </section>

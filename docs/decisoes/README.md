@@ -75,3 +75,6 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0065](0065-auditoria-de-mensagens-do-assistente.md) | Auditoria de mensagens do assistente | aceita |
 | [0066](0066-marcacao-de-compras-confirmada-no-assistente.md) | Marcação de compras confirmada no assistente | aceita |
 | [0067](0067-hoje-e-producao-desktop.md) | Hoje e Produção com o desktop como referência | aceita |
+| [0068](0068-impressao-da-producao.md) | Impressão da produção pelo navegador (RF-511) | aceita |
+| [0069](0069-hoje-linha-do-tempo-e-grafico.md) | Linha do tempo e gráfico dos 7 dias no Hoje | aceita |
+| [0070](0070-marcacao-leve-de-producao.md) | Marcação leve de produção sem Estoque (RF-509) | aceita |

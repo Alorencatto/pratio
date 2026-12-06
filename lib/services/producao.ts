@@ -16,6 +16,7 @@ import { ErroDeNegocio, semPermissao } from "@/lib/http/erros"
 import type { PeriodoDaRequisicao } from "@/lib/schemas/producao"
 import { prismaDoTenant, type PrismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
+import { obterMarcacoesDoPeriodo } from "./marcacoes-producao"
 import { obterOrdensDoPeriodo, projetarFichasTecnicas, type FichaTecnicaDoProduto } from "./producao-quadro"
 
 /**
@@ -300,6 +301,7 @@ export async function obterProducaoCompleta(
   const verCusto = exigirAcessoAProducao(papel)
   const calculado = await calcularPlanoDoPeriodo(tenantId, periodo)
   const ordensPorData = calculado.estoqueAtivo ? await obterOrdensDoPeriodo(tenantId, periodo) : undefined
+  const marcacoesPorData = calculado.estoqueAtivo ? undefined : await obterMarcacoesDoPeriodo(tenantId, periodo)
   const dataHoje = hoje ?? hojeNoFuso(calculado.fuso)
   return {
     producao: projetarProducao(calculado, verCusto),
@@ -310,6 +312,7 @@ export async function obterProducaoCompleta(
       pedidos: calculado.pedidos,
       produtos: calculado.produtos,
       ordensPorData,
+      marcacoesPorData,
       verCusto,
     }),
     fichasTecnicas: projetarFichasTecnicas(calculado),

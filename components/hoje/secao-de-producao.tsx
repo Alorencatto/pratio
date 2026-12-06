@@ -1,7 +1,12 @@
+"use client"
+
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { List, ListItem } from "@astryxdesign/core/List"
 import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
+import { MarcacaoProduzido } from "@/components/producao/marcacao-produzido"
+import type { ISODateString } from "@/lib/domain/datas"
 import { descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 import type { PainelDeProducao } from "@/lib/services/hoje"
@@ -10,8 +15,14 @@ import { SecaoDoPainel } from "./secao-do-painel"
 
 const quantidade = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 })
 
-/** "O que produzir": necessidade planejada pelos pedidos do dia, não quantidade produzida (RF-502). */
-export function SecaoDeProducao({ producao }: { producao: PainelDeProducao }) {
+/** "O que produzir": necessidade planejada; com RF-509, marca quantidade sem Estoque. */
+export function SecaoDeProducao({
+  producao,
+  data,
+}: {
+  producao: PainelDeProducao
+  data: ISODateString
+}) {
   return (
     <SecaoDoPainel
       titulo="Produzir"
@@ -19,6 +30,24 @@ export function SecaoDeProducao({ producao }: { producao: PainelDeProducao }) {
     >
       {producao.produtos.length === 0 ? (
         <EmptyState isCompact title="Nada para produzir" description="Nenhum pedido confirmado para esta data." />
+      ) : producao.podeMarcarProducao ? (
+        <VStack gap={3}>
+          {producao.produtos.map((produto) => (
+            <VStack key={produto.produtoId} gap={2}>
+              <Text weight="semibold">
+                {produto.nome} · planejado {quantidade.format(produto.quantidade)} un
+              </Text>
+              <MarcacaoProduzido
+                data={data}
+                produtoId={produto.produtoId}
+                nome={produto.nome}
+                quantidadePlanejada={produto.quantidade}
+                quantidadeInicial={produto.quantidadeProduzida ?? 0}
+                onAtualizado={() => undefined}
+              />
+            </VStack>
+          ))}
+        </VStack>
       ) : (
         <List hasDividers density="compact">
           {producao.produtos.map((produto) => (
@@ -57,12 +86,14 @@ export function SecaoDeCompras({ producao }: { producao: PainelDeProducao }) {
             <ListItem
               key={compra.insumoId}
               label={compra.nome}
-                description={`${compra.embalagens} ${compra.embalagens === 1 ? "embalagem" : "embalagens"} · ${descreverEmbalagens({
+              description={`${compra.embalagens} ${compra.embalagens === 1 ? "embalagem" : "embalagens"} · ${descreverEmbalagens({
                 embalagens: compra.embalagens,
                 embalagem: { quantidade: compra.embalagemQuantidade },
                 unidade: compra.unidade,
-                })}`}
-              endContent={<Text weight="semibold">{formatarQuantidade(compra.quantidadeNecessaria, compra.unidade)}</Text>}
+              })}`}
+              endContent={
+                <Text weight="semibold">{formatarQuantidade(compra.quantidadeNecessaria, compra.unidade)}</Text>
+              }
             />
           ))}
         </List>

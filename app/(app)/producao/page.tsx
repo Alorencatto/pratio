@@ -89,6 +89,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         quadro,
         fichasTecnicas,
         necessidades: necessidades.necessidades,
+        podeMarcarProducao: !contexto.modulos.includes("ESTOQUE"),
         ...("custoEstimadoCentavos" in producao.resumo ? { custoEstimadoCentavos: producao.resumo.custoEstimadoCentavos } : {}),
         ...("custoEstimadoCentavos" in necessidades ? { custoDeComprasCentavos: necessidades.custoEstimadoCentavos } : {}),
       }}

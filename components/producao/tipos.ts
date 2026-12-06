@@ -38,4 +38,6 @@ export interface DadosDeProducao {
   custoEstimadoCentavos?: number
   /** Custo das embalagens inteiras a comprar (Dono e Gerente). */
   custoDeComprasCentavos?: number
+  /** RF-509: marcar produzido sem módulo Estoque. */
+  podeMarcarProducao?: boolean
 }

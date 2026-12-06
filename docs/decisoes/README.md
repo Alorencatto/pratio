@@ -80,3 +80,6 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0070](0070-marcacao-leve-de-producao.md) | Marcação leve de produção sem Estoque (RF-509) | aceita |
 | [0071](0071-status-de-pedido-no-assistente.md) | Status do pedido confirmado no assistente | aceita |
 | [0072](0072-pagamento-no-assistente.md) | Pagamento do pedido confirmado no assistente | aceita |
+| [0073](0073-ordens-de-producao-do-periodo.md) | Ordens de produção do período de uma vez (RF-510) | aceita |
+| [0074](0074-modo-foco-de-producao.md) | Modo foco de produção em tela cheia (#150) | aceita |
+| [0075](0075-custos-indiretos-e-fechamento.md) | Custos indiretos com vigência e fechamento (#165) | aceita |

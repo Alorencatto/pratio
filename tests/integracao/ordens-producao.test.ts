@@ -1,6 +1,7 @@
 import { daDataDoBanco, somarDias } from "@/lib/domain/datas"
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { PATCH } from "@/app/api/v1/producao/ordens/[id]/itens/route"
+import { POST as POST_LOTE } from "@/app/api/v1/producao/ordens/lote/route"
 import { GET, POST } from "@/app/api/v1/producao/ordens/route"
 import { env } from "@/lib/config/env"
 import { prisma } from "@/lib/prisma"
@@ -110,5 +111,56 @@ describe("RF-505/803 ordens de produção e baixa de insumos", () => {
     expect(await (await ler()).json()).toBeNull()
     expect((await gerar()).status).toBe(409)
     expect((await atualizar(ordem, 1)).status).toBe(404)
+  })
+})
+
+describe("RF-510 ordens de produção em lote no período", () => {
+  beforeEach(limparBanco)
+  afterAll(() => prisma.$disconnect())
+
+  it("cria uma ordem por dia com plano, ignora dias vazios e é idempotente", async () => {
+    const base = await montarCenarioDeProducao("Lote da semana")
+    Object.assign(sessao, { tenantId: base.tenant.id, userId: base.user.id, papel: "COZINHA", modulos: ["ESTOQUE"] })
+    await base.pedido(1, 2, "CONFIRMADO")
+    await base.pedido(3, 4, "CONFIRMADO")
+    const de = diaDaquiA(1)
+    const ate = diaDaquiA(3)
+    const rotaLote = "/api/v1/producao/ordens/lote"
+    const gerarLote = () => POST_LOTE(req("POST", rotaLote, { de, ate, incluirPendentes: false }), params)
+
+    const primeira = await gerarLote()
+    expect(primeira.status).toBe(200)
+    expect(await primeira.json()).toMatchObject({
+      criadas: 2,
+      jaExistiam: 0,
+      semProducao: 1,
+    })
+    expect(await prismaDoTenant(base.tenant.id).ordemProducao.count()).toBe(2)
+
+    const segunda = await gerarLote()
+    expect(segunda.status).toBe(200)
+    expect(await segunda.json()).toMatchObject({
+      criadas: 0,
+      jaExistiam: 2,
+      semProducao: 1,
+    })
+    expect(await prismaDoTenant(base.tenant.id).ordemProducao.count()).toBe(2)
+  })
+
+  it("exige Estoque e papel de produção; rejeita período com mais de 7 dias", async () => {
+    const base = await montarCenarioDeProducao("Lote sem permissão")
+    Object.assign(sessao, { tenantId: base.tenant.id, userId: base.user.id, papel: "COZINHA", modulos: ["ESTOQUE"] })
+    const de = diaDaquiA(1)
+    const rotaLote = "/api/v1/producao/ordens/lote"
+    const gerarLote = (corpo: unknown) => POST_LOTE(req("POST", rotaLote, corpo), params)
+
+    sessao.papel = "ATENDENTE"
+    expect((await gerarLote({ de, ate: diaDaquiA(2) })).status).toBe(403)
+    sessao.papel = "COZINHA"
+    sessao.modulos = []
+    expect((await gerarLote({ de, ate: diaDaquiA(2) })).status).toBe(403)
+    sessao.modulos = ["ESTOQUE"]
+    const longo = await gerarLote({ de, ate: diaDaquiA(8) })
+    expect(longo.status).toBe(422)
   })
 })

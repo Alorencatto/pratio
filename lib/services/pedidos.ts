@@ -29,26 +29,58 @@ async function validarAprovacao(tenantId: string, papel: PapelMembro, desconto: 
   const limite = config?.limiteDescontoPercent.toNumber() ?? 10
   if (descontoExigeAprovacao(desconto, subtotal, limite) && !["DONO", "GERENTE"].includes(papel)) throw new ErroDeNegocio(403, "DESCONTO_ACIMA_DO_LIMITE", "O desconto ultrapassa o limite do seu perfil.")
 }
-function dadosFinanceiros(dados: Pick<DadosCriarPedido, "itens" | "taxaEntregaCentavos" | "desconto">, produtos: { id: string; precoVendaCentavos: number; custoTotalCentavos: Prisma.Decimal; nome: string }[]) {
+type ProdutoComCusto = {
+  id: string
+  nome: string
+  precoVendaCentavos: number
+  custoTotalCentavos: Prisma.Decimal
+  custoDiretoCentavos: Prisma.Decimal
+  custoIndiretoCentavos: Prisma.Decimal
+}
+
+function dadosFinanceiros(dados: Pick<DadosCriarPedido, "itens" | "taxaEntregaCentavos" | "desconto">, produtos: ProdutoComCusto[]) {
   const mapa = new Map(produtos.map((p) => [p.id, p]))
-  const linhas = dados.itens.map((i) => { const p = mapa.get(i.produtoId); if (!p) throw naoEncontrado("Produto"); return { ...i, nomeSnapshot: p.nome, precoUnitarioCentavos: p.precoVendaCentavos, custoUnitarioCentavos: formatar(p.custoTotalCentavos.toNumber()) } })
+  const linhas = dados.itens.map((i) => {
+    const p = mapa.get(i.produtoId)
+    if (!p) throw naoEncontrado("Produto")
+    const custoDiretoUnitarioCentavos = formatar(p.custoDiretoCentavos.toNumber())
+    const custoIndiretoUnitarioCentavos = formatar(p.custoIndiretoCentavos.toNumber())
+    return {
+      ...i,
+      nomeSnapshot: p.nome,
+      precoUnitarioCentavos: p.precoVendaCentavos,
+      custoDiretoUnitarioCentavos,
+      custoIndiretoUnitarioCentavos,
+      custoUnitarioCentavos: custoDiretoUnitarioCentavos + custoIndiretoUnitarioCentavos,
+    }
+  })
   const subtotal = subtotalDoPedido(linhas)
   const desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : 0
   const total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos)
   const custo = custoDoPedido(linhas)
-  return { linhas, subtotal, desconto, total, custo }
+  const custoDireto = linhas.reduce((s, l) => s + l.quantidade * l.custoDiretoUnitarioCentavos, 0)
+  const custoIndireto = linhas.reduce((s, l) => s + l.quantidade * l.custoIndiretoUnitarioCentavos, 0)
+  return { linhas, subtotal, desconto, total, custo, custoDireto, custoIndireto }
 }
+
+const selectCustoProduto = {
+  id: true, nome: true, precoVendaCentavos: true, custoTotalCentavos: true, custoDiretoCentavos: true, custoIndiretoCentavos: true,
+} as const
+
 export async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: string, ator: AtorDoPedido, dados: DadosCriarPedido | DadosAtualizarPedido, extras: { clienteId: string; confirmar: boolean; motivoDesconto?: string }, opcoes: OpcaoPreco = {}) {
   const numero = await proximoNumero(tenantId, "pedido", tx)
-  const produtos = await tx.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: { id: true, nome: true, precoVendaCentavos: true, custoTotalCentavos: true } })
+  const produtos = await tx.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: selectCustoProduto })
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
-  const snapshot = dadosFinanceiros(dados, produtos).linhas.map((i) => ({ ...i, precoUnitarioCentavos: opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos, totalCentavos: Math.round(i.quantidade * (opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos)) }))
+  const financeiros = dadosFinanceiros(dados, produtos)
+  const snapshot = financeiros.linhas.map((i) => ({ ...i, precoUnitarioCentavos: opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos, totalCentavos: Math.round(i.quantidade * (opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos)) }))
   const subtotal = subtotalDoPedido(snapshot), desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : 0
   const total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos), custo = custoDoPedido(snapshot)
+  const custoDireto = snapshot.reduce((s, l) => s + l.quantidade * l.custoDiretoUnitarioCentavos, 0)
+  const custoIndireto = snapshot.reduce((s, l) => s + l.quantidade * l.custoIndiretoUnitarioCentavos, 0)
   const sinalPercentual = opcoes.sinalPercentual ?? 0
   const sinalCentavos = calcularSinal(total, sinalPercentual)
-  const pedido = await tx.pedido.create({ data: { tenantId, numero, sinalPercentual, sinalCentavos, clienteId: extras.clienteId, assinaturaId: opcoes.assinaturaId, cardapioId: opcoes.cardapioId, canal: opcoes.canal ?? "MANUAL", tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: extras.motivoDesconto, taxaEntregaCentavos: dados.taxaEntregaCentavos, totalCentavos: total, statusPagamento: total === 0 ? "PAGO" : "PENDENTE", custoTotalCentavos: custo, observacoes: dados.observacoes, criadoPorId: ator.userId, publicToken: randomBytes(24).toString("base64url"), chaveIdempotencia: opcoes.chaveIdempotencia, hashIdempotencia: opcoes.hashIdempotencia }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, subtotalCentavos: true, descontoCentavos: true, publicToken: true, totalCentavos: true } })
-  await tx.pedidoItem.createMany({ data: snapshot.map((i) => ({ tenantId, pedidoId: pedido.id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.totalCentavos, observacao: i.observacao })) })
+  const pedido = await tx.pedido.create({ data: { tenantId, numero, sinalPercentual, sinalCentavos, clienteId: extras.clienteId, assinaturaId: opcoes.assinaturaId, cardapioId: opcoes.cardapioId, canal: opcoes.canal ?? "MANUAL", tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: extras.motivoDesconto, taxaEntregaCentavos: dados.taxaEntregaCentavos, totalCentavos: total, statusPagamento: total === 0 ? "PAGO" : "PENDENTE", custoDiretoCentavos: custoDireto, custoIndiretoCentavos: custoIndireto, custoTotalCentavos: custo, observacoes: dados.observacoes, criadoPorId: ator.userId, publicToken: randomBytes(24).toString("base64url"), chaveIdempotencia: opcoes.chaveIdempotencia, hashIdempotencia: opcoes.hashIdempotencia }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, subtotalCentavos: true, descontoCentavos: true, publicToken: true, totalCentavos: true } })
+  await tx.pedidoItem.createMany({ data: snapshot.map((i) => ({ tenantId, pedidoId: pedido.id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoDiretoUnitarioCentavos: i.custoDiretoUnitarioCentavos, custoIndiretoUnitarioCentavos: i.custoIndiretoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.totalCentavos, observacao: i.observacao })) })
   await tx.pedidoEvento.create({ data: { tenantId, pedidoId: pedido.id, tipo: "STATUS", statusNovo: "PENDENTE", descricao: "Pedido criado", userId: ator.userId } })
   if (desconto > 0) await validarAprovacao(tenantId, ator.papel, desconto, subtotal)
   if (extras.confirmar) {
@@ -116,19 +148,34 @@ export async function atualizarPedido(tenantId: string, ator: AtorDoPedido, id: 
   if (!podeEditarItens(atual.status)) throw new ErroDeNegocio(409, "PEDIDO_NAO_EDITAVEL", "O pedido só pode ser editado antes de entrar em produção.")
   const timezone = await db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } })
   validarData(dados.dataEntrega, timezone.timezone)
-  const produtos = await db.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: { id: true, nome: true, precoVendaCentavos: true, custoTotalCentavos: true } })
+  const produtos = await db.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: selectCustoProduto })
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
   const existentes = new Map(atual.itens.map((i) => [i.produtoId, i]))
-  const linhas = dados.itens.map((i) => { const p = produtos.find((x) => x.id === i.produtoId)!; const anterior = existentes.get(i.produtoId); return { ...i, nomeSnapshot: p.nome, precoUnitarioCentavos: anterior?.precoUnitarioCentavos ?? p.precoVendaCentavos, custoUnitarioCentavos: anterior?.custoUnitarioCentavos ?? formatar(p.custoTotalCentavos.toNumber()) } })
+  const linhas = dados.itens.map((i) => {
+    const p = produtos.find((x) => x.id === i.produtoId)!
+    const anterior = existentes.get(i.produtoId)
+    const custoDiretoUnitarioCentavos = anterior?.custoDiretoUnitarioCentavos ?? formatar(p.custoDiretoCentavos.toNumber())
+    const custoIndiretoUnitarioCentavos = anterior?.custoIndiretoUnitarioCentavos ?? formatar(p.custoIndiretoCentavos.toNumber())
+    return {
+      ...i,
+      nomeSnapshot: p.nome,
+      precoUnitarioCentavos: anterior?.precoUnitarioCentavos ?? p.precoVendaCentavos,
+      custoDiretoUnitarioCentavos,
+      custoIndiretoUnitarioCentavos,
+      custoUnitarioCentavos: anterior?.custoUnitarioCentavos ?? custoDiretoUnitarioCentavos + custoIndiretoUnitarioCentavos,
+    }
+  })
   const subtotal = subtotalDoPedido(linhas), desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : Math.min(atual.descontoCentavos, subtotal), total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos)
+  const custoDireto = linhas.reduce((s, l) => s + l.quantidade * l.custoDiretoUnitarioCentavos, 0)
+  const custoIndireto = linhas.reduce((s, l) => s + l.quantidade * l.custoIndiretoUnitarioCentavos, 0)
   if (desconto > 0) await validarAprovacao(tenantId, ator.papel, desconto, subtotal)
   await db.$transaction(async (tx) => {
     const contexto = tx as unknown as Prisma.TransactionClient
     await travarCapacidade(contexto, tenantId, daDataDoBanco(atual.dataEntrega), atual.itens.map((item) => item.produtoId))
     await travarCapacidade(contexto, tenantId, dados.dataEntrega, dados.itens.map((item) => item.produtoId))
-    await tx.pedido.update({ where: { id }, data: { tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, taxaEntregaCentavos: dados.taxaEntregaCentavos, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: dados.desconto ? dados.descontoMotivo : atual.descontoMotivo, totalCentavos: total, custoTotalCentavos: custoDoPedido(linhas), observacoes: dados.observacoes } })
+    await tx.pedido.update({ where: { id }, data: { tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, taxaEntregaCentavos: dados.taxaEntregaCentavos, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: dados.desconto ? dados.descontoMotivo : atual.descontoMotivo, totalCentavos: total, custoDiretoCentavos: custoDireto, custoIndiretoCentavos: custoIndireto, custoTotalCentavos: custoDoPedido(linhas), observacoes: dados.observacoes } })
     await tx.pedidoItem.deleteMany({ where: { pedidoId: id } })
-    await tx.pedidoItem.createMany({ data: linhas.map((i) => ({ tenantId, pedidoId: id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.quantidade * i.precoUnitarioCentavos, observacao: i.observacao })) })
+    await tx.pedidoItem.createMany({ data: linhas.map((i) => ({ tenantId, pedidoId: id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoDiretoUnitarioCentavos: i.custoDiretoUnitarioCentavos, custoIndiretoUnitarioCentavos: i.custoIndiretoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.quantidade * i.precoUnitarioCentavos, observacao: i.observacao })) })
     await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "EDICAO", descricao: "Pedido editado", userId: ator.userId } })
   })
   await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "ATUALIZAR" })

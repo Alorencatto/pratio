@@ -14,6 +14,7 @@ import { paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import type { CartaoDoQuadroDeProducao, ColunaDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import { formatarReais } from "@/lib/domain/rotulos"
 
+import { AcaoModoFoco } from "./acao-modo-foco"
 import { MarcacaoProduzido } from "./marcacao-produzido"
 
 const QUANTIDADE = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 })
@@ -40,10 +41,12 @@ function textoDaMarcacao(quantidade: number, planejada: number): string {
 export function QuadroPorDia({
   colunas: colunasIniciais,
   podeMarcar = false,
+  incluirPendentes = false,
   onSelecionarCartao,
 }: {
   colunas: ColunaDoQuadroDeProducao[]
   podeMarcar?: boolean
+  incluirPendentes?: boolean
   onSelecionarCartao: (cartao: CartaoDoQuadroDeProducao) => void
 }) {
   const [colunas, setColunas] = useState(colunasIniciais)
@@ -89,6 +92,13 @@ export function QuadroPorDia({
                 <Heading level={3}>{tituloDaColuna(coluna.data)}</Heading>
               </StackItem>
               {coluna.ehHoje ? <Badge label="Hoje" variant="info" /> : null}
+              {!coluna.ehLivre ? (
+                <AcaoModoFoco
+                  data={coluna.data}
+                  incluirPendentes={incluirPendentes}
+                  variant="ghost"
+                />
+              ) : null}
             </HStack>
 
             {coluna.ehLivre ? (

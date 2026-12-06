@@ -73,14 +73,15 @@ describe("status do pedido via assistente", () => {
     expect((await db.pedido.findUniqueOrThrow({ where: { id: pedido.id } })).status).toBe("EM_PRODUCAO")
 
     await expect(resolverAcao({ ...ctx, chatId: "402" }, preparo.acaoId, "confirmar")).rejects.toMatchObject({ status: 404 })
+    await expect(resolverAcao(ctx, "ultima", "confirmar")).resolves.toMatchObject({ status: "EXECUTADA", numero: pedido.numero })
+    expect((await db.pedido.findUniqueOrThrow({ where: { id: pedido.id } })).status).toBe("PRONTO")
+    expect(await db.auditLog.count({ where: { entidadeId: pedido.id, acao: "STATUS" } })).toBe(1)
+    expect(await db.pedidoEvento.count({ where: { pedidoId: pedido.id, statusNovo: "PRONTO" } })).toBe(1)
     const resultados = await Promise.all([
       resolverAcao(ctx, preparo.acaoId, "confirmar"),
       resolverAcao(ctx, preparo.acaoId, "confirmar"),
     ])
     expect(resultados[0]).toEqual(resultados[1])
-    expect((await db.pedido.findUniqueOrThrow({ where: { id: pedido.id } })).status).toBe("PRONTO")
-    expect(await db.auditLog.count({ where: { entidadeId: pedido.id, acao: "STATUS" } })).toBe(1)
-    expect(await db.pedidoEvento.count({ where: { pedidoId: pedido.id, statusNovo: "PRONTO" } })).toBe(1)
 
     expect(await resolverAcao(ctx, preparo.acaoId, "desfazer")).toMatchObject({ status: "DESFEITA" })
     expect((await db.pedido.findUniqueOrThrow({ where: { id: pedido.id } })).status).toBe("EM_PRODUCAO")

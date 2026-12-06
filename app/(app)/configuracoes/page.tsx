@@ -1,4 +1,3 @@
-import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import type { Metadata } from "next"
@@ -25,10 +24,9 @@ export default function PaginaDeConfiguracoes() {
 async function ConteudoDasConfiguracoes() {
   const contexto = await exigirContextoDoTenantNaPagina()
   const podeEditarNegocio = contexto.papel === "DONO"
-  const [negocio, financeiro, custosIndiretos, vinculos] = await Promise.all([
+  const [negocio, financeiro, vinculos] = await Promise.all([
     obterConfiguracaoDoNegocio(contexto.tenantId),
     obterConfigFinanceira(contexto.tenantId),
-    prismaDoTenant(contexto.tenantId).custoIndireto.findMany({ orderBy: { nome: "asc" } }),
     listarVinculosDoTenant(contexto.tenantId),
   ])
   if (!negocio) notFound()
@@ -58,7 +56,6 @@ async function ConteudoDasConfiguracoes() {
     <PainelConfiguracoes
       negocioInicial={{ valores, nomeDoNegocio: nome, slug, tipoOperacao, logoUrl: negocio.logoUrl, onboardingConcluido }}
       financeiroInicial={financeiro}
-      custosInicial={custosIndiretos}
       vinculosInicial={vinculos.itens}
       podeEditarNegocio={podeEditarNegocio}
       podeVerUsoAssistente={podeEditarNegocio || contexto.papel === "GERENTE"}

@@ -27,6 +27,7 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "ContadorSequencial",
   "Convite",
   "CustoIndireto",
+  "CustoIndiretoValor",
   "Entrega",
   "EstoqueInsumo",
   "EventoProduto",

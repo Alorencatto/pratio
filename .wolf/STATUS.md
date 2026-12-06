@@ -4,17 +4,19 @@ budget_tokens: 1000
 ---
 # STATUS — pratio
 
-> Last updated: 2026-12-05
+> Last updated: 2026-12-06
 
 ## Em andamento
 
-- Merge das PRs #154 (#143 Hoje) e #153 (#144 Produção) na `main`.
+- Branch `feat/rf-510-ordens-da-semana`: #147 (RF-510) + #150 (modo foco) + #165 (RF-207/906). Commit/PR pendentes.
+- Não incluir diffs locais do assistente (`lib/services/assistente/acoes.ts`, teste).
 
-## Done
+## Done (nesta sessão)
 
-- #143 / PR #154: Hoje com hierarquia, ADR 0067, RF-509–512 / D90–D93.
-- #144 / PR #153: Produção sem ruído (faltantes, cobertos, atalhos, sticky).
+- #147 RF-510: lote de ordens diárias (≤7 dias), ADR 0073, D92.
+- #150 modo foco: `/producao/foco`, cartões −/+, ficha, conclusão com confirmação / marcação leve, ADR 0074.
+- #165 custos indiretos + fechamento: vigência, CRUD Financeiro, snapshot direto×indireto, RF-906, ADR 0075, D96.
 
 ## Próximo
 
-- Marcar Q2/Q3/Q4/Q7/Q8 na #138; prints e validação com seed Da Gabs se ainda pendentes.
+- Commit + PR cobrindo #147, #150 e #165; fechar issues / labels conforme convenção.

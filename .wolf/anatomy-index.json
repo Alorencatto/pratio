@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T10:39:21.846Z",
-    "fileCount": 672,
+    "lastScanned": "2026-12-06T18:23:26.453Z",
+    "fileCount": 713,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "da6afb020122cb14a704865f8624004e7c9026be58fbb74fd0365e37b980727a",
-    "storeUpdatedAt": "2026-12-06T10:39:23.022Z",
-    "rootHash": "e504146c91a07bea"
+    "renderedHash": "18b0af40cb2c8cb04efd15c555eb9c377b32caf472908d460fc91a5f927bad69",
+    "storeUpdatedAt": "2026-12-06T18:23:43.322Z",
+    "rootHash": "296365137b95ae94"
   },
   "files": {
     "AGENTS.md": {
@@ -16,7 +16,7 @@
       "hash": "fdbe2566c078b2ba",
       "size": 9394,
       "mtimeMs": 1796417319706.0652,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.240Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -26,17 +26,17 @@
       "hash": "113aa58465eb2bae",
       "size": 4135,
       "mtimeMs": 1796033517081.372,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 51804,
-      "hash": "22fa912b98fdf49f",
-      "size": 211861,
-      "mtimeMs": 1796553560340.764,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "tokens": 52151,
+      "hash": "77b3c29fbcfaa93a",
+      "size": 213285,
+      "mtimeMs": 1796581381480.9797,
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -46,7 +46,7 @@
       "hash": "392cb9d8495b31fe",
       "size": 353,
       "mtimeMs": 1796032834996.8752,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -56,17 +56,17 @@
       "hash": "0b46188fc862787b",
       "size": 318,
       "mtimeMs": 1796032829530.3992,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
     "app/globals.css": {
-      "description": "Styles: 10 rules, 2 vars, 9 media queries, 4 layers",
-      "tokens": 3433,
-      "hash": "f67e0a641da9a92e",
-      "size": 12066,
-      "mtimeMs": 1796553540329.1794,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "description": "Styles: 10 rules, 5 vars",
+      "tokens": 3696,
+      "hash": "30911376fe97272a",
+      "size": 12992,
+      "mtimeMs": 1796581381476.0515,
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.3265
     },
@@ -76,7 +76,7 @@
       "hash": "1aa75010f5952840",
       "size": 2343,
       "mtimeMs": 1796302395741.2358,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "symbols": [
         {
@@ -134,7 +134,7 @@
       "hash": "141efb4d13a5e39f",
       "size": 903,
       "mtimeMs": 1796460782371.3057,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "imports": [
         "app/globals.css"
@@ -147,7 +147,7 @@
       "hash": "797ac8a33d7b71a6",
       "size": 802,
       "mtimeMs": 1796034268086.8953,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -157,7 +157,7 @@
       "hash": "980a92b74aeeb394",
       "size": 206,
       "mtimeMs": 1796035055618.8503,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -167,7 +167,7 @@
       "hash": "a9d9fbd35a2260d3",
       "size": 932,
       "mtimeMs": 1796224315531.5,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -177,7 +177,7 @@
       "hash": "9a6e530f6f04c196",
       "size": 690,
       "mtimeMs": 1796032992012.4597,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -223,7 +223,7 @@
       "hash": "9de3a70faabb39c2",
       "size": 247,
       "mtimeMs": 1796033323003.2288,
-      "updatedAt": "2026-12-06T10:39:22.998Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1723
     },
@@ -233,7 +233,7 @@
       "hash": "4557e0048c0d0c28",
       "size": 188,
       "mtimeMs": 1796033323933.969,
-      "updatedAt": "2026-12-06T10:39:22.998Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1723
     },
@@ -243,7 +243,7 @@
       "hash": "cbd63bccbe20c426",
       "size": 276,
       "mtimeMs": 1796033326138.4377,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -253,7 +253,7 @@
       "hash": "7f76e97b9b943dc5",
       "size": 402,
       "mtimeMs": 1796033275686.4783,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "imports": [
         "sentry.server.config.ts",
@@ -267,7 +267,7 @@
       "hash": "d73bd18bd6cc759c",
       "size": 777,
       "mtimeMs": 1796033290169.7812,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "imports": [
         "app/globals.css"
@@ -289,7 +289,7 @@
       "hash": "245d526e80f76d3d",
       "size": 405,
       "mtimeMs": 1796033279801.3662,
-      "updatedAt": "2026-12-06T10:39:22.971Z",
+      "updatedAt": "2026-12-06T18:23:43.257Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -308,7 +308,7 @@
       "hash": "02aaf0c6bb92f537",
       "size": 3932,
       "mtimeMs": 1796079694082.9143,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "symbols": [
         {
@@ -328,7 +328,7 @@
       "hash": "316e7f1b13662789",
       "size": 1450,
       "mtimeMs": 1796034824095.487,
-      "updatedAt": "2026-12-06T10:39:22.998Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -347,7 +347,7 @@
       "hash": "29562aac5af0e3f4",
       "size": 1259,
       "mtimeMs": 1796035161229.898,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -366,7 +366,7 @@
       "hash": "8f487ac375a86d4c",
       "size": 3034,
       "mtimeMs": 1796459655531.292,
-      "updatedAt": "2026-12-06T10:39:22.958Z",
+      "updatedAt": "2026-12-06T18:23:43.236Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -390,20 +390,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 1912,
-      "hash": "a130ab782e4f4ff1",
-      "size": 7758,
-      "mtimeMs": 1796553558199.228,
-      "updatedAt": "2026-12-06T10:39:18.298Z",
+      "tokens": 1991,
+      "hash": "c05d2415a20af408",
+      "size": 8082,
+      "mtimeMs": 1796581291416.4192,
+      "updatedAt": "2026-12-06T18:21:31.470Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 9955,
-      "hash": "b05eeabc02f81ac2",
-      "size": 40200,
-      "mtimeMs": 1796553561786.9836,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "tokens": 10292,
+      "hash": "ce2553f9b18235b6",
+      "size": 41557,
+      "mtimeMs": 1796581381481.2195,
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -413,7 +413,7 @@
       "hash": "fec59bb06d28ffb3",
       "size": 5046,
       "mtimeMs": 1796413279012.3274,
-      "updatedAt": "2026-12-06T10:39:22.998Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -516,7 +516,7 @@
       "hash": "90e64c341740e2e2",
       "size": 399,
       "mtimeMs": 1796036121928.061,
-      "updatedAt": "2026-12-06T10:39:22.967Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -526,7 +526,7 @@
       "hash": "afefe0273fb3d7dc",
       "size": 9680,
       "mtimeMs": 1796417319709.265,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.272Z",
       "source": "scan",
       "symbols": [
         {
@@ -623,7 +623,7 @@
       "hash": "a13e7874dab658cb",
       "size": 3520,
       "mtimeMs": 1796039889736.2441,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -633,35 +633,34 @@
       "hash": "adcfee65cfd35e7f",
       "size": 1565,
       "mtimeMs": 1796224315488.8855,
-      "updatedAt": "2026-12-06T10:39:22.965Z",
+      "updatedAt": "2026-12-06T18:23:43.250Z",
       "source": "scan",
       "importance": 0.1209
     },
     "app/(app)/configuracoes/page.tsx": {
       "description": "RF-004/RF-005 e #130: Dono edita negócio; qualquer membro gerencia o vínculo do assistente.",
-      "tokens": 839,
-      "hash": "2fe158209aad4b07",
-      "size": 2938,
-      "mtimeMs": 1796470684485.0525,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "tokens": 780,
+      "hash": "7ffcc2a3b896413a",
+      "size": 2731,
+      "mtimeMs": 1796581381473.5813,
+      "updatedAt": "2026-12-06T18:23:43.242Z",
       "source": "scan",
       "symbols": [
         {
           "name": "PaginaDeConfiguracoes",
           "kind": "fn",
-          "startLine": 17,
+          "startLine": 16,
           "endLine": 23,
           "tokens": 46
         },
         {
           "name": "ConteudoDasConfiguracoes",
           "kind": "fn",
-          "startLine": 25,
-          "endLine": 67,
-          "tokens": 549
+          "startLine": 24,
+          "endLine": 65,
+          "tokens": 507
         }
       ],
-      "symbolSource": "ts",
       "importance": 0.1209
     },
     "tests/integracao/insumos.test.ts": {
@@ -1088,7 +1087,7 @@
       "hash": "aaeeadbc19eb76fc",
       "size": 4176,
       "mtimeMs": 1796330846885.3936,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -1115,7 +1114,7 @@
       "hash": "8f2f21eeb8bde6c1",
       "size": 3614,
       "mtimeMs": 1796459655626.5544,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.249Z",
       "source": "scan",
       "symbols": [
         {
@@ -1142,7 +1141,7 @@
       "hash": "3534cb3d88b3f580",
       "size": 8212,
       "mtimeMs": 1796391626345.001,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "symbols": [
         {
@@ -1219,7 +1218,7 @@
       "hash": "9d9aec519e5354ac",
       "size": 12385,
       "mtimeMs": 1796391693896.979,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -1276,7 +1275,7 @@
       "hash": "5c9168ce6a4ea460",
       "size": 3087,
       "mtimeMs": 1796391626336.5383,
-      "updatedAt": "2026-12-06T10:39:22.966Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "symbols": [
         {
@@ -1317,82 +1316,82 @@
     },
     "lib/services/produtos.ts": {
       "description": "Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto",
-      "tokens": 5437,
-      "hash": "e3ccf3dca541570d",
-      "size": 19054,
-      "mtimeMs": 1796476137652.365,
-      "updatedAt": "2026-12-05T13:08:57.928Z",
+      "tokens": 5523,
+      "hash": "a272b4348083d41c",
+      "size": 19353,
+      "mtimeMs": 1796581160061.8022,
+      "updatedAt": "2026-12-06T18:19:20.128Z",
       "source": "hook",
       "symbols": [
         {
           "name": "calcularProduto",
           "kind": "fn",
-          "startLine": 19,
-          "endLine": 94,
-          "tokens": 1688
+          "startLine": 21,
+          "endLine": 97,
+          "tokens": 1710
         },
         {
           "name": "simularPreco",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 96,
+          "startLine": 98,
+          "endLine": 99,
           "tokens": 35
         },
         {
           "name": "listarProdutos",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 122,
+          "startLine": 100,
+          "endLine": 125,
           "tokens": 454
         },
         {
           "name": "obterProduto",
           "kind": "fn",
-          "startLine": 123,
-          "endLine": 128,
+          "startLine": 126,
+          "endLine": 131,
           "tokens": 288
         },
         {
           "name": "criarProduto",
           "kind": "fn",
-          "startLine": 129,
-          "endLine": 129,
+          "startLine": 132,
+          "endLine": 132,
           "tokens": 42
         },
         {
           "name": "atualizarProduto",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 130,
+          "startLine": 133,
+          "endLine": 133,
           "tokens": 46
         },
         {
           "name": "gravarProduto",
           "kind": "fn",
-          "startLine": 131,
-          "endLine": 195,
-          "tokens": 1584
+          "startLine": 134,
+          "endLine": 198,
+          "tokens": 1598
         },
         {
           "name": "desativarProduto",
           "kind": "fn",
-          "startLine": 196,
-          "endLine": 196,
+          "startLine": 199,
+          "endLine": 199,
           "tokens": 81
         },
         {
           "name": "duplicarProduto",
           "kind": "fn",
-          "startLine": 197,
-          "endLine": 201,
+          "startLine": 200,
+          "endLine": 204,
           "tokens": 338
         },
         {
           "name": "recalcularProduto",
           "kind": "fn",
-          "startLine": 202,
-          "endLine": 213,
-          "tokens": 482
+          "startLine": 205,
+          "endLine": 216,
+          "tokens": 496
         }
       ]
     },
@@ -1402,7 +1401,7 @@
       "hash": "2aa3944e21942fed",
       "size": 2496,
       "mtimeMs": 1796248403994.0745,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -1443,7 +1442,7 @@
       "hash": "0af5212c16b0a718",
       "size": 1667,
       "mtimeMs": 1796248541300.464,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -1453,7 +1452,7 @@
       "hash": "89d8094aa5ea60a4",
       "size": 13045,
       "mtimeMs": 1796459655634.4355,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "symbols": [
         {
@@ -1490,7 +1489,7 @@
       "hash": "f63ac8eaaabbdfe6",
       "size": 2162,
       "mtimeMs": 1796391626342.782,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -1510,7 +1509,7 @@
       "hash": "72079f1be4c6dedf",
       "size": 4148,
       "mtimeMs": 1796459655627.3862,
-      "updatedAt": "2026-12-06T10:39:22.966Z",
+      "updatedAt": "2026-12-06T18:23:43.251Z",
       "source": "scan",
       "symbols": [
         {
@@ -1653,7 +1652,7 @@
       "hash": "a111518cf0605666",
       "size": 572,
       "mtimeMs": 1796248545131.115,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -1663,7 +1662,7 @@
       "hash": "3949fbe286d3718b",
       "size": 741,
       "mtimeMs": 1796248545970.633,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -1673,7 +1672,7 @@
       "hash": "af59ed0518775ea7",
       "size": 729,
       "mtimeMs": 1796248546396.8486,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -1683,7 +1682,7 @@
       "hash": "a1b5b681ea3ed835",
       "size": 635,
       "mtimeMs": 1796248546729.6184,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -1894,7 +1893,7 @@
       "hash": "d0792abfac6ebef2",
       "size": 4967,
       "mtimeMs": 1796553540329.9263,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.280Z",
       "source": "scan",
       "symbols": [
         {
@@ -2051,7 +2050,7 @@
       "hash": "4962ad69def37a82",
       "size": 11420,
       "mtimeMs": 1796460782371.494,
-      "updatedAt": "2026-12-06T10:39:22.983Z",
+      "updatedAt": "2026-12-06T18:23:43.270Z",
       "source": "scan",
       "symbols": [
         {
@@ -2275,7 +2274,7 @@
       "hash": "1a0be49a2e48e5d4",
       "size": 3226,
       "mtimeMs": 1796417319711.0918,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -2392,7 +2391,7 @@
       "hash": "6723f619fdf8c0fa",
       "size": 1058,
       "mtimeMs": 1796253704245.1982,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -2501,7 +2500,7 @@
       "hash": "0a851ad750a80838",
       "size": 14249,
       "mtimeMs": 1796408233300.1492,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -2605,49 +2604,41 @@
       "hash": "23a27185bb2d70f3",
       "size": 1583,
       "mtimeMs": 1796304013926.291,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
     "components/shell/navegacao.ts": {
-      "description": "Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar na carga.",
-      "tokens": 1270,
-      "hash": "915de856ca820058",
-      "size": 4479,
-      "mtimeMs": 1796459655541.6528,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "description": "Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar ",
+      "tokens": 1338,
+      "hash": "cd86c566f301e851",
+      "size": 4717,
+      "mtimeMs": 1796581381479.455,
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "symbols": [
         {
-          "name": "NomeDoIconeDeNavegacao",
-          "kind": "section",
-          "startLine": 10,
-          "endLine": 27,
-          "tokens": 86
-        },
-        {
           "name": "ItemDeNavegacao",
           "kind": "section",
-          "startLine": 29,
-          "endLine": 36,
+          "startLine": 30,
+          "endLine": 38,
           "tokens": 71
         },
         {
           "name": "SecaoDeNavegacao",
           "kind": "section",
-          "startLine": 38,
-          "endLine": 41,
-          "tokens": 24
+          "startLine": 39,
+          "endLine": 84,
+          "tokens": 540
         },
         {
           "name": "navegacaoDoTenant",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 109,
-          "tokens": 384
+          "startLine": 85,
+          "endLine": 117,
+          "tokens": 462
         }
       ],
-      "symbolSource": "ts",
       "importance": 0.5525
     },
     "components/shell/preferencia-do-menu.ts": {
@@ -2656,7 +2647,7 @@
       "hash": "cbcb654e3e8a9ed1",
       "size": 592,
       "mtimeMs": 1796308816894.8223,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "imports": [
         "components/shell/navegacao.ts"
@@ -2669,7 +2660,7 @@
       "hash": "8b3db3cd9b4aea79",
       "size": 6085,
       "mtimeMs": 1796460782373.5515,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "symbols": [
         {
@@ -2708,7 +2699,7 @@
       "hash": "a3bc424155641386",
       "size": 1877,
       "mtimeMs": 1796417319711.4841,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "symbols": [
         {
@@ -2733,7 +2724,7 @@
       "hash": "9e8a742ba7db3ad7",
       "size": 945,
       "mtimeMs": 1796308826600.537,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "imports": [
         "components/shell/navegacao.ts",
@@ -2748,7 +2739,7 @@
       "hash": "c00d69b6b5c15496",
       "size": 5508,
       "mtimeMs": 1796392955973.4292,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -2775,7 +2766,7 @@
       "hash": "accd996e707093e8",
       "size": 9983,
       "mtimeMs": 1796391678331.5315,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -2912,7 +2903,7 @@
       "hash": "a2223087849ce63e",
       "size": 868,
       "mtimeMs": 1796391626346.897,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -2922,7 +2913,7 @@
       "hash": "8e00c01d8dd14077",
       "size": 4525,
       "mtimeMs": 1796391626345.3564,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -2945,7 +2936,7 @@
       "hash": "a67aff69eb7014f4",
       "size": 7911,
       "mtimeMs": 1796391626345.4917,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -3050,7 +3041,7 @@
       "hash": "b4de54612ef7f884",
       "size": 2284,
       "mtimeMs": 1796391626346.2668,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -3105,7 +3096,7 @@
       "hash": "ed7c785869b201a0",
       "size": 3918,
       "mtimeMs": 1796391626346.3552,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -3143,7 +3134,7 @@
       "hash": "76e2f6bf716d2c62",
       "size": 1364,
       "mtimeMs": 1796391626336.6956,
-      "updatedAt": "2026-12-06T10:39:22.966Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -3153,7 +3144,7 @@
       "hash": "ef687e011547a6d6",
       "size": 8770,
       "mtimeMs": 1796391626346.0059,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -3293,7 +3284,7 @@
       "hash": "ef89c770e922ae6b",
       "size": 2646,
       "mtimeMs": 1796391626346.7988,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -3303,7 +3294,7 @@
       "hash": "62dabb48c7efd520",
       "size": 1370,
       "mtimeMs": 1796391626340.3381,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -3313,7 +3304,7 @@
       "hash": "0fd59fcef6b5a13e",
       "size": 9515,
       "mtimeMs": 1796482106234.5132,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -3379,7 +3370,7 @@
       "hash": "91c95b06e47b1259",
       "size": 1513,
       "mtimeMs": 1796391626345.68,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "importance": 0.2237
     },
@@ -3389,7 +3380,7 @@
       "hash": "6a115dfbd572fe96",
       "size": 1170,
       "mtimeMs": 1796391626345.5908,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "imports": [
         "components/receitas/etapas-da-receita.ts"
@@ -3411,7 +3402,7 @@
       "hash": "8064de006d181803",
       "size": 3425,
       "mtimeMs": 1796392777887.1123,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:20:24.873Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -3440,7 +3431,7 @@
       "hash": "798274eb574f3e7f",
       "size": 8077,
       "mtimeMs": 1796482106247.5813,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -3485,11 +3476,11 @@
     },
     "docs/manual-de-modulos.md": {
       "description": "Pratio — Manual dos módulos",
-      "tokens": 6737,
-      "hash": "4246a1679d56121c",
-      "size": 27690,
-      "mtimeMs": 1796459679386.9148,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "tokens": 6785,
+      "hash": "d26937c7fd05751c",
+      "size": 27887,
+      "mtimeMs": 1796581381480.3909,
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -3509,7 +3500,7 @@
       "hash": "fc476d9fd63176b5",
       "size": 1075,
       "mtimeMs": 1796460782371.673,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -3519,7 +3510,7 @@
       "hash": "27e1b8ea10e86e69",
       "size": 7016,
       "mtimeMs": 1796459655632.9612,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -3582,7 +3573,7 @@
       "hash": "aaffbb84a0623406",
       "size": 4390,
       "mtimeMs": 1796391701895.8547,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -3613,7 +3604,7 @@
       "hash": "c8a91dc96f1f67a4",
       "size": 2499,
       "mtimeMs": 1796391666914.605,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -3636,7 +3627,7 @@
       "hash": "0844ab9fc7650b00",
       "size": 5581,
       "mtimeMs": 1796393011237.691,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "symbols": [
         {
@@ -3700,7 +3691,7 @@
       "hash": "90f24a91f69ea4d0",
       "size": 2150,
       "mtimeMs": 1796392958356.5808,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "symbols": [
         {
@@ -3741,7 +3732,7 @@
       "hash": "4a1765ebfb4d8268",
       "size": 1949,
       "mtimeMs": 1796399939082.3914,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "imports": [
         "components/produtos/revisao-alergenicos.ts"
@@ -3754,7 +3745,7 @@
       "hash": "cca4534e3ce8588a",
       "size": 7314,
       "mtimeMs": 1796399975835.5266,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "symbols": [
         {
@@ -3807,7 +3798,7 @@
       "hash": "fed4d2bcaa7ce364",
       "size": 1480,
       "mtimeMs": 1796392773250.7676,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -3826,7 +3817,7 @@
       "hash": "9e57cf1a9ca1a788",
       "size": 2644,
       "mtimeMs": 1796392921990.9573,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -3902,7 +3893,7 @@
       "hash": "bb5d62def8aa4137",
       "size": 1944,
       "mtimeMs": 1796393175275.7148,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -3957,7 +3948,7 @@
       "hash": "0c707a962454beac",
       "size": 1350,
       "mtimeMs": 1796393178931.805,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "imports": [
         "components/pedidos/periodo-dos-pedidos.ts"
@@ -3979,7 +3970,7 @@
       "hash": "3139b3e33d2b1514",
       "size": 2966,
       "mtimeMs": 1796393019602.9773,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -4002,7 +3993,7 @@
       "hash": "395df96a6f1e8691",
       "size": 1765,
       "mtimeMs": 1796392797802.1455,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -4032,7 +4023,7 @@
       "hash": "70ec4a0c32f2bb0f",
       "size": 3377,
       "mtimeMs": 1796392907829.9248,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -4059,7 +4050,7 @@
       "hash": "642bde38ccad1dc2",
       "size": 7019,
       "mtimeMs": 1796408233300.5251,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -4100,7 +4091,7 @@
       "hash": "337e7736c87dda83",
       "size": 2798,
       "mtimeMs": 1796393013870.1184,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -4133,7 +4124,7 @@
       "hash": "511ff95026373f7e",
       "size": 1901,
       "mtimeMs": 1796392994342.028,
-      "updatedAt": "2026-12-06T10:39:22.965Z",
+      "updatedAt": "2026-12-06T18:23:43.251Z",
       "source": "scan",
       "symbols": [
         {
@@ -4167,7 +4158,7 @@
       "hash": "bcc854cdc5ba0119",
       "size": 1746,
       "mtimeMs": 1796392941396.3845,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "importance": 0.2237
     },
@@ -4177,7 +4168,7 @@
       "hash": "0cb5875c2d93ff7a",
       "size": 1076,
       "mtimeMs": 1796392942879.7021,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "imports": [
         "components/produtos/etapas-do-produto.ts"
@@ -4190,7 +4181,7 @@
       "hash": "f76d2db0a8f95ada",
       "size": 2672,
       "mtimeMs": 1796459655634.8003,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -4221,7 +4212,7 @@
       "hash": "a36db8e32a776c26",
       "size": 2001,
       "mtimeMs": 1796399939082.1472,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "symbols": [
         {
@@ -4241,7 +4232,7 @@
       "hash": "e3c39800e42d6fec",
       "size": 1603,
       "mtimeMs": 1796393188688.1394,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:20:00.844Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -4251,7 +4242,7 @@
       "hash": "7d88d64a8b820c5c",
       "size": 614,
       "mtimeMs": 1796392955010.9644,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:20:27.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -4261,7 +4252,7 @@
       "hash": "e78d968582616bfe",
       "size": 8463,
       "mtimeMs": 1796393054624.0425,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "symbols": [
         {
@@ -4289,7 +4280,7 @@
       "hash": "c31a40f2c54261fe",
       "size": 1500,
       "mtimeMs": 1796393038161.0872,
-      "updatedAt": "2026-12-06T10:39:22.966Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -4422,43 +4413,35 @@
     },
     "app/(app)/producao/page.tsx": {
       "description": "metadata",
-      "tokens": 1224,
-      "hash": "e00a0fccd1757e0d",
-      "size": 4287,
-      "mtimeMs": 1796553540327.8967,
-      "updatedAt": "2026-12-06T10:39:22.965Z",
+      "tokens": 1337,
+      "hash": "91ea3465fbc7dabb",
+      "size": 4684,
+      "mtimeMs": 1796581381474.5503,
+      "updatedAt": "2026-12-06T18:23:43.251Z",
       "source": "scan",
       "symbols": [
         {
-          "name": "Consulta",
-          "kind": "section",
-          "startLine": 26,
-          "endLine": 26,
-          "tokens": 18
-        },
-        {
           "name": "PaginaDeProducao",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 34,
+          "startLine": 30,
+          "endLine": 37,
           "tokens": 68
         },
         {
           "name": "primeiro",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 36,
+          "startLine": 38,
+          "endLine": 39,
           "tokens": 29
         },
         {
           "name": "Conteudo",
           "kind": "fn",
-          "startLine": 38,
-          "endLine": 98,
-          "tokens": 747
+          "startLine": 40,
+          "endLine": 106,
+          "tokens": 818
         }
       ],
-      "symbolSource": "ts",
       "importance": 0.1209
     },
     "tests/e2e/producao.spec.ts": {
@@ -4635,7 +4618,7 @@
       "hash": "f9e898fde36966d3",
       "size": 7456,
       "mtimeMs": 1796396220738.283,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -4687,7 +4670,7 @@
       "hash": "35c2648081e2e9b4",
       "size": 10782,
       "mtimeMs": 1796459655631.0142,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.274Z",
       "source": "scan",
       "symbols": [
         {
@@ -4734,7 +4717,7 @@
       "hash": "d3d90880a97b21da",
       "size": 7328,
       "mtimeMs": 1796482106229.0574,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -4889,7 +4872,7 @@
       "hash": "fe858b01f7cf68cd",
       "size": 1696,
       "mtimeMs": 1796396220737.6025,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -4935,7 +4918,7 @@
       "hash": "a2ed326c7e5bc468",
       "size": 686,
       "mtimeMs": 1796459655628.9375,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -4945,7 +4928,7 @@
       "hash": "e75ad30f3b8fc297",
       "size": 9902,
       "mtimeMs": 1796459655631.2822,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -4983,7 +4966,7 @@
       "hash": "888e0834d8d783d1",
       "size": 3453,
       "mtimeMs": 1796459655625.8896,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "updatedAt": "2026-12-06T18:23:43.242Z",
       "source": "scan",
       "symbols": [
         {
@@ -5019,7 +5002,7 @@
       "hash": "534334acabbd2cfa",
       "size": 1192,
       "mtimeMs": 1796396220738.874,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:19:49.731Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -5029,7 +5012,7 @@
       "hash": "ecad2443ca2f6f04",
       "size": 1208,
       "mtimeMs": 1796396220739.0073,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:19:40.241Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -5107,7 +5090,7 @@
       "hash": "a74ef8ae55e33ed7",
       "size": 3244,
       "mtimeMs": 1796460782372.5261,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -5158,7 +5141,7 @@
       "hash": "e0edebee7c0a7aeb",
       "size": 4280,
       "mtimeMs": 1796459655631.56,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -5273,7 +5256,7 @@
       "hash": "c0ed728f7cead013",
       "size": 2318,
       "mtimeMs": 1796396220738.4268,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -5654,7 +5637,7 @@
       "hash": "33f47d4ef3763ba4",
       "size": 7291,
       "mtimeMs": 1796460782372.8994,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.277Z",
       "source": "scan",
       "symbols": [
         {
@@ -5710,7 +5693,7 @@
       "hash": "b0049ec0f5ed8d08",
       "size": 1137,
       "mtimeMs": 1796459674564.5952,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T14:20:29.191Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -5720,7 +5703,7 @@
       "hash": "6bafedca0b1ecd52",
       "size": 1300,
       "mtimeMs": 1796459674740.4534,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T14:20:24.628Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -5730,7 +5713,7 @@
       "hash": "70f9dff5b88e7643",
       "size": 3785,
       "mtimeMs": 1796459679661.2085,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -6009,7 +5992,7 @@
       "hash": "38edf0124c7cc3f8",
       "size": 2072,
       "mtimeMs": 1796460782373.216,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -6029,7 +6012,7 @@
       "hash": "56405b0976d9c8a4",
       "size": 3071,
       "mtimeMs": 1796482126051.526,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.248Z",
       "source": "scan",
       "symbols": [
         {
@@ -6056,7 +6039,7 @@
       "hash": "df4f65777182f052",
       "size": 3744,
       "mtimeMs": 1796460782373.0554,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -6090,7 +6073,7 @@
       "hash": "ee2f844588beec49",
       "size": 8962,
       "mtimeMs": 1796482106241.5896,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "symbols": [
         {
@@ -6132,7 +6115,7 @@
       "hash": "3d471a3eec4f1c69",
       "size": 8588,
       "mtimeMs": 1796460782372.3171,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.274Z",
       "source": "scan",
       "symbols": [
         {
@@ -6187,106 +6170,39 @@
       "skeleton": "type Compra = Awaited<ReturnType<typeof obterCompra>>\ntype Resultado = Awaited<ReturnType<typeof receberCompra>>\ntype Linha = DadosDoLote & { quantidade: string; valor: string; motivo: string }\nfunction quantidadeFormatada(quantidade: string, unidade: string) {\nfunction parseValor(valor: string) {\nexport function ConferenciaDeCompra({ compra, aoAtualizar }: {"
     },
     "components/configuracoes/custos-indiretos.tsx": {
-      "description": "tipos",
-      "tokens": 931,
-      "hash": "08c0aec8223d44fd",
-      "size": 3261,
-      "mtimeMs": 1796460782371.8374,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "description": "Redirecionamento: custos indiretos saíram de Configurações para o Financeiro (RF-906 / ADR 0075).",
+      "tokens": 278,
+      "hash": "075be5fc0fbf5c97",
+      "size": 980,
+      "mtimeMs": 1796581381476.2874,
+      "updatedAt": "2026-12-06T18:23:43.272Z",
       "source": "scan",
-      "symbols": [
-        {
-          "name": "Custo",
-          "kind": "section",
-          "startLine": 12,
-          "endLine": 12,
-          "tokens": 29
-        },
-        {
-          "name": "CustosIndiretos",
-          "kind": "fn",
-          "startLine": 18,
-          "endLine": 62,
-          "tokens": 728
-        }
-      ],
-      "symbolSource": "ts",
       "importance": 0.1415
     },
     "components/financeiro/painel-financeiro.tsx": {
       "description": "formatarPercentual — renders table",
-      "tokens": 1757,
-      "hash": "e10dc252fd68806c",
-      "size": 6160,
-      "mtimeMs": 1796460782372.7214,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "tokens": 1840,
+      "hash": "5554169bcb3dbae5",
+      "size": 6453,
+      "mtimeMs": 1796581381477.3643,
+      "updatedAt": "2026-12-06T18:23:43.276Z",
       "source": "scan",
       "symbols": [
         {
-          "name": "Resumo",
-          "kind": "section",
-          "startLine": 20,
-          "endLine": 20,
-          "tokens": 18
-        },
-        {
-          "name": "Margens",
-          "kind": "section",
-          "startLine": 21,
-          "endLine": 21,
-          "tokens": 19
-        },
-        {
-          "name": "DataAstryx",
-          "kind": "section",
-          "startLine": 22,
-          "endLine": 22,
-          "tokens": 27
-        },
-        {
-          "name": "LinhaDeMargem",
-          "kind": "section",
-          "startLine": 23,
-          "endLine": 23,
-          "tokens": 24
-        },
-        {
-          "name": "colunasFinanceiras",
-          "kind": "fn",
-          "startLine": 26,
-          "endLine": 31,
-          "tokens": 164
-        },
-        {
-          "name": "colunasPedidos",
-          "kind": "fn",
-          "startLine": 33,
-          "endLine": 37,
-          "tokens": 108
-        },
-        {
-          "name": "colunasProdutos",
-          "kind": "fn",
-          "startLine": 39,
-          "endLine": 43,
-          "tokens": 89
-        },
-        {
           "name": "TabelaDeMargens",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 61,
-          "tokens": 261
+          "startLine": 53,
+          "endLine": 68,
+          "tokens": 262
         },
         {
           "name": "PainelFinanceiro",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 118,
-          "tokens": 758
+          "startLine": 69,
+          "endLine": 134,
+          "tokens": 788
         }
       ],
-      "symbolSource": "ts",
       "importance": 0.1209
     },
     "components/configuracoes/formulario-configuracoes.tsx": {
@@ -6295,7 +6211,7 @@
       "hash": "39b4248d0b2cafa3",
       "size": 5909,
       "mtimeMs": 1796460782372.0256,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.272Z",
       "source": "scan",
       "symbols": [
         {
@@ -6445,7 +6361,7 @@
       "hash": "00c3850e7b9ed147",
       "size": 1301,
       "mtimeMs": 1796460782373.8455,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T13:30:02.311Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -6482,7 +6398,7 @@
       "hash": "a21432516021273e",
       "size": 1080,
       "mtimeMs": 1796460782373.719,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T14:20:59.327Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -6556,7 +6472,7 @@
       "hash": "8af93af16fb5acb3",
       "size": 4282,
       "mtimeMs": 1796482106217.6921,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -6590,31 +6506,32 @@
       "hash": "c09f69bc6ab5f863",
       "size": 1409,
       "mtimeMs": 1796482106210.94,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
     "components/producao/tela-de-producao.tsx": {
       "description": "Produção planejada do período e o que comprar (RF-502 a RF-505 / #144, #145).",
-      "tokens": 1859,
-      "hash": "c90acebdce95d6ea",
-      "size": 6528,
-      "mtimeMs": 1796553540331.9817,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "tokens": 2033,
+      "hash": "107fa7570b3ce508",
+      "size": 7135,
+      "mtimeMs": 1796581381478.8044,
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "symbols": [
         {
           "name": "TelaDeProducao",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 154,
-          "tokens": 1385
+          "startLine": 37,
+          "endLine": 168,
+          "tokens": 1525
         }
       ],
-      "symbolSource": "ts",
       "imports": [
         "components/producao/acao-gerar-lista.tsx",
+        "components/producao/acao-gerar-ordens-periodo.tsx",
         "components/producao/acao-imprimir-producao.tsx",
+        "components/producao/acao-modo-foco.tsx",
         "components/producao/filtros-de-producao.tsx",
         "components/producao/necessidades-por-categoria.tsx",
         "components/producao/painel-detalhe-produto.tsx",
@@ -6630,7 +6547,7 @@
       "hash": "d0eb8a2422aefcd2",
       "size": 1811,
       "mtimeMs": 1796482106238.2751,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -6649,7 +6566,7 @@
         }
       ],
       "symbolSource": "ts",
-      "importance": 0.1338
+      "importance": 0.1312
     },
     "components/entregas/agenda-de-entregas.tsx": {
       "description": "LEGENDA_PEDIDO",
@@ -6657,7 +6574,7 @@
       "hash": "311905d0ab763d65",
       "size": 7370,
       "mtimeMs": 1796482106224.3923,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.273Z",
       "source": "scan",
       "symbols": [
         {
@@ -6695,7 +6612,7 @@
       "hash": "ddf93e529e712393",
       "size": 5505,
       "mtimeMs": 1796482106216.4211,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -6757,7 +6674,7 @@
       "hash": "f5232c6ba44c7a92",
       "size": 6269,
       "mtimeMs": 1796482106222.8455,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.272Z",
       "source": "scan",
       "symbols": [
         {
@@ -6791,7 +6708,7 @@
       "hash": "99584ec3071fe4a6",
       "size": 7680,
       "mtimeMs": 1796482106221.5593,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.272Z",
       "source": "scan",
       "symbols": [
         {
@@ -6868,7 +6785,7 @@
       "hash": "fa53f05dcdde0536",
       "size": 3521,
       "mtimeMs": 1796482106227.2092,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.273Z",
       "source": "scan",
       "symbols": [
         {
@@ -6953,7 +6870,7 @@
       "hash": "96c8acd4723b656e",
       "size": 3340,
       "mtimeMs": 1796482126055.7292,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.277Z",
       "source": "scan",
       "symbols": [
         {
@@ -6980,7 +6897,7 @@
       "hash": "56dc0be63ded166f",
       "size": 7706,
       "mtimeMs": 1796482126056.9868,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.283Z",
       "source": "scan",
       "symbols": [
         {
@@ -7029,7 +6946,7 @@
       "hash": "2d4b2dc53d3f9e99",
       "size": 1961,
       "mtimeMs": 1796482126053.7744,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.277Z",
       "source": "scan",
       "symbols": [
         {
@@ -7049,7 +6966,7 @@
       "hash": "712deffd991668a0",
       "size": 382,
       "mtimeMs": 1796553540330.4355,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.284Z",
       "source": "scan",
       "imports": [
         "components/hoje/linha-do-tempo-de-entregas.tsx"
@@ -7062,7 +6979,7 @@
       "hash": "b96b1966449cf0a9",
       "size": 4018,
       "mtimeMs": 1796553540330.159,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.283Z",
       "source": "scan",
       "symbols": [
         {
@@ -7092,7 +7009,7 @@
       "hash": "d4a08d18f0ab6a40",
       "size": 769,
       "mtimeMs": 1796290783450.4292,
-      "updatedAt": "2026-12-06T10:39:22.958Z",
+      "updatedAt": "2026-12-06T18:23:43.236Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7102,7 +7019,7 @@
       "hash": "0fd3c650c15fb670",
       "size": 40,
       "mtimeMs": 1796033452041.229,
-      "updatedAt": "2026-12-06T10:39:22.958Z",
+      "updatedAt": "2026-12-06T18:23:43.237Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7112,7 +7029,7 @@
       "hash": "0a61c5378b0bb2e0",
       "size": 586,
       "mtimeMs": 1796299487540.2742,
-      "updatedAt": "2026-12-06T10:39:22.958Z",
+      "updatedAt": "2026-12-06T18:23:43.237Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7122,7 +7039,7 @@
       "hash": "e3e6b4c036e510e5",
       "size": 195,
       "mtimeMs": 1796299487540.486,
-      "updatedAt": "2026-12-06T10:39:22.958Z",
+      "updatedAt": "2026-12-06T18:23:43.237Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7132,7 +7049,7 @@
       "hash": "04d5c8864eb7f195",
       "size": 271,
       "mtimeMs": 1796299487540.697,
-      "updatedAt": "2026-12-06T10:39:22.958Z",
+      "updatedAt": "2026-12-06T18:23:43.237Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7142,7 +7059,7 @@
       "hash": "ac61c7bb2443595d",
       "size": 1162,
       "mtimeMs": 1796299487541.0044,
-      "updatedAt": "2026-12-06T10:39:22.958Z",
+      "updatedAt": "2026-12-06T18:23:43.237Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7152,7 +7069,7 @@
       "hash": "ff8a40c133f0878d",
       "size": 1592,
       "mtimeMs": 1796299487541.1606,
-      "updatedAt": "2026-12-06T10:39:22.958Z",
+      "updatedAt": "2026-12-06T18:23:43.237Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7162,7 +7079,7 @@
       "hash": "8fc4b39294bae0c1",
       "size": 103,
       "mtimeMs": 1796299487541.358,
-      "updatedAt": "2026-12-06T10:39:22.959Z",
+      "updatedAt": "2026-12-06T18:23:43.237Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7172,7 +7089,7 @@
       "hash": "ce7549540fa45543",
       "size": 2346,
       "mtimeMs": 1796299487541.5225,
-      "updatedAt": "2026-12-06T10:39:22.959Z",
+      "updatedAt": "2026-12-06T18:23:43.237Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7182,7 +7099,7 @@
       "hash": "47cddf0ee476a1a5",
       "size": 8406,
       "mtimeMs": 1796299487541.8208,
-      "updatedAt": "2026-12-06T10:39:22.959Z",
+      "updatedAt": "2026-12-06T18:23:43.237Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7192,7 +7109,7 @@
       "hash": "f8f8ad8d266a5350",
       "size": 41343,
       "mtimeMs": 1796299487542.0923,
-      "updatedAt": "2026-12-06T10:39:22.959Z",
+      "updatedAt": "2026-12-06T18:23:43.238Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7202,7 +7119,7 @@
       "hash": "1a06ff6b3124a2b3",
       "size": 19867,
       "mtimeMs": 1796299487542.321,
-      "updatedAt": "2026-12-06T10:39:22.959Z",
+      "updatedAt": "2026-12-06T18:23:43.238Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7212,7 +7129,7 @@
       "hash": "2611930fa22f3a77",
       "size": 8040,
       "mtimeMs": 1796299487542.6482,
-      "updatedAt": "2026-12-06T10:39:22.959Z",
+      "updatedAt": "2026-12-06T18:23:43.238Z",
       "source": "scan",
       "symbols": [
         {
@@ -7289,7 +7206,7 @@
       "hash": "829e227096abc8bf",
       "size": 1547,
       "mtimeMs": 1796299487542.8381,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.238Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7299,7 +7216,7 @@
       "hash": "5a64d608ab33a74d",
       "size": 3271,
       "mtimeMs": 1796299487543.0032,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.238Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7309,7 +7226,7 @@
       "hash": "0350b2def158c4dc",
       "size": 3551,
       "mtimeMs": 1796299487543.191,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7319,7 +7236,7 @@
       "hash": "70bbc48e884fab37",
       "size": 2033,
       "mtimeMs": 1796299487543.6084,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7329,7 +7246,7 @@
       "hash": "ce7549540fa45543",
       "size": 2346,
       "mtimeMs": 1796299487543.814,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7339,7 +7256,7 @@
       "hash": "a828ad6206526574",
       "size": 3682,
       "mtimeMs": 1796299487544.3071,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7349,7 +7266,7 @@
       "hash": "3945437fc35cd30a",
       "size": 4556,
       "mtimeMs": 1796299487544.663,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7359,7 +7276,7 @@
       "hash": "b0f527d41e546af0",
       "size": 9171,
       "mtimeMs": 1796299487545.0173,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7369,7 +7286,7 @@
       "hash": "dc0409237d62f267",
       "size": 2202,
       "mtimeMs": 1796299487545.473,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7379,7 +7296,7 @@
       "hash": "8c7c2fef025655cd",
       "size": 369,
       "mtimeMs": 1796299487545.6833,
-      "updatedAt": "2026-12-06T10:39:22.960Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7389,7 +7306,7 @@
       "hash": "e1a6b5ea5d554c99",
       "size": 599,
       "mtimeMs": 1796079694073.2385,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7399,7 +7316,7 @@
       "hash": "d87ea8f95088950c",
       "size": 1779,
       "mtimeMs": 1796079694073.3276,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7409,7 +7326,7 @@
       "hash": "b693bfca1aa8befd",
       "size": 597,
       "mtimeMs": 1796079694073.4038,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7419,7 +7336,7 @@
       "hash": "54580d1effef645f",
       "size": 5048,
       "mtimeMs": 1796079694073.5317,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7429,7 +7346,7 @@
       "hash": "0f598587c1ec8714",
       "size": 2629,
       "mtimeMs": 1796079694073.635,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7439,7 +7356,7 @@
       "hash": "4f3401ed5a01ee57",
       "size": 11432,
       "mtimeMs": 1796079694073.7668,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.239Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7449,7 +7366,7 @@
       "hash": "6237361027eb9949",
       "size": 10250,
       "mtimeMs": 1796079694073.8848,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.240Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7459,7 +7376,7 @@
       "hash": "baff1b10979f33b6",
       "size": 6006,
       "mtimeMs": 1796079694073.973,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.240Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7469,7 +7386,7 @@
       "hash": "d012418cfcc6de4e",
       "size": 13563,
       "mtimeMs": 1796079694074.0798,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.240Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7479,7 +7396,7 @@
       "hash": "3a1e54b55881baf3",
       "size": 595,
       "mtimeMs": 1796079694074.1604,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.240Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7489,7 +7406,7 @@
       "hash": "6a1182a303b01348",
       "size": 593,
       "mtimeMs": 1796079694074.2334,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.240Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7499,7 +7416,7 @@
       "hash": "15fc9c4f85e3b944",
       "size": 597,
       "mtimeMs": 1796079694074.3086,
-      "updatedAt": "2026-12-06T10:39:22.961Z",
+      "updatedAt": "2026-12-06T18:23:43.240Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7509,7 +7426,7 @@
       "hash": "08785b9f155599b7",
       "size": 2885,
       "mtimeMs": 1796224315486.813,
-      "updatedAt": "2026-12-06T10:39:22.962Z",
+      "updatedAt": "2026-12-06T18:23:43.241Z",
       "source": "scan",
       "symbols": [
         {
@@ -7536,7 +7453,7 @@
       "hash": "14e18ac1b60638a6",
       "size": 1976,
       "mtimeMs": 1796224315487.1758,
-      "updatedAt": "2026-12-06T10:39:22.962Z",
+      "updatedAt": "2026-12-06T18:23:43.241Z",
       "source": "scan",
       "symbols": [
         {
@@ -7563,7 +7480,7 @@
       "hash": "63691bc8f63f93fa",
       "size": 146,
       "mtimeMs": 1796079694074.8894,
-      "updatedAt": "2026-12-06T10:39:22.962Z",
+      "updatedAt": "2026-12-06T18:23:43.241Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7573,7 +7490,7 @@
       "hash": "9e5dcd2148a94e4f",
       "size": 1195,
       "mtimeMs": 1796059967450.9607,
-      "updatedAt": "2026-12-06T10:39:22.962Z",
+      "updatedAt": "2026-12-06T18:23:43.241Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7583,7 +7500,7 @@
       "hash": "ec2b183c5649152d",
       "size": 1963,
       "mtimeMs": 1796417319706.3335,
-      "updatedAt": "2026-12-06T10:39:22.962Z",
+      "updatedAt": "2026-12-06T18:23:43.241Z",
       "source": "scan",
       "symbols": [
         {
@@ -7617,7 +7534,7 @@
       "hash": "a78f2f8b2ac4612a",
       "size": 1062,
       "mtimeMs": 1796140009724.2107,
-      "updatedAt": "2026-12-06T10:39:22.962Z",
+      "updatedAt": "2026-12-06T18:23:43.241Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7627,7 +7544,7 @@
       "hash": "e3852252d0ffb1b1",
       "size": 1808,
       "mtimeMs": 1796224315487.4094,
-      "updatedAt": "2026-12-06T10:39:22.962Z",
+      "updatedAt": "2026-12-06T18:23:43.241Z",
       "source": "scan",
       "symbols": [
         {
@@ -7654,7 +7571,7 @@
       "hash": "ea5d5e61492e280c",
       "size": 154,
       "mtimeMs": 1796140009724.349,
-      "updatedAt": "2026-12-06T10:39:22.962Z",
+      "updatedAt": "2026-12-06T18:23:43.241Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7664,7 +7581,7 @@
       "hash": "ded059af1c9793d3",
       "size": 750,
       "mtimeMs": 1796140009724.517,
-      "updatedAt": "2026-12-06T10:39:22.962Z",
+      "updatedAt": "2026-12-06T18:23:43.242Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7674,7 +7591,7 @@
       "hash": "26e55726c149d7cf",
       "size": 1387,
       "mtimeMs": 1796299485010.9695,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "updatedAt": "2026-12-06T18:23:43.242Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7684,7 +7601,7 @@
       "hash": "fee85b217daa2983",
       "size": 154,
       "mtimeMs": 1796140009724.7312,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "updatedAt": "2026-12-06T18:23:43.242Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7694,7 +7611,7 @@
       "hash": "581436b25c16f93a",
       "size": 1601,
       "mtimeMs": 1796140009724.8086,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "updatedAt": "2026-12-06T18:23:43.242Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7704,7 +7621,7 @@
       "hash": "7a8487e647d8696a",
       "size": 763,
       "mtimeMs": 1796224315487.942,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "updatedAt": "2026-12-06T18:23:43.242Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7714,42 +7631,34 @@
       "hash": "ed09113217f6fede",
       "size": 638,
       "mtimeMs": 1796079694075.1309,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "updatedAt": "2026-12-06T18:23:43.242Z",
       "source": "scan",
       "importance": 0.1209
     },
     "app/(app)/financeiro/page.tsx": {
       "description": "metadata",
-      "tokens": 626,
-      "hash": "65c8e5190b4b6fd4",
-      "size": 2193,
-      "mtimeMs": 1796224315488.3762,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "tokens": 681,
+      "hash": "c744650808159339",
+      "size": 2384,
+      "mtimeMs": 1796581381474.3655,
+      "updatedAt": "2026-12-06T18:23:43.243Z",
       "source": "scan",
       "symbols": [
-        {
-          "name": "Consulta",
-          "kind": "section",
-          "startLine": 19,
-          "endLine": 19,
-          "tokens": 22
-        },
         {
           "name": "PaginaFinanceira",
           "kind": "fn",
           "startLine": 21,
-          "endLine": 23,
+          "endLine": 24,
           "tokens": 54
         },
         {
           "name": "Conteudo",
           "kind": "fn",
           "startLine": 25,
-          "endLine": 44,
-          "tokens": 313
+          "endLine": 55,
+          "tokens": 360
         }
       ],
-      "symbolSource": "ts",
       "importance": 0.1209
     },
     "app/(app)/fornecedores/[id]/editar/page.tsx": {
@@ -7758,7 +7667,7 @@
       "hash": "9fb3d00ebc901a48",
       "size": 1122,
       "mtimeMs": 1796322714168.884,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "updatedAt": "2026-12-06T18:23:43.244Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7768,7 +7677,7 @@
       "hash": "96628fae703e522b",
       "size": 158,
       "mtimeMs": 1796322714168.2336,
-      "updatedAt": "2026-12-06T10:39:22.963Z",
+      "updatedAt": "2026-12-06T18:23:43.244Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7778,7 +7687,7 @@
       "hash": "6f94565ae5ca90e1",
       "size": 789,
       "mtimeMs": 1796322714168.5571,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.244Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7788,7 +7697,7 @@
       "hash": "76fc868d7c4e9296",
       "size": 1407,
       "mtimeMs": 1796322714167.6782,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.244Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7798,7 +7707,7 @@
       "hash": "fe0a8dcc8d73c2d8",
       "size": 157,
       "mtimeMs": 1796124982779.426,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.244Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7808,7 +7717,7 @@
       "hash": "b11ef05ec97cde4a",
       "size": 1323,
       "mtimeMs": 1796042618885.6982,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.249Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7818,7 +7727,7 @@
       "hash": "ba6756d9999e6954",
       "size": 1768,
       "mtimeMs": 1796391626336.0776,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.249Z",
       "source": "scan",
       "symbols": [
         {
@@ -7852,7 +7761,7 @@
       "hash": "f568f05600612c8d",
       "size": 1217,
       "mtimeMs": 1796042618889.1567,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.249Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7862,7 +7771,7 @@
       "hash": "5c99d15448661424",
       "size": 408,
       "mtimeMs": 1796079694075.4744,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.249Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7872,7 +7781,7 @@
       "hash": "ec3b3de5c7a29e0a",
       "size": 157,
       "mtimeMs": 1796124982779.7688,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.250Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7882,7 +7791,7 @@
       "hash": "78c412cfe5bcc47e",
       "size": 1741,
       "mtimeMs": 1796459655627.0955,
-      "updatedAt": "2026-12-06T10:39:22.964Z",
+      "updatedAt": "2026-12-06T18:23:43.250Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7892,7 +7801,7 @@
       "hash": "91b351987c6ca376",
       "size": 2335,
       "mtimeMs": 1796253620584.579,
-      "updatedAt": "2026-12-06T10:39:22.965Z",
+      "updatedAt": "2026-12-06T18:23:43.250Z",
       "source": "scan",
       "symbols": [
         {
@@ -7919,7 +7828,7 @@
       "hash": "38fea14764e0859e",
       "size": 157,
       "mtimeMs": 1796079694075.6912,
-      "updatedAt": "2026-12-06T10:39:22.965Z",
+      "updatedAt": "2026-12-06T18:23:43.250Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7929,7 +7838,7 @@
       "hash": "6ed17940ae01334e",
       "size": 1147,
       "mtimeMs": 1796417319706.5344,
-      "updatedAt": "2026-12-06T10:39:22.965Z",
+      "updatedAt": "2026-12-06T18:23:43.251Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7939,7 +7848,7 @@
       "hash": "63691bc8f63f93fa",
       "size": 146,
       "mtimeMs": 1796079694075.8826,
-      "updatedAt": "2026-12-06T10:39:22.965Z",
+      "updatedAt": "2026-12-06T18:23:43.251Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7949,7 +7858,7 @@
       "hash": "bde39f81066c7b56",
       "size": 2454,
       "mtimeMs": 1796391626336.3738,
-      "updatedAt": "2026-12-06T10:39:22.965Z",
+      "updatedAt": "2026-12-06T18:23:43.251Z",
       "source": "scan",
       "symbols": [
         {
@@ -7976,7 +7885,7 @@
       "hash": "fe0a8dcc8d73c2d8",
       "size": 157,
       "mtimeMs": 1796124982780.0056,
-      "updatedAt": "2026-12-06T10:39:22.965Z",
+      "updatedAt": "2026-12-06T18:23:43.251Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7986,7 +7895,7 @@
       "hash": "63691bc8f63f93fa",
       "size": 146,
       "mtimeMs": 1796079694076.156,
-      "updatedAt": "2026-12-06T10:39:22.966Z",
+      "updatedAt": "2026-12-06T18:23:43.251Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -7996,7 +7905,7 @@
       "hash": "fe5ab980de300e1a",
       "size": 1296,
       "mtimeMs": 1796299485012.507,
-      "updatedAt": "2026-12-06T10:39:22.966Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8006,7 +7915,7 @@
       "hash": "58459cf3a711f7ea",
       "size": 1264,
       "mtimeMs": 1796299485013.9504,
-      "updatedAt": "2026-12-06T10:39:22.966Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8016,7 +7925,7 @@
       "hash": "23c5354b77ad24f2",
       "size": 4168,
       "mtimeMs": 1796408233295.4697,
-      "updatedAt": "2026-12-06T10:39:22.966Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "symbols": [
         {
@@ -8050,7 +7959,7 @@
       "hash": "69a2df9298ae4709",
       "size": 556,
       "mtimeMs": 1796224315489.9639,
-      "updatedAt": "2026-12-06T10:39:22.966Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8060,7 +7969,7 @@
       "hash": "c1c63c24095e3a0f",
       "size": 1033,
       "mtimeMs": 1796417319706.8516,
-      "updatedAt": "2026-12-06T10:39:22.967Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8070,7 +7979,7 @@
       "hash": "17609702151c0e31",
       "size": 456,
       "mtimeMs": 1796035014243.7283,
-      "updatedAt": "2026-12-06T10:39:22.967Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8080,7 +7989,7 @@
       "hash": "c1d7c9f0e1a8ac96",
       "size": 474,
       "mtimeMs": 1796035014240.5945,
-      "updatedAt": "2026-12-06T10:39:22.967Z",
+      "updatedAt": "2026-12-06T18:23:43.252Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8090,7 +7999,7 @@
       "hash": "9efb927b3ef371df",
       "size": 471,
       "mtimeMs": 1796035014245.2886,
-      "updatedAt": "2026-12-06T10:39:22.967Z",
+      "updatedAt": "2026-12-06T18:23:43.253Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8100,7 +8009,7 @@
       "hash": "837ea01410cdb079",
       "size": 466,
       "mtimeMs": 1796035014246.7354,
-      "updatedAt": "2026-12-06T10:39:22.967Z",
+      "updatedAt": "2026-12-06T18:23:43.253Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8110,7 +8019,7 @@
       "hash": "60989ee3468575a0",
       "size": 1831,
       "mtimeMs": 1796299485014.5186,
-      "updatedAt": "2026-12-06T10:39:22.967Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "symbols": [
         {
@@ -8137,7 +8046,7 @@
       "hash": "946be393a2ced8bb",
       "size": 335,
       "mtimeMs": 1796470684485.221,
-      "updatedAt": "2026-12-06T10:39:22.968Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8147,7 +8056,7 @@
       "hash": "b01c7b02d471da8c",
       "size": 336,
       "mtimeMs": 1796470684485.334,
-      "updatedAt": "2026-12-06T10:39:22.968Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8157,7 +8066,7 @@
       "hash": "c5218d4a2bbb246a",
       "size": 335,
       "mtimeMs": 1796470684485.435,
-      "updatedAt": "2026-12-06T10:39:22.968Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8167,7 +8076,7 @@
       "hash": "a765cff56f04bfd4",
       "size": 650,
       "mtimeMs": 1796470684485.5073,
-      "updatedAt": "2026-12-06T10:39:22.968Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8177,7 +8086,7 @@
       "hash": "7105c78f105a1f84",
       "size": 348,
       "mtimeMs": 1796459655533.871,
-      "updatedAt": "2026-12-06T10:39:22.968Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8187,7 +8096,7 @@
       "hash": "5b5ebb52b88de1e1",
       "size": 476,
       "mtimeMs": 1796470684485.6072,
-      "updatedAt": "2026-12-06T10:39:22.968Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8197,7 +8106,7 @@
       "hash": "d5582d3fe1668052",
       "size": 533,
       "mtimeMs": 1796459655534.1638,
-      "updatedAt": "2026-12-06T10:39:22.968Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8207,7 +8116,7 @@
       "hash": "382869ff9db98841",
       "size": 590,
       "mtimeMs": 1796459655534.4949,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.254Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8217,7 +8126,7 @@
       "hash": "e5fa706d416f4288",
       "size": 517,
       "mtimeMs": 1796459655534.7295,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8227,7 +8136,7 @@
       "hash": "f4b95476231ebb2e",
       "size": 438,
       "mtimeMs": 1796470684485.737,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8237,7 +8146,7 @@
       "hash": "f518db03e2d9a37b",
       "size": 460,
       "mtimeMs": 1796470684485.8086,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8247,7 +8156,7 @@
       "hash": "f19794c17e5af047",
       "size": 598,
       "mtimeMs": 1796459655534.9712,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8257,7 +8166,7 @@
       "hash": "9db61c0a5e66059c",
       "size": 600,
       "mtimeMs": 1796459655535.1648,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8267,7 +8176,7 @@
       "hash": "d60338495ec4207e",
       "size": 563,
       "mtimeMs": 1796459655535.412,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8277,7 +8186,7 @@
       "hash": "84743ab347c795ab",
       "size": 728,
       "mtimeMs": 1796459655535.6782,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8287,7 +8196,7 @@
       "hash": "7518766e2b708c99",
       "size": 1337,
       "mtimeMs": 1796470684485.9211,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8297,7 +8206,7 @@
       "hash": "9745a31881ec5a53",
       "size": 1146,
       "mtimeMs": 1796232060643.1624,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8307,7 +8216,7 @@
       "hash": "7dfcc86c94629109",
       "size": 1479,
       "mtimeMs": 1796224315491.4424,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.256Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8317,7 +8226,7 @@
       "hash": "c21333bf87dbe920",
       "size": 731,
       "mtimeMs": 1796034715006.7766,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.256Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8327,7 +8236,7 @@
       "hash": "16144ce31f6d00d6",
       "size": 1210,
       "mtimeMs": 1796034715000.931,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.256Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8337,7 +8246,7 @@
       "hash": "7100ff31cc75ff2f",
       "size": 810,
       "mtimeMs": 1796224315491.6707,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.256Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8347,7 +8256,7 @@
       "hash": "059be52bf47c7727",
       "size": 541,
       "mtimeMs": 1796034715008.2188,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.256Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8357,7 +8266,7 @@
       "hash": "fbb0f1ffd99dc547",
       "size": 626,
       "mtimeMs": 1796034715012.4644,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.256Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8367,7 +8276,7 @@
       "hash": "7a05822b76e0d8a1",
       "size": 1332,
       "mtimeMs": 1796034723718.5095,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.256Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8377,7 +8286,7 @@
       "hash": "24569a0a934a3596",
       "size": 631,
       "mtimeMs": 1796034715011.065,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.256Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8387,7 +8296,7 @@
       "hash": "600e10c717912a4c",
       "size": 527,
       "mtimeMs": 1796034715009.6414,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.257Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8397,7 +8306,7 @@
       "hash": "f989fe675fc89437",
       "size": 784,
       "mtimeMs": 1796470684486.024,
-      "updatedAt": "2026-12-06T10:39:22.970Z",
+      "updatedAt": "2026-12-06T18:23:43.257Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8407,7 +8316,7 @@
       "hash": "555e3ea40c4e3c6e",
       "size": 847,
       "mtimeMs": 1796400277539.9155,
-      "updatedAt": "2026-12-06T10:39:22.971Z",
+      "updatedAt": "2026-12-06T18:23:43.257Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8417,7 +8326,7 @@
       "hash": "b7cdd0695c136837",
       "size": 909,
       "mtimeMs": 1796224315491.937,
-      "updatedAt": "2026-12-06T10:39:22.971Z",
+      "updatedAt": "2026-12-06T18:23:43.257Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8427,7 +8336,7 @@
       "hash": "95f6d0afc558ceef",
       "size": 641,
       "mtimeMs": 1796413279012.8743,
-      "updatedAt": "2026-12-06T10:39:22.971Z",
+      "updatedAt": "2026-12-06T18:23:43.259Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8437,7 +8346,7 @@
       "hash": "edd5b48bcd50357b",
       "size": 409,
       "mtimeMs": 1796224315492.4492,
-      "updatedAt": "2026-12-06T10:39:22.972Z",
+      "updatedAt": "2026-12-06T18:23:43.260Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8447,7 +8356,7 @@
       "hash": "3fcba6d22548013a",
       "size": 402,
       "mtimeMs": 1796224315492.571,
-      "updatedAt": "2026-12-06T10:39:22.972Z",
+      "updatedAt": "2026-12-06T18:23:43.260Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8457,7 +8366,7 @@
       "hash": "dd64b3a4d4d8edd8",
       "size": 540,
       "mtimeMs": 1796224315492.854,
-      "updatedAt": "2026-12-06T10:39:22.972Z",
+      "updatedAt": "2026-12-06T18:23:43.261Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8467,7 +8376,7 @@
       "hash": "c7f574b661d0898b",
       "size": 566,
       "mtimeMs": 1796459655536.2375,
-      "updatedAt": "2026-12-06T10:39:22.972Z",
+      "updatedAt": "2026-12-06T18:23:43.261Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8477,7 +8386,7 @@
       "hash": "807f89aff60c2c81",
       "size": 681,
       "mtimeMs": 1796470684486.1792,
-      "updatedAt": "2026-12-06T10:39:22.972Z",
+      "updatedAt": "2026-12-06T18:23:43.261Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8487,7 +8396,7 @@
       "hash": "63c2038889ed6cf7",
       "size": 663,
       "mtimeMs": 1796470684486.2615,
-      "updatedAt": "2026-12-06T10:39:22.972Z",
+      "updatedAt": "2026-12-06T18:23:43.261Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8497,7 +8406,7 @@
       "hash": "af7c4cb52bcf3ab4",
       "size": 981,
       "mtimeMs": 1796459655536.534,
-      "updatedAt": "2026-12-06T10:39:22.972Z",
+      "updatedAt": "2026-12-06T18:23:43.261Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8507,7 +8416,7 @@
       "hash": "4c06c77c0f6c996a",
       "size": 480,
       "mtimeMs": 1796459655536.725,
-      "updatedAt": "2026-12-06T10:39:22.972Z",
+      "updatedAt": "2026-12-06T18:23:43.261Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8517,7 +8426,7 @@
       "hash": "216e1891f061d440",
       "size": 762,
       "mtimeMs": 1796059706271.5422,
-      "updatedAt": "2026-12-06T10:39:22.972Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8527,7 +8436,7 @@
       "hash": "e716985018853476",
       "size": 525,
       "mtimeMs": 1796059706271.3254,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8537,7 +8446,7 @@
       "hash": "6eeb77e2f70b4c02",
       "size": 661,
       "mtimeMs": 1796232060643.4648,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8547,7 +8456,7 @@
       "hash": "eab8abad0c540514",
       "size": 1276,
       "mtimeMs": 1796059706270.8828,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8557,7 +8466,7 @@
       "hash": "0c60901be60f91df",
       "size": 901,
       "mtimeMs": 1796299485014.954,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8567,7 +8476,7 @@
       "hash": "5542dc8b36ee863b",
       "size": 1276,
       "mtimeMs": 1796046533913.4238,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8577,7 +8486,7 @@
       "hash": "f9a8fc33e9853ca5",
       "size": 756,
       "mtimeMs": 1796140009725.4521,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8587,7 +8496,7 @@
       "hash": "057b833ddfe92dce",
       "size": 1378,
       "mtimeMs": 1796224315493.0825,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8597,7 +8506,7 @@
       "hash": "c2c1e5182d83a241",
       "size": 618,
       "mtimeMs": 1796391626337.0222,
-      "updatedAt": "2026-12-06T10:39:22.973Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8607,7 +8516,7 @@
       "hash": "ddca03189603d8ac",
       "size": 977,
       "mtimeMs": 1796140009725.797,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8617,7 +8526,7 @@
       "hash": "159f6d08e60c28a3",
       "size": 417,
       "mtimeMs": 1796459655627.8508,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "updatedAt": "2026-12-06T18:23:43.262Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8627,7 +8536,7 @@
       "hash": "bc84f89628fccf96",
       "size": 513,
       "mtimeMs": 1796459655628.296,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8637,7 +8546,7 @@
       "hash": "8191af4240b219ff",
       "size": 394,
       "mtimeMs": 1796459655628.5144,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8647,17 +8556,17 @@
       "hash": "f327b0a76e35f5c1",
       "size": 1110,
       "mtimeMs": 1796459655629.1963,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
     "app/api/v1/custos-indiretos/route.ts": {
       "description": "Next.js API route",
-      "tokens": 431,
-      "hash": "8fe37928a3e369ec",
-      "size": 1508,
-      "mtimeMs": 1796224315493.684,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "tokens": 391,
+      "hash": "601b3677682f9f44",
+      "size": 1366,
+      "mtimeMs": 1796581381475.4158,
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8667,7 +8576,7 @@
       "hash": "f921175130f692ed",
       "size": 762,
       "mtimeMs": 1796140009726.0623,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8677,7 +8586,7 @@
       "hash": "0726d0e62b0534ea",
       "size": 753,
       "mtimeMs": 1796140009726.1406,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8687,7 +8596,7 @@
       "hash": "d9acc548dcf36749",
       "size": 578,
       "mtimeMs": 1796224315493.9285,
-      "updatedAt": "2026-12-06T10:39:22.974Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8697,7 +8606,7 @@
       "hash": "2206c870c143fb9a",
       "size": 638,
       "mtimeMs": 1796224315494.15,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8707,7 +8616,7 @@
       "hash": "5cfb3eedbf3baafa",
       "size": 528,
       "mtimeMs": 1796299485015.8066,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8717,7 +8626,7 @@
       "hash": "8d1862baafa8c234",
       "size": 818,
       "mtimeMs": 1796224315494.4985,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8727,7 +8636,7 @@
       "hash": "ac1d0a991e0bab02",
       "size": 936,
       "mtimeMs": 1796391626337.3547,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8737,7 +8646,7 @@
       "hash": "08026f324737f530",
       "size": 915,
       "mtimeMs": 1796391626337.5242,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8747,7 +8656,7 @@
       "hash": "af39b761977757e4",
       "size": 857,
       "mtimeMs": 1796224315495.0696,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.263Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8757,7 +8666,7 @@
       "hash": "b4c925ee01fb3fb3",
       "size": 576,
       "mtimeMs": 1796224315495.3665,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8767,7 +8676,7 @@
       "hash": "e224d0a15c045f4e",
       "size": 572,
       "mtimeMs": 1796224315495.532,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8777,7 +8686,7 @@
       "hash": "1eb916ba8fd1129f",
       "size": 1865,
       "mtimeMs": 1796322553594.106,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "symbols": [
         {
@@ -8804,7 +8713,7 @@
       "hash": "8a8862079abe8ad5",
       "size": 1305,
       "mtimeMs": 1796306017146.6255,
-      "updatedAt": "2026-12-06T10:39:22.975Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8814,7 +8723,7 @@
       "hash": "496315bf044db2c0",
       "size": 1504,
       "mtimeMs": 1796391626337.7205,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8824,7 +8733,7 @@
       "hash": "db3b5672a8b58505",
       "size": 801,
       "mtimeMs": 1796243105946.1514,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8834,7 +8743,7 @@
       "hash": "6b3d1f5b894722e9",
       "size": 817,
       "mtimeMs": 1796299485016.301,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8844,7 +8753,7 @@
       "hash": "71058104c881e3d0",
       "size": 690,
       "mtimeMs": 1796224315495.904,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8854,7 +8763,7 @@
       "hash": "e2d53b563e90eda4",
       "size": 1488,
       "mtimeMs": 1796224315496.17,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.264Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8864,7 +8773,7 @@
       "hash": "210181133f73fb8c",
       "size": 1423,
       "mtimeMs": 1796243105946.5557,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8874,7 +8783,7 @@
       "hash": "03c7c9f6c86e938d",
       "size": 1519,
       "mtimeMs": 1796047603545.507,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8884,7 +8793,7 @@
       "hash": "2947dab752fb7b46",
       "size": 736,
       "mtimeMs": 1796299485016.5962,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8894,7 +8803,7 @@
       "hash": "de4b05e05e68948a",
       "size": 1862,
       "mtimeMs": 1796391626337.9038,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "symbols": [
         {
@@ -8914,7 +8823,7 @@
       "hash": "2d8034c1387d82bc",
       "size": 1101,
       "mtimeMs": 1796224315496.3574,
-      "updatedAt": "2026-12-06T10:39:22.976Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8924,7 +8833,7 @@
       "hash": "27dd7f3bc49a219c",
       "size": 766,
       "mtimeMs": 1796041371231.6245,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8934,7 +8843,7 @@
       "hash": "37f3b442185f6bdd",
       "size": 673,
       "mtimeMs": 1796243105946.7837,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8944,7 +8853,7 @@
       "hash": "6ae45960f05d6f92",
       "size": 1194,
       "mtimeMs": 1796041371228.431,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8954,7 +8863,7 @@
       "hash": "ccd547634a87583f",
       "size": 966,
       "mtimeMs": 1796124982780.294,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8964,7 +8873,7 @@
       "hash": "743cde0dda0605f4",
       "size": 1175,
       "mtimeMs": 1796124982780.3513,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8974,7 +8883,7 @@
       "hash": "7c15c586a024b15e",
       "size": 792,
       "mtimeMs": 1796124982780.4404,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8984,7 +8893,7 @@
       "hash": "311158b03bb29058",
       "size": 935,
       "mtimeMs": 1796124982780.4949,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -8994,7 +8903,7 @@
       "hash": "5085bf58bb551e59",
       "size": 903,
       "mtimeMs": 1796046505891.8872,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9004,7 +8913,7 @@
       "hash": "32454bda2aa0830e",
       "size": 4010,
       "mtimeMs": 1796417319707.1223,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "symbols": [
         {
@@ -9038,7 +8947,7 @@
       "hash": "bd270e9f6255d3e6",
       "size": 573,
       "mtimeMs": 1796081640267.5786,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9048,7 +8957,7 @@
       "hash": "edb656d74d3fa7d8",
       "size": 632,
       "mtimeMs": 1796038614441.0698,
-      "updatedAt": "2026-12-06T10:39:22.977Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9058,7 +8967,7 @@
       "hash": "1ae0db96a6fef08a",
       "size": 678,
       "mtimeMs": 1796038614438.7952,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9068,7 +8977,7 @@
       "hash": "776ddbe6bd84ab72",
       "size": 1115,
       "mtimeMs": 1796224315496.5493,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.265Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9078,7 +8987,7 @@
       "hash": "3026ed418ec333d5",
       "size": 586,
       "mtimeMs": 1796038614446.202,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9088,7 +8997,7 @@
       "hash": "2cb4ca0c1c6a01eb",
       "size": 672,
       "mtimeMs": 1796053950190.6538,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9098,7 +9007,7 @@
       "hash": "a22f8c5b45b7a78e",
       "size": 685,
       "mtimeMs": 1796054209283.9287,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9108,7 +9017,7 @@
       "hash": "d35e6b594b799121",
       "size": 672,
       "mtimeMs": 1796053938774.1826,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9118,7 +9027,7 @@
       "hash": "f33429e16a138dff",
       "size": 685,
       "mtimeMs": 1796054468951.5676,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9128,7 +9037,7 @@
       "hash": "31f5f0d33a83788a",
       "size": 674,
       "mtimeMs": 1796054468951.805,
-      "updatedAt": "2026-12-06T10:39:22.978Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9138,7 +9047,7 @@
       "hash": "6ad57714b076792f",
       "size": 694,
       "mtimeMs": 1796054209283.6343,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9148,7 +9057,7 @@
       "hash": "7b1a762c38e3fa1d",
       "size": 661,
       "mtimeMs": 1796054209283.3022,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9158,7 +9067,7 @@
       "hash": "a66c405194ac972b",
       "size": 740,
       "mtimeMs": 1796054494081.5771,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9168,7 +9077,7 @@
       "hash": "bd1c3b804dcf0057",
       "size": 1012,
       "mtimeMs": 1796053938773.8843,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9178,7 +9087,7 @@
       "hash": "9e6b6e8e80d135df",
       "size": 770,
       "mtimeMs": 1796053950190.3418,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9188,7 +9097,7 @@
       "hash": "6440ca764dfd126f",
       "size": 1094,
       "mtimeMs": 1796232060643.5754,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.266Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9198,7 +9107,7 @@
       "hash": "11a60b506ab7e0f1",
       "size": 545,
       "mtimeMs": 1796224315496.9102,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9208,7 +9117,7 @@
       "hash": "8a83f3e2f282ce73",
       "size": 555,
       "mtimeMs": 1796224315497.1104,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9218,7 +9127,7 @@
       "hash": "44724e2d5117a398",
       "size": 718,
       "mtimeMs": 1796224315497.37,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9228,7 +9137,7 @@
       "hash": "fafcc2e330f65209",
       "size": 503,
       "mtimeMs": 1796224315497.5623,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9238,7 +9147,7 @@
       "hash": "1f15ce1647186f1a",
       "size": 1206,
       "mtimeMs": 1796224315497.7935,
-      "updatedAt": "2026-12-06T10:39:22.979Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9248,7 +9157,7 @@
       "hash": "45e16073fed3513f",
       "size": 532,
       "mtimeMs": 1796224315498.0732,
-      "updatedAt": "2026-12-06T10:39:22.980Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9258,7 +9167,7 @@
       "hash": "56320154b551f754",
       "size": 364,
       "mtimeMs": 1796224315498.217,
-      "updatedAt": "2026-12-06T10:39:22.980Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9268,7 +9177,7 @@
       "hash": "8ff1dc0b448f6fa9",
       "size": 784,
       "mtimeMs": 1796124982780.6035,
-      "updatedAt": "2026-12-06T10:39:22.980Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9278,7 +9187,7 @@
       "hash": "c858cff0f24d1921",
       "size": 522,
       "mtimeMs": 1796224315498.4536,
-      "updatedAt": "2026-12-06T10:39:22.980Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9288,7 +9197,7 @@
       "hash": "4043c8c3a2b06413",
       "size": 807,
       "mtimeMs": 1796224315498.617,
-      "updatedAt": "2026-12-06T10:39:22.980Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9298,7 +9207,7 @@
       "hash": "92009d6817bd414c",
       "size": 778,
       "mtimeMs": 1796124982780.6514,
-      "updatedAt": "2026-12-06T10:39:22.980Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9308,7 +9217,7 @@
       "hash": "06ce7bb0faf66ff2",
       "size": 1332,
       "mtimeMs": 1796243105947.0198,
-      "updatedAt": "2026-12-06T10:39:22.980Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9318,7 +9227,7 @@
       "hash": "a3650b0914770550",
       "size": 582,
       "mtimeMs": 1796046803924.9316,
-      "updatedAt": "2026-12-06T10:39:22.980Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9328,7 +9237,7 @@
       "hash": "9d36f10f0da4a663",
       "size": 1421,
       "mtimeMs": 1796459655629.7805,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9338,7 +9247,7 @@
       "hash": "fa820eabca4ead66",
       "size": 744,
       "mtimeMs": 1796243105947.5737,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9348,7 +9257,7 @@
       "hash": "cdca0fe72722321e",
       "size": 1073,
       "mtimeMs": 1796243105947.9775,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9358,7 +9267,7 @@
       "hash": "f822c3e5a321ec32",
       "size": 735,
       "mtimeMs": 1796046803925.1147,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9368,7 +9277,7 @@
       "hash": "40ac6ced097e4e83",
       "size": 548,
       "mtimeMs": 1796243105948.2927,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9378,7 +9287,7 @@
       "hash": "a0425def58555930",
       "size": 1234,
       "mtimeMs": 1796046803924.757,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9388,7 +9297,7 @@
       "hash": "22392ad038f189cd",
       "size": 1082,
       "mtimeMs": 1796232060643.6853,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9398,7 +9307,7 @@
       "hash": "6728a81bf70be317",
       "size": 599,
       "mtimeMs": 1796046803925.2751,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9408,7 +9317,7 @@
       "hash": "7c678e2e9bdfc157",
       "size": 691,
       "mtimeMs": 1796047422958.8264,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9418,7 +9327,7 @@
       "hash": "98625be95baba8b8",
       "size": 606,
       "mtimeMs": 1796046633996.485,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.268Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9428,7 +9337,7 @@
       "hash": "bca333efc2515d85",
       "size": 1083,
       "mtimeMs": 1796243105948.639,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9438,7 +9347,7 @@
       "hash": "bb490167a0a3f5ba",
       "size": 1321,
       "mtimeMs": 1796046633993.7883,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9448,7 +9357,7 @@
       "hash": "88086ba56c3c343e",
       "size": 972,
       "mtimeMs": 1796046633993.464,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9458,7 +9367,7 @@
       "hash": "53abfd756416856b",
       "size": 494,
       "mtimeMs": 1796400277596.1284,
-      "updatedAt": "2026-12-06T10:39:22.981Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9468,7 +9377,7 @@
       "hash": "6604ecc06f397c75",
       "size": 543,
       "mtimeMs": 1796224315498.9167,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9478,7 +9387,7 @@
       "hash": "d9926c6dcbe16600",
       "size": 608,
       "mtimeMs": 1796232060644.092,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9488,7 +9397,7 @@
       "hash": "de5a715f849b74f1",
       "size": 669,
       "mtimeMs": 1796079694076.726,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9498,7 +9407,7 @@
       "hash": "eab6c397c055d41c",
       "size": 2463,
       "mtimeMs": 1796140009726.464,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "symbols": [
         {
@@ -9518,7 +9427,7 @@
       "hash": "c09db1f623822a15",
       "size": 1944,
       "mtimeMs": 1796417319707.447,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "symbols": [
         {
@@ -9538,7 +9447,7 @@
       "hash": "d1bc881b6e4346ae",
       "size": 738,
       "mtimeMs": 1796079694076.8337,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.2237
     },
@@ -9548,7 +9457,7 @@
       "hash": "a62ba893f450f386",
       "size": 1720,
       "mtimeMs": 1796224315499.079,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9558,7 +9467,7 @@
       "hash": "9339c4b179402f71",
       "size": 1333,
       "mtimeMs": 1796232060644.2751,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9568,7 +9477,7 @@
       "hash": "f6ec9bea23e4b63c",
       "size": 1628,
       "mtimeMs": 1796035014238.8047,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.269Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9578,7 +9487,7 @@
       "hash": "76fa5ff9945908e2",
       "size": 723,
       "mtimeMs": 1796035014230.5044,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.270Z",
       "source": "scan",
       "importance": 0.532
     },
@@ -9588,7 +9497,7 @@
       "hash": "1d35ca466f697f6f",
       "size": 3593,
       "mtimeMs": 1796224315499.6047,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.270Z",
       "source": "scan",
       "symbols": [
         {
@@ -9618,7 +9527,7 @@
       "hash": "448ada011ce44455",
       "size": 2366,
       "mtimeMs": 1796035014235.3782,
-      "updatedAt": "2026-12-06T10:39:22.982Z",
+      "updatedAt": "2026-12-06T18:23:43.270Z",
       "source": "scan",
       "symbols": [
         {
@@ -9648,7 +9557,7 @@
       "hash": "9e3498dbbfd72f53",
       "size": 2341,
       "mtimeMs": 1796035014232.1387,
-      "updatedAt": "2026-12-06T10:39:22.983Z",
+      "updatedAt": "2026-12-06T18:23:43.270Z",
       "source": "scan",
       "symbols": [
         {
@@ -9671,7 +9580,7 @@
       "hash": "fc2a0694ae1524a0",
       "size": 2538,
       "mtimeMs": 1796035014236.8354,
-      "updatedAt": "2026-12-06T10:39:22.983Z",
+      "updatedAt": "2026-12-06T18:23:43.270Z",
       "source": "scan",
       "symbols": [
         {
@@ -9701,7 +9610,7 @@
       "hash": "78931250fd9b5164",
       "size": 2533,
       "mtimeMs": 1796417319707.5789,
-      "updatedAt": "2026-12-06T10:39:22.983Z",
+      "updatedAt": "2026-12-06T18:23:43.270Z",
       "source": "scan",
       "symbols": [
         {
@@ -9735,7 +9644,7 @@
       "hash": "c089857941fbae85",
       "size": 7881,
       "mtimeMs": 1796417319708.1858,
-      "updatedAt": "2026-12-06T10:39:22.983Z",
+      "updatedAt": "2026-12-06T18:23:43.270Z",
       "source": "scan",
       "symbols": [
         {
@@ -9773,7 +9682,7 @@
       "hash": "a69dc05b59dd74fc",
       "size": 11235,
       "mtimeMs": 1796413279013.1028,
-      "updatedAt": "2026-12-06T10:39:22.983Z",
+      "updatedAt": "2026-12-06T18:23:43.270Z",
       "source": "scan",
       "symbols": [
         {
@@ -9811,7 +9720,7 @@
       "hash": "f710bcdb2ebf085e",
       "size": 4768,
       "mtimeMs": 1796140009727.1514,
-      "updatedAt": "2026-12-06T10:39:22.983Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -9845,7 +9754,7 @@
       "hash": "d9fa20771b43b0d8",
       "size": 10059,
       "mtimeMs": 1796417319708.323,
-      "updatedAt": "2026-12-06T10:39:22.983Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -9883,7 +9792,7 @@
       "hash": "19c05659d2deed38",
       "size": 4474,
       "mtimeMs": 1796417319708.6924,
-      "updatedAt": "2026-12-06T10:39:22.983Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -9917,7 +9826,7 @@
       "hash": "4555f5eb36a26bb8",
       "size": 7676,
       "mtimeMs": 1796417319709.0125,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -9952,7 +9861,7 @@
       "hash": "0300e6f0e8d94496",
       "size": 1423,
       "mtimeMs": 1796299485018.6118,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9962,7 +9871,7 @@
       "hash": "7657af2f555149f9",
       "size": 1215,
       "mtimeMs": 1796391626339.917,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9972,7 +9881,7 @@
       "hash": "2265c5fe76383890",
       "size": 936,
       "mtimeMs": 1796253620586.2964,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9982,7 +9891,7 @@
       "hash": "9b041c831e1083d4",
       "size": 1329,
       "mtimeMs": 1796081349835.5217,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -9992,7 +9901,7 @@
       "hash": "f7555711b266b293",
       "size": 2165,
       "mtimeMs": 1796232060644.8657,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -10019,7 +9928,7 @@
       "hash": "78a4d048412cb0d2",
       "size": 665,
       "mtimeMs": 1796232060644.9175,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -10029,7 +9938,7 @@
       "hash": "6c05cc41489770e2",
       "size": 777,
       "mtimeMs": 1796232060646.7173,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -10039,7 +9948,7 @@
       "hash": "9a08c44495234e05",
       "size": 1898,
       "mtimeMs": 1796253620586.5583,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -10080,7 +9989,7 @@
       "hash": "2754a750f78949a6",
       "size": 619,
       "mtimeMs": 1796079694077.4,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -10090,7 +9999,7 @@
       "hash": "13ddbbadcbadaa41",
       "size": 852,
       "mtimeMs": 1796408233296.1526,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -10100,7 +10009,7 @@
       "hash": "50e899a88e06316d",
       "size": 620,
       "mtimeMs": 1796253620586.7126,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -10110,7 +10019,7 @@
       "hash": "d984a6761ad4c519",
       "size": 2154,
       "mtimeMs": 1796253620587.1882,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "symbols": [
         {
@@ -10147,49 +10056,34 @@
       "hash": "547dffe9a91c0acb",
       "size": 1091,
       "mtimeMs": 1796079694077.4878,
-      "updatedAt": "2026-12-06T10:39:22.984Z",
+      "updatedAt": "2026-12-06T18:23:43.271Z",
       "source": "scan",
       "importance": 0.1209
     },
     "components/configuracoes/painel-configuracoes.tsx": {
       "description": "Só o Dono edita negócio, preços e custos; os demais veem só o Assistente.",
-      "tokens": 896,
-      "hash": "3c80420929ef79e5",
-      "size": 3144,
-      "mtimeMs": 1796470684486.3792,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "tokens": 840,
+      "hash": "2720cbfcc0d60d03",
+      "size": 2946,
+      "mtimeMs": 1796581381476.4714,
+      "updatedAt": "2026-12-06T18:23:43.272Z",
       "source": "scan",
       "symbols": [
         {
-          "name": "Custo",
-          "kind": "section",
-          "startLine": 14,
-          "endLine": 14,
-          "tokens": 29
-        },
-        {
-          "name": "VinculoInicial",
-          "kind": "section",
-          "startLine": 16,
-          "endLine": 24,
-          "tokens": 62
-        },
-        {
           "name": "Props",
           "kind": "section",
-          "startLine": 26,
-          "endLine": 34,
-          "tokens": 97
+          "startLine": 24,
+          "endLine": 32,
+          "tokens": 90
         },
         {
           "name": "PainelConfiguracoes",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 91,
-          "tokens": 527
+          "startLine": 33,
+          "endLine": 86,
+          "tokens": 507
         }
       ],
-      "symbolSource": "ts",
       "imports": [
         "components/configuracoes/formulario-configuracoes.tsx",
         "components/configuracoes/secao-precos-margem.tsx",
@@ -10205,7 +10099,7 @@
       "hash": "3e8dd546fc9a6dd9",
       "size": 6126,
       "mtimeMs": 1796459655538.1538,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.272Z",
       "source": "scan",
       "symbols": [
         {
@@ -10246,7 +10140,7 @@
       "hash": "c23f84590d7f2cd8",
       "size": 3578,
       "mtimeMs": 1796413279013.4905,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.272Z",
       "source": "scan",
       "symbols": [
         {
@@ -10273,7 +10167,7 @@
       "hash": "6d2d30439a6a7ebf",
       "size": 3211,
       "mtimeMs": 1796417319709.5576,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.273Z",
       "source": "scan",
       "symbols": [
         {
@@ -10300,7 +10194,7 @@
       "hash": "a86f86b85a7ab239",
       "size": 1868,
       "mtimeMs": 1796224315502.672,
-      "updatedAt": "2026-12-06T10:39:22.985Z",
+      "updatedAt": "2026-12-06T18:23:43.273Z",
       "source": "scan",
       "symbols": [
         {
@@ -10320,7 +10214,7 @@
       "hash": "0e003cd621e8d3bc",
       "size": 8021,
       "mtimeMs": 1796408233298.2722,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.273Z",
       "source": "scan",
       "symbols": [
         {
@@ -10376,7 +10270,7 @@
       "hash": "a840201382b1f40a",
       "size": 1018,
       "mtimeMs": 1796459655630.1455,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.274Z",
       "source": "scan",
       "importance": 0.3649
     },
@@ -10386,7 +10280,7 @@
       "hash": "dc174aca8f9cbc85",
       "size": 12123,
       "mtimeMs": 1796459655630.5095,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.274Z",
       "source": "scan",
       "symbols": [
         {
@@ -10453,7 +10347,7 @@
       "hash": "0806d1a0f8cc881d",
       "size": 994,
       "mtimeMs": 1796391626341.4658,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.274Z",
       "source": "scan",
       "imports": [
         "components/estoque/etapas-do-estoque.ts"
@@ -10466,7 +10360,7 @@
       "hash": "821f951a0ade8d25",
       "size": 994,
       "mtimeMs": 1796391626341.5684,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.274Z",
       "source": "scan",
       "importance": 0.2237
     },
@@ -10476,7 +10370,7 @@
       "hash": "4c574358accb9015",
       "size": 5779,
       "mtimeMs": 1796315850463.5205,
-      "updatedAt": "2026-12-06T10:39:22.986Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -10510,7 +10404,7 @@
       "hash": "cb73341d3b02d53b",
       "size": 2158,
       "mtimeMs": 1796391626341.6792,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -10530,7 +10424,7 @@
       "hash": "ec35ee4396ccaa90",
       "size": 4470,
       "mtimeMs": 1796459655631.7678,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -10564,7 +10458,7 @@
       "hash": "292f746040417c63",
       "size": 5626,
       "mtimeMs": 1796306251853.0635,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -10612,7 +10506,7 @@
       "hash": "779015a71b27260e",
       "size": 2702,
       "mtimeMs": 1796302183859.1562,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.275Z",
       "source": "scan",
       "symbols": [
         {
@@ -10667,7 +10561,7 @@
       "hash": "539298b4b63ee5a2",
       "size": 6127,
       "mtimeMs": 1796391626341.8582,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.276Z",
       "source": "scan",
       "symbols": [
         {
@@ -10687,7 +10581,7 @@
       "hash": "53b96f2428f28190",
       "size": 6574,
       "mtimeMs": 1796408233299.2715,
-      "updatedAt": "2026-12-06T10:39:22.987Z",
+      "updatedAt": "2026-12-06T18:23:43.276Z",
       "source": "scan",
       "symbols": [
         {
@@ -10714,7 +10608,7 @@
       "hash": "f86397ca0acf2b28",
       "size": 980,
       "mtimeMs": 1796124982780.8655,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.283Z",
       "source": "scan",
       "importance": 0.6614
     },
@@ -10724,7 +10618,7 @@
       "hash": "8133cbc9446e9c8a",
       "size": 1184,
       "mtimeMs": 1796124982780.9204,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.284Z",
       "source": "scan",
       "imports": [
         "components/hoje/secao-do-painel.tsx"
@@ -10737,7 +10631,7 @@
       "hash": "01b567e71dace910",
       "size": 1059,
       "mtimeMs": 1796124982781.0393,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.284Z",
       "source": "scan",
       "importance": 0.1338
     },
@@ -10747,7 +10641,7 @@
       "hash": "cec6f87131fb9d28",
       "size": 972,
       "mtimeMs": 1796232060646.874,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.284Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -10757,7 +10651,7 @@
       "hash": "9e37c6af9665e248",
       "size": 1505,
       "mtimeMs": 1796391626342.1377,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "imports": [
         "components/insumos/importar-csv.tsx",
@@ -10771,7 +10665,7 @@
       "hash": "3eda5e30bcae72f9",
       "size": 5514,
       "mtimeMs": 1796391626342.2754,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -10798,7 +10692,7 @@
       "hash": "07bc50fd22b76631",
       "size": 979,
       "mtimeMs": 1796041460471.8457,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "importance": 0.4432
     },
@@ -10808,7 +10702,7 @@
       "hash": "8bada7cbbbe794a5",
       "size": 3552,
       "mtimeMs": 1796299485022.3464,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -10852,7 +10746,7 @@
       "hash": "18416cbe657cc6d3",
       "size": 4301,
       "mtimeMs": 1796224315504.523,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -10897,7 +10791,7 @@
       "hash": "3400f898009aef86",
       "size": 3062,
       "mtimeMs": 1796391626342.4915,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -10917,7 +10811,7 @@
       "hash": "b70df584c6fbbd94",
       "size": 296,
       "mtimeMs": 1796299485023.066,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "importance": 0.2066
     },
@@ -10927,7 +10821,7 @@
       "hash": "1aa3265933b82bbc",
       "size": 6058,
       "mtimeMs": 1796299485023.3845,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -10965,7 +10859,7 @@
       "hash": "911d3ad266117677",
       "size": 1959,
       "mtimeMs": 1796243105948.9001,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -10992,7 +10886,7 @@
       "hash": "de3755cdcaba8b7d",
       "size": 2084,
       "mtimeMs": 1796124982781.128,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -11019,7 +10913,7 @@
       "hash": "b17a473fe8f6a2ee",
       "size": 2816,
       "mtimeMs": 1796124982781.181,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -11046,7 +10940,7 @@
       "hash": "17238af9a8977ddc",
       "size": 3982,
       "mtimeMs": 1796224315505.1946,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.285Z",
       "source": "scan",
       "symbols": [
         {
@@ -11104,7 +10998,7 @@
       "hash": "ead0a35fce5d2746",
       "size": 2752,
       "mtimeMs": 1796459655633.202,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11127,7 +11021,7 @@
       "hash": "1f62d99c84422f31",
       "size": 6264,
       "mtimeMs": 1796459655633.4902,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11168,7 +11062,7 @@
       "hash": "fa40e6b50a762249",
       "size": 1106,
       "mtimeMs": 1796224315505.589,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "importance": 0.382
     },
@@ -11178,7 +11072,7 @@
       "hash": "917ba1e86c3a173a",
       "size": 468,
       "mtimeMs": 1796081270062.1245,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -11188,7 +11082,7 @@
       "hash": "022c8ab19107f428",
       "size": 1370,
       "mtimeMs": 1796232060653.9646,
-      "updatedAt": "2026-12-06T10:39:22.989Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -11198,7 +11092,7 @@
       "hash": "e2e3db847798708a",
       "size": 9593,
       "mtimeMs": 1796417319710.1667,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11236,7 +11130,7 @@
       "hash": "8efdce7551bade38",
       "size": 1647,
       "mtimeMs": 1796079694077.8547,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "importance": 0.1466
     },
@@ -11246,7 +11140,7 @@
       "hash": "20c45eec56b8580e",
       "size": 6913,
       "mtimeMs": 1796079694077.9856,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11286,7 +11180,7 @@
       "hash": "a9cc03d5aa9de0d8",
       "size": 766,
       "mtimeMs": 1796224315505.813,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -11296,7 +11190,7 @@
       "hash": "ff3c11b70f1112bc",
       "size": 4855,
       "mtimeMs": 1796391626342.954,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11337,7 +11231,7 @@
       "hash": "0cb508219de170de",
       "size": 8938,
       "mtimeMs": 1796224315506.0254,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11372,7 +11266,7 @@
       "hash": "5ea9cb5c37fb87db",
       "size": 2568,
       "mtimeMs": 1796079694078.2358,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11399,7 +11293,7 @@
       "hash": "42be174b733c7c31",
       "size": 3426,
       "mtimeMs": 1796375311287.0671,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11436,7 +11330,7 @@
       "hash": "e6cb69d82d3878dc",
       "size": 10613,
       "mtimeMs": 1796417319710.4775,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11493,7 +11387,7 @@
       "hash": "0229890cf526053b",
       "size": 4782,
       "mtimeMs": 1796391626343.3198,
-      "updatedAt": "2026-12-06T10:39:22.990Z",
+      "updatedAt": "2026-12-06T18:23:43.286Z",
       "source": "scan",
       "symbols": [
         {
@@ -11523,7 +11417,7 @@
       "hash": "659de9d43be70a95",
       "size": 2222,
       "mtimeMs": 1796079694078.5713,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -11550,7 +11444,7 @@
       "hash": "1e4bf71ceceef115",
       "size": 4258,
       "mtimeMs": 1796079694078.7761,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -11584,7 +11478,7 @@
       "hash": "7fcb82a2a0039548",
       "size": 2001,
       "mtimeMs": 1796232060654.2754,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -11611,7 +11505,7 @@
       "hash": "1ebddc63a78c3b65",
       "size": 4528,
       "mtimeMs": 1796375311289.2478,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -11648,7 +11542,7 @@
       "hash": "4fe1d6dfc3dd7023",
       "size": 1860,
       "mtimeMs": 1796253620588.627,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "imports": [
         "components/pedidos/totais-do-pedido.ts"
@@ -11661,7 +11555,7 @@
       "hash": "c4388f773e8a246a",
       "size": 2464,
       "mtimeMs": 1796253620588.7876,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -11709,7 +11603,7 @@
       "hash": "b643df251f5c2018",
       "size": 1300,
       "mtimeMs": 1796253620588.9448,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "imports": [
         "components/pedidos/validacao-pedido.ts"
@@ -11722,7 +11616,7 @@
       "hash": "7af1990d8f971818",
       "size": 3913,
       "mtimeMs": 1796253620589.1018,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -11756,7 +11650,7 @@
       "hash": "cc509bb22c2516fa",
       "size": 1118,
       "mtimeMs": 1796224315506.3535,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -11766,7 +11660,7 @@
       "hash": "1007c1b15ab2f246",
       "size": 1793,
       "mtimeMs": 1796224315506.5764,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -11793,7 +11687,7 @@
       "hash": "4d0957e4d23b3945",
       "size": 6916,
       "mtimeMs": 1796224315506.7812,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -11834,7 +11728,7 @@
       "hash": "317d9025dd80a7b1",
       "size": 4406,
       "mtimeMs": 1796299485024.4976,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
       "symbols": [
         {
@@ -11861,7 +11755,7 @@
       "hash": "5699801fb2549b07",
       "size": 3172,
       "mtimeMs": 1796482164524.7698,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "symbols": [
         {
@@ -11887,7 +11781,7 @@
         }
       ],
       "symbolSource": "ts",
-      "importance": 0.1338
+      "importance": 0.1312
     },
     "components/producao/necessidades-por-categoria.tsx": {
       "description": "O que comprar na Produção (RF-503 / #144): faltantes no topo, cobertos recolhidos.",
@@ -11895,7 +11789,7 @@
       "hash": "5b65e0c1f3ba7590",
       "size": 5831,
       "mtimeMs": 1796482164526.2544,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "symbols": [
         {
@@ -11945,7 +11839,7 @@
       "imports": [
         "components/producao/tipos.ts"
       ],
-      "importance": 0.1338
+      "importance": 0.1312
     },
     "components/producao/ordem-do-dia.tsx": {
       "description": "ROTA — uses useState",
@@ -11953,7 +11847,7 @@
       "hash": "90be24cece2cdc1e",
       "size": 5107,
       "mtimeMs": 1796459655634.046,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "symbols": [
         {
@@ -11973,7 +11867,7 @@
       "hash": "021c4ea9f7a23caf",
       "size": 3044,
       "mtimeMs": 1796548714114.8757,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "symbols": [
         {
@@ -12009,17 +11903,17 @@
       "imports": [
         "components/producao/tipos.ts"
       ],
-      "importance": 0.1338
+      "importance": 0.1312
     },
     "components/producao/tipos.ts": {
-      "description": "Formato das respostas de `/api/v1/producao` e `/necessidades` usado pelas telas (campos de custo só Dono e Gerente).",
-      "tokens": 445,
-      "hash": "8e52f89db9dd5160",
-      "size": 1558,
-      "mtimeMs": 1796553540332.4001,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "description": "Formato das respostas de `/api/v1/producao` e `/necessidades` usado pelas telas (campos de custo só ",
+      "tokens": 480,
+      "hash": "14cf6165f34a5424",
+      "size": 1688,
+      "mtimeMs": 1796581381478.9897,
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
-      "importance": 0.3611
+      "importance": 0.3542
     },
     "components/produtos/composicao.test.ts": {
       "description": "Declares farinha",
@@ -12027,7 +11921,7 @@
       "hash": "2c41e4134d7ecd7c",
       "size": 2070,
       "mtimeMs": 1796253620589.5906,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "imports": [
         "components/produtos/composicao.ts"
@@ -12040,7 +11934,7 @@
       "hash": "7b50ea251e811005",
       "size": 2371,
       "mtimeMs": 1796253620589.7546,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.289Z",
       "source": "scan",
       "symbols": [
         {
@@ -12109,7 +12003,7 @@
       "hash": "ac55751592408113",
       "size": 1529,
       "mtimeMs": 1796253620590.4153,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "imports": [
         "components/produtos/validacao-produto.ts"
@@ -12122,7 +12016,7 @@
       "hash": "5a208edf2b8806b8",
       "size": 3389,
       "mtimeMs": 1796253620590.601,
-      "updatedAt": "2026-12-06T10:39:22.993Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -12159,7 +12053,7 @@
       "hash": "7d65787f49099a17",
       "size": 922,
       "mtimeMs": 1796253620591.8176,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "imports": [
         "components/receitas/validacao-receita.ts"
@@ -12172,7 +12066,7 @@
       "hash": "72ab40dd17ddaaf0",
       "size": 2914,
       "mtimeMs": 1796253620591.9666,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -12202,7 +12096,7 @@
       "hash": "00cc86a490bff2ba",
       "size": 11139,
       "mtimeMs": 1796408233301.512,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.290Z",
       "source": "scan",
       "symbols": [
         {
@@ -12244,17 +12138,17 @@
       "hash": "7f1f478bc5012426",
       "size": 258,
       "mtimeMs": 1796035055612.7747,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "importance": 0.1209
     },
     "components/shell/icones-de-navegacao.ts": {
       "description": "Ícones exibidos quando o menu lateral está recolhido (só ícone).",
-      "tokens": 233,
-      "hash": "26440b83fcea8f13",
-      "size": 819,
-      "mtimeMs": 1796317573829.9194,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "tokens": 244,
+      "hash": "b5abef258fe94e1c",
+      "size": 858,
+      "mtimeMs": 1796581381479.176,
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "imports": [
         "components/shell/navegacao.ts"
@@ -12267,7 +12161,7 @@
       "hash": "7190045414a0828b",
       "size": 2391,
       "mtimeMs": 1796417319711.311,
-      "updatedAt": "2026-12-06T10:39:22.994Z",
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "symbols": [
         {
@@ -12287,7 +12181,7 @@
       "hash": "61d28af9282f8d7d",
       "size": 345896,
       "mtimeMs": 1796413279016.266,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.291Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12297,7 +12191,7 @@
       "hash": "de87a78553bb8dde",
       "size": 2273,
       "mtimeMs": 1796035488324.0796,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12307,7 +12201,7 @@
       "hash": "3dde7b17e2e400fb",
       "size": 1253,
       "mtimeMs": 1796035488325.8984,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12317,7 +12211,7 @@
       "hash": "2a40f60735059191",
       "size": 923,
       "mtimeMs": 1796035488327.8315,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12327,7 +12221,7 @@
       "hash": "d6ca19236f1cdd6b",
       "size": 1784,
       "mtimeMs": 1796035488331.069,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12337,7 +12231,7 @@
       "hash": "85b04993855f150f",
       "size": 4982,
       "mtimeMs": 1796042673674.6243,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12347,7 +12241,7 @@
       "hash": "b0033acb02b4d6c0",
       "size": 2861,
       "mtimeMs": 1796048066286.698,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12357,7 +12251,7 @@
       "hash": "e1e298bc4cf6f66c",
       "size": 839,
       "mtimeMs": 1796079694081.0898,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12367,7 +12261,7 @@
       "hash": "50451ca140efeb9e",
       "size": 3436,
       "mtimeMs": 1796055608471.8682,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12377,7 +12271,7 @@
       "hash": "c2c162b548b85750",
       "size": 1728,
       "mtimeMs": 1796060521134.484,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12387,7 +12281,7 @@
       "hash": "9e191e4504d3f832",
       "size": 1679,
       "mtimeMs": 1796079694081.2085,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12397,7 +12291,7 @@
       "hash": "db247ae7ac3e2865",
       "size": 1340,
       "mtimeMs": 1796112975851.986,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12407,7 +12301,7 @@
       "hash": "ac2ce0cee094ba3f",
       "size": 1739,
       "mtimeMs": 1796113582251.6243,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12417,7 +12311,7 @@
       "hash": "b9c6f42c7a51486c",
       "size": 2126,
       "mtimeMs": 1796124982782.302,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12427,7 +12321,7 @@
       "hash": "9c590b913e5fdcfc",
       "size": 4018,
       "mtimeMs": 1796140009729.0095,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12437,7 +12331,7 @@
       "hash": "b0968ff310c47c74",
       "size": 2361,
       "mtimeMs": 1796224315509.062,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12447,7 +12341,7 @@
       "hash": "5aca204cb9d22d94",
       "size": 3963,
       "mtimeMs": 1796224315509.2334,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12457,7 +12351,7 @@
       "hash": "734d38470adb1850",
       "size": 1199,
       "mtimeMs": 1796224315509.405,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12467,7 +12361,7 @@
       "hash": "be696bf333d2e2cb",
       "size": 792,
       "mtimeMs": 1796224315509.5466,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12477,17 +12371,17 @@
       "hash": "91bacc227ec6f9cc",
       "size": 706,
       "mtimeMs": 1796224315509.7769,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
     "docs/decisoes/0022-fornecedores-custos-e-medidas.md": {
       "description": "0022 — Fornecedores, custos indiretos e medidas caseiras",
-      "tokens": 242,
-      "hash": "7071cab304aef0eb",
-      "size": 988,
-      "mtimeMs": 1796224315510.0195,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "tokens": 283,
+      "hash": "c1ba92ea1e14644c",
+      "size": 1155,
+      "mtimeMs": 1796581381479.635,
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12497,7 +12391,7 @@
       "hash": "4a566bad3d565b52",
       "size": 871,
       "mtimeMs": 1796224315510.2124,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12507,7 +12401,7 @@
       "hash": "6b54f781e6246efd",
       "size": 1446,
       "mtimeMs": 1796224315510.3975,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12517,7 +12411,7 @@
       "hash": "5d08132d9a80b220",
       "size": 1150,
       "mtimeMs": 1796224315510.5566,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12527,7 +12421,7 @@
       "hash": "2f91d379075e4ba5",
       "size": 994,
       "mtimeMs": 1796224315510.661,
-      "updatedAt": "2026-12-06T10:39:22.995Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12537,7 +12431,7 @@
       "hash": "da1642a8d0bc4d2b",
       "size": 824,
       "mtimeMs": 1796224315510.8047,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12547,7 +12441,7 @@
       "hash": "a4149c20ff6a88c1",
       "size": 1340,
       "mtimeMs": 1796224315510.913,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12557,7 +12451,7 @@
       "hash": "527016aee3658765",
       "size": 1212,
       "mtimeMs": 1796224315511.1775,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12567,7 +12461,7 @@
       "hash": "b8a38df80d65f273",
       "size": 730,
       "mtimeMs": 1796224315511.3484,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12577,7 +12471,7 @@
       "hash": "757ed3728de02ead",
       "size": 762,
       "mtimeMs": 1796224315511.493,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12587,7 +12481,7 @@
       "hash": "3d1abf79a489270b",
       "size": 896,
       "mtimeMs": 1796224315511.609,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.292Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12597,7 +12491,7 @@
       "hash": "9a3b6dc3290ad3c6",
       "size": 835,
       "mtimeMs": 1796224315511.8276,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12607,7 +12501,7 @@
       "hash": "39c2516cb9a61ebd",
       "size": 1792,
       "mtimeMs": 1796224315511.9746,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12617,7 +12511,7 @@
       "hash": "d953a3a23ec0be9a",
       "size": 2389,
       "mtimeMs": 1796224315512.1,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12627,7 +12521,7 @@
       "hash": "b672dc60e999d82c",
       "size": 2514,
       "mtimeMs": 1796243105951.6448,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12637,7 +12531,7 @@
       "hash": "f2f6ee0fd2222d6d",
       "size": 2386,
       "mtimeMs": 1796243105951.9485,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12647,7 +12541,7 @@
       "hash": "8033dd97e952d968",
       "size": 4956,
       "mtimeMs": 1796253620592.1807,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12657,7 +12551,7 @@
       "hash": "95932fa531c2d627",
       "size": 2340,
       "mtimeMs": 1796299485026.0154,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12667,7 +12561,7 @@
       "hash": "b164755767f0cc96",
       "size": 1781,
       "mtimeMs": 1796302771892.489,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12677,7 +12571,7 @@
       "hash": "21a9b097095a68b0",
       "size": 1978,
       "mtimeMs": 1796305872835.4727,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12687,7 +12581,7 @@
       "hash": "ccd78861d23dad19",
       "size": 2087,
       "mtimeMs": 1796312242330.6758,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12697,7 +12591,7 @@
       "hash": "67cb7f61fc85c0aa",
       "size": 1327,
       "mtimeMs": 1796313117786.6274,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12707,7 +12601,7 @@
       "hash": "b5af623110569b1e",
       "size": 1305,
       "mtimeMs": 1796391626347.0166,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12717,7 +12611,7 @@
       "hash": "9a12b59d9d2323a0",
       "size": 2312,
       "mtimeMs": 1796391626347.1323,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12727,7 +12621,7 @@
       "hash": "7066b6901279fde2",
       "size": 605,
       "mtimeMs": 1796391626347.4592,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:20:24.873Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12737,7 +12631,7 @@
       "hash": "9f866ef0382f6ed7",
       "size": 763,
       "mtimeMs": 1796391626347.562,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:20:22.897Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12747,7 +12641,7 @@
       "hash": "f169c506129edd6f",
       "size": 1113,
       "mtimeMs": 1796392777889.0725,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:20:05.939Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12757,7 +12651,7 @@
       "hash": "35018a9edcd1c13a",
       "size": 1639,
       "mtimeMs": 1796396220739.1892,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T18:19:40.241Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12767,7 +12661,7 @@
       "hash": "62898d9c2f1480c8",
       "size": 605,
       "mtimeMs": 1796400508160.303,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T14:20:59.327Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12777,7 +12671,7 @@
       "hash": "c2c5bb225025acd2",
       "size": 1899,
       "mtimeMs": 1796417319711.9282,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T14:20:33.800Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12787,7 +12681,7 @@
       "hash": "15ad73646591faf3",
       "size": 1324,
       "mtimeMs": 1796459655541.8696,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T14:20:30.521Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12797,7 +12691,7 @@
       "hash": "7f7c261836ed7ce5",
       "size": 698,
       "mtimeMs": 1796470684486.588,
-      "updatedAt": "2026-12-06T10:39:22.996Z",
+      "updatedAt": "2026-12-06T13:29:58.698Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12827,7 +12721,7 @@
       "hash": "9fed5bec80827113",
       "size": 58590,
       "mtimeMs": 1796413279016.7322,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.293Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12837,7 +12731,7 @@
       "hash": "65a6b906f3698769",
       "size": 38279,
       "mtimeMs": 1796413279017.5625,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12847,7 +12741,7 @@
       "hash": "5aa5efdfdf3c6644",
       "size": 3263,
       "mtimeMs": 1796224315513.647,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.294Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12857,7 +12751,7 @@
       "hash": "7e2349c1e12994fc",
       "size": 2544,
       "mtimeMs": 1796396220743.8823,
-      "updatedAt": "2026-12-06T10:39:22.997Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12867,7 +12761,7 @@
       "hash": "3ac2c461ed8b9b0e",
       "size": 967,
       "mtimeMs": 1796035082733.2307,
-      "updatedAt": "2026-12-06T10:39:22.998Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12877,7 +12771,7 @@
       "hash": "36a888343e6903f4",
       "size": 777,
       "mtimeMs": 1796034832937.622,
-      "updatedAt": "2026-12-06T10:39:22.998Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12887,7 +12781,7 @@
       "hash": "d52c3dca4408f32d",
       "size": 371,
       "mtimeMs": 1796470684491.1472,
-      "updatedAt": "2026-12-06T10:39:22.998Z",
+      "updatedAt": "2026-12-06T18:23:43.295Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -12897,7 +12791,7 @@
       "hash": "1bb4a1bd873b0b76",
       "size": 5157,
       "mtimeMs": 1796548714114.686,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "symbols": [
         {
@@ -12909,44 +12803,44 @@
         }
       ],
       "symbolSource": "ts",
-      "importance": 0.1338
+      "importance": 0.1312
     },
     "components/producao/quadro-por-dia.tsx": {
-      "description": "Quadro de produção por dia (RF-502/RF-505, #145): uma coluna por data, hoje em destaque e dias sem pedido como \"Livre\".",
-      "tokens": 1703,
-      "hash": "375ad599b7592c49",
-      "size": 5964,
-      "mtimeMs": 1796553540331.7327,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "description": "Quadro de produção por dia (RF-502/RF-505, #145).",
+      "tokens": 1800,
+      "hash": "7ff2c75a595ac199",
+      "size": 6302,
+      "mtimeMs": 1796581381478.5742,
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "symbols": [
         {
           "name": "tituloDaColuna",
           "kind": "fn",
-          "startLine": 27,
-          "endLine": 30,
-          "tokens": 53
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 54
         },
         {
           "name": "textoDaMarcacao",
           "kind": "fn",
-          "startLine": 32,
-          "endLine": 34,
-          "tokens": 43
+          "startLine": 33,
+          "endLine": 40,
+          "tokens": 83
         },
         {
           "name": "QuadroPorDia",
           "kind": "fn",
-          "startLine": 40,
-          "endLine": 161,
-          "tokens": 1290
+          "startLine": 41,
+          "endLine": 172,
+          "tokens": 1373
         }
       ],
-      "symbolSource": "ts",
       "imports": [
+        "components/producao/acao-modo-foco.tsx",
         "components/producao/marcacao-produzido.tsx"
       ],
-      "importance": 0.1338
+      "importance": 0.1312
     },
     "lib/domain/producao-impressao.ts": {
       "description": "Folha de impressão da produção (RF-511 / D93): só o necessário para a cozinha",
@@ -13039,9 +12933,9 @@
       "hash": "5a92e67814d12107",
       "size": 825,
       "mtimeMs": 1796553540330.6353,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.287Z",
       "source": "scan",
-      "importance": 0.1338
+      "importance": 0.1312
     },
     "components/producao/acoes-da-folha.tsx": {
       "description": "Ações da pré-visualização: imprimir pelo diálogo do navegador e voltar.",
@@ -13049,7 +12943,7 @@
       "hash": "2af12e6826304d3e",
       "size": 920,
       "mtimeMs": 1796553540330.8533,
-      "updatedAt": "2026-12-06T10:39:22.991Z",
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -13059,7 +12953,7 @@
       "hash": "0fa4a152edd3affb",
       "size": 3291,
       "mtimeMs": 1796553540331.167,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "symbols": [
         {
@@ -13079,7 +12973,7 @@
       "hash": "87801be21d301b2c",
       "size": 916,
       "mtimeMs": 1796553540328.257,
-      "updatedAt": "2026-12-06T10:39:22.967Z",
+      "updatedAt": "2026-12-06T18:23:43.253Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -13089,7 +12983,7 @@
       "hash": "57bbe4f30b1b0473",
       "size": 4058,
       "mtimeMs": 1796553540328.5527,
-      "updatedAt": "2026-12-06T10:39:22.967Z",
+      "updatedAt": "2026-12-06T18:23:43.253Z",
       "source": "scan",
       "symbols": [
         {
@@ -13285,7 +13179,7 @@
       "hash": "1af6d3fad5c846ef",
       "size": 6465,
       "mtimeMs": 1796553540329.6565,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.280Z",
       "source": "scan",
       "symbols": [
         {
@@ -13343,7 +13237,7 @@
       "hash": "ee3cd4cf97f7226c",
       "size": 2825,
       "mtimeMs": 1796553540329.4004,
-      "updatedAt": "2026-12-06T10:39:22.988Z",
+      "updatedAt": "2026-12-06T18:23:43.279Z",
       "source": "scan",
       "symbols": [
         {
@@ -13378,11 +13272,11 @@
     },
     "prisma/schema.prisma": {
       "description": "Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design.",
-      "tokens": 15607,
-      "hash": "aee218dbaade72a0",
-      "size": 58623,
-      "mtimeMs": 1796549189778.0754,
-      "updatedAt": "2026-12-06T09:26:29.843Z",
+      "tokens": 15954,
+      "hash": "5db772dabde63a4c",
+      "size": 59924,
+      "mtimeMs": 1796580943272.5713,
+      "updatedAt": "2026-12-06T18:15:43.349Z",
       "source": "hook"
     },
     "prisma/migrations/20261206070000_marcacao_producao_leve/migration.sql": {
@@ -13396,39 +13290,39 @@
     },
     "lib/tenant/regras-de-tenant.ts": {
       "description": "Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta",
-      "tokens": 1354,
-      "hash": "171c2516fec42e0e",
-      "size": 4775,
-      "mtimeMs": 1796549189228.3328,
-      "updatedAt": "2026-12-06T09:26:29.306Z",
+      "tokens": 1361,
+      "hash": "1f790eb87c67e3c5",
+      "size": 4799,
+      "mtimeMs": 1796580943444.6726,
+      "updatedAt": "2026-12-06T18:15:43.510Z",
       "source": "hook",
       "symbols": [
         {
           "name": "exigirSemDivergencia",
           "kind": "fn",
-          "startLine": 104,
-          "endLine": 109,
+          "startLine": 105,
+          "endLine": 110,
           "tokens": 72
         },
         {
           "name": "comTenantNoWhere",
           "kind": "fn",
-          "startLine": 110,
-          "endLine": 116,
+          "startLine": 111,
+          "endLine": 117,
           "tokens": 108
         },
         {
           "name": "comTenantNaLinha",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 126,
+          "startLine": 118,
+          "endLine": 127,
           "tokens": 109
         },
         {
           "name": "aplicarTenant",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 160,
+          "startLine": 128,
+          "endLine": 161,
           "tokens": 418
         }
       ]
@@ -13572,7 +13466,7 @@
       "hash": "3b5a4d6adfe05494",
       "size": 751,
       "mtimeMs": 1796553540328.808,
-      "updatedAt": "2026-12-06T10:39:22.980Z",
+      "updatedAt": "2026-12-06T18:23:43.267Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -13707,7 +13601,7 @@
       "hash": "8e2a32567feb4676",
       "size": 3915,
       "mtimeMs": 1796553540331.3242,
-      "updatedAt": "2026-12-06T10:39:22.992Z",
+      "updatedAt": "2026-12-06T18:23:43.288Z",
       "source": "scan",
       "symbols": [
         {
@@ -13726,7 +13620,7 @@
         }
       ],
       "symbolSource": "ts",
-      "importance": 0.2346
+      "importance": 0.1767
     },
     "docs/decisoes/0070-marcacao-leve-de-producao.md": {
       "description": "0070 — Marcação leve de produção sem Estoque",
@@ -13743,7 +13637,7 @@
       "hash": "ae25769180d5b981",
       "size": 532,
       "mtimeMs": 1796553540410.4573,
-      "updatedAt": "2026-12-06T10:39:22.969Z",
+      "updatedAt": "2026-12-06T18:23:43.255Z",
       "source": "scan",
       "importance": 0.1209
     },
@@ -13785,9 +13679,35 @@
     },
     "lib/services/assistente/acoes.ts": {
       "description": "Exports prepararAcao, resolverAcao",
-      "tokens": 2094,
-      "updatedAt": "2026-12-06T10:39:14.601Z",
-      "source": "md-import"
+      "tokens": 2193,
+      "hash": "841a7f0bba5dc981",
+      "size": 7692,
+      "mtimeMs": 1796563174622.1487,
+      "updatedAt": "2026-12-06T13:19:34.678Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "normalizar",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 19,
+          "tokens": 34
+        },
+        {
+          "name": "prepararAcao",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 66,
+          "tokens": 886
+        },
+        {
+          "name": "resolverAcao",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 140,
+          "tokens": 1109
+        }
+      ]
     },
     "lib/services/assistente/consultas.ts": {
       "description": "Exports consultaHoje, consultaPedidos, consultaPedidoDetalhe, consultaEntregas + 7 more",
@@ -13809,9 +13729,21 @@
     },
     "tests/integracao/pedidos-assistente.test.ts": {
       "description": "Declares ctxTelegram",
-      "tokens": 3144,
-      "updatedAt": "2026-12-06T10:39:14.601Z",
-      "source": "md-import"
+      "tokens": 3181,
+      "hash": "5867213204caa9f3",
+      "size": 11153,
+      "mtimeMs": 1796563186367.9053,
+      "updatedAt": "2026-12-06T13:19:46.434Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ctxTelegram",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 238,
+          "tokens": 3038
+        }
+      ]
     },
     "docs/decisoes/0071-status-de-pedido-no-assistente.md": {
       "description": "0071 — Status do pedido confirmado no assistente",
@@ -13829,6 +13761,946 @@
       "size": 558,
       "mtimeMs": 1796553556538.1797,
       "updatedAt": "2026-12-06T10:39:16.592Z",
+      "source": "hook"
+    },
+    "lib/domain/ordens-producao-lote.test.ts": {
+      "description": "Declares ResultadoDoDiaNoLote",
+      "tokens": 510,
+      "hash": "3446e8fd39fec816",
+      "size": 1797,
+      "mtimeMs": 1796563783271.6428,
+      "updatedAt": "2026-12-06T13:29:43.327Z",
+      "source": "hook"
+    },
+    "lib/domain/ordens-producao-lote.ts": {
+      "description": "Maior período (inclusive) para gerar ordens diárias de uma vez (RF-510).",
+      "tokens": 796,
+      "hash": "17bf9c2ded16244a",
+      "size": 2798,
+      "mtimeMs": 1796566901405.647,
+      "updatedAt": "2026-12-06T14:21:41.462Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "diasDoPeriodo",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 23,
+          "tokens": 57
+        },
+        {
+          "name": "validarPeriodoParaOrdensEmLote",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 37,
+          "tokens": 148
+        },
+        {
+          "name": "parteContagem",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 78
+        },
+        {
+          "name": "montarResumoDasOrdensDoPeriodo",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 73,
+          "tokens": 337
+        }
+      ]
+    },
+    "lib/schemas/producao.ts": {
+      "description": "Na query string chega \"true\"/\"false\"; no corpo JSON, booleano. Padrão: não incluir pendentes.",
+      "tokens": 931,
+      "hash": "70204c9297126ef2",
+      "size": 3281,
+      "mtimeMs": 1796563796181.2363,
+      "updatedAt": "2026-12-06T13:29:56.237Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "dataDeCalendario",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 22,
+          "tokens": 185
+        },
+        {
+          "name": "DadosDoPeriodo",
+          "kind": "section",
+          "startLine": 23,
+          "endLine": 29,
+          "tokens": 48
+        },
+        {
+          "name": "refinarPeriodo",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 38,
+          "tokens": 124
+        },
+        {
+          "name": "normalizarPeriodo",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 80,
+          "tokens": 485
+        }
+      ]
+    },
+    "lib/services/ordens-producao.ts": {
+      "description": "RF-510: gera uma ordem diária por dia do período (≤ 7 dias).",
+      "tokens": 2354,
+      "hash": "b238d3683d4a96a3",
+      "size": 8262,
+      "mtimeMs": 1796566849104.1392,
+      "updatedAt": "2026-12-06T14:20:49.161Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "buscarOrdem",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 35,
+          "tokens": 53
+        },
+        {
+          "name": "projetarOrdem",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 46,
+          "tokens": 116
+        },
+        {
+          "name": "obterOrdemDoDia",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 51,
+          "tokens": 51
+        },
+        {
+          "name": "erroPrisma",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 55,
+          "tokens": 43
+        },
+        {
+          "name": "gerarOrdemDoDia",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 82,
+          "tokens": 380
+        },
+        {
+          "name": "gerarOrdensDoPeriodo",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 112,
+          "tokens": 309
+        },
+        {
+          "name": "consumoDaOrdem",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 121,
+          "tokens": 148
+        },
+        {
+          "name": "atualizarOrdem",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 172,
+          "tokens": 889
+        }
+      ]
+    },
+    "app/api/v1/producao/ordens/lote/route.ts": {
+      "description": "RF-510: gera as ordens diárias dos dias do período de uma vez (só com Estoque).",
+      "tokens": 171,
+      "hash": "554ef4c968ddf250",
+      "size": 601,
+      "mtimeMs": 1796581381475.8208,
+      "updatedAt": "2026-12-06T18:23:43.267Z",
+      "source": "scan",
+      "importance": 0.1209
+    },
+    "components/producao/acao-gerar-ordens-periodo.tsx": {
+      "description": "RF-510: gera as ordens diárias do período (até 7 dias) de uma vez.",
+      "tokens": 644,
+      "hash": "f387c0831c755a46",
+      "size": 2262,
+      "mtimeMs": 1796581381477.5215,
+      "updatedAt": "2026-12-06T18:23:43.287Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "AcaoGerarOrdensPeriodo",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 77,
+          "tokens": 452
+        }
+      ],
+      "importance": 0.1312
+    },
+    "lib/schemas/producao.test.ts": {
+      "description": "Declares entrada",
+      "tokens": 1021,
+      "hash": "7bd76743a374aa83",
+      "size": 3590,
+      "mtimeMs": 1796563810751.7708,
+      "updatedAt": "2026-12-06T13:30:10.809Z",
+      "source": "hook"
+    },
+    "tests/integracao/ordens-producao.test.ts": {
+      "description": "sessao: req, cenario, atualizar",
+      "tokens": 2374,
+      "hash": "2711b2d97bac248a",
+      "size": 8322,
+      "mtimeMs": 1796563839525.169,
+      "updatedAt": "2026-12-06T13:30:39.583Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "req",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 27,
+          "tokens": 64
+        },
+        {
+          "name": "cenario",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 43,
+          "tokens": 211
+        },
+        {
+          "name": "atualizar",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 167,
+          "tokens": 1794
+        }
+      ]
+    },
+    "docs/decisoes/0073-ordens-de-producao-do-periodo.md": {
+      "description": "0073 — Ordens de produção do período de uma vez",
+      "tokens": 262,
+      "hash": "45b3dee2de9fcb4e",
+      "size": 1083,
+      "mtimeMs": 1796563824618.526,
+      "updatedAt": "2026-12-06T13:30:24.674Z",
+      "source": "hook"
+    },
+    "lib/domain/producao-foco.test.ts": {
+      "description": "",
+      "tokens": 375,
+      "hash": "06efb5cbd77b8337",
+      "size": 1314,
+      "mtimeMs": 1796566822591.0144,
+      "updatedAt": "2026-12-06T14:20:22.650Z",
+      "source": "hook"
+    },
+    "lib/domain/producao-foco.ts": {
+      "description": "URLs e regras puras do modo foco de produção (RF-505/803, #150).",
+      "tokens": 322,
+      "hash": "f55859a180305934",
+      "size": 1132,
+      "mtimeMs": 1796566823441.842,
+      "updatedAt": "2026-12-06T14:20:23.497Z",
+      "source": "hook"
+    },
+    "components/producao/modo-foco/tipos.ts": {
+      "description": "Presente quando há ordem do dia (Estoque).",
+      "tokens": 175,
+      "hash": "5d2c0b8440fd7ab7",
+      "size": 613,
+      "mtimeMs": 1796581381478.3594,
+      "updatedAt": "2026-12-06T18:23:43.288Z",
+      "source": "scan",
+      "importance": 0.1552
+    },
+    "components/producao/modo-foco/ficha-no-foco.tsx": {
+      "description": "Ficha técnica em gaveta no modo foco (#150).",
+      "tokens": 479,
+      "hash": "7888816d4bb836d1",
+      "size": 1679,
+      "mtimeMs": 1796581381478.0317,
+      "updatedAt": "2026-12-06T18:23:43.288Z",
+      "source": "scan",
+      "importance": 0.1552
+    },
+    "components/producao/modo-foco/cartao-foco-produto.tsx": {
+      "description": "Cartão grande do modo foco: planejado, produzido, −/+, marcar pronto e ficha (#150).",
+      "tokens": 1047,
+      "hash": "83ef8bd473b526c5",
+      "size": 3668,
+      "mtimeMs": 1796581406391.7327,
+      "updatedAt": "2026-12-06T18:23:43.288Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "CartaoFocoProduto",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 118,
+          "tokens": 852
+        }
+      ],
+      "importance": 0.1552
+    },
+    "components/producao/modo-foco/tela-modo-foco.tsx": {
+      "description": "Modo foco de um dia: cartões grandes, −/+, ficha e conclusão com baixa (#150).",
+      "tokens": 2652,
+      "hash": "fabb8269e1cdd3df",
+      "size": 9306,
+      "mtimeMs": 1796581381478.2292,
+      "updatedAt": "2026-12-06T18:23:43.288Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "fundirComOrdem",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 40,
+          "tokens": 152
+        },
+        {
+          "name": "TelaModoFoco",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 252,
+          "tokens": 2214
+        }
+      ],
+      "imports": [
+        "components/producao/modo-foco/cartao-foco-produto.tsx",
+        "components/producao/modo-foco/ficha-no-foco.tsx",
+        "components/producao/modo-foco/tipos.ts"
+      ],
+      "importance": 0.1209
+    },
+    "app/(folha)/producao/foco/page.tsx": {
+      "description": "metadata",
+      "tokens": 1236,
+      "hash": "1459bd11aa204a77",
+      "size": 4339,
+      "mtimeMs": 1796581381474.7817,
+      "updatedAt": "2026-12-06T18:23:43.253Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "PaginaModoFoco",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 32,
+          "tokens": 74
+        },
+        {
+          "name": "primeiro",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 34,
+          "tokens": 29
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 116,
+          "tokens": 798
+        }
+      ],
+      "importance": 0.1209
+    },
+    "components/producao/acao-modo-foco.tsx": {
+      "description": "Abre o modo foco de um dia (RF-505/803, #150).",
+      "tokens": 209,
+      "hash": "bc66d0d04545f732",
+      "size": 729,
+      "mtimeMs": 1796581381477.6943,
+      "updatedAt": "2026-12-06T18:23:43.288Z",
+      "source": "scan",
+      "importance": 0.1869
+    },
+    "docs/decisoes/0074-modo-foco-de-producao.md": {
+      "description": "0074 — Modo foco de produção em tela cheia",
+      "tokens": 252,
+      "hash": "4543da592e4a1ae2",
+      "size": 1059,
+      "mtimeMs": 1796566872909.7805,
+      "updatedAt": "2026-12-06T14:21:12.967Z",
+      "source": "hook"
+    },
+    "lib/domain/fechamento.test.ts": {
+      "description": "Declares janeiro",
+      "tokens": 998,
+      "hash": "748536859af052ae",
+      "size": 3512,
+      "mtimeMs": 1796580933485.929,
+      "updatedAt": "2026-12-06T18:15:33.581Z",
+      "source": "hook"
+    },
+    "lib/domain/fechamento.ts": {
+      "description": "Domínio puro do fechamento financeiro e vigência de custos indiretos (RF-906 / #165).",
+      "tokens": 1028,
+      "hash": "8ba99bafb8f05a10",
+      "size": 3619,
+      "mtimeMs": 1796580927911.1184,
+      "updatedAt": "2026-12-06T18:15:27.988Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ehPrimeiroDiaDoMes",
+          "kind": "fn",
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 45
+        },
+        {
+          "name": "ultimoDiaDoMes",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 78
+        },
+        {
+          "name": "primeiroDiaDoMes",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 19,
+          "tokens": 35
+        },
+        {
+          "name": "diasNoMes",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 26,
+          "tokens": 94
+        },
+        {
+          "name": "encerrarVigenciaNoDiaAnterior",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 69
+        },
+        {
+          "name": "maxData",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 28
+        },
+        {
+          "name": "minData",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 45,
+          "tokens": 79
+        },
+        {
+          "name": "ratearCustoIndiretoNoPeriodo",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 82,
+          "tokens": 386
+        },
+        {
+          "name": "calcularFechamento",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 97,
+          "tokens": 159
+        }
+      ]
+    },
+    "prisma/migrations/20261206180000_custos_indiretos_fechamento/migration.sql": {
+      "description": "RF-207/906 (#165): custos indiretos com histórico e snapshot direto×indireto.",
+      "tokens": 879,
+      "hash": "383809d259f3ab71",
+      "size": 3298,
+      "mtimeMs": 1796580946442.6562,
+      "updatedAt": "2026-12-06T18:15:46.503Z",
+      "source": "hook"
+    },
+    "lib/domain/produto.ts": {
+      "description": "Exports TipoInsumoProduto, custoDoProduto",
+      "tokens": 311,
+      "hash": "5adee3f4b34b9793",
+      "size": 1087,
+      "mtimeMs": 1796580981586.3713,
+      "updatedAt": "2026-12-06T18:16:21.650Z",
+      "source": "hook"
+    },
+    "lib/domain/produto.test.ts": {
+      "description": "",
+      "tokens": 174,
+      "hash": "e013b2288e091910",
+      "size": 610,
+      "mtimeMs": 1796581133582.9927,
+      "updatedAt": "2026-12-06T18:18:53.648Z",
+      "source": "hook"
+    },
+    "lib/schemas/custo-indireto.ts": {
+      "description": "Zod schemas: esquemaCustoIndireto, esquemaAtualizarCustoIndireto, esquemaFiltrosCustosIndiretos",
+      "tokens": 679,
+      "hash": "a4a29b2c04a943a9",
+      "size": 2387,
+      "mtimeMs": 1796581135801.8586,
+      "updatedAt": "2026-12-06T18:18:55.874Z",
+      "source": "hook"
+    },
+    "lib/services/custos-indiretos.ts": {
+      "description": "Soma os valores mensais vigentes no mês de `referencia` para custos ativos (rateio de precificação).",
+      "tokens": 2615,
+      "hash": "2c69c0909332a86d",
+      "size": 9156,
+      "mtimeMs": 1796581337723.9758,
+      "updatedAt": "2026-12-06T18:22:17.786Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "exigirAcessoACustosIndiretos",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 20,
+          "tokens": 65
+        },
+        {
+          "name": "somarCustosIndiretosVigentes",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 37,
+          "tokens": 185
+        },
+        {
+          "name": "projetar",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 60,
+          "tokens": 193
+        },
+        {
+          "name": "valorVigenteInclude",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 75,
+          "tokens": 123
+        },
+        {
+          "name": "listarCustosIndiretos",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 101,
+          "tokens": 351
+        },
+        {
+          "name": "obterCustoIndireto",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 110,
+          "tokens": 94
+        },
+        {
+          "name": "listarHistoricoDoCusto",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 126,
+          "tokens": 186
+        },
+        {
+          "name": "gravarValor",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 163,
+          "tokens": 351
+        },
+        {
+          "name": "criarCustoIndireto",
+          "kind": "fn",
+          "startLine": 164,
+          "endLine": 185,
+          "tokens": 250
+        },
+        {
+          "name": "atualizarCustoIndireto",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 216,
+          "tokens": 352
+        },
+        {
+          "name": "desativarCustoIndireto",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 237,
+          "tokens": 248
+        }
+      ]
+    },
+    "lib/services/cascata.ts": {
+      "description": "Recalcula caches de receita e produto afetados dentro da mesma transação da mudança de insumo (RF-21",
+      "tokens": 2638,
+      "hash": "b6d318b10b142e45",
+      "size": 9242,
+      "mtimeMs": 1796581151543.1594,
+      "updatedAt": "2026-12-06T18:19:11.604Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "recalcularCascata",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 102,
+          "tokens": 2352
+        }
+      ]
+    },
+    "lib/services/pedidos.ts": {
+      "description": "Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse",
+      "tokens": 5960,
+      "hash": "bfe671d2e0e7b91d",
+      "size": 20873,
+      "mtimeMs": 1796581176108.0344,
+      "updatedAt": "2026-12-06T18:19:36.170Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "validarData",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 25,
+          "tokens": 53
+        },
+        {
+          "name": "formatar",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 26,
+          "tokens": 18
+        },
+        {
+          "name": "validarAprovacao",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 40,
+          "tokens": 206
+        },
+        {
+          "name": "dadosFinanceiros",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 69,
+          "tokens": 418
+        },
+        {
+          "name": "criarPedidoNaTransacao",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 94,
+          "tokens": 1108
+        },
+        {
+          "name": "criarPedido",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 111,
+          "tokens": 433
+        },
+        {
+          "name": "travarCapacidade",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 117,
+          "tokens": 97
+        },
+        {
+          "name": "obterPedido",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 134,
+          "tokens": 558
+        },
+        {
+          "name": "listarPedidos",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 144,
+          "tokens": 540
+        },
+        {
+          "name": "atualizarPedido",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 184,
+          "tokens": 1236
+        },
+        {
+          "name": "duplicarPedido",
+          "kind": "fn",
+          "startLine": 185,
+          "endLine": 194,
+          "tokens": 384
+        },
+        {
+          "name": "cancelarPedido",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 208,
+          "tokens": 389
+        }
+      ]
+    },
+    "app/api/v1/custos-indiretos/[id]/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 446,
+      "hash": "37922235cf4dd2d5",
+      "size": 1560,
+      "mtimeMs": 1796581381475.211,
+      "updatedAt": "2026-12-06T18:23:43.263Z",
+      "source": "scan",
+      "importance": 0.1209
+    },
+    "app/api/v1/custos-indiretos/[id]/historico/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 154,
+      "hash": "292341d2efa13f05",
+      "size": 538,
+      "mtimeMs": 1796581381475.0693,
+      "updatedAt": "2026-12-06T18:23:43.263Z",
+      "source": "scan",
+      "importance": 0.1209
+    },
+    "lib/services/financeiro.ts": {
+      "description": "RF-906: fechamento do período sem dupla contagem (custo direto + indiretos reais).",
+      "tokens": 1569,
+      "hash": "63465833a53038a6",
+      "size": 5490,
+      "mtimeMs": 1796581191337.9243,
+      "updatedAt": "2026-12-06T18:19:51.428Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "pedidosDoPeriodo",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 15,
+          "tokens": 68
+        },
+        {
+          "name": "obterResumoFinanceiro",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 110
+        },
+        {
+          "name": "obterPainelFinanceiro",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 46,
+          "tokens": 373
+        },
+        {
+          "name": "obterMargensFinanceiras",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 51,
+          "tokens": 72
+        },
+        {
+          "name": "obterFechamentoFinanceiro",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 115,
+          "tokens": 798
+        }
+      ]
+    },
+    "app/api/v1/financeiro/fechamento/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 257,
+      "hash": "601e06720b38c376",
+      "size": 898,
+      "mtimeMs": 1796581381475.6345,
+      "updatedAt": "2026-12-06T18:23:43.264Z",
+      "source": "scan",
+      "importance": 0.1209
+    },
+    "lib/domain/custos-indiretos-rotulos.ts": {
+      "description": "Exports ROTULO_CATEGORIA_CUSTO, OPCOES_CATEGORIA_CUSTO",
+      "tokens": 165,
+      "hash": "f7913e3ace19c45b",
+      "size": 580,
+      "mtimeMs": 1796581199721.1167,
+      "updatedAt": "2026-12-06T18:19:59.781Z",
+      "source": "hook"
+    },
+    "components/financeiro/custos-indiretos/lista-de-custos-indiretos.tsx": {
+      "description": "rotuloCategoria — renders table",
+      "tokens": 1825,
+      "hash": "a907ac2fba64e124",
+      "size": 6398,
+      "mtimeMs": 1796581381476.9326,
+      "updatedAt": "2026-12-06T18:23:43.275Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "rotuloCategoria",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 36,
+          "tokens": 38
+        },
+        {
+          "name": "ListaDeCustosIndiretos",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 179,
+          "tokens": 1426
+        }
+      ],
+      "importance": 0.1209
+    },
+    "components/financeiro/custos-indiretos/formulario-custo-indireto.tsx": {
+      "description": "FormularioCustoIndireto",
+      "tokens": 1559,
+      "hash": "394c8bac2af21676",
+      "size": 5466,
+      "mtimeMs": 1796581381476.7158,
+      "updatedAt": "2026-12-06T18:23:43.275Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "FormularioCustoIndireto",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 150,
+          "tokens": 1286
+        }
+      ],
+      "importance": 0.1209
+    },
+    "components/financeiro/fechamento-do-periodo.tsx": {
+      "description": "FechamentoDoPeriodo",
+      "tokens": 687,
+      "hash": "150c71846cd05f08",
+      "size": 2409,
+      "mtimeMs": 1796581381477.1177,
+      "updatedAt": "2026-12-06T18:23:43.276Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "FechamentoDoPeriodo",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 61,
+          "tokens": 529
+        }
+      ],
+      "importance": 0.1209
+    },
+    "app/(app)/financeiro/custos-indiretos/page.tsx": {
+      "description": "metadata",
+      "tokens": 582,
+      "hash": "b60c7c7c16344eb9",
+      "size": 2034,
+      "mtimeMs": 1796581381474.195,
+      "updatedAt": "2026-12-06T18:23:43.243Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "PaginaDeCustosIndiretos",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 64
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 51,
+          "tokens": 257
+        }
+      ],
+      "importance": 0.1209
+    },
+    "app/(app)/financeiro/custos-indiretos/novo/page.tsx": {
+      "description": "metadata — renders form",
+      "tokens": 355,
+      "hash": "ba5cf63cf34feadf",
+      "size": 1241,
+      "mtimeMs": 1796581381474.0537,
+      "updatedAt": "2026-12-06T18:23:43.243Z",
+      "source": "scan",
+      "importance": 0.1209
+    },
+    "app/(app)/financeiro/custos-indiretos/[id]/editar/page.tsx": {
+      "description": "metadata — renders form",
+      "tokens": 611,
+      "hash": "96bebcd0956feb23",
+      "size": 2136,
+      "mtimeMs": 1796581381473.8945,
+      "updatedAt": "2026-12-06T18:23:43.243Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "PaginaEditarCustoIndireto",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 56
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 59,
+          "tokens": 308
+        }
+      ],
+      "importance": 0.1209
+    },
+    "tests/integracao/fornecedores-e-custos.test.ts": {
+      "description": "contexto: requisicao",
+      "tokens": 2027,
+      "hash": "0635d9bf492de577",
+      "size": 7102,
+      "mtimeMs": 1796581317709.083,
+      "updatedAt": "2026-12-06T18:21:57.780Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "requisicao",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 126,
+          "tokens": 1680
+        }
+      ]
+    },
+    "docs/decisoes/0075-custos-indiretos-e-fechamento.md": {
+      "description": "0075 — Custos indiretos com vigência e fechamento do período",
+      "tokens": 349,
+      "hash": "e9d31889032c6e03",
+      "size": 1428,
+      "mtimeMs": 1796581290381.9067,
+      "updatedAt": "2026-12-06T18:21:30.438Z",
+      "source": "hook"
+    },
+    "tests/integracao/financeiro.test.ts": {
+      "description": "Declares sessao",
+      "tokens": 1554,
+      "hash": "bfd6007a553b192c",
+      "size": 5439,
+      "mtimeMs": 1796581318908.791,
+      "updatedAt": "2026-12-06T18:21:58.988Z",
       "source": "hook"
     }
   },

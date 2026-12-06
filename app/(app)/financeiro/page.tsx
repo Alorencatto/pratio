@@ -10,7 +10,7 @@ import { PainelFinanceiro } from "@/components/financeiro/painel-financeiro"
 import { hojeNoFuso } from "@/lib/domain/datas"
 import { podeVerCusto } from "@/lib/domain/permissoes"
 import { esquemaPeriodoFinanceiro } from "@/lib/schemas/financeiro"
-import { obterPainelFinanceiro } from "@/lib/services/financeiro"
+import { obterFechamentoFinanceiro, obterPainelFinanceiro } from "@/lib/services/financeiro"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -39,6 +39,16 @@ async function Conteudo({ searchParams }: { searchParams: Consulta }) {
       <Button label="Voltar ao mês atual" href="/financeiro" variant="secondary" />
     </VStack>
   }
-  const { resumo, margens } = await obterPainelFinanceiro(contexto.tenantId, periodo.data)
-  return <PainelFinanceiro key={`${periodo.data.de}/${periodo.data.ate}`} resumo={resumo} margens={margens} />
+  const [{ resumo, margens }, fechamento] = await Promise.all([
+    obterPainelFinanceiro(contexto.tenantId, periodo.data),
+    obterFechamentoFinanceiro(contexto.tenantId, periodo.data),
+  ])
+  return (
+    <PainelFinanceiro
+      key={`${periodo.data.de}/${periodo.data.ate}`}
+      resumo={resumo}
+      margens={margens}
+      fechamento={fechamento}
+    />
+  )
 }

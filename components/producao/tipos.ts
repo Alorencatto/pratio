@@ -40,4 +40,6 @@ export interface DadosDeProducao {
   custoDeComprasCentavos?: number
   /** RF-509: marcar produzido sem módulo Estoque. */
   podeMarcarProducao?: boolean
+  /** RF-510: gerar ordens diárias do período de uma vez (só com Estoque, ≤ 7 dias). */
+  podeGerarOrdensDoPeriodo?: boolean
 }

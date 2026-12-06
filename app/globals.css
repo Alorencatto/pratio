@@ -425,6 +425,46 @@
     min-height: 44px;
   }
 
+  /* RF-510: alvo de toque ≥ 44 px no botão de gerar ordens do período. */
+  .pratio-acao-gerar-ordens button {
+    min-height: 44px;
+  }
+
+  /* #150 modo foco: tipografia grande, alvos ≥ 44 px, respeita reduced-motion. */
+  .pratio-modo-foco {
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
+    min-height: 100dvh;
+  }
+
+  .pratio-modo-foco-quantidade {
+    font-size: 2rem;
+    line-height: 1.2;
+    min-width: 3ch;
+    text-align: center;
+  }
+
+  .pratio-modo-foco-cartao h2 {
+    font-size: 1.75rem;
+  }
+
+  .pratio-modo-foco-controles button,
+  .pratio-acao-modo-foco {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pratio-modo-foco *,
+    .pratio-modo-foco *::before,
+    .pratio-modo-foco *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   /* RF-511: folha enxuta de impressão da produção (sem shell). */
   .pratio-folha-impressao {
     min-height: 100dvh;

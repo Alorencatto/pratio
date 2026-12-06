@@ -1,5 +1,6 @@
 import { exigirCriacaoNoPlano, travarCriacaoNoPlano } from "@/lib/services/uso-do-plano"
 import { ratearCustoIndireto } from "@/lib/domain/insumos-avancados"
+import { hojeNoFuso } from "@/lib/domain/datas"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { custoDoProduto } from "@/lib/domain/produto"
 import { margemReal, lucroUnitario, precoSugerido, alertaDeMargem } from "@/lib/domain/preco"
@@ -12,6 +13,7 @@ import { registrarAuditoria } from "@/lib/services/auditoria"
 import { assinaturaDaComposicaoDoProduto } from "@/lib/domain/alergenicos"
 import { marcarAlergenicosDesatualizadosPorProduto } from "@/lib/services/alergenicos"
 import { marcarCalculosNutricionaisDesatualizados, recalcularProdutoNutricional } from "@/lib/services/nutricao"
+import { somarCustosIndiretosVigentes } from "@/lib/services/custos-indiretos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 const n = (value: Prisma.Decimal | number | null | undefined): number => value === null || value === undefined ? 0 : typeof value === "number" ? value : value.toNumber()
@@ -20,7 +22,7 @@ async function calcularProduto(tenantId: string, dados: Pick<DadosProduto, "iten
   const db = prismaDoTenant(tenantId)
   const insumoIds = dados.itens.flatMap((i) => "insumoId" in i && i.insumoId ? [i.insumoId] : [])
   const receitaIds = dados.itens.flatMap((i) => "receitaId" in i && i.receitaId ? [i.receitaId] : [])
-  const [insumos, receitas, config, despesas] = await Promise.all([
+  const [insumos, receitas, config, tenant] = await Promise.all([
     db.insumo.findMany({ where: { id: { in: insumoIds }, ativo: true }, select: { id: true, nome: true, tipo: true, unidadeBase: true, custoPorUnidadeBaseCentavos: true } }),
     db.receita.findMany({
       where: { id: { in: receitaIds }, ativo: true },
@@ -36,8 +38,9 @@ async function calcularProduto(tenantId: string, dados: Pick<DadosProduto, "iten
       },
     }),
     obterConfigFinanceira(tenantId),
-    db.custoIndireto.aggregate({ where: { ativo: true }, _sum: { valorMensalCentavos: true } }),
+    db.tenant.findFirst({ where: { id: tenantId }, select: { timezone: true } }),
   ])
+  const despesasMensais = await somarCustosIndiretosVigentes(db, hojeNoFuso(tenant?.timezone ?? "America/Sao_Paulo"))
   if (insumos.length !== insumoIds.length) throw new ErroDeNegocio(422, "INSUMO_INATIVO", "Um ou mais insumos não existem ou estão inativos.")
   if (receitas.length !== receitaIds.length) throw new ErroDeNegocio(422, "SUBRECEITA_INVALIDA", "Uma ou mais receitas não existem ou estão inativas.")
   const linhas: { chave: string; nome: string; origem: "insumo" | "receita"; custoCentavos: number; detalhes?: { nome: string; custoCentavos: number }[] }[] = []
@@ -84,7 +87,7 @@ async function calcularProduto(tenantId: string, dados: Pick<DadosProduto, "iten
       custosReceita.push({ custoCentavos })
     }
   }
-  const custo = custoDoProduto({ itensDeInsumo: custosInsumo, itensDeReceita: custosReceita, tempoPreparoMin: dados.tempoPreparoMin ?? null, custoHoraMaoDeObraCentavos: config.custoHoraMaoDeObraCentavos, custoIndiretoCentavos: ratearCustoIndireto(despesas._sum.valorMensalCentavos ?? 0, config.volumeMensalEstimado) })
+  const custo = custoDoProduto({ itensDeInsumo: custosInsumo, itensDeReceita: custosReceita, tempoPreparoMin: dados.tempoPreparoMin ?? null, custoHoraMaoDeObraCentavos: config.custoHoraMaoDeObraCentavos, custoIndiretoCentavos: ratearCustoIndireto(despesasMensais, config.volumeMensalEstimado) })
   const taxa = "taxaPagamentoPercent" in dados && dados.taxaPagamentoPercent !== undefined ? dados.taxaPagamentoPercent : Math.max(config.taxaPixPercent, config.taxaCartaoPercent)
   const margemAlvo = dados.margemAlvoPercent ?? config.margemPadraoPercent
   const sugerido = precoSugerido(custo.custoTotal, margemAlvo, taxa, config.impostoPercent, config.arredondamentoPreco)
@@ -142,7 +145,7 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
       await exigirCriacaoNoPlano(tx, tenantId, dados.ativo ? "produtos" : undefined)
     }
     const decimal = (valor: number | null | undefined) => valor === undefined ? undefined : valor === null ? null : valor.toFixed(3)
-    const input = { nome: dados.nome, descricao: dados.descricao, tipo: dados.tipo, categoriaId: dados.categoriaId, rotuloUnidadeVenda: dados.rotuloUnidadeVenda, tempoPreparoMin: dados.tempoPreparoMin, validadeDias: dados.validadeDias, margemAlvoPercent: c.margemAlvoPercent.toFixed(2), precoVendaCentavos: dados.precoVendaCentavos ?? c.precoSugeridoCentavos, precoManual: dados.precoVendaCentavos !== undefined, ativo: dados.ativo, exigeValidade: dados.exigeValidade, custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, custoCalculadoEm: new Date(), ...(decimal(dados.pesoLiquidoG) !== undefined ? { pesoLiquidoG: decimal(dados.pesoLiquidoG) } : {}), ...(decimal(dados.porcaoQuantidade) !== undefined ? { porcaoQuantidade: decimal(dados.porcaoQuantidade) } : {}), ...(dados.porcaoUnidade !== undefined ? { porcaoUnidade: dados.porcaoUnidade } : {}), ...(decimal(dados.porcoesPorEmbalagem) !== undefined ? { porcoesPorEmbalagem: decimal(dados.porcoesPorEmbalagem) } : {}), ...(dados.medidaCaseira !== undefined ? { medidaCaseira: dados.medidaCaseira } : {}), ...(dados.exibirNutricional !== undefined ? { exibirNutricional: dados.exibirNutricional } : {}) }
+    const input = { nome: dados.nome, descricao: dados.descricao, tipo: dados.tipo, categoriaId: dados.categoriaId, rotuloUnidadeVenda: dados.rotuloUnidadeVenda, tempoPreparoMin: dados.tempoPreparoMin, validadeDias: dados.validadeDias, margemAlvoPercent: c.margemAlvoPercent.toFixed(2), precoVendaCentavos: dados.precoVendaCentavos ?? c.precoSugeridoCentavos, precoManual: dados.precoVendaCentavos !== undefined, ativo: dados.ativo, exigeValidade: dados.exigeValidade, custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoDiretoCentavos: c.custoDireto.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, custoCalculadoEm: new Date(), ...(decimal(dados.pesoLiquidoG) !== undefined ? { pesoLiquidoG: decimal(dados.pesoLiquidoG) } : {}), ...(decimal(dados.porcaoQuantidade) !== undefined ? { porcaoQuantidade: decimal(dados.porcaoQuantidade) } : {}), ...(dados.porcaoUnidade !== undefined ? { porcaoUnidade: dados.porcaoUnidade } : {}), ...(decimal(dados.porcoesPorEmbalagem) !== undefined ? { porcoesPorEmbalagem: decimal(dados.porcoesPorEmbalagem) } : {}), ...(dados.medidaCaseira !== undefined ? { medidaCaseira: dados.medidaCaseira } : {}), ...(dados.exibirNutricional !== undefined ? { exibirNutricional: dados.exibirNutricional } : {}) }
     const anteriorNutricao = id
       ? await tx.produto.findFirstOrThrow({
         where: { id },
@@ -206,7 +209,7 @@ export async function recalcularProduto(tenantId: string, userId: string, id: st
   const config = await obterConfigFinanceira(tenantId)
   const dados: DadosProduto = { nome: p.nome, tipo: p.tipo, categoriaId: p.categoriaId, rotuloUnidadeVenda: p.rotuloUnidadeVenda, tempoPreparoMin: p.tempoPreparoMin, validadeDias: p.validadeDias, exigeValidade: p.exigeValidade, margemAlvoPercent: n(p.margemAlvoPercent) || config.margemPadraoPercent, precoVendaCentavos: p.precoVendaCentavos, ativo: p.ativo, itens: p.itens.map((i) => ({ insumoId: i.insumoId, receitaId: i.receitaId, quantidade: i.quantidade.toNumber(), unidade: i.unidade, ordem: i.ordem })) }
   const c = await calcularProduto(tenantId, { ...dados, precoVendaCentavos: aplicar ? undefined : p.precoVendaCentavos })
-  await db.produto.update({ where: { id }, data: { custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, ...(aplicar ? { precoVendaCentavos: c.precoSugeridoCentavos, precoManual: false } : {}), custoCalculadoEm: new Date() } })
+  await db.produto.update({ where: { id }, data: { custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoDiretoCentavos: c.custoDireto.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, ...(aplicar ? { precoVendaCentavos: c.precoSugeridoCentavos, precoManual: false } : {}), custoCalculadoEm: new Date() } })
   if (aplicar) await registrarAuditoria({ tenantId, userId, entidade: "Produto", entidadeId: id, acao: "ALTERAR_PRECO", antes: { precoVendaCentavos: p.precoVendaCentavos }, depois: { precoVendaCentavos: c.precoSugeridoCentavos } })
   return c
 }

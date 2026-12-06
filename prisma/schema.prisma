@@ -356,6 +356,7 @@ model Tenant {
   assinaturaClienteItens AssinaturaClienteItem[]
   ordensProducao         OrdemProducao[]
   ordemProducaoItens     OrdemProducaoItem[]
+  marcacoesProducao      MarcacaoProducao[]
   listaCompras           ListaCompras[]
   listaComprasItens      ListaComprasItem[]
   estoqueInsumos         EstoqueInsumo[]
@@ -913,6 +914,7 @@ model Produto {
   cardapioItens      CardapioItem[]
   pedidoItens        PedidoItem[]
   producaoItens      OrdemProducaoItem[]
+  marcacoesProducao  MarcacaoProducao[]
   assinaturaItens    AssinaturaClienteItem[]
   estoque            EstoqueProduto?
   movimentacoes      MovimentacaoEstoque[]
@@ -1385,6 +1387,25 @@ model OrdemProducaoItem {
 
   @@unique([ordemProducaoId, produtoId])
   @@map("ordem_producao_itens")
+}
+
+/** Marcação leve de quantidade produzida por produto e dia, sem Estoque e sem baixa (RF-509 / D91). */
+model MarcacaoProducao {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  data                 DateTime @db.Date
+  produtoId            String
+  quantidadeProduzida  Int      @default(0)
+  atualizadoPorId      String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  produto Produto @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, data, produtoId])
+  @@index([tenantId, data])
+  @@map("marcacoes_producao")
 }
 
 model ListaCompras {

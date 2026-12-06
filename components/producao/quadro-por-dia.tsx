@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { Badge } from "@astryxdesign/core/Badge"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
@@ -12,6 +13,8 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import type { CartaoDoQuadroDeProducao, ColunaDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import { formatarReais } from "@/lib/domain/rotulos"
+
+import { MarcacaoProduzido } from "./marcacao-produzido"
 
 const QUANTIDADE = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 })
 const DIA_CURTO = new Intl.DateTimeFormat("pt-BR", {
@@ -26,14 +29,51 @@ function tituloDaColuna(data: ISODateString): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 
-/** Quadro de produção por dia (RF-502/RF-505, #145): uma coluna por data, hoje em destaque e dias sem pedido como "Livre". */
+function textoDaMarcacao(quantidade: number, planejada: number): string {
+  return `${quantidade} de ${planejada} unidades marcadas como produzidas`
+}
+
+/**
+ * Quadro de produção por dia (RF-502/RF-505, #145).
+ * Com RF-509 (sem Estoque), cada cartão pode marcar a quantidade produzida.
+ */
 export function QuadroPorDia({
-  colunas,
+  colunas: colunasIniciais,
+  podeMarcar = false,
   onSelecionarCartao,
 }: {
   colunas: ColunaDoQuadroDeProducao[]
+  podeMarcar?: boolean
   onSelecionarCartao: (cartao: CartaoDoQuadroDeProducao) => void
 }) {
+  const [colunas, setColunas] = useState(colunasIniciais)
+  const [base, setBase] = useState(colunasIniciais)
+  if (colunasIniciais !== base) {
+    setBase(colunasIniciais)
+    setColunas(colunasIniciais)
+  }
+
+  function aoMarcar(data: ISODateString, produtoId: string, quantidade: number) {
+    setColunas((atuais) =>
+      atuais.map((coluna) => {
+        if (coluna.data !== data) return coluna
+        return {
+          ...coluna,
+          cartoes: coluna.cartoes.map((cartao) => {
+            if (cartao.produtoId !== produtoId) return cartao
+            return {
+              ...cartao,
+              quantidadeConcluida: quantidade,
+              fonteProgresso: "marcacao",
+              textoProgresso: textoDaMarcacao(quantidade, cartao.quantidadePlanejada),
+              divergente: false,
+            }
+          }),
+        }
+      }),
+    )
+  }
+
   return (
     <section className="pratio-producao-quadro" aria-label="Quadro de produção por dia">
       {colunas.map((coluna) => (
@@ -56,7 +96,9 @@ export function QuadroPorDia({
             ) : (
               <VStack gap={2}>
                 <Text color="secondary">
-                  {coluna.totalUnidades === 1 ? "1 unidade" : `${QUANTIDADE.format(coluna.totalUnidades)} unidades`}
+                  {coluna.totalUnidades === 1
+                    ? "1 unidade"
+                    : `${QUANTIDADE.format(coluna.totalUnidades)} unidades`}
                 </Text>
                 {coluna.cartoes.map((cartao) => (
                   <Card key={`${cartao.data}-${cartao.produtoId}`} variant="default" padding={3}>
@@ -65,18 +107,38 @@ export function QuadroPorDia({
                         <StackItem size="fill">
                           <Text weight="semibold">{cartao.nome}</Text>
                         </StackItem>
-                        <Badge label={`${QUANTIDADE.format(cartao.quantidadePlanejada)} un`} variant="neutral" />
+                        <Badge
+                          label={`${QUANTIDADE.format(cartao.quantidadePlanejada)} un`}
+                          variant="neutral"
+                        />
                       </HStack>
 
                       <ProgressBar
                         label={cartao.textoProgresso}
                         value={Math.min(cartao.quantidadeConcluida, cartao.quantidadePlanejada)}
                         max={Math.max(1, cartao.quantidadePlanejada)}
-                        variant={cartao.quantidadeConcluida >= cartao.quantidadePlanejada ? "success" : "accent"}
+                        variant={
+                          cartao.quantidadeConcluida >= cartao.quantidadePlanejada ? "success" : "accent"
+                        }
                       />
 
                       {cartao.custoEstimadoCentavos !== undefined ? (
                         <Text color="secondary">{formatarReais(cartao.custoEstimadoCentavos)}</Text>
+                      ) : null}
+
+                      {podeMarcar ? (
+                        <MarcacaoProduzido
+                          data={cartao.data}
+                          produtoId={cartao.produtoId}
+                          nome={cartao.nome}
+                          quantidadePlanejada={cartao.quantidadePlanejada}
+                          quantidadeInicial={
+                            cartao.fonteProgresso === "marcacao" ? cartao.quantidadeConcluida : 0
+                          }
+                          onAtualizado={(quantidade) =>
+                            aoMarcar(cartao.data, cartao.produtoId, quantidade)
+                          }
+                        />
                       ) : null}
 
                       <Button

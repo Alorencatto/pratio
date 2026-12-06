@@ -18,6 +18,7 @@ import type { CartaoDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import { formatarReais } from "@/lib/domain/rotulos"
 
 import { AcaoGerarLista } from "./acao-gerar-lista"
+import { AcaoImprimirProducao } from "./acao-imprimir-producao"
 import { FiltrosDeProducao } from "./filtros-de-producao"
 import { NecessidadesPorCategoria } from "./necessidades-por-categoria"
 import { PainelDetalheProduto } from "./painel-detalhe-produto"
@@ -45,6 +46,7 @@ export function TelaDeProducao({
   const [cartaoSelecionado, setCartaoSelecionado] = useState<CartaoDoQuadroDeProducao | null>(null)
   const { periodo } = dados
   const semPedidos = dados.produtos.length === 0 && dados.necessidades.length === 0
+  const semProducao = dados.produtos.length === 0
   const titulo = tituloCurtoDaProducao(periodo, hoje, {
     unidades: dados.unidades,
     pedidos: dados.pedidos,
@@ -66,7 +68,10 @@ export function TelaDeProducao({
                 </Text>
               </VStack>
             </StackItem>
-            <AcaoGerarLista periodo={periodo} desabilitado={semPedidos} />
+            <HStack gap={2} wrap="wrap" vAlign="end">
+              <AcaoImprimirProducao periodo={periodo} desabilitado={semProducao} />
+              <AcaoGerarLista periodo={periodo} desabilitado={semPedidos} />
+            </HStack>
           </HStack>
         </LayoutHeader>
       }
@@ -111,7 +116,9 @@ export function TelaDeProducao({
 
                   {visao === "dia" ? (
                     <QuadroPorDia
+                      key={`${periodo.de}-${periodo.ate}-${periodo.incluirPendentes}`}
                       colunas={dados.quadro}
+                      podeMarcar={Boolean(dados.podeMarcarProducao)}
                       onSelecionarCartao={setCartaoSelecionado}
                     />
                   ) : (

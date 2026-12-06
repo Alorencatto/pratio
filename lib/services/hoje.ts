@@ -5,6 +5,7 @@ import { planejarProducao } from "@/lib/domain/producao"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
+import { obterMarcacoesDoPeriodo } from "./marcacoes-producao"
 import { listarPendenciasDeHoje, type PendenciaNutricional } from "./pendencias-nutricionais"
 import { calcularPlanoDoPeriodo, projetarNecessidades, projetarProducao, type PlanoCalculado } from "./producao"
 
@@ -58,12 +59,20 @@ export interface PedidoQueExigeAcao {
 }
 
 export interface PainelDeProducao {
-  produtos: { produtoId: string; nome: string; quantidade: number }[]
+  produtos: {
+    produtoId: string
+    nome: string
+    quantidade: number
+    /** RF-509: quantidade marcada como produzida (só sem Estoque). */
+    quantidadeProduzida?: number
+  }[]
   unidades: number
   compras: { insumoId: string; nome: string; unidade: UnidadeDaLista; quantidadeNecessaria: number; embalagens: number; embalagemQuantidade: number }[]
   totalDeInsumos: number
   /** Só Dono e Gerente. */
   custoEstimadoCentavos?: number
+  /** RF-509: permite marcar produzido neste painel. */
+  podeMarcarProducao?: boolean
 }
 
 export interface PainelFinanceiro {
@@ -256,10 +265,27 @@ export async function obterPainelDeHoje(tenantId: string, papel: PapelMembro, da
     entregas,
   }
   if (podeAcessarProducao(papel)) {
+    const estoqueAtivo = await db.tenantModulo.findFirst({
+      where: { modulo: "ESTOQUE", ativo: true },
+      select: { id: true },
+    })
     const [producao, previsaoProducao] = await Promise.all([
       montarProducao(tenantId, papel, data),
       montarPrevisaoProducao(tenantId, papel, data),
     ])
+    if (!estoqueAtivo) {
+      const marcacoes = await obterMarcacoesDoPeriodo(tenantId, {
+        de: data,
+        ate: data,
+        incluirPendentes: false,
+      })
+      const marcacoesDoDia = marcacoes.get(data)
+      producao.podeMarcarProducao = true
+      producao.produtos = producao.produtos.map((produto) => ({
+        ...produto,
+        quantidadeProduzida: marcacoesDoDia?.get(produto.produtoId) ?? 0,
+      }))
+    }
     painel.producao = producao
     painel.previsaoProducao = previsaoProducao
   }

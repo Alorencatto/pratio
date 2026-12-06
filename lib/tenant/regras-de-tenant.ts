@@ -46,6 +46,7 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "NotificacaoLog",
   "OrdemProducao",
   "OrdemProducaoItem",
+  "MarcacaoProducao",
   "Pagamento",
   "Pedido",
   "PedidoEvento",

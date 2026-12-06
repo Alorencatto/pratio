@@ -27,8 +27,17 @@ function criarClient(): PrismaClient {
   return new PrismaClient({ adapter })
 }
 
-export const prisma = globalParaPrisma.prisma ?? criarClient()
-
-if (process.env.NODE_ENV !== "production") {
-  globalParaPrisma.prisma = prisma
+function obterClient(): PrismaClient {
+  if (!globalParaPrisma.prisma) globalParaPrisma.prisma = criarClient()
+  return globalParaPrisma.prisma
 }
+
+// Rotas importam serviços durante a coleta do build. Adie a leitura de
+// DATABASE_URL até o primeiro uso real do client, dentro de uma requisição.
+export const prisma = new Proxy({} as PrismaClient, {
+  get(_alvo, propriedade) {
+    const client = obterClient()
+    const valor = Reflect.get(client, propriedade, client) as unknown
+    return typeof valor === "function" ? valor.bind(client) : valor
+  },
+})

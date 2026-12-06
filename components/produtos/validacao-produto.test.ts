@@ -12,11 +12,20 @@ describe("validação do produto", () => {
 
   it("aponta cada campo com texto que diz como corrigir", () => {
     const erros = validarProduto(
-      { nome: " B ", rotuloUnidadeVenda: "un", itens: [{ ...item, quantidade: 0 }], margemAlvoPercent: 120, precoVendaCentavos: 0 },
+      {
+        nome: " B ",
+        rotuloUnidadeVenda: "un",
+        itens: [{ ...item, quantidade: 0 }],
+        margemAlvoPercent: 99.99,
+        taxaPagamentoPercent: 3.5,
+        impostoPercent: 0,
+        precoVendaCentavos: 0,
+      },
       nomeDoItem,
     )
     expect(erros.map((e) => e.campo)).toEqual(["nome", "itens.0.quantidade", "margemAlvoPercent", "precoVendaCentavos"])
     expect(erros[1]?.mensagem).toBe("Informe uma quantidade maior que zero para Farinha.")
+    expect(erros[2]?.mensagem).toContain("96,5")
   })
 
   it("exige composição", () => {

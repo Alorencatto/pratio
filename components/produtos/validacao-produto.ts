@@ -1,4 +1,5 @@
 import type { ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { margemMaximaExclusiva, mensagemMargemIncompativel } from "@/lib/domain/preco"
 
 import type { ItemDeComposicao } from "./composicao"
 
@@ -9,6 +10,8 @@ export interface DadosParaValidar {
   margemAlvoPercent?: number
   precoVendaCentavos?: number
   itens: ItemDeComposicao[]
+  taxaPagamentoPercent?: number
+  impostoPercent?: number
 }
 
 /**
@@ -30,8 +33,17 @@ export function validarProduto(dados: DadosParaValidar, nomeDoItem: (item: ItemD
       erros.push({ campo: `itens.${i}.quantidade`, mensagem: `Informe uma quantidade maior que zero para ${nomeDoItem(item)}.` })
   })
   const margem = dados.margemAlvoPercent
-  if (margem !== undefined && (margem < 0 || margem > 99.99))
-    erros.push({ campo: "margemAlvoPercent", mensagem: "Use uma margem alvo entre 0% e 99,99%." })
+  if (margem !== undefined) {
+    const taxa = dados.taxaPagamentoPercent ?? 0
+    const imposto = dados.impostoPercent ?? 0
+    const teto = margemMaximaExclusiva(taxa, imposto)
+    if (margem < 0 || margem >= teto) {
+      erros.push({
+        campo: "margemAlvoPercent",
+        mensagem: mensagemMargemIncompativel(margem, taxa, imposto),
+      })
+    }
+  }
   const preco = dados.precoVendaCentavos
   if (preco !== undefined && preco < 1)
     erros.push({ campo: "precoVendaCentavos", mensagem: "Informe o preço praticado ou use o preço sugerido." })
@@ -48,7 +60,7 @@ export function traduzirCampoDoProduto(campo: string): string | undefined {
   if (campo === "categoriaId") return "Escolha uma categoria da lista ou deixe em branco."
   if (campo === "tempoPreparoMin") return "Informe o tempo de preparo em minutos inteiros, a partir de 0."
   if (campo === "validadeDias") return "Informe a validade em dias inteiros, a partir de 0."
-  if (campo === "margemAlvoPercent") return "Use uma margem alvo entre 0% e 99,99%."
+  if (campo === "margemAlvoPercent") return "A margem alvo precisa caber junto com a taxa e o imposto (soma menor que 100%)."
   if (campo === "precoVendaCentavos") return "Informe um preço praticado entre R$ 0,01 e R$ 100.000,00."
   if (campo === "itens") return "Deixe entre 1 e 40 itens na composição."
   if (/^itens\.\d+\.quantidade$/.test(campo)) return "Informe uma quantidade maior que zero neste item."

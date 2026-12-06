@@ -3,6 +3,8 @@ import { custoDaReceita, custoDoItemDeInsumo, custoDoItemDeSubReceita, validarSu
 import { paraUnidadeBase, unidadeBaseDe, type UnidadeBase, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
 import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import type { DadosReceita, FiltrosReceitas } from "@/lib/schemas/receita"
+import { assinaturaDosItensDaReceita } from "@/lib/domain/alergenicos"
+import { marcarAlergenicosDesatualizadosPorReceitas } from "@/lib/services/alergenicos"
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { recalcularReceitaNutricional } from "@/lib/services/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -97,18 +99,29 @@ export async function atualizarReceita(tenantId: string, userId: string, id: str
 
 async function gravarReceita(tenantId: string, userId: string, id: string | null, dados: DadosReceita) {
   const db = prismaDoTenant(tenantId)
-  const antes = id ? await db.receita.findFirst({ where: { id }, select: { id: true } }) : null
+  const antes = id
+    ? await db.receita.findFirst({ where: { id }, select: { id: true, itens: { select: { insumoId: true, subReceitaId: true } } } })
+    : null
   if (id && !antes) throw naoEncontrado("Receita")
   const duplicada = await db.receita.findFirst({ where: { nome: dados.nome, ...(id ? { NOT: { id } } : {}) }, select: { id: true } })
   if (duplicada) throw conflito("NOME_EM_USO", "Já existe uma receita com esse nome.")
   const calculo = await calcularEValidar(tenantId, id ?? "", dados)
   const { itens, ...campos } = dados
+  const mudouConjuntoDeItens = Boolean(
+    id
+    && antes
+    && assinaturaDosItensDaReceita(antes.itens) !== assinaturaDosItensDaReceita(itens),
+  )
   const receitaId = await db.$transaction(async (tx) => {
     const rendimentoBase = paraUnidadeBase(dados.rendimentoQtde, dados.rendimentoUnidade as UnidadeDeEntrada)
     const unidadeBaseRendimento = unidadeBaseDe(dados.rendimentoUnidade as UnidadeDeEntrada)
     const receita = id ? await tx.receita.update({ where: { id }, data: { ...campos, rendimentoQtde: rendimentoBase.toFixed(3), rendimentoUnidade: unidadeBaseRendimento, custoTotalCentavos: calculo.custoTotalCentavos.toFixed(6), custoPorRendimentoCentavos: calculo.custoPorRendimentoCentavos.toFixed(6) }, select: { id: true } }) : await tx.receita.create({ data: { tenantId, ...campos, rendimentoQtde: rendimentoBase.toFixed(3), rendimentoUnidade: unidadeBaseRendimento, custoTotalCentavos: calculo.custoTotalCentavos.toFixed(6), custoPorRendimentoCentavos: calculo.custoPorRendimentoCentavos.toFixed(6) }, select: { id: true } })
     if (id) await tx.receitaItem.deleteMany({ where: { receitaId: id } })
     await tx.receitaItem.createMany({ data: itens.map((item) => ({ tenantId, receitaId: receita.id, insumoId: item.insumoId ?? null, subReceitaId: item.subReceitaId ?? null, quantidade: item.quantidade.toFixed(3), unidade: item.unidade, quantidadeEhBruta: item.quantidadeEhBruta, ordem: item.ordem })) })
+    // R5: conjunto de itens da receita mudou → produtos que a usam pedem nova revisão.
+    if (mudouConjuntoDeItens) {
+      await marcarAlergenicosDesatualizadosPorReceitas(tx as unknown as Prisma.TransactionClient, tenantId, [receita.id])
+    }
     return receita.id
   })
   await registrarAuditoria({ tenantId, userId, entidade: "Receita", entidadeId: receitaId, acao: id ? "ATUALIZAR" : "CRIAR" })

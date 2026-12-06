@@ -142,3 +142,19 @@ export async function marcarAlergenicosDesatualizadosPorInsumos(tx: Prisma.Trans
   const produtos = await tx.produto.findMany({ where: { tenantId, OR: [{ itens: { some: { insumoId: { in: insumoIds } } } }, { itens: { some: { receita: { itens: { some: { insumoId: { in: insumoIds } } } } } } }] }, select: { id: true } })
   for (const produto of produtos) await marcarAlergenicosDesatualizadosPorProduto(tx, tenantId, produto.id)
 }
+
+/** R5 (#159): troca de itens na receita invalida os produtos que a usam (direto ou como sub-receita). */
+export async function marcarAlergenicosDesatualizadosPorReceitas(tx: Prisma.TransactionClient, tenantId: string, receitaIds: string[]) {
+  if (!receitaIds.length) return
+  const produtos = await tx.produto.findMany({
+    where: {
+      tenantId,
+      OR: [
+        { itens: { some: { receitaId: { in: receitaIds } } } },
+        { itens: { some: { receita: { itens: { some: { subReceitaId: { in: receitaIds } } } } } } },
+      ],
+    },
+    select: { id: true },
+  })
+  for (const produto of produtos) await marcarAlergenicosDesatualizadosPorProduto(tx, tenantId, produto.id)
+}

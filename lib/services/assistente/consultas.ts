@@ -7,7 +7,7 @@ import {
   podeAcessarProducao,
   podeVerCusto,
 } from "@/lib/domain/permissoes"
-import { alertaDeMargem } from "@/lib/domain/preco"
+import { alertaDeMargem, margemReal } from "@/lib/domain/preco"
 import type { CanalAssistente, PapelMembro } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio, naoEncontrado, semPermissao } from "@/lib/http/erros"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
@@ -150,6 +150,7 @@ export async function consultaAlertas(ctx: ContextoAssistente) {
             nome: true,
             precoVendaCentavos: true,
             custoTotalCentavos: true,
+            margemAlvoPercent: true,
           },
           take: 100,
         })
@@ -159,20 +160,30 @@ export async function consultaAlertas(ctx: ContextoAssistente) {
   const config = podeCusto
     ? await db.configFinanceira.findUnique({
         where: { tenantId: ctx.tenantId },
-        select: { margemPadraoPercent: true, taxaPixPercent: true, impostoPercent: true },
+        select: {
+          margemPadraoPercent: true,
+          taxaPixPercent: true,
+          taxaCartaoPercent: true,
+          impostoPercent: true,
+        },
       })
     : null
-  const margemAlvo = config?.margemPadraoPercent.toNumber() ?? 40
-  const taxa = config?.taxaPixPercent.toNumber() ?? 0
+  const margemPadrao = config?.margemPadraoPercent.toNumber() ?? 40
+  const taxa = Math.max(config?.taxaPixPercent.toNumber() ?? 0, config?.taxaCartaoPercent.toNumber() ?? 0)
   const imposto = config?.impostoPercent.toNumber() ?? 0
 
   const margensBaixas = produtos
     .map((p) => {
       const preco = p.precoVendaCentavos
       const custo = p.custoTotalCentavos.toNumber()
-      const liquido = preco * (1 - taxa / 100) * (1 - imposto / 100)
-      const margem = liquido > 0 ? ((liquido - custo) / liquido) * 100 : -100
-      return { id: p.id, nome: p.nome, margemRealPercent: Math.round(margem * 100) / 100, alerta: alertaDeMargem(margem, margemAlvo) }
+      const margem = margemReal(preco, custo, taxa, imposto)
+      const margemAlvo = p.margemAlvoPercent?.toNumber() ?? margemPadrao
+      return {
+        id: p.id,
+        nome: p.nome,
+        margemRealPercent: Math.round(margem * 100) / 100,
+        alerta: alertaDeMargem(margem, margemAlvo),
+      }
     })
     .filter((p) => p.alerta !== "OK")
 

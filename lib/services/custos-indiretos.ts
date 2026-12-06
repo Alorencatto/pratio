@@ -170,22 +170,22 @@ export async function criarCustoIndireto(tenantId: string, userId: string, dados
     const contexto = tx as unknown as Prisma.TransactionClient
     await gravarValor(contexto, tenantId, custo.id, dados.valorMensalCentavos, dados.vigenteDesde)
     await recalcularCascata(contexto, tenantId, [], true)
-    await registrarAuditoria({
-      tenantId,
-      userId,
-      entidade: "CustoIndireto",
-      entidadeId: custo.id,
-      acao: "CRIAR",
-      depois: dados,
-    })
     return custo.id
   }, { timeout: 30_000, isolationLevel: "Serializable" })
+  await registrarAuditoria({
+    tenantId,
+    userId,
+    entidade: "CustoIndireto",
+    entidadeId: id,
+    acao: "CRIAR",
+    depois: dados,
+  })
   return obterCustoIndireto(tenantId, id, dados.vigenteDesde)
 }
 
 export async function atualizarCustoIndireto(tenantId: string, userId: string, id: string, dados: DadosAtualizarCustoIndireto) {
   const db = prismaDoTenant(tenantId)
-  await db.$transaction(async (tx) => {
+  const antes = await db.$transaction(async (tx) => {
     const existente = await tx.custoIndireto.findFirst({ where: { id } })
     if (!existente) throw naoEncontrado("Custo indireto")
     await tx.custoIndireto.update({
@@ -197,16 +197,17 @@ export async function atualizarCustoIndireto(tenantId: string, userId: string, i
       await gravarValor(contexto, tenantId, id, dados.valorMensalCentavos, dados.vigenteDesde)
     }
     await recalcularCascata(contexto, tenantId, [], true)
-    await registrarAuditoria({
-      tenantId,
-      userId,
-      entidade: "CustoIndireto",
-      entidadeId: id,
-      acao: "ATUALIZAR",
-      antes: { nome: existente.nome, categoria: existente.categoria, ativo: existente.ativo },
-      depois: dados,
-    })
+    return { nome: existente.nome, categoria: existente.categoria, ativo: existente.ativo }
   }, { timeout: 30_000, isolationLevel: "Serializable" })
+  await registrarAuditoria({
+    tenantId,
+    userId,
+    entidade: "CustoIndireto",
+    entidadeId: id,
+    acao: "ATUALIZAR",
+    antes,
+    depois: dados,
+  })
   return obterCustoIndireto(
     tenantId,
     id,
@@ -216,21 +217,21 @@ export async function atualizarCustoIndireto(tenantId: string, userId: string, i
 
 export async function desativarCustoIndireto(tenantId: string, userId: string, id: string) {
   const db = prismaDoTenant(tenantId)
-  return db.$transaction(async (tx) => {
+  await db.$transaction(async (tx) => {
     const existente = await tx.custoIndireto.findFirst({ where: { id } })
     if (!existente) throw naoEncontrado("Custo indireto")
     if (!existente.ativo) throw conflito("JA_DESATIVADO", "Este custo já está desativado.")
     await tx.custoIndireto.update({ where: { id }, data: { ativo: false } })
     await recalcularCascata(tx as unknown as Prisma.TransactionClient, tenantId, [], true)
-    await registrarAuditoria({
-      tenantId,
-      userId,
-      entidade: "CustoIndireto",
-      entidadeId: id,
-      acao: "DESATIVAR",
-      antes: { ativo: true },
-      depois: { ativo: false },
-    })
-    return { ok: true as const }
   }, { timeout: 30_000, isolationLevel: "Serializable" })
+  await registrarAuditoria({
+    tenantId,
+    userId,
+    entidade: "CustoIndireto",
+    entidadeId: id,
+    acao: "DESATIVAR",
+    antes: { ativo: true },
+    depois: { ativo: false },
+  })
+  return { ok: true as const }
 }

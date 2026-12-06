@@ -103,7 +103,13 @@ export function FormularioProduto({
   const set = (v: Partial<Form>) => setForm((f) => ({ ...f, ...v }))
   const nomeDoItem = (item: ItemDeComposicao) =>
     opcoesConhecidas.find((o) => o.id === (item.insumoId ?? item.receitaId))?.nome ?? "este item"
-  const { salvando, erros, geral, setGeral, persistir } = usePersistenciaDoProduto({ id, form, nomeDoItem })
+  const { salvando, erros, geral, setGeral, persistir } = usePersistenciaDoProduto({
+    id,
+    form,
+    nomeDoItem,
+    taxaPagamentoPercent: simulacao?.taxaPagamentoPercent,
+    impostoPercent: simulacao?.impostoPercent,
+  })
   // Nutrição só com módulo; rótulo só após existir id.
   const temNutricaoNaJornada = temNutricao
   const temRotuloNaJornada = Boolean(id)
@@ -120,7 +126,12 @@ export function FormularioProduto({
         }))
         setAvisoSimulacao("")
       } catch (e) {
-        setAvisoSimulacao(e instanceof Error ? e.message : "Não foi possível calcular o preço agora.")
+        const mensagem = e instanceof Error ? e.message : ""
+        setAvisoSimulacao(
+          mensagem && !mensagem.toLowerCase().includes("inesperado")
+            ? mensagem
+            : "Não foi possível calcular o preço agora. Tente de novo.",
+        )
       }
     }, 350)
     return () => clearTimeout(timer)

@@ -2814,6 +2814,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D94 | Status do pedido no assistente (RF-403) | Só no painel · prévia confirmada no chat | **O chat prepara e confirma a transição operacional.** Cancelamento com motivo continua no painel. A reversão vale por cinco minutos se o status não mudou ([ADR 0071](decisoes/0071-status-de-pedido-no-assistente.md)). |
 | D95 | Pagamento no assistente (RF-404) | Só no painel · prévia confirmada no chat | **O chat prepara e confirma o pagamento** (valor em reais → centavos). Dono e gerente desfazem em até cinco minutos; atendente só confirma ([ADR 0072](decisoes/0072-pagamento-no-assistente.md)). |
 | D96 | Custos indiretos e fechamento (#165) | Só Configurações · Financeiro com vigência | **CRUD no Financeiro com categorias e histórico mensal; rateio pelos vigentes; snapshot direto×indireto no pedido; fechamento por competência sem dupla contagem** ([ADR 0075](decisoes/0075-custos-indiretos-e-fechamento.md)). |
+| D97 | Quando invalidar alergênicos (#159) | Qualquer mudança de quantidade · só conjunto de itens | **Quantidade/unidade/ordem não invalidam; troca de itens do produto ou da receita usada sim** ([ADR 0076](decisoes/0076-revisao-de-alergenicos-quando-invalidar.md)). R2–R4/R6 depois da #161. |
+| D98 | Margem vs markup (#157, #164) | Markup · margem sobre o preço · modo por negócio | **Mantém margem sobre o preço** com teto dinâmico e texto explicativo; markup/modo por negócio só se produtores confirmarem ([ADR 0077](decisoes/0077-margem-sobre-o-preco.md)). |
 
 ---
 

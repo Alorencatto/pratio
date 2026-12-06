@@ -11,6 +11,7 @@ import type { ReactNode } from "react"
 import { CampoMoeda } from "@/components/comuns/campo-moeda"
 import { idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
 import { LinhaDeValor } from "@/components/comuns/linha-de-valor"
+import { margemMaximaExclusiva } from "@/lib/domain/preco"
 import { formatarReais } from "@/lib/domain/rotulos"
 
 export interface LinhaDeCustoDoProduto {
@@ -31,6 +32,8 @@ export interface SimulacaoDePreco {
   margemRealPercent: number
   lucroUnitarioCentavos: number
   alerta: "OK" | "ATENCAO" | "NEGATIVA"
+  taxaPagamentoPercent?: number
+  impostoPercent?: number
 }
 
 interface Props {
@@ -55,6 +58,13 @@ export function ResumoDoPreco({
 }: Props) {
   const praticado = precoVendaCentavos ?? simulacao?.precoSugeridoCentavos ?? 0
   const linhas = simulacao?.linhas ?? []
+  const taxa = simulacao?.taxaPagamentoPercent ?? 0
+  const imposto = simulacao?.impostoPercent ?? 0
+  const tetoMargem = margemMaximaExclusiva(taxa, imposto)
+  const descricaoMargem =
+    tetoMargem > 0
+      ? `Usada para o preço sugerido. Máximo ${tetoMargem.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}% com as taxas atuais (margem sobre o preço; 50% ≈ preço o dobro do custo líquido de taxas).`
+      : "Usada para o preço sugerido. Com as taxas atuais não há espaço para margem."
   return (
     <>
       <Heading level={2}>3. Custo e preço</Heading>
@@ -94,12 +104,12 @@ export function ResumoDoPreco({
       <NumberInput
         id={idDoCampo("margemAlvoPercent")}
         label="Margem alvo (%)"
-        description="Usada para o preço sugerido."
+        description={descricaoMargem}
         min={0}
-        max={99.99}
+        max={Math.max(0, tetoMargem - 0.01)}
         step={0.5}
         value={margemAlvoPercent}
-        onChange={(v) => onMargemAlvo(v ?? 0)}
+        onChange={(v) => onMargemAlvo(Math.min(v ?? 0, Math.max(0, tetoMargem - 0.01)))}
         status={statusDoCampo(erros, "margemAlvoPercent")}
       />
       <CampoMoeda

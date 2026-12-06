@@ -72,8 +72,27 @@ export function derivarAlergenicos(entrada: { componentes: readonly ComponenteAl
   }
 }
 
-/** Assinatura estável da composição — mudança aqui exige nova revisão de alergênicos. */
+/**
+ * Assinatura dos itens do produto para invalidar alergênicos (RF-212 / #159).
+ * Só o conjunto de insumos/receitas importa: quantidade, unidade e ordem não invalidam (R1).
+ */
 export function assinaturaDaComposicaoDoProduto(
+  itens: ReadonlyArray<{ insumoId?: string | null; receitaId?: string | null; quantidade?: number | string; unidade?: string }>,
+) {
+  return JSON.stringify(
+    itens
+      .map((item) => ({
+        insumoId: item.insumoId ?? null,
+        receitaId: item.receitaId ?? null,
+      }))
+      .sort((a, b) =>
+        `${a.insumoId ?? ""}:${a.receitaId ?? ""}`.localeCompare(`${b.insumoId ?? ""}:${b.receitaId ?? ""}`),
+      ),
+  )
+}
+
+/** Assinatura com quantidade e unidade — usada na nutrição, que depende das proporções. */
+export function assinaturaDaComposicaoComQuantidades(
   itens: ReadonlyArray<{ insumoId?: string | null; receitaId?: string | null; quantidade: number | string; unidade: string }>,
 ) {
   return JSON.stringify(
@@ -88,6 +107,22 @@ export function assinaturaDaComposicaoDoProduto(
         `${a.insumoId ?? ""}:${a.receitaId ?? ""}`.localeCompare(`${b.insumoId ?? ""}:${b.receitaId ?? ""}`)
         || a.quantidade.localeCompare(b.quantidade)
         || a.unidade.localeCompare(b.unidade),
+      ),
+  )
+}
+
+/** Identidade dos itens de uma receita (insumo/sub-receita), sem quantidade — dispara R5. */
+export function assinaturaDosItensDaReceita(
+  itens: ReadonlyArray<{ insumoId?: string | null; subReceitaId?: string | null }>,
+) {
+  return JSON.stringify(
+    itens
+      .map((item) => ({
+        insumoId: item.insumoId ?? null,
+        subReceitaId: item.subReceitaId ?? null,
+      }))
+      .sort((a, b) =>
+        `${a.insumoId ?? ""}:${a.subReceitaId ?? ""}`.localeCompare(`${b.insumoId ?? ""}:${b.subReceitaId ?? ""}`),
       ),
   )
 }

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  assinaturaDaComposicaoComQuantidades,
   assinaturaDaComposicaoDoProduto,
+  assinaturaDosItensDaReceita,
   derivarAlergenicos,
   ordenarIngredientesPorQuantidade,
   type ComponenteAlergenico,
@@ -39,13 +41,33 @@ describe("derivação de ingredientes e alergênicos (RF-212)", () => {
     ])).toEqual(["Arroz", "Feijão", "Sal"])
   })
 
-  it("detecta mudança real na composição do produto", () => {
+  it("ignora quantidade, unidade e ordem na assinatura de alergênicos (R1)", () => {
     const base = [{ insumoId: "a", receitaId: null, quantidade: 100, unidade: "G" }]
     expect(assinaturaDaComposicaoDoProduto(base)).toBe(
-      assinaturaDaComposicaoDoProduto([{ ...base[0]!, quantidade: "100.000" }]),
+      assinaturaDaComposicaoDoProduto([{ ...base[0]!, quantidade: 120, unidade: "KG" }]),
     )
     expect(assinaturaDaComposicaoDoProduto(base)).not.toBe(
-      assinaturaDaComposicaoDoProduto([{ ...base[0]!, quantidade: 120 }]),
+      assinaturaDaComposicaoDoProduto([{ insumoId: "b", receitaId: null, quantidade: 100, unidade: "G" }]),
+    )
+  })
+
+  it("detecta mudança de proporção na assinatura nutricional", () => {
+    const base = [{ insumoId: "a", receitaId: null, quantidade: 100, unidade: "G" }]
+    expect(assinaturaDaComposicaoComQuantidades(base)).toBe(
+      assinaturaDaComposicaoComQuantidades([{ ...base[0]!, quantidade: "100.000" }]),
+    )
+    expect(assinaturaDaComposicaoComQuantidades(base)).not.toBe(
+      assinaturaDaComposicaoComQuantidades([{ ...base[0]!, quantidade: 120 }]),
+    )
+  })
+
+  it("detecta troca de itens na receita (R5)", () => {
+    const base = [{ insumoId: "a", subReceitaId: null }]
+    expect(assinaturaDosItensDaReceita(base)).toBe(
+      assinaturaDosItensDaReceita([{ insumoId: "a", subReceitaId: null }]),
+    )
+    expect(assinaturaDosItensDaReceita(base)).not.toBe(
+      assinaturaDosItensDaReceita([{ insumoId: "b", subReceitaId: null }]),
     )
   })
 

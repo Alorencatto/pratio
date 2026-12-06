@@ -11,7 +11,18 @@ import { useState } from "react"
 import { formatarPercentual, formatarReais } from "@/lib/domain/rotulos"
 import { postar } from "@/lib/http/cliente"
 
-export interface ProdutoImpactado { id: string; nome: string; custoAntesCentavos: number; custoDepoisCentavos: number; margemAntesPercent: number; margemDepoisPercent: number; precoAtualCentavos: number; precoSugeridoCentavos: number; precoManual: boolean }
+export interface ProdutoImpactado {
+  id: string
+  nome: string
+  custoAntesCentavos: number
+  custoDepoisCentavos: number
+  margemAntesPercent: number
+  margemDepoisPercent: number
+  precoAtualCentavos: number
+  precoSugeridoCentavos: number
+  precoManual: boolean
+  avisoMargemIncompativel?: boolean
+}
 type Linha = ProdutoImpactado & Record<string, unknown>
 export function DialogoDeImpacto({ itens, alertas = [], onClose }: { itens: ProdutoImpactado[]; alertas?: { nome: string; percentual: number }[]; onClose: () => void }) {
   const [selecionados, setSelecionados] = useState(() => new Set(itens.filter((i) => !i.precoManual).map((i) => i.id)))
@@ -20,7 +31,12 @@ export function DialogoDeImpacto({ itens, alertas = [], onClose }: { itens: Prod
   const toast = useToast()
   const colunas: TableColumn<Linha>[] = [
     { key: "selecionar", header: "Aplicar", renderCell: (p) => <Switch label={`Aplicar sugerido em ${p.nome}`} value={selecionados.has(p.id)} onChange={(checked) => setSelecionados((s) => { const novo = new Set(s); if (checked) novo.add(p.id); else novo.delete(p.id); return novo })} /> },
-    { key: "nome", header: "Produto", renderCell: (p) => p.nome },
+    {
+      key: "nome",
+      header: "Produto",
+      renderCell: (p) =>
+        p.avisoMargemIncompativel ? `${p.nome} (margem alvo incompatível com as taxas atuais)` : p.nome,
+    },
     { key: "custo", header: "Custo antes → depois", renderCell: (p) => `${formatarReais(p.custoAntesCentavos)} → ${formatarReais(p.custoDepoisCentavos)}` },
     { key: "margem", header: "Margem antes → depois", renderCell: (p) => `${formatarPercentual(p.margemAntesPercent)} → ${formatarPercentual(p.margemDepoisPercent)}` },
     { key: "preco", header: "Preço atual / sugerido", renderCell: (p) => `${formatarReais(p.precoAtualCentavos)} / ${formatarReais(p.precoSugeridoCentavos)}` },

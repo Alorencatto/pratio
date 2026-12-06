@@ -10,7 +10,7 @@ import { conflito, naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import type { DadosProduto, DadosSimulacao, FiltrosProdutos } from "@/lib/schemas/produto"
 import { obterConfigFinanceira, validarCategoriaProduto } from "@/lib/services/config-financeira"
 import { registrarAuditoria } from "@/lib/services/auditoria"
-import { assinaturaDaComposicaoDoProduto } from "@/lib/domain/alergenicos"
+import { assinaturaDaComposicaoComQuantidades, assinaturaDaComposicaoDoProduto } from "@/lib/domain/alergenicos"
 import { marcarAlergenicosDesatualizadosPorProduto } from "@/lib/services/alergenicos"
 import { marcarCalculosNutricionaisDesatualizados, recalcularProdutoNutricional } from "@/lib/services/nutricao"
 import { somarCustosIndiretosVigentes } from "@/lib/services/custos-indiretos"
@@ -160,28 +160,32 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
     if (id) await tx.produtoItem.deleteMany({ where: { produtoId: id } })
     await tx.produtoItem.createMany({ data: dados.itens.map((item) => ({ tenantId, produtoId: p.id, insumoId: "insumoId" in item ? item.insumoId ?? null : null, receitaId: "receitaId" in item ? item.receitaId ?? null : null, quantidade: item.quantidade.toFixed(3), unidade: item.unidade, ordem: item.ordem })) })
     if (id && anteriorNutricao) {
-      const mudouComposicao = assinaturaDaComposicaoDoProduto(anteriorNutricao.itens.map((item) => ({
+      const itensAntes = anteriorNutricao.itens.map((item) => ({
         insumoId: item.insumoId,
         receitaId: item.receitaId,
         quantidade: item.quantidade.toString(),
         unidade: item.unidade,
-      }))) !== assinaturaDaComposicaoDoProduto(dados.itens.map((item) => ({
+      }))
+      const itensDepois = dados.itens.map((item) => ({
         insumoId: "insumoId" in item ? item.insumoId ?? null : null,
         receitaId: "receitaId" in item ? item.receitaId ?? null : null,
         quantidade: item.quantidade,
         unidade: item.unidade,
-      })))
+      }))
+      // Nutrição depende das proporções; alergênicos só do conjunto de itens (R1 / #159).
+      const mudouProporcao = assinaturaDaComposicaoComQuantidades(itensAntes) !== assinaturaDaComposicaoComQuantidades(itensDepois)
+      const mudouConjuntoDeItens = assinaturaDaComposicaoDoProduto(itensAntes) !== assinaturaDaComposicaoDoProduto(itensDepois)
       const textoDecimal = (valor: { toString(): string } | number | null | undefined) =>
         valor === null || valor === undefined ? null : Number(valor.toString()).toFixed(3)
-      const mudouEntradaNutricional = mudouComposicao
+      const mudouEntradaNutricional = mudouProporcao
         || textoDecimal(anteriorNutricao.pesoLiquidoG) !== textoDecimal(dados.pesoLiquidoG)
         || textoDecimal(anteriorNutricao.porcoesPorEmbalagem) !== textoDecimal(dados.porcoesPorEmbalagem)
       // Marca só quando a entrada do cálculo muda; o recálculo fora da transação limpa o estado.
       if (mudouEntradaNutricional) {
         await marcarCalculosNutricionaisDesatualizados(tx as unknown as Prisma.TransactionClient, tenantId, [p.id])
       }
-      // Só invalida a revisão humana quando a composição muda; porção/validade/preço não pedem nova revisão.
-      if (mudouComposicao) {
+      // Quantidade/unidade/ordem não pedem nova revisão de alergênicos (ADR 0076).
+      if (mudouConjuntoDeItens) {
         await marcarAlergenicosDesatualizadosPorProduto(tx as unknown as Prisma.TransactionClient, tenantId, p.id)
       }
     }

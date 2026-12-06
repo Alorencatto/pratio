@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest"
-import { alertaDeMargem, arredondarPreco, lucroUnitario, margemReal, precoSugerido, somaPercentuais } from "@/lib/domain/preco"
+
+import { ErroDeNegocio } from "@/lib/http/erros"
+import {
+  alertaDeMargem,
+  arredondarPreco,
+  lucroUnitario,
+  margemMaximaExclusiva,
+  margemReal,
+  precoSugerido,
+  precoSugeridoOuNulo,
+  somaPercentuais,
+} from "@/lib/domain/preco"
 
 describe("preço RF-205", () => {
   it("calcula sugestão, arredondamentos, margem e lucro", () => {
@@ -13,8 +24,21 @@ describe("preço RF-205", () => {
     expect(alertaDeMargem(10, 40)).toBe("ATENCAO")
     expect(alertaDeMargem(20, 40)).toBe("OK")
   })
-  it("rejeita percentuais que chegam a 100% e lida com preço zero", () => {
-    expect(() => somaPercentuais(90, 10, 0)).toThrow("A soma de margem, taxa e imposto precisa ser menor que 100%.")
+
+  it("rejeita percentuais ≥ 100% com ErroDeNegocio e mensagem do teto", () => {
+    expect(margemMaximaExclusiva(3.5, 0)).toBe(96.5)
+    expect(() => somaPercentuais(96.5, 3.5, 0)).toThrow(ErroDeNegocio)
+    try {
+      somaPercentuais(99.99, 3.5, 0)
+    } catch (erro) {
+      expect(erro).toBeInstanceOf(ErroDeNegocio)
+      expect((erro as ErroDeNegocio).code).toBe("MARGEM_INCOMPATIVEL")
+      expect((erro as ErroDeNegocio).status).toBe(422)
+      expect((erro as ErroDeNegocio).message).toContain("96,5")
+      expect((erro as ErroDeNegocio).message).toContain("3,5")
+    }
+    expect(precoSugeridoOuNulo(100, 99.99, 3.5, 0, "NENHUM")).toBeNull()
+    expect(precoSugeridoOuNulo(100, 40, 3.5, 0, "NENHUM")).toBeTypeOf("number")
     expect(margemReal(0, 100, 2, 3)).toBe(0)
   })
 })

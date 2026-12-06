@@ -8,6 +8,7 @@ import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useState } from "react"
 import { CampoMoeda } from "@/components/comuns/campo-moeda"
+import { margemMaximaExclusiva } from "@/lib/domain/preco"
 import { atualizar } from "@/lib/http/cliente"
 
 export interface ConfigFinanceiraUI { margemPadraoPercent: number; taxaPixPercent: number; taxaCartaoPercent: number; impostoPercent: number; limiteDescontoPercent: number; limiteAlertaInflacaoPercent: number; custoHoraMaoDeObraCentavos: number; volumeMensalEstimado: number; arredondamentoPreco: "NENHUM" | "PROXIMO_0_50" | "PROXIMO_1_00" | "TERMINA_90" }
@@ -17,6 +18,8 @@ export function SecaoPrecosMargem({ inicial, podeEditar }: { inicial: ConfigFina
   const [erro, setErro] = useState("")
   const toast = useToast()
   const set = (campo: keyof ConfigFinanceiraUI, novo: number | string) => setValor((v) => ({ ...v, [campo]: novo }))
+  const taxa = Math.max(valor.taxaPixPercent, valor.taxaCartaoPercent)
+  const tetoMargem = margemMaximaExclusiva(taxa, valor.impostoPercent)
   async function salvar() {
     setErro(""); setSalvando(true)
     try { await atualizar("/api/v1/negocio/config-financeira", valor); toast({ body: "Preços e margem salvos", uniqueID: "config-financeira" }) }
@@ -24,8 +27,15 @@ export function SecaoPrecosMargem({ inicial, podeEditar }: { inicial: ConfigFina
     finally { setSalvando(false) }
   }
   return <VStack gap={4}>
-    <Text type="supporting">A taxa considerada no preço sugerido usa a maior taxa entre Pix e cartão.</Text>
-    <NumberInput label="Margem padrão (%)" value={valor.margemPadraoPercent} onChange={(n) => set("margemPadraoPercent", n)} isDisabled={!podeEditar} />
+    <Text type="supporting">A taxa considerada no preço sugerido usa a maior taxa entre Pix e cartão. A margem é sobre o preço (50% ≈ preço o dobro do custo líquido de taxas), não markup sobre o custo.</Text>
+    <NumberInput
+      label="Margem padrão (%)"
+      description={`Máximo ${tetoMargem.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}% com as taxas atuais.`}
+      value={valor.margemPadraoPercent}
+      max={Math.max(0, tetoMargem - 0.01)}
+      onChange={(n) => set("margemPadraoPercent", Math.min(n ?? 0, Math.max(0, tetoMargem - 0.01)))}
+      isDisabled={!podeEditar}
+    />
     <NumberInput label="Taxa Pix (%)" value={valor.taxaPixPercent} onChange={(n) => set("taxaPixPercent", n)} isDisabled={!podeEditar} />
     <NumberInput label="Taxa de cartão (%)" value={valor.taxaCartaoPercent} onChange={(n) => set("taxaCartaoPercent", n)} isDisabled={!podeEditar} />
     <NumberInput label="Imposto (%)" value={valor.impostoPercent} onChange={(n) => set("impostoPercent", n)} isDisabled={!podeEditar} />

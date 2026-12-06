@@ -1,22 +1,14 @@
----
-description: session handoff, regenerate with /handoff when a quest finishes
-budget_tokens: 1000
----
-# STATUS — pratio
+# Session Status
 
-> Last updated: 2026-12-06
+**Updated:** 2026-12-06
+**Branch:** main
+**Focus:** Correções #157, #159, #164
 
-## Em andamento
+## Done
+- #157: `MARGEM_INCOMPATIVEL` 422, teto dinâmico na UI, cascata resiliente, assistente alinhado ao painel
+- #159 R1+R5: assinatura de alergênicos só por conjunto de itens; receita altera invalida produtos; ADR 0076
+- #164: decisão A documentada (ADR 0077 + D98); sem markup
 
-- Branch `feat/rf-510-ordens-da-semana`: #147 (RF-510) + #150 (modo foco) + #165 (RF-207/906). Commit/PR pendentes.
-- Não incluir diffs locais do assistente (`lib/services/assistente/acoes.ts`, teste).
-
-## Done (nesta sessão)
-
-- #147 RF-510: lote de ordens diárias (≤7 dias), ADR 0073, D92.
-- #150 modo foco: `/producao/foco`, cartões −/+, ficha, conclusão com confirmação / marcação leve, ADR 0074.
-- #165 custos indiretos + fechamento: vigência, CRUD Financeiro, snapshot direto×indireto, RF-906, ADR 0075, D96.
-
-## Próximo
-
-- Commit + PR cobrindo #147, #150 e #165; fechar issues / labels conforme convenção.
+## Next
+- Opcional: commit das correções na main
+- #159 PR3 (R2–R4/R6) após #161

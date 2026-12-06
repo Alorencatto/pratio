@@ -85,18 +85,29 @@ export function rota<P extends Record<string, string> = Record<string, string>>(
       if (erro instanceof ErroDeNegocio) return respostaDeErro(erro)
       // Sinais internos do Next (uso dinâmico no build, redirecionamento) têm `digest` e precisam chegar ao framework.
       if (typeof erro === "object" && erro !== null && "digest" in erro) throw erro
-      if (erro instanceof ZodError) {
+      // Duck-type: cópias duplicadas do Zod no bundle quebram `instanceof ZodError`.
+      const issues =
+        erro instanceof ZodError
+          ? erro.issues
+          : erro && typeof erro === "object" && "name" in erro && (erro as { name: string }).name === "ZodError" &&
+              "issues" in erro && Array.isArray((erro as { issues: unknown }).issues)
+            ? (erro as ZodError).issues
+            : null
+      if (issues) {
         return NextResponse.json(
           {
             error: "Dados inválidos.",
             code: "VALIDACAO",
-            details: erro.issues.map((i) => ({ campo: i.path.join("."), mensagem: i.message })),
+            details: issues.map((i) => ({ campo: i.path.join("."), mensagem: i.message })),
           },
           { status: 422 },
         )
       }
       Sentry.captureException(erro)
-      console.warn("Falha inesperada na rota", erro instanceof Error ? erro.name : "desconhecido")
+      console.warn(
+        "Falha inesperada na rota",
+        erro instanceof Error ? `${erro.name}: ${erro.message}` : "desconhecido",
+      )
       return NextResponse.json({ error: "Erro inesperado. Tente novamente.", code: "ERRO_INTERNO" }, { status: 500 })
     }
   }

@@ -53,6 +53,14 @@ export function FormularioCustoIndireto({
 
   async function salvar() {
     setErro(null)
+    if (nome.trim().length < 2) {
+      setErro("Informe o nome do custo (mínimo 2 caracteres).")
+      return
+    }
+    if (!/^\d{4}-\d{2}-01$/.test(vigenteDesde.trim())) {
+      setErro("A vigência deve ser o primeiro dia do mês no formato AAAA-MM-01.")
+      return
+    }
     if (!/^\d{1,7}([,.]\d{1,2})?$/.test(valor.trim())) {
       setErro("Informe um valor mensal em reais, com até duas casas decimais.")
       return
@@ -62,25 +70,30 @@ export function FormularioCustoIndireto({
     try {
       if (modo === "novo") {
         await postar("/api/v1/custos-indiretos", {
-          nome,
+          nome: nome.trim(),
           categoria,
           valorMensalCentavos,
-          vigenteDesde,
+          vigenteDesde: vigenteDesde.trim(),
           ativo,
         })
       } else if (inicial) {
         await atualizar(`/api/v1/custos-indiretos/${inicial.id}`, {
-          nome,
+          nome: nome.trim(),
           categoria,
           ativo,
           valorMensalCentavos,
-          vigenteDesde,
+          vigenteDesde: vigenteDesde.trim(),
         })
       }
       router.push("/financeiro/custos-indiretos")
       router.refresh()
     } catch (falha) {
-      setErro(falha instanceof ErroApi ? falha.message : "Não foi possível salvar. Tente de novo.")
+      if (falha instanceof ErroApi) {
+        const detalhe = falha.details?.[0]?.mensagem
+        setErro(detalhe ? `${falha.message} ${detalhe}` : falha.message)
+      } else {
+        setErro("Não foi possível salvar. Tente de novo.")
+      }
       setOcupado(false)
     }
   }

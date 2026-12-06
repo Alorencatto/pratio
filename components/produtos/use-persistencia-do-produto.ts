@@ -35,10 +35,14 @@ export function usePersistenciaDoProduto({
   id,
   form,
   nomeDoItem,
+  taxaPagamentoPercent,
+  impostoPercent,
 }: {
   id?: string
   form: ProdutoPersistivel
   nomeDoItem: (item: ItemDeComposicao) => string
+  taxaPagamentoPercent?: number
+  impostoPercent?: number
 }) {
   const router = useRouter()
   const [salvando, setSalvando] = useState(false)
@@ -46,7 +50,7 @@ export function usePersistenciaDoProduto({
   const [geral, setGeral] = useState("")
 
   async function persistir(opcoes: { permanecer: boolean; etapaSeguinte?: string }) {
-    const locais = validarProduto(form, nomeDoItem)
+    const locais = validarProduto({ ...form, taxaPagamentoPercent, impostoPercent }, nomeDoItem)
     setGeral("")
     setErros(locais)
     if (locais.length) return null

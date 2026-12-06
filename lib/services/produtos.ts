@@ -3,6 +3,7 @@ import { ratearCustoIndireto } from "@/lib/domain/insumos-avancados"
 import { hojeNoFuso } from "@/lib/domain/datas"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { custoDoProduto } from "@/lib/domain/produto"
+import { calcularPorcoesPorEmbalagem } from "@/lib/domain/porcoes"
 import { margemReal, lucroUnitario, precoSugerido, alertaDeMargem } from "@/lib/domain/preco"
 import { paraUnidadeBase, unidadeBaseDe, type UnidadeBase, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
 import { custoDoItemDeInsumo, custoDoItemDeSubReceita } from "@/lib/domain/receita"
@@ -142,7 +143,7 @@ async function validarClienteDoProduto(tenantId: string, clienteId: string | nul
 
 async function gravarProduto(tenantId: string, userId: string, id: string | null, dados: DadosProduto) {
   const db = prismaDoTenant(tenantId)
-  const anterior = id ? await db.produto.findFirst({ where: { id }, select: { id: true, clienteId: true } }) : null
+  const anterior = id ? await db.produto.findFirst({ where: { id }, select: { id: true, clienteId: true, pesoLiquidoG: true, porcaoQuantidade: true, porcaoUnidade: true, porcoesPorEmbalagem: true } }) : null
   if (id && !anterior) throw naoEncontrado("Produto")
   const clienteAnteriorId = anterior?.clienteId ?? null
   const clienteId = dados.clienteId === undefined ? clienteAnteriorId : dados.clienteId
@@ -152,6 +153,21 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
   }
   await validarCategoriaProduto(tenantId, dados.categoriaId)
   const c = await calcularProduto(tenantId, dados)
+  const pesoEfetivo = dados.pesoLiquidoG !== undefined ? dados.pesoLiquidoG : anterior?.pesoLiquidoG?.toNumber() ?? null
+  const porcaoQuantidadeEfetiva = dados.porcaoQuantidade !== undefined ? dados.porcaoQuantidade : anterior?.porcaoQuantidade?.toNumber() ?? null
+  const porcaoUnidadeEfetiva = dados.porcaoUnidade !== undefined
+    ? dados.porcaoUnidade
+    : anterior?.porcaoUnidade === "G" || anterior?.porcaoUnidade === "ML" || anterior?.porcaoUnidade === "UN"
+      ? anterior.porcaoUnidade
+      : null
+  const porcoesCalculadas = calcularPorcoesPorEmbalagem({ pesoLiquidoG: pesoEfetivo, porcaoQuantidade: porcaoQuantidadeEfetiva, porcaoUnidade: porcaoUnidadeEfetiva })
+  const porcoesAnteriores = anterior?.porcoesPorEmbalagem?.toNumber() ?? null
+  const informouEntradaDePorcoes = dados.pesoLiquidoG !== undefined || dados.porcaoQuantidade !== undefined || dados.porcaoUnidade !== undefined
+  const porcoesEfetivas = dados.porcoesPorEmbalagem !== undefined
+    ? dados.porcoesPorEmbalagem ?? porcoesCalculadas.valor
+    : informouEntradaDePorcoes
+      ? porcoesCalculadas.valor
+      : porcoesAnteriores
   const novoId = await db.$transaction(async (tx) => {
     await travarCriacaoNoPlano(tx, tenantId)
     const atual = id ? await tx.produto.findFirstOrThrow({ where: { id }, select: { ativo: true } }) : null
@@ -159,7 +175,7 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
       await exigirCriacaoNoPlano(tx, tenantId, dados.ativo ? "produtos" : undefined)
     }
     const decimal = (valor: number | null | undefined) => valor === undefined ? undefined : valor === null ? null : valor.toFixed(3)
-    const input = { nome: dados.nome, descricao: dados.descricao, tipo: dados.tipo, categoriaId: dados.categoriaId, clienteId, rotuloUnidadeVenda: dados.rotuloUnidadeVenda, tempoPreparoMin: dados.tempoPreparoMin, validadeDias: dados.validadeDias, margemAlvoPercent: c.margemAlvoPercent.toFixed(2), precoVendaCentavos: dados.precoVendaCentavos ?? c.precoSugeridoCentavos, precoManual: dados.precoVendaCentavos !== undefined, ativo: dados.ativo, exigeValidade: dados.exigeValidade, custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoDiretoCentavos: c.custoDireto.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, custoCalculadoEm: new Date(), ...(decimal(dados.pesoLiquidoG) !== undefined ? { pesoLiquidoG: decimal(dados.pesoLiquidoG) } : {}), ...(decimal(dados.porcaoQuantidade) !== undefined ? { porcaoQuantidade: decimal(dados.porcaoQuantidade) } : {}), ...(dados.porcaoUnidade !== undefined ? { porcaoUnidade: dados.porcaoUnidade } : {}), ...(decimal(dados.porcoesPorEmbalagem) !== undefined ? { porcoesPorEmbalagem: decimal(dados.porcoesPorEmbalagem) } : {}), ...(dados.medidaCaseira !== undefined ? { medidaCaseira: dados.medidaCaseira } : {}), ...(dados.exibirNutricional !== undefined ? { exibirNutricional: dados.exibirNutricional } : {}) }
+    const input = { nome: dados.nome, descricao: dados.descricao, tipo: dados.tipo, categoriaId: dados.categoriaId, clienteId, rotuloUnidadeVenda: dados.rotuloUnidadeVenda, tempoPreparoMin: dados.tempoPreparoMin, validadeDias: dados.validadeDias, margemAlvoPercent: c.margemAlvoPercent.toFixed(2), precoVendaCentavos: dados.precoVendaCentavos ?? c.precoSugeridoCentavos, precoManual: dados.precoVendaCentavos !== undefined, ativo: dados.ativo, exigeValidade: dados.exigeValidade, custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoDiretoCentavos: c.custoDireto.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, custoCalculadoEm: new Date(), ...(decimal(dados.pesoLiquidoG) !== undefined ? { pesoLiquidoG: decimal(dados.pesoLiquidoG) } : {}), ...(decimal(dados.porcaoQuantidade) !== undefined ? { porcaoQuantidade: decimal(dados.porcaoQuantidade) } : {}), ...(dados.porcaoUnidade !== undefined ? { porcaoUnidade: dados.porcaoUnidade } : {}), porcoesPorEmbalagem: decimal(porcoesEfetivas), ...(dados.medidaCaseira !== undefined ? { medidaCaseira: dados.medidaCaseira } : {}), ...(dados.exibirNutricional !== undefined ? { exibirNutricional: dados.exibirNutricional } : {}) }
     const anteriorNutricao = id
       ? await tx.produto.findFirstOrThrow({
         where: { id },
@@ -192,8 +208,8 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
       const textoDecimal = (valor: { toString(): string } | number | null | undefined) =>
         valor === null || valor === undefined ? null : Number(valor.toString()).toFixed(3)
       const mudouEntradaNutricional = mudouProporcao
-        || textoDecimal(anteriorNutricao.pesoLiquidoG) !== textoDecimal(dados.pesoLiquidoG)
-        || textoDecimal(anteriorNutricao.porcoesPorEmbalagem) !== textoDecimal(dados.porcoesPorEmbalagem)
+        || textoDecimal(anteriorNutricao.pesoLiquidoG) !== textoDecimal(pesoEfetivo)
+        || textoDecimal(anteriorNutricao.porcoesPorEmbalagem) !== textoDecimal(porcoesEfetivas)
       // Marca só quando a entrada do cálculo muda; o recálculo fora da transação limpa o estado.
       if (mudouEntradaNutricional) {
         await marcarCalculosNutricionaisDesatualizados(tx as unknown as Prisma.TransactionClient, tenantId, [p.id])

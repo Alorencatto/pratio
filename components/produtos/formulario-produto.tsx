@@ -11,7 +11,7 @@ import { TextArea } from "@astryxdesign/core/TextArea"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import { idDoCampo, statusDoCampo } from "@/components/comuns/erros-de-campo"
 import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
@@ -105,10 +105,10 @@ export function FormularioProduto({
   const [avisoSimulacao, setAvisoSimulacao] = useState("")
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
-  const set = (v: Partial<Form>) => setForm((f) => ({ ...f, ...v }))
+  const set = useCallback((v: Partial<Form>) => setForm((f) => ({ ...f, ...v })), [])
   const nomeDoItem = (item: ItemDeComposicao) =>
     opcoesConhecidas.find((o) => o.id === (item.insumoId ?? item.receitaId))?.nome ?? "este item"
-  const { salvando, erros, geral, setGeral, persistir } = usePersistenciaDoProduto({
+  const { salvando, erros, geral, setGeral, persistir, tentarNovamente } = usePersistenciaDoProduto({
     id,
     form,
     nomeDoItem,
@@ -192,7 +192,7 @@ export function FormularioProduto({
       rotuloDoCliente={rotuloDaEtapaDoProduto("cliente")}
       nutricao={temNutricaoNaJornada ? (
         <VStack gap={3}>
-          <SecaoNutricionalProduto id={id} celular={false} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} porcoes={form.porcoesPorEmbalagem} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />
+          <SecaoNutricionalProduto id={id} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />
           {proxima ? <Button label={rotuloDoContinuarDoProduto(proxima)} variant="secondary" onClick={() => setAbaAtiva(proxima)} /> : null}
         </VStack>
       ) : undefined}
@@ -204,7 +204,7 @@ export function FormularioProduto({
           onContinuar={proxima ? () => setAbaAtiva(proxima) : undefined}
         />
       ) : undefined}
-      erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
+      erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} onTentarDeNovo={geral ? () => void tentarNovamente() : undefined} /> : null}
       identidade={
         <>
           <Heading level={2}>{rotuloDaEtapaDoProduto("identidade")}</Heading>

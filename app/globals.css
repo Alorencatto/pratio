@@ -235,6 +235,20 @@
     }
   }
 
+  /* Porção do rótulo: uma coluna no celular, duas no desktop (#162). */
+  .pratio-campos-da-porcao {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .pratio-campos-da-porcao {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   /* Linhas de campos curtos e relacionados (IBM Carbon): quebram sozinhas quando falta largura. */
   .pratio-linha-de-campos {
     display: grid;

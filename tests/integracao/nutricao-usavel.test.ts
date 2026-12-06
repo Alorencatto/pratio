@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { GET as GET_ETIQUETAS } from "@/app/api/v1/cardapios/[id]/etiquetas/route"
+import { GET as GET_ROTULAGEM } from "@/app/api/v1/produtos/[id]/rotulagem/route"
 import { POST as POST_PREVIA } from "@/app/api/v1/nutricao/previa/route"
 import { env } from "@/lib/config/env"
 import { paraDataDoBanco } from "@/lib/domain/datas"
@@ -10,6 +11,7 @@ import { obterCadastroNutricional, sobrescreverNutrientesDoInsumo } from "@/lib/
 import { explicarNutricao } from "@/lib/services/explicacao-nutricional"
 import { recalcularProdutoNutricional, recalcularReceitaNutricional } from "@/lib/services/nutricao"
 import { importarLoteNutricional } from "@/lib/services/plataforma/importacao-nutricional"
+import { criarProduto } from "@/lib/services/produtos"
 import { gerarEtiquetasDoCardapio, gerarFichaDaSemana, resumirEtiquetasDoCardapio } from "@/lib/services/rotulagem-do-cardapio"
 
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
@@ -53,6 +55,26 @@ describe("módulo nutricional utilizável", () => {
       valor: "90.000",
       overrideAutor: user.nome,
     })
+  })
+
+  it("RF-1006: deriva porções do peso e da porção e usa no cálculo nutricional", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Porções")
+    await prisma.tenantModulo.create({ data: { tenantId: tenant.id, modulo: "NUTRICAO", ativo: true } })
+    const importado = await importarLoteNutricional(lote, { checksumCalculado: lote.fonte.checksum })
+    const insumo = await prisma.insumo.create({ data: { tenantId: tenant.id, nome: "Base porção", unidadeBase: "G", embalagemQtde: 1000, embalagemPrecoCentavos: 100, custoPorUnidadeBaseCentavos: 0.1, alimentoReferenciaId: importado.alimentoIds[0] } })
+    const produtoId = await criarProduto(tenant.id, user.id, {
+      nome: "Marmita 400 g", tipo: "MARMITA", categoriaId: null, rotuloUnidadeVenda: "un", ativo: true,
+      pesoLiquidoG: 400, porcaoQuantidade: 200, porcaoUnidade: "G", porcoesPorEmbalagem: null,
+      itens: [{ insumoId: insumo.id, receitaId: null, quantidade: 400, unidade: "G", ordem: 0 }],
+    })
+    expect((await prisma.produto.findUniqueOrThrow({ where: { id: produtoId } })).porcoesPorEmbalagem?.toNumber()).toBe(2)
+    expect((await prisma.calculoNutricional.findFirstOrThrow({ where: { produtoId } })).porcoes?.toNumber()).toBe(2)
+
+    Object.assign(sessao, { tenantId: tenant.id, userId: user.id, papel: "DONO", modulos: ["NUTRICAO"] })
+    const prontidao = await GET_ROTULAGEM(requisicao("GET", `/api/v1/produtos/${produtoId}/rotulagem`), { params: Promise.resolve({ id: produtoId }) })
+    expect(prontidao.status).toBe(200)
+    const corpo = await prontidao.json() as { bloqueios: Array<{ codigo: string }> }
+    expect(corpo.bloqueios.map((item) => item.codigo)).not.toContain("PORCOES_AUSENTES")
   })
 
   it("recalcula receita e produto depois do override e explica o preparo", async () => {

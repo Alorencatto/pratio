@@ -199,7 +199,7 @@ Lançamentos avulsos, rankings, segmentos de clientes e CSV seguem na [issue #45
 
 ## M10 · Nutrição
 
-**RF-1001–1005, RF-209 e RF-212 · Parcial e utilizável.** O módulo liga cada insumo a uma referência nutricional e calcula macros do produto e da porção, além de micronutrientes. A tabela nutricional aparece na vitrine ou etiqueta quando liberada, com fichas técnicas, etiquetas térmica/colorida, lote e ficha da semana. Alergênicos são derivados e revisáveis. Metas por cliente (RF-1003) e sugestões de combinação (RF-1004) seguem planejadas. A cobertura nutricional ampla e a licença comercial da base ainda limitam a publicação segura. [Issue #43](https://github.com/Alorencatto/pratio/issues/43)
+**RF-1001–1006, RF-209 e RF-212 · Parcial e utilizável.** O módulo liga cada insumo a uma referência nutricional e calcula macros do produto e da porção, além de micronutrientes. A tabela nutricional aparece na vitrine ou etiqueta quando liberada, com fichas técnicas, etiquetas térmica/colorida, lote e ficha da semana. Alergênicos são derivados e revisáveis. Metas por cliente (RF-1003) e sugestões de combinação (RF-1004) seguem planejadas. A cobertura nutricional ampla e a licença comercial da base ainda limitam a publicação segura. [Issue #43](https://github.com/Alorencatto/pratio/issues/43)
 
 ## M11 · IA assistiva
 

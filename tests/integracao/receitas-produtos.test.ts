@@ -70,6 +70,30 @@ describe("receitas e produtos RF-201 a RF-214", () => {
     expect(esquemaFiltrosReceitas.safeParse({ cursor: "" }).success).toBe(false)
     expect(esquemaFiltrosProdutos.safeParse({ cursor: "" }).success).toBe(false)
   })
+  it("RF-1006: calcula porções por embalagem e preserva o ajuste manual", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Porções")
+    const insumo = await criarInsumo(tenant.id, user.id, dadosInsumo("Base"))
+    const base: DadosProduto = {
+      ...dadosProduto("", insumo),
+      nome: "Produto automático",
+      itens: [{ insumoId: insumo, receitaId: null, quantidade: 400, unidade: "G", ordem: 0 }],
+      pesoLiquidoG: 400,
+      porcaoQuantidade: 200,
+      porcaoUnidade: "G",
+      porcoesPorEmbalagem: null,
+    }
+    const automatico = await criarProduto(tenant.id, user.id, base)
+    expect((await prisma.produto.findUniqueOrThrow({ where: { id: automatico } })).porcoesPorEmbalagem?.toNumber()).toBe(2)
+
+    const manual = await criarProduto(tenant.id, user.id, { ...base, nome: "Produto manual", porcoesPorEmbalagem: 3 })
+    expect((await prisma.produto.findUniqueOrThrow({ where: { id: manual } })).porcoesPorEmbalagem?.toNumber()).toBe(3)
+
+    const emMililitros = await criarProduto(tenant.id, user.id, { ...base, nome: "Produto em ml", porcaoUnidade: "ML" })
+    expect((await prisma.produto.findUniqueOrThrow({ where: { id: emMililitros } })).porcoesPorEmbalagem).toBeNull()
+
+    const semPeso = await criarProduto(tenant.id, user.id, { ...base, nome: "Produto sem peso", pesoLiquidoG: null })
+    expect((await prisma.produto.findUniqueOrThrow({ where: { id: semPeso } })).porcoesPorEmbalagem).toBeNull()
+  })
   it("isola receitas por tenant e recalcula o custo por rendimento", async () => {
     const { tenant: a, user } = await criarTenantDeTeste("Receitas A")
     const { tenant: b } = await criarTenantDeTeste("Receitas B")

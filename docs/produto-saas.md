@@ -293,6 +293,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-1002 | Tabela nutricional na etiqueta e na vitrine (opcional por produto) | F2 |
 | RF-1003 | Metas por cliente e comparação com o pedido | F3 |
 | RF-1004 | Sugestão de combinação de marmitas para fechar a meta de macros do cliente | F3 |
+| RF-1006 | Porções por embalagem calculadas do peso líquido e da porção, com ajuste manual e retorno ao automático (#162) | F2 |
 
 ### 5.12 M11 — IA assistiva (somente consultiva)
 
@@ -2817,6 +2818,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D97 | Quando invalidar alergênicos (#159) | Qualquer mudança de quantidade · só conjunto de itens | **Quantidade/unidade/ordem não invalidam; troca de itens do produto ou da receita usada sim** ([ADR 0076](decisoes/0076-revisao-de-alergenicos-quando-invalidar.md)). A #161 implementa o recálculo e a comparação ao salvar a declaração do insumo; revisão pré-preenchida e auditoria de manutenção/invalidação seguem pendentes. |
 | D98 | Margem vs markup (#157, #164) | Markup · margem sobre o preço · modo por negócio | **Mantém margem sobre o preço** com teto dinâmico e texto explicativo; markup/modo por negócio só se produtores confirmarem ([ADR 0077](decisoes/0077-margem-sobre-o-preco.md)). |
 | D99 | Produto personalizado por cliente (#167) | Nome único global · único por escopo · sem unicidade | **Vínculo opcional com cliente; nome único por escopo (genérico × cliente), filtro por busca + “Sem cliente”, coluna para todos e filtro só para `PAPEIS_DE_CLIENTES`.** Produto personalizado só entra no pedido do próprio cliente e fica fora do cardápio; anonimização desvincula e audita ([ADR 0078](decisoes/0078-produto-personalizado-por-cliente.md)). |
+| D100 | Porções por embalagem (#162) | Manter manual · calcular sempre · calcular com override | **Calcula peso líquido ÷ porção em g com uma casa decimal, selo “calculado”, ajuste manual preservado e “Voltar ao automático”.** Sem coluna nova: o valor salvo que difere do cálculo é manual. Porção em ml ou unidade não calcula e explica; produto vazio recebe a frase de orientação. O servidor também deriva quando o valor não é informado. Numeração: RF-1005 já pertence a vitaminas e minerais (#72), então a entrega usa RF-1006. |
 
 ---
 

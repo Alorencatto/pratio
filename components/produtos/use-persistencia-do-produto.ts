@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { errosDaApi, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
 import { atualizar, postar } from "@/lib/http/cliente"
@@ -49,8 +49,10 @@ export function usePersistenciaDoProduto({
   const [salvando, setSalvando] = useState(false)
   const [erros, setErros] = useState<ErroDeCampo[]>([])
   const [geral, setGeral] = useState("")
+  const ultimaTentativa = useRef<{ permanecer: boolean; etapaSeguinte?: string } | null>(null)
 
   async function persistir(opcoes: { permanecer: boolean; etapaSeguinte?: string }) {
+    ultimaTentativa.current = opcoes
     const locais = validarProduto({ ...form, taxaPagamentoPercent, impostoPercent }, nomeDoItem)
     setGeral("")
     setErros(locais)
@@ -88,5 +90,11 @@ export function usePersistenciaDoProduto({
     }
   }
 
-  return { salvando, erros, geral, setErros, setGeral, persistir }
+  async function tentarNovamente() {
+    const ultima = ultimaTentativa.current
+    if (!ultima) return null
+    return persistir(ultima)
+  }
+
+  return { salvando, erros, geral, setErros, setGeral, persistir, tentarNovamente }
 }

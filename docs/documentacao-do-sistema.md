@@ -531,12 +531,13 @@ total    = subtotal − desconto + taxa de entrega
 
 ### M10 · Nutrição
 
-**Requisitos:** RF-1001 a RF-1005, RF-209, RF-212 · **Módulo opcional `NUTRICAO`**.
+**Requisitos:** RF-1001 a RF-1006, RF-209, RF-212 · **Módulo opcional `NUTRICAO`**.
 
 #### O que existe
 
 - **Base de referência (RF-105):** fontes versionadas, gate de licença, busca e vínculo ao insumo; dados sintéticos para testes (`SINTETICA`, `SINTETICA_MICROS`).
 - **Macros (RF-1001/RF-209):** calorias, proteínas, carboidratos, gorduras, fibras e sódio por porção e por 100 g/ml; cálculo puro com `Decimal`, hash/frescor e estados de cálculo.
+- **Porções por embalagem (RF-1006):** peso líquido ÷ porção em g, com uma casa decimal, ajuste manual e retorno ao automático; ml e unidade não calculam.
 - **Micronutrientes (RF-1005):** vitaminas e minerais com metadata em português, grupos, conversões explícitas `MG`, `UG` e `G`, e cobertura desconhecida sinalizada.
 - **Cascata nutricional:** recálculo de receita e produto quando insumos mudam; itens mistos g + ml com rendimento; embalagens ignoradas.
 - **Alergênicos (RF-212):** derivação, estados, revisão manual e invalidação pendente.

@@ -14,6 +14,7 @@ export interface ProdutoPersistivel {
   descricao?: string
   tipo: string
   categoriaId: string | null
+  clienteId?: string | null
   rotuloUnidadeVenda: string
   tempoPreparoMin?: number | null
   exigeValidade?: boolean
@@ -56,10 +57,31 @@ export function usePersistenciaDoProduto({
     if (locais.length) return null
     setSalvando(true)
     try {
+      const payload = {
+        nome: form.nome,
+        descricao: form.descricao,
+        tipo: form.tipo,
+        categoriaId: form.categoriaId,
+        clienteId: form.clienteId ?? null,
+        rotuloUnidadeVenda: form.rotuloUnidadeVenda,
+        tempoPreparoMin: form.tempoPreparoMin,
+        exigeValidade: form.exigeValidade,
+        validadeDias: form.validadeDias,
+        margemAlvoPercent: form.margemAlvoPercent,
+        precoVendaCentavos: form.precoVendaCentavos,
+        ativo: form.ativo,
+        pesoLiquidoG: form.pesoLiquidoG,
+        porcaoQuantidade: form.porcaoQuantidade,
+        porcaoUnidade: form.porcaoUnidade,
+        porcoesPorEmbalagem: form.porcoesPorEmbalagem,
+        medidaCaseira: form.medidaCaseira,
+        exibirNutricional: form.exibirNutricional,
+        itens: form.itens,
+      }
       let produtoId = id
-      if (id) await atualizar(`/api/v1/produtos/${id}`, form)
+      if (id) await atualizar(`/api/v1/produtos/${id}`, payload)
       else {
-        const criado = await postar<{ id: string }>("/api/v1/produtos", form)
+        const criado = await postar<{ id: string }>("/api/v1/produtos", payload)
         produtoId = criado.id
       }
       if (opcoes.permanecer) {

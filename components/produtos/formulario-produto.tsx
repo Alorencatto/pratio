@@ -2,11 +2,12 @@
 
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
+import { Link } from "@astryxdesign/core/Link"
 import { NumberInput } from "@astryxdesign/core/NumberInput"
 import { Selector } from "@astryxdesign/core/Selector"
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
 import { Switch } from "@astryxdesign/core/Switch"
-import { Heading } from "@astryxdesign/core/Text"
+import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextArea } from "@astryxdesign/core/TextArea"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -17,6 +18,7 @@ import { idDoCampo, statusDoCampo } from "@/components/comuns/erros-de-campo"
 import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
 import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
+import { SeletorDeCliente, type ClienteSelecionado } from "@/components/comuns/seletor-de-cliente"
 import { ROTULO_TIPO_PRODUTO } from "@/lib/domain/rotulos"
 import type { TipoProduto } from "@/lib/generated/prisma/enums"
 import { ErroApi, excluir, postar } from "@/lib/http/cliente"
@@ -41,6 +43,10 @@ interface Form {
   descricao?: string
   tipo: TipoProduto
   categoriaId: string | null
+  clienteId?: string | null
+  /** Só para hidratar o seletor na edição; não vai na API. */
+  clienteNome?: string
+  clienteTelefone?: string
   rotuloUnidadeVenda: string
   tempoPreparoMin?: number | null
   validadeDias?: number | null
@@ -72,6 +78,7 @@ export function FormularioProduto({
   resumoAlergenicos,
   bloqueiosDoRotulo,
   temNutricao = false,
+  marca,
 }: {
   opcoes: OpcaoDeComposicao[]
   categorias: { id: string; nome: string }[]
@@ -82,6 +89,7 @@ export function FormularioProduto({
   resumoAlergenicos?: ResumoAlergenicosProdutoData | null
   bloqueiosDoRotulo?: { pronta: boolean; bloqueios: Array<{ codigo: string; mensagem: string }> } | null
   temNutricao?: boolean
+  marca?: { logoUrl: string | null; nomeNegocio: string; corPrimaria: string | null; timezone: string }
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -93,7 +101,12 @@ export function FormularioProduto({
     return etapaNaUrl
   })
   const [form, setForm] = useState<Form>(
-    inicial ?? { nome: "", tipo: "OUTRO", categoriaId: null, rotuloUnidadeVenda: "un", ativo: true, itens: [] },
+    inicial ?? { nome: "", tipo: "OUTRO", categoriaId: null, clienteId: null, rotuloUnidadeVenda: "un", ativo: true, itens: [] },
+  )
+  const [clienteSelecionado, setClienteSelecionado] = useState<ClienteSelecionado | null>(
+    inicial?.clienteId && inicial.clienteNome
+      ? { id: inicial.clienteId, nome: inicial.clienteNome, telefone: inicial.clienteTelefone }
+      : null,
   )
   const [opcoesConhecidas, setOpcoesConhecidas] = useState(opcoes)
   const [simulacao, setSimulacao] = useState<SimulacaoDePreco | null>(null)
@@ -187,7 +200,28 @@ export function FormularioProduto({
       rotuloDoCliente={rotuloDaEtapaDoProduto("cliente")}
       nutricao={temNutricaoNaJornada ? (
         <VStack gap={3}>
-          <SecaoNutricionalProduto id={id} celular={false} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} porcoes={form.porcoesPorEmbalagem} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />
+          <SecaoNutricionalProduto
+            id={id}
+            celular={false}
+            calculo={calculoNutricional ?? null}
+            explicacao={explicacao ?? null}
+            bloqueios={bloqueiosDoRotulo ?? null}
+            itens={form.itens}
+            porcoes={form.porcoesPorEmbalagem}
+            peso={form.pesoLiquidoG}
+            porcao={form.porcaoQuantidade}
+            unidade={form.porcaoUnidade}
+            porcoesEmbalagem={form.porcoesPorEmbalagem}
+            medida={form.medidaCaseira}
+            exibir={form.exibirNutricional}
+            set={set}
+            nomeProduto={form.nome || "Produto"}
+            logoUrl={marca?.logoUrl}
+            nomeNegocio={marca?.nomeNegocio}
+            corPrimaria={marca?.corPrimaria}
+            validadeDias={form.validadeDias}
+            timezone={marca?.timezone}
+          />
           {proxima ? <Button label={rotuloDoContinuarDoProduto(proxima)} variant="secondary" onClick={() => setAbaAtiva(proxima)} /> : null}
         </VStack>
       ) : undefined}
@@ -214,6 +248,22 @@ export function FormularioProduto({
             <CheckboxInput label="Exigir validade no estoque" value={form.exigeValidade ?? false} onChange={(exigeValidade) => set({ exigeValidade })} />
             <Switch label="Produto ativo" value={form.ativo} onChange={(ativo) => set({ ativo })} />
           </section>
+          <SeletorDeCliente
+            label="Cliente (produto personalizado)"
+            description="Deixe vazio para um produto genérico. Personalizados ficam fora do cardápio."
+            isOptional
+            value={clienteSelecionado}
+            erros={erros}
+            onChange={(cliente) => {
+              setClienteSelecionado(cliente)
+              set({ clienteId: cliente?.id ?? null })
+            }}
+          />
+          {clienteSelecionado ? (
+            <Text size="sm">
+              <Link href={`/clientes/${clienteSelecionado.id}`}>{clienteSelecionado.nome}</Link>
+            </Text>
+          ) : null}
           {proxima ? <Button label={rotuloDoContinuarDoProduto(proxima)} variant="secondary" onClick={() => setAbaAtiva(proxima)} /> : null}
         </>
       }

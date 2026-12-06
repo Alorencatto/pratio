@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T19:58:07.009Z
-> Files: 718 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T23:00:14.609Z
+> Files: 732 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -251,11 +251,11 @@
 ## app/(app)/produtos/
 
 - `loading.tsx` — Carregando (~42 tok)
-- `page.tsx` — metadata (~371 tok)
+- `page.tsx` — metadata (~416 tok)
 
 ## app/(app)/produtos/[id]/
 
-- `page.tsx` — metadata — renders form (~1184 tok)
+- `page.tsx` — metadata — renders form (~1348 tok)
 
 ## app/(app)/produtos/novo/
 
@@ -844,7 +844,7 @@
 
 ## app/api/v1/produtos/[id]/etiqueta-pdf/
 
-- `route.ts` — Next.js API route (~406 tok)
+- `route.ts` — Next.js API route (~574 tok)
 
 ## app/api/v1/produtos/[id]/ficha-pdf/
 
@@ -952,6 +952,7 @@
 - `painel-de-formulario.tsx` — Ações secundárias do cabeçalho (ex.: Voltar). (~1562 tok)
 - `resumo-de-erros.tsx` — Falha sem campo (rede, regra de negócio). Aparece no mesmo resumo, sem link. (~614 tok)
 - `resumo-fixo.tsx` — Rodapé fixo com resumo financeiro ou de estado + ação principal (seção 21, Onda 1). (~311 tok)
+- `seletor-de-cliente.tsx` — Inclui a opção “Sem cliente” (filtro de genéricos). (~1248 tok)
 - `tabela-paginada.tsx` — Tabela com fatiamento local e Pagination do Astryx (bloco PaginationWithTable). (~392 tok)
 - `use-filtros-da-url.ts` — Mantém a consulta da lista no histórico para recarga e voltar/avançar. (~422 tok)
 - `use-paginacao-por-cursor.test.tsx` — TelaDeTeste (~1572 tok)
@@ -992,7 +993,7 @@
 - `linha-da-revisao-da-nota.tsx` — LinhaDaRevisaoDaNota (~1223 tok)
 - `lista-de-saldos.tsx` — Lista pesquisável de saldos: entrada do painel de estoque (RF-801/805). (~2125 tok)
 - `lista-do-estoque.tsx` — ListaDoEstoque — renders table (~616 tok)
-- `lotes-de-estoque.tsx` — OPCOES — uses useRouter, useState (~1276 tok)
+- `lotes-de-estoque.tsx` — OPCOES (~1305 tok)
 - `metricas-do-item-de-estoque.tsx` — rotulosDeMovimento (~661 tok)
 - `ocr-rotulo-insumo.tsx` — formatarNumeroOuVazio — uses useState (~1605 tok)
 - `painel-de-estoque.tsx` — Painel de estoque: lista de saldos, gestão do item, compras e importação da nota. (~2093 tok)
@@ -1063,7 +1064,7 @@
 
 ## components/nutricao/
 
-- `painel-do-rotulo.tsx` — PainelDoRotulo — uses useState (~615 tok)
+- `painel-do-rotulo.tsx` — PainelDoRotulo (~1984 tok)
 - `previa-nutricional.tsx` — NOMES (~711 tok)
 
 ## components/onboarding/
@@ -1082,7 +1083,7 @@
 - `dialogo-cancelamento.tsx` — Diálogo destrutivo de confirmação com motivo obrigatório (RF-408). (~732 tok)
 - `dialogo-motivo-cancelamento.tsx` — Motivo obrigatório antes de cancelar a partir do quadro (RF-408). (~504 tok)
 - `entrega-do-pedido.tsx` — Passo 4 do pedido: onde e quando entregar, e observações. Abaixo do trabalho principal. (~976 tok)
-- `formulario-pedido.tsx` — Pedido manual do painel (RF-401), no layout desktop do ADR 0038: (~3027 tok)
+- `formulario-pedido.tsx` — Pedido manual do painel (RF-401), no layout desktop do ADR 0038: (~3218 tok)
 - `itens-do-pedido.tsx` — Passo 2 do pedido: produtos e quantidades. A lista de itens rola na própria região. (~1364 tok)
 - `kanban-em-abas.tsx` — No celular, uma etapa por vez, com o mesmo card e a mesma gravação do quadro (RF-402, RF-403). (~799 tok)
 - `lista-de-pedidos.tsx` — PAGAMENTOS — renders table — uses useCallback (~4061 tok)
@@ -1095,7 +1096,7 @@
 - `quadro-kanban.tsx` — Distância (px) que o ponteiro precisa percorrer para um clique virar arrasto. (~2005 tok)
 - `resumo-do-pedido.tsx` — Só ao criar: o pedido começa pendente por padrão. (~1291 tok)
 - `totais-do-pedido.test.ts` — Declares bolo (~531 tok)
-- `totais-do-pedido.ts` — Custo unitário; null quando o papel não vê custo (podeVerCusto). (~702 tok)
+- `totais-do-pedido.ts` — null = genérico; preenchido = personalizado (#167). (~727 tok)
 - `use-movimento-do-pedido.ts` — Arrasto, menu e atalho de avanço compartilham a mesma gravação de status. (~846 tok)
 - `validacao-pedido.test.ts` — Declares base (~370 tok)
 - `validacao-pedido.ts` — Validação no envio, espelhando `esquemaCriarPedido`, com texto de correção em pt-BR (ADR 0038). (~1112 tok)
@@ -1139,16 +1140,16 @@
 - `composicao.ts` — Insumo ou receita que pode entrar na composição; `unidade` é a unidade base dele (G, ML ou UN). (~674 tok)
 - `etapas-do-produto.test.ts` (~305 tok)
 - `etapas-do-produto.ts` — Ordem das abas do formulário de produto (ADR 0038 + nutrição + rótulo). (~492 tok)
-- `formulario-produto.tsx` — Cadastro e edição de produto (RF-201, RF-205), jornada guiada como receitas (ADR 0050). (~3799 tok)
-- `lista-de-produtos.tsx` — ListaDeProdutos — renders table (~2553 tok)
+- `formulario-produto.tsx` — Só para hidratar o seletor na edição; não vai na API. (~4298 tok)
+- `lista-de-produtos.tsx` — ListaDeProdutos — renders table (~3200 tok)
 - `lista-ordenavel-de-ingredientes.tsx` — Lista dos ingredientes do rótulo (RF-212). A ordem impressa vem da quantidade (maior → menor); sem r (~569 tok)
 - `resumo-alergenicos.tsx` — nomes (~2077 tok)
 - `resumo-do-preco.tsx` — Passo 3: custo e preço com demonstrativo por item e, nas receitas, o detalhe interno. (~1776 tok)
 - `resumo-nutricional-produto.tsx` — UNIDADE (~2341 tok)
 - `revisao-alergenicos.test.ts` — Declares revisao (~552 tok)
 - `revisao-alergenicos.ts` — Preenche todos os alergênicos com Contém; só preserva Pode conter / Não contém já definidos. (~611 tok)
-- `secao-nutricional-produto.tsx` — SecaoNutricionalProduto (~919 tok)
-- `use-persistencia-do-produto.ts` — Persiste o produto e, na criação, avança para a etapa pedida sem voltar à aba 1. (~804 tok)
+- `secao-nutricional-produto.tsx` — SecaoNutricionalProduto (~1717 tok)
+- `use-persistencia-do-produto.ts` — Persiste o produto e, na criação, avança para a etapa pedida sem voltar à aba 1. (~1049 tok)
 - `validacao-produto.test.ts` — Declares item (~481 tok)
 - `validacao-produto.ts` — Validação no envio, com o texto que diz como corrigir (GOV.UK, ADR 0038). (~1072 tok)
 
@@ -1190,8 +1191,8 @@
 - `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~14228 tok)
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6785 tok)
 - `modulos-e-funcionalidades.md` — Pratio — Módulos e funcionalidades (~9267 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~52293 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~10410 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~52528 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~10549 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 - `revisao-m0-m7.md` — Revisão de implementação M0–M7 (~786 tok)
 
@@ -1248,7 +1249,7 @@
 - `0048-viabilidade-jota-no-next-16.md` — ADR 0048 — Viabilidade do Jota no Next.js 16 (RF-402) (~564 tok)
 - `0049-shadcn-no-piloto-de-pedidos.md` — ADR 0049 — shadcn/ui no piloto de pedidos (RF-402) (~151 tok)
 - `0050-receitas-como-padrao-do-backoffice.md` — ADR 0050 — Receitas como módulo de referência do backoffice (~827 tok)
-- `0051-etiqueta-colorida-com-marca.md` — ADR 0051 — Etiqueta colorida com a marca do negócio (~147 tok)
+- `0051-etiqueta-colorida-com-marca.md` — ADR 0051 — Etiqueta colorida com a marca do negócio (~195 tok)
 - `0052-importacao-de-insumo-por-foto.md` — ADR 0052 — Importação de insumo por foto (~183 tok)
 - `0053-exclusao-na-listagem.md` — ADR 0053 — Exclusão com confirmação na listagem (~267 tok)
 - `0053-pedidos-no-padrao-do-painel.md` — ADR 0053 — Pedidos no padrão visual do painel (~392 tok)
@@ -1278,6 +1279,8 @@
 - `0075-custos-indiretos-e-fechamento.md` — 0075 — Custos indiretos com vigência e fechamento do período (~349 tok)
 - `0076-revisao-de-alergenicos-quando-invalidar.md` — 0076 — Revisão de alergênicos: quando invalidar (~373 tok)
 - `0077-margem-sobre-o-preco.md` — 0077 — Margem sobre o preço (sem markup por enquanto) (~295 tok)
+- `0078-produto-personalizado-por-cliente.md` — 0078 — Produto personalizado por cliente (~310 tok)
+- `0079-etiqueta-marca-e-prazo.md` — 0079 — Etiqueta com marca, prazo em destaque e porções calculadas (~427 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
 - `README.md` — Project documentation (~1991 tok)
 
@@ -1330,6 +1333,10 @@
 - `ordens-producao-lote.ts` — Maior período (inclusive) para gerar ordens diárias de uma vez (RF-510). (~796 tok)
 - `pendencias-nutricionais.test.ts` — Declares ordenadas (~355 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaOrdenavel, intervaloDaSemana, cardapioCobreSemana, ordenarPendencias (~294 tok)
+- `porcoes-do-rotulo.test.ts` (~487 tok)
+- `porcoes-do-rotulo.ts` — RF-1006 / #162: porções por embalagem a partir de peso ÷ porção (só em g). (~716 tok)
+- `prazo-da-etiqueta.test.ts` (~359 tok)
+- `prazo-da-etiqueta.ts` — RF-211 / #160: fabricação e validade em destaque no PDF. (~690 tok)
 - `preco.test.ts` (~486 tok)
 - `preco.ts` — Teto exclusivo da margem alvo: margem + taxa + imposto deve ser &lt; 100. (~850 tok)
 - `previa-nutricional.test.ts` — Declares linhas (~271 tok)
@@ -1342,8 +1349,8 @@
 - `producao-quadro.ts` — Quadro de produção por dia com progresso (RF-502/RF-505, #145). (~1904 tok)
 - `producao.test.ts` — PedidoParaProducao: pedido (~2414 tok)
 - `producao.ts` — Produção planejada (RF-502, seção 10.11, ADR 0014): é a NECESSIDADE a partir dos pedidos, (~1827 tok)
-- `produto.test.ts` (~174 tok)
-- `produto.ts` — Exports TipoInsumoProduto, custoDoProduto (~311 tok)
+- `produto.test.ts` (~450 tok)
+- `produto.ts` — Unicidade de nome: genéricos entre si; personalizados só no mesmo cliente (D1 B / #167). (~529 tok)
 - `rotulagem.ts` — Exports EstadoNutrienteRotulagem, TipoProdutoRotulagem, EntradaRotulagem, BloqueioRotulagem + 2 more (~1322 tok)
 - `selos-nutricionais.test.ts` — Declares base (~369 tok)
 - `selos-nutricionais.ts` — 20% do VD de proteína da IN 75 (50 g). Selo comercial, não impresso no rótulo. (~385 tok)
@@ -1382,19 +1389,21 @@
 - `pedido.ts` — Zod schemas: endereco, desconto, base, esquemaStatusPedido + 7 more (~1227 tok)
 - `producao.test.ts` — Declares entrada (~1021 tok)
 - `producao.ts` — Na query string chega "true"/"false"; no corpo JSON, booleano. Padrão: não incluir pendentes. (~931 tok)
-- `produto.ts` — Zod schemas: item, itens, esquemaProduto, esquemaFiltrosProdutos + 1 more (~634 tok)
+- `produto.ts` — Zod schemas: item, itens, esquemaProduto, esquemaFiltrosProdutos + 1 more (~767 tok)
 - `receita.ts` — Zod schemas: quantidade, item, esquemaReceita, esquemaFiltrosReceitas (~441 tok)
 
 ## lib/services/
 
 - `alergenicos.ts` — R5 (#159): troca de itens na receita invalida os produtos que a usam (direto ou como sub-receita). (~2806 tok)
-- `cardapios.ts` — Exports listarCardapios, listarProdutosParaCardapio, obterCardapio, criarCardapio + 5 more (~2780 tok)
+- `cardapios.ts` — Exports listarCardapios, listarProdutosParaCardapio, obterCardapio, criarCardapio + 5 more (~3094 tok)
 - `cascata.ts` — Recalcula caches de receita e produto afetados dentro da mesma transação da mudança de insumo (RF-21 (~2720 tok)
 - `compras-por-nota.ts` — RF-806: cria insumos novos da revisão e registra a compra no fluxo existente (ADR 0024). (~904 tok)
-- `custos-indiretos.ts` — Soma os valores mensais vigentes no mês de `referencia` para custos ativos (rateio de precificação). (~2604 tok)
+- `consulta-de-lotes.ts` — Exports listarLotesDeEstoque, obterValidadeParaEtiqueta (~527 tok)
+- `custos-indiretos.ts` — Soma os valores mensais vigentes no mês de `referencia` para custos ativos (rateio de precificação). (~2632 tok)
 - `entregas.ts` — Atualiza uma entrega respeitando estritamente a máquina de estados de `Pedido` (seção 10.9). (~1881 tok)
 - `estoque-insumos.ts` — RF-801/RF-802: saldo e histórico mudam na mesma transação, com repetição em conflito concorrente. (~2205 tok)
 - `estoque-produtos.ts` — Exports listarEstoqueDeProdutos, obterItemDeEstoqueProduto, listarHistoricoDeProduto, salvarMinimoDe (~2575 tok)
+- `etiqueta-colorida.ts` — Conteúdo estruturado no layout da referência (#163). (~2890 tok)
 - `explicacao-nutricional.ts` — Exports explicarNutricao, simularComposicao (~1688 tok)
 - `financeiro.ts` — RF-906: fechamento do período sem dupla contagem (custo direto + indiretos reais). (~1569 tok)
 - `garantir-calculo-nutricional.ts` — Se o cache do produto está DESATUALIZADO, tenta recalcular antes de exibir ou validar o rótulo. (~154 tok)
@@ -1402,17 +1411,20 @@
 - `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~3137 tok)
 - `insumos-nutricao.ts` — Exports LinhaNutricionalDoInsumo, obterCadastroNutricional, sobrescreverNutrientesDoInsumo (~1904 tok)
 - `marcacoes-producao.ts` — Marcação leve só existe sem o módulo Estoque (RF-509). (~1309 tok)
+- `negocio.ts` — Dados básicos do negócio do tenant da sessão (a extension restringe o `Tenant` ao próprio id). (~255 tok)
 - `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4881 tok)
 - `onboarding.ts` — Verdadeiro com o marco no AuditLog, ou quando nome e endereço físico já estão preenchidos (seeds). (~1546 tok)
 - `ordens-producao.ts` — RF-510: gera uma ordem diária por dia do período (≤ 7 dias). (~2354 tok)
 - `pagamentos-de-pedido.ts` — Exports aplicarRegistroDePagamento, aplicarEstornoDePagamento, registrarPagamento, estornarPagamento (~2066 tok)
-- `pedidos.ts` — Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse (~5960 tok)
+- `pedidos.ts` — Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse (~6122 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaNutricional, listarPendenciasNutricionais, listarPendenciasDeHoje (~743 tok)
+- `privacidade-do-cliente.ts` — Exports anonimizarCliente (~1000 tok)
 - `producao.ts` — Produção planejada e necessidades de insumos (RF-502/503, ADR 0014). Lê só pelo client do tenant, (~4033 tok)
-- `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto (~5614 tok)
+- `produtos.ts` — Exports simularPreco, listarProdutos, obterProduto, criarProduto, atualizarProduto (~6068 tok)
 - `receitas.ts` — RF-202: opções de sub-receita válidas para inclusão no editor. (~3771 tok)
-- `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1457 tok)
-- `rotulagem.ts` — Exports carregarDados, obterProntidaoRotulo, obterFichaTecnica, linhasNutricao + 2 more (~4144 tok)
+- `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1608 tok)
+- `rotulagem-etiqueta.ts` — Acrescenta uma etiqueta (com marca ou térmica) a um PDF multipágina do cardápio. (~3077 tok)
+- `rotulagem.ts` — Exports FormatoEtiqueta, VERSAO_CHECKLIST, ROTULOS_NUTRIENTES, carregarDados + 6 more (~2851 tok)
 - `status-do-pedido.ts` — Exports aplicarTransicaoDeStatus, transicionarStatus (~1149 tok)
 - `vitrine-publica.ts` — Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. (~3479 tok)
 
@@ -1446,7 +1458,7 @@
 
 ## prisma/
 
-- `schema.prisma` — Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. (~15954 tok)
+- `schema.prisma` — Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. (~16041 tok)
 - `seed.ts` — Planos (seção 13). Idempotente: pode ser executado várias vezes. (~310 tok)
 
 ## prisma/migrations/20261202220000_alimento_referencia_unico/
@@ -1464,6 +1476,10 @@
 ## prisma/migrations/20261206180000_custos_indiretos_fechamento/
 
 - `migration.sql` — RF-207/906 (#165): custos indiretos com histórico e snapshot direto×indireto. (~879 tok)
+
+## prisma/migrations/20261206210000_produto_cliente/
+
+- `migration.sql` — RF-203 revisão / #167: produto personalizado com cliente opcional. (~352 tok)
 
 ## prisma/seed-demo/
 
@@ -1504,6 +1520,7 @@
 - `ordens-producao.test.ts` — sessao: req, cenario, atualizar (~2374 tok)
 - `pedidos-assistente.test.ts` — Declares ctxTelegram (~3181 tok)
 - `pedidos.test.ts` — Declares cliente (~2928 tok)
+- `produto-cliente.test.ts` — Declares base (~1601 tok)
 - `recalculo-nutricional.test.ts` — loteCompleto: cenario (~3234 tok)
 - `receitas-produtos.test.ts` — Declares dadosInsumo (~3391 tok)
 - `vitrine-nutricao.test.ts` — Declares loteCompleto (~976 tok)

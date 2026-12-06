@@ -82,8 +82,9 @@ export function LotesDeEstoque({ lotes, doItem, podeImprimir, podeRegistrarPerda
                       ) : null}
                       {podeImprimir && lote.produtoId && lote.ordemProducaoId && lote.validade ? (
                         <>
-                          <Button label="Etiqueta térmica" variant="secondary" href={etiqueta} />
-                          <Button label="Etiqueta colorida" variant="secondary" href={`${etiqueta}&formato=colorida`} />
+                          <Button label="Etiqueta com marca" variant="primary" href={etiqueta} />
+                          <Button label="Etiqueta P&B" variant="secondary" href={`${etiqueta}&formato=pb`} />
+                          <Button label="Etiqueta térmica" variant="ghost" href={`${etiqueta}&formato=termica`} />
                         </>
                       ) : null}
                     </HStack>

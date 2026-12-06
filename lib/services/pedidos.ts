@@ -7,6 +7,7 @@ import type { CanalPedido, PapelMembro, StatusPedido } from "@/lib/generated/pri
 import { podeCancelar, podeEditarItens, podeTransicionar } from "@/lib/domain/status-pedido"
 import { custoDoPedido, descontoEmCentavos, descontoExigeAprovacao, margemDoPedido, subtotalDoPedido, taxasDePagamento, totalDoPedido } from "@/lib/domain/pedido"
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
+import { produtoDisponivelParaCliente } from "@/lib/domain/produto"
 import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import type { DadosAtualizarPedido, DadosCriarPedido, FiltrosDePedidos } from "@/lib/schemas/pedido"
 import { registrarAuditoria } from "@/lib/services/auditoria"
@@ -32,10 +33,21 @@ async function validarAprovacao(tenantId: string, papel: PapelMembro, desconto: 
 type ProdutoComCusto = {
   id: string
   nome: string
+  clienteId: string | null
   precoVendaCentavos: number
   custoTotalCentavos: Prisma.Decimal
   custoDiretoCentavos: Prisma.Decimal
   custoIndiretoCentavos: Prisma.Decimal
+}
+
+function garantirProdutosDoCliente(produtos: ProdutoComCusto[], clienteId: string) {
+  if (produtos.some((p) => !produtoDisponivelParaCliente(p.clienteId, clienteId))) {
+    throw new ErroDeNegocio(
+      422,
+      "PRODUTO_DE_OUTRO_CLIENTE",
+      "Este produto é personalizado de outro cliente e não pode entrar neste pedido.",
+    )
+  }
 }
 
 function dadosFinanceiros(dados: Pick<DadosCriarPedido, "itens" | "taxaEntregaCentavos" | "desconto">, produtos: ProdutoComCusto[]) {
@@ -64,13 +76,14 @@ function dadosFinanceiros(dados: Pick<DadosCriarPedido, "itens" | "taxaEntregaCe
 }
 
 const selectCustoProduto = {
-  id: true, nome: true, precoVendaCentavos: true, custoTotalCentavos: true, custoDiretoCentavos: true, custoIndiretoCentavos: true,
+  id: true, nome: true, clienteId: true, precoVendaCentavos: true, custoTotalCentavos: true, custoDiretoCentavos: true, custoIndiretoCentavos: true,
 } as const
 
 export async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: string, ator: AtorDoPedido, dados: DadosCriarPedido | DadosAtualizarPedido, extras: { clienteId: string; confirmar: boolean; motivoDesconto?: string }, opcoes: OpcaoPreco = {}) {
   const numero = await proximoNumero(tenantId, "pedido", tx)
   const produtos = await tx.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: selectCustoProduto })
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
+  garantirProdutosDoCliente(produtos, extras.clienteId)
   const financeiros = dadosFinanceiros(dados, produtos)
   const snapshot = financeiros.linhas.map((i) => ({ ...i, precoUnitarioCentavos: opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos, totalCentavos: Math.round(i.quantidade * (opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos)) }))
   const subtotal = subtotalDoPedido(snapshot), desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : 0
@@ -150,6 +163,7 @@ export async function atualizarPedido(tenantId: string, ator: AtorDoPedido, id: 
   validarData(dados.dataEntrega, timezone.timezone)
   const produtos = await db.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: selectCustoProduto })
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
+  garantirProdutosDoCliente(produtos, atual.clienteId)
   const existentes = new Map(atual.itens.map((i) => [i.produtoId, i]))
   const linhas = dados.itens.map((i) => {
     const p = produtos.find((x) => x.id === i.produtoId)!

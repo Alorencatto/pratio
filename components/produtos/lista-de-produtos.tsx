@@ -13,32 +13,62 @@ import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useCallback, useState } from "react"
 import { postar } from "@/lib/http/cliente"
+import { SeletorDeCliente, type ClienteSelecionado } from "@/components/comuns/seletor-de-cliente"
 import { useFiltrosDaUrl } from "@/components/comuns/use-filtros-da-url"
 import { usePaginacaoPorCursor, type PaginaComCursor } from "@/components/comuns/use-paginacao-por-cursor"
 import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
 import { LegendaDeStatus } from "@/components/comuns/legenda-de-status"
 import { formatarPercentual } from "@/lib/domain/rotulos"
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 
-interface Produto { id: string; nome: string; categoria: { nome: string } | null; precoVendaCentavos: number; custoTotalCentavos: number | null; margemAlvoPercent: number | null; margemRealPercent: number | null; ativo: boolean }
+interface Produto {
+  id: string
+  nome: string
+  categoria: { nome: string } | null
+  clienteId: string | null
+  cliente: { id: string; nome: string } | null
+  precoVendaCentavos: number
+  custoTotalCentavos: number | null
+  margemAlvoPercent: number | null
+  margemRealPercent: number | null
+  ativo: boolean
+}
 type Linha = Produto & Record<string, unknown>
-type SortKey = "nome" | "categoria" | "preco" | "custo" | "margem"
+type SortKey = "nome" | "categoria" | "cliente" | "preco" | "custo" | "margem"
 
-export function ListaDeProdutos({ inicial, podeEditar, verCusto }: { inicial: PaginaComCursor<Produto>; podeEditar: boolean; verCusto: boolean }) {
+export function ListaDeProdutos({
+  inicial,
+  podeEditar,
+  verCusto,
+  podeFiltrarCliente,
+}: {
+  inicial: PaginaComCursor<Produto>
+  podeEditar: boolean
+  verCusto: boolean
+  podeFiltrarCliente: boolean
+}) {
   const filtros = useFiltrosDaUrl()
   const [erroDeAcao, setErroDeAcao] = useState(false)
   const isMobile = useMediaQuery("(max-width: 768px)", false)
-  const chave = `${filtros.busca.trim()}|${filtros.ativo}`
+  const clienteIdFiltro = filtros.obter("clienteId")
+  const semCliente = filtros.obter("semCliente") === "true"
+  const [clienteFiltro, setClienteFiltro] = useState<ClienteSelecionado | null>(
+    clienteIdFiltro ? { id: clienteIdFiltro, nome: filtros.obter("clienteNome") ?? "Cliente" } : null,
+  )
+  const chave = `${filtros.busca.trim()}|${filtros.ativo}|${clienteIdFiltro ?? ""}|${semCliente}`
   const montarUrl = useCallback((cursor: string | null, limite: number) => {
     const q = new URLSearchParams({ ativo: filtros.ativo, limite: String(limite) })
     if (filtros.busca.trim()) q.set("busca", filtros.busca.trim())
+    if (clienteIdFiltro) q.set("clienteId", clienteIdFiltro)
+    if (semCliente) q.set("semCliente", "true")
     if (cursor) q.set("cursor", cursor)
     return `/api/v1/produtos?${q}`
-  }, [filtros.busca, filtros.ativo])
-  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: 50, montarUrl })
+  }, [filtros.busca, filtros.ativo, clienteIdFiltro, semCliente])
+  const paginacao = usePaginacaoPorCursor({ inicial, filtrosChave: chave, limite: LIMITE_PADRAO_LISTA, montarUrl })
   const linhas = paginacao.itens as Linha[]
-  const filtrando = filtros.busca.trim() !== "" || filtros.ativo !== "true"
+  const filtrando = filtros.busca.trim() !== "" || filtros.ativo !== "true" || Boolean(clienteIdFiltro) || semCliente
   const duplicar = async (id: string) => {
     try { await postar(`/api/v1/produtos/${id}/duplicar`); paginacao.recarregar() }
     catch { setErroDeAcao(true) }
@@ -50,6 +80,7 @@ export function ListaDeProdutos({ inicial, podeEditar, verCusto }: { inicial: Pa
     comparators: {
       nome: (a, b) => a.nome.localeCompare(b.nome, "pt-BR"),
       categoria: (a, b) => (a.categoria?.nome ?? "").localeCompare(b.categoria?.nome ?? "", "pt-BR"),
+      cliente: (a, b) => (a.cliente?.nome ?? "").localeCompare(b.cliente?.nome ?? "", "pt-BR"),
       preco: (a, b) => a.precoVendaCentavos - b.precoVendaCentavos,
       custo: (a, b) => (a.custoTotalCentavos ?? 0) - (b.custoTotalCentavos ?? 0),
       margem: (a, b) => (a.margemRealPercent ?? -999) - (b.margemRealPercent ?? -999),
@@ -59,6 +90,7 @@ export function ListaDeProdutos({ inicial, podeEditar, verCusto }: { inicial: Pa
 
   const colunas: TableColumn<Linha>[] = [
     { key: "nome", header: "Nome", renderCell: (p) => podeEditar ? <Link href={`/produtos/${p.id}`}>{p.nome}</Link> : p.nome, sortable: true },
+    { key: "cliente", header: "Cliente", renderCell: (p) => p.cliente?.nome ?? "—", sortable: true },
     { key: "categoria", header: "Categoria", renderCell: (p) => p.categoria?.nome ?? "—", sortable: true },
     { key: "preco", header: "Preço", renderCell: (p) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.precoVendaCentavos / 100), sortable: true },
     ...(verCusto ? [
@@ -77,6 +109,11 @@ export function ListaDeProdutos({ inicial, podeEditar, verCusto }: { inicial: Pa
     { variant: "error" as const, label: "Negativa", descricao: "Margem negativa" },
   ] : []
 
+  function limparFiltros() {
+    setClienteFiltro(null)
+    filtros.limpar(["busca", "ativo", "clienteId", "clienteNome", "semCliente"])
+  }
+
   return (
     <Layout
       contentWidth={1120}
@@ -94,6 +131,30 @@ export function ListaDeProdutos({ inicial, podeEditar, verCusto }: { inicial: Pa
             <HStack gap={3} wrap="wrap" vAlign="end">
               <TextInput label="Buscar produto" isLabelHidden placeholder="Buscar pelo nome" startIcon="search" value={filtros.busca} onChange={(v) => filtros.alterar("busca", v)} />
               <Selector label="Situação" value={filtros.ativo} onChange={(v) => filtros.alterar("ativo", v ?? "true")} options={[{ value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }, { value: "todos", label: "Todos" }]} />
+              {podeFiltrarCliente ? (
+                <SeletorDeCliente
+                  label="Cliente"
+                  permitirSemCliente
+                  value={clienteFiltro}
+                  semCliente={semCliente}
+                  onChange={(cliente) => {
+                    setClienteFiltro(cliente)
+                    filtros.definir({
+                      clienteId: cliente?.id ?? null,
+                      clienteNome: cliente?.nome ?? null,
+                      semCliente: null,
+                    })
+                  }}
+                  onSemCliente={(ativo) => {
+                    setClienteFiltro(null)
+                    filtros.definir({
+                      clienteId: null,
+                      clienteNome: null,
+                      semCliente: ativo ? "true" : null,
+                    })
+                  }}
+                />
+              ) : null}
             </HStack>
             {paginacao.erro || erroDeAcao ? <Banner status="error" title="Não foi possível carregar os produtos" description="Verifique a conexão e tente novamente." collapsible={false} endContent={<Button label="Tentar de novo" variant="secondary" onClick={() => { setErroDeAcao(false); paginacao.recarregar() }} />} /> : null}
             {paginacao.carregando ? <Text>Atualizando lista…</Text> : null}
@@ -105,7 +166,7 @@ export function ListaDeProdutos({ inicial, podeEditar, verCusto }: { inicial: Pa
                     <CartaoDeLista
                       key={p.id}
                       titulo={p.nome}
-                      subtitulo={p.categoria?.nome}
+                      subtitulo={[p.cliente?.nome, p.categoria?.nome].filter(Boolean).join(" · ") || undefined}
                       descricao={verCusto ? `Custo: ${p.custoTotalCentavos === null ? "—" : formatarDinheiro(p.custoTotalCentavos)} · Margem real: ${p.margemRealPercent === null ? "—" : formatarPercentual(p.margemRealPercent)}` : undefined}
                       valor={formatarDinheiro(p.precoVendaCentavos)}
                       status={p.ativo ? undefined : { variant: "neutral", label: "Inativo" }}
@@ -118,7 +179,11 @@ export function ListaDeProdutos({ inicial, podeEditar, verCusto }: { inicial: Pa
                 <Table data={linhasOrdenadas} columns={colunas} idKey="id" hasHover plugins={{ sortable: sortablePlugin }} />
               )
             ) : paginacao.carregando ? null : filtrando ? (
-              <EmptyState title="Nenhum produto encontrado" description="Tente outra busca ou limpe os filtros." actions={<Button label="Limpar filtros" variant="secondary" onClick={() => filtros.limpar(["busca", "ativo"])} />} />
+              <EmptyState
+                title={clienteIdFiltro || semCliente ? "Nenhum produto para este cliente" : "Nenhum produto encontrado"}
+                description="Tente outra busca ou limpe os filtros."
+                actions={<Button label="Limpar filtros" variant="secondary" onClick={limparFiltros} />}
+              />
             ) : (
               <EmptyState title="Nenhum produto cadastrado" description="Cadastre um produto para simular o preço de venda." actions={podeEditar ? <Button label="Cadastrar produto" variant="primary" href="/produtos/novo" /> : undefined} />
             )}

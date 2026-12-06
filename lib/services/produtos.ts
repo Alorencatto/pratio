@@ -2,7 +2,7 @@ import { exigirCriacaoNoPlano, travarCriacaoNoPlano } from "@/lib/services/uso-d
 import { ratearCustoIndireto } from "@/lib/domain/insumos-avancados"
 import { hojeNoFuso } from "@/lib/domain/datas"
 import type { Prisma } from "@/lib/generated/prisma/client"
-import { custoDoProduto } from "@/lib/domain/produto"
+import { custoDoProduto, escopoDeNomeDoProduto } from "@/lib/domain/produto"
 import { margemReal, lucroUnitario, precoSugerido, alertaDeMargem } from "@/lib/domain/preco"
 import { paraUnidadeBase, unidadeBaseDe, type UnidadeBase, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
 import { custoDoItemDeInsumo, custoDoItemDeSubReceita } from "@/lib/domain/receita"
@@ -102,6 +102,7 @@ export async function listarProdutos(tenantId: string, filtros: FiltrosProdutos,
   const where = {
     ...(filtros.ativo === "todos" ? {} : { ativo: filtros.ativo === "true" }),
     ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" as const } } : {}),
+    ...(filtros.semCliente === "true" ? { clienteId: null } : filtros.clienteId ? { clienteId: filtros.clienteId } : {}),
   }
   const [linhas, config, total] = await Promise.all([
     db.produto.findMany({
@@ -109,7 +110,10 @@ export async function listarProdutos(tenantId: string, filtros: FiltrosProdutos,
       orderBy: [{ nome: "asc" }, { id: "asc" }],
       take: filtros.limite + 1,
       ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}),
-      include: { categoria: { select: { id: true, nome: true } } },
+      include: {
+        categoria: { select: { id: true, nome: true } },
+        cliente: { select: { id: true, nome: true } },
+      },
     }),
     verCusto ? obterConfigFinanceira(tenantId) : Promise.resolve(null),
     db.produto.count({ where }),
@@ -118,24 +122,80 @@ export async function listarProdutos(tenantId: string, filtros: FiltrosProdutos,
   const itens = linhas.slice(0, filtros.limite).map((p) => {
     const taxa = config ? Math.max(config.taxaPixPercent, config.taxaCartaoPercent) : 0
     const alvo = p.margemAlvoPercent?.toNumber() ?? config?.margemPadraoPercent ?? 0
-    return { id: p.id, nome: p.nome, tipo: p.tipo, categoria: p.categoria, precoVendaCentavos: p.precoVendaCentavos, custoTotalCentavos: verCusto ? n(p.custoTotalCentavos) : null, precoSugeridoCentavos: verCusto ? p.precoSugeridoCentavos : null, margemAlvoPercent: verCusto ? alvo : null, margemRealPercent: verCusto ? margemReal(p.precoVendaCentavos, n(p.custoTotalCentavos), taxa, config?.impostoPercent ?? 0) : null, ativo: p.ativo }
+    return {
+      id: p.id,
+      nome: p.nome,
+      tipo: p.tipo,
+      categoria: p.categoria,
+      clienteId: p.clienteId,
+      cliente: p.cliente,
+      precoVendaCentavos: p.precoVendaCentavos,
+      custoTotalCentavos: verCusto ? n(p.custoTotalCentavos) : null,
+      precoSugeridoCentavos: verCusto ? p.precoSugeridoCentavos : null,
+      margemAlvoPercent: verCusto ? alvo : null,
+      margemRealPercent: verCusto ? margemReal(p.precoVendaCentavos, n(p.custoTotalCentavos), taxa, config?.impostoPercent ?? 0) : null,
+      ativo: p.ativo,
+    }
   })
   return { itens, total, proximoCursor: hasMore ? itens.at(-1)?.id ?? null : null }
 }
 
 export async function obterProduto(tenantId: string, id: string, verCusto: boolean) {
-  const produto = await prismaDoTenant(tenantId).produto.findFirst({ where: { id }, include: { categoria: { select: { id: true, nome: true } }, itens: { orderBy: { ordem: "asc" }, include: { insumo: { select: { id: true, nome: true, tipo: true, unidadeBase: true } }, receita: { select: { id: true, nome: true, rendimentoUnidade: true } } } } } })
+  const produto = await prismaDoTenant(tenantId).produto.findFirst({
+    where: { id },
+    include: {
+      categoria: { select: { id: true, nome: true } },
+      cliente: { select: { id: true, nome: true, telefone: true, ativo: true } },
+      itens: {
+        orderBy: { ordem: "asc" },
+        include: {
+          insumo: { select: { id: true, nome: true, tipo: true, unidadeBase: true } },
+          receita: { select: { id: true, nome: true, rendimentoUnidade: true } },
+        },
+      },
+    },
+  })
   if (!produto) return null
   return { ...produto, margemAlvoPercent: verCusto ? produto.margemAlvoPercent : null, precoSugeridoCentavos: verCusto ? produto.precoSugeridoCentavos : null, custoIngredientesCentavos: verCusto ? n(produto.custoIngredientesCentavos) : null, custoEmbalagemCentavos: verCusto ? n(produto.custoEmbalagemCentavos) : null, custoMaoDeObraCentavos: verCusto ? n(produto.custoMaoDeObraCentavos) : null, custoIndiretoCentavos: verCusto ? n(produto.custoIndiretoCentavos) : null, custoTotalCentavos: verCusto ? n(produto.custoTotalCentavos) : null }
+}
+
+async function validarClienteDoProduto(
+  db: ReturnType<typeof prismaDoTenant>,
+  clienteId: string | null | undefined,
+  anteriorClienteId: string | null | undefined,
+) {
+  if (clienteId === null || clienteId === undefined) return null
+  const cliente = await db.cliente.findFirst({
+    where: { id: clienteId },
+    select: { id: true, ativo: true },
+  })
+  if (!cliente) throw naoEncontrado("Cliente")
+  // Associação nova só com cliente ativo; edição pode manter um que ficou inativo.
+  if (!cliente.ativo && cliente.id !== anteriorClienteId) {
+    throw new ErroDeNegocio(422, "CLIENTE_INATIVO", "Selecione um cliente ativo para o produto personalizado.")
+  }
+  return cliente.id
 }
 
 export async function criarProduto(tenantId: string, userId: string, dados: DadosProduto) { return gravarProduto(tenantId, userId, null, dados) }
 export async function atualizarProduto(tenantId: string, userId: string, id: string, dados: DadosProduto) { return gravarProduto(tenantId, userId, id, dados) }
 async function gravarProduto(tenantId: string, userId: string, id: string | null, dados: DadosProduto) {
   const db = prismaDoTenant(tenantId)
-  const anterior = id ? await db.produto.findFirst({ where: { id }, select: { id: true } }) : null
+  const anterior = id ? await db.produto.findFirst({ where: { id }, select: { id: true, clienteId: true } }) : null
   if (id && !anterior) throw naoEncontrado("Produto")
-  if (await db.produto.findFirst({ where: { nome: dados.nome, ...(id ? { NOT: { id } } : {}) }, select: { id: true } })) throw conflito("NOME_EM_USO", "Já existe um produto com esse nome.")
+  const clienteId = await validarClienteDoProduto(db, dados.clienteId, anterior?.clienteId)
+  const escopo = escopoDeNomeDoProduto(clienteId)
+  if (await db.produto.findFirst({
+    where: { nome: dados.nome, clienteId: escopo, ...(id ? { NOT: { id } } : {}) },
+    select: { id: true },
+  })) {
+    throw conflito(
+      "NOME_EM_USO",
+      escopo
+        ? "Já existe um produto com esse nome para este cliente."
+        : "Já existe um produto genérico com esse nome.",
+    )
+  }
   await validarCategoriaProduto(tenantId, dados.categoriaId)
   const c = await calcularProduto(tenantId, dados)
   const novoId = await db.$transaction(async (tx) => {
@@ -145,7 +205,7 @@ async function gravarProduto(tenantId: string, userId: string, id: string | null
       await exigirCriacaoNoPlano(tx, tenantId, dados.ativo ? "produtos" : undefined)
     }
     const decimal = (valor: number | null | undefined) => valor === undefined ? undefined : valor === null ? null : valor.toFixed(3)
-    const input = { nome: dados.nome, descricao: dados.descricao, tipo: dados.tipo, categoriaId: dados.categoriaId, rotuloUnidadeVenda: dados.rotuloUnidadeVenda, tempoPreparoMin: dados.tempoPreparoMin, validadeDias: dados.validadeDias, margemAlvoPercent: c.margemAlvoPercent.toFixed(2), precoVendaCentavos: dados.precoVendaCentavos ?? c.precoSugeridoCentavos, precoManual: dados.precoVendaCentavos !== undefined, ativo: dados.ativo, exigeValidade: dados.exigeValidade, custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoDiretoCentavos: c.custoDireto.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, custoCalculadoEm: new Date(), ...(decimal(dados.pesoLiquidoG) !== undefined ? { pesoLiquidoG: decimal(dados.pesoLiquidoG) } : {}), ...(decimal(dados.porcaoQuantidade) !== undefined ? { porcaoQuantidade: decimal(dados.porcaoQuantidade) } : {}), ...(dados.porcaoUnidade !== undefined ? { porcaoUnidade: dados.porcaoUnidade } : {}), ...(decimal(dados.porcoesPorEmbalagem) !== undefined ? { porcoesPorEmbalagem: decimal(dados.porcoesPorEmbalagem) } : {}), ...(dados.medidaCaseira !== undefined ? { medidaCaseira: dados.medidaCaseira } : {}), ...(dados.exibirNutricional !== undefined ? { exibirNutricional: dados.exibirNutricional } : {}) }
+    const input = { nome: dados.nome, descricao: dados.descricao, tipo: dados.tipo, categoriaId: dados.categoriaId, clienteId: escopo, rotuloUnidadeVenda: dados.rotuloUnidadeVenda, tempoPreparoMin: dados.tempoPreparoMin, validadeDias: dados.validadeDias, margemAlvoPercent: c.margemAlvoPercent.toFixed(2), precoVendaCentavos: dados.precoVendaCentavos ?? c.precoSugeridoCentavos, precoManual: dados.precoVendaCentavos !== undefined, ativo: dados.ativo, exigeValidade: dados.exigeValidade, custoIngredientesCentavos: c.custoIngredientes.toFixed(6), custoEmbalagemCentavos: c.custoEmbalagem.toFixed(6), custoMaoDeObraCentavos: c.custoMaoDeObra.toFixed(6), custoDiretoCentavos: c.custoDireto.toFixed(6), custoIndiretoCentavos: c.custoIndireto.toFixed(6), custoTotalCentavos: c.custoTotal.toFixed(6), precoSugeridoCentavos: c.precoSugeridoCentavos, custoCalculadoEm: new Date(), ...(decimal(dados.pesoLiquidoG) !== undefined ? { pesoLiquidoG: decimal(dados.pesoLiquidoG) } : {}), ...(decimal(dados.porcaoQuantidade) !== undefined ? { porcaoQuantidade: decimal(dados.porcaoQuantidade) } : {}), ...(dados.porcaoUnidade !== undefined ? { porcaoUnidade: dados.porcaoUnidade } : {}), ...(decimal(dados.porcoesPorEmbalagem) !== undefined ? { porcoesPorEmbalagem: decimal(dados.porcoesPorEmbalagem) } : {}), ...(dados.medidaCaseira !== undefined ? { medidaCaseira: dados.medidaCaseira } : {}), ...(dados.exibirNutricional !== undefined ? { exibirNutricional: dados.exibirNutricional } : {}) }
     const anteriorNutricao = id
       ? await tx.produto.findFirstOrThrow({
         where: { id },
@@ -204,7 +264,27 @@ export async function desativarProduto(tenantId: string, id: string) { const db 
 export async function duplicarProduto(tenantId: string, userId: string, id: string) {
   const p = await prismaDoTenant(tenantId).produto.findFirst({ where: { id }, include: { itens: true } })
   if (!p) throw naoEncontrado("Produto")
-  return criarProduto(tenantId, userId, { nome: `${p.nome} (cópia)`, descricao: p.descricao ?? undefined, tipo: p.tipo, categoriaId: p.categoriaId, rotuloUnidadeVenda: p.rotuloUnidadeVenda, tempoPreparoMin: p.tempoPreparoMin, validadeDias: p.validadeDias, exigeValidade: p.exigeValidade, margemAlvoPercent: n(p.margemAlvoPercent) || undefined, precoVendaCentavos: p.precoManual ? p.precoVendaCentavos : undefined, ativo: true, pesoLiquidoG: p.pesoLiquidoG?.toNumber() ?? null, porcaoQuantidade: p.porcaoQuantidade?.toNumber() ?? null, porcaoUnidade: p.porcaoUnidade === "G" || p.porcaoUnidade === "ML" || p.porcaoUnidade === "UN" ? p.porcaoUnidade : null, porcoesPorEmbalagem: p.porcoesPorEmbalagem?.toNumber() ?? null, medidaCaseira: p.medidaCaseira, exibirNutricional: p.exibirNutricional, itens: p.itens.map((i) => ({ insumoId: i.insumoId, receitaId: i.receitaId, quantidade: i.quantidade.toNumber(), unidade: i.unidade, ordem: i.ordem })) })
+  return criarProduto(tenantId, userId, {
+    nome: `${p.nome} (cópia)`,
+    descricao: p.descricao ?? undefined,
+    tipo: p.tipo,
+    categoriaId: p.categoriaId,
+    clienteId: p.clienteId,
+    rotuloUnidadeVenda: p.rotuloUnidadeVenda,
+    tempoPreparoMin: p.tempoPreparoMin,
+    validadeDias: p.validadeDias,
+    exigeValidade: p.exigeValidade,
+    margemAlvoPercent: n(p.margemAlvoPercent) || undefined,
+    precoVendaCentavos: p.precoManual ? p.precoVendaCentavos : undefined,
+    ativo: true,
+    pesoLiquidoG: p.pesoLiquidoG?.toNumber() ?? null,
+    porcaoQuantidade: p.porcaoQuantidade?.toNumber() ?? null,
+    porcaoUnidade: p.porcaoUnidade === "G" || p.porcaoUnidade === "ML" || p.porcaoUnidade === "UN" ? p.porcaoUnidade : null,
+    porcoesPorEmbalagem: p.porcoesPorEmbalagem?.toNumber() ?? null,
+    medidaCaseira: p.medidaCaseira,
+    exibirNutricional: p.exibirNutricional,
+    itens: p.itens.map((i) => ({ insumoId: i.insumoId, receitaId: i.receitaId, quantidade: i.quantidade.toNumber(), unidade: i.unidade, ordem: i.ordem })),
+  })
 }
 export async function recalcularProduto(tenantId: string, userId: string, id: string, aplicar: boolean) {
   const db = prismaDoTenant(tenantId)

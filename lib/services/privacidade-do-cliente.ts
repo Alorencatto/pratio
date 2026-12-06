@@ -23,6 +23,14 @@ export async function anonimizarCliente(tenantId: string, userId: string, client
       nome: "Cliente anonimizado", telefone: `${PREFIXO_CLIENTE_ANONIMIZADO}${clienteId}`, email: null,
       documento: null, observacoes: null, tags: [], consentimentoLgpdEm: null, aceitaMarketing: false, ativo: false,
     } })
+    // D5 A / #167: produtos personalizados perdem o vínculo e continuam existindo.
+    const produtosPersonalizados = await tx.produto.updateMany({ where: { clienteId }, data: { clienteId: null } })
+    if (produtosPersonalizados.count > 0) {
+      await tx.auditLog.create({ data: {
+        tenantId, userId, entidade: "Cliente", entidadeId: clienteId, acao: "DESVINCULAR_PRODUTOS",
+        depois: { produtosDesvinculados: produtosPersonalizados.count },
+      } })
+    }
     await tx.clienteEndereco.deleteMany({ where: { clienteId } })
     await tx.clientePerfilNutricional.deleteMany({ where: { clienteId } })
     await tx.assinaturaCliente.updateMany({ where: { clienteId }, data: { nome: "Assinatura anonimizada", ativa: false, enderecoId: null, proximaGeracaoEm: null, encerradaEm: new Date() } })

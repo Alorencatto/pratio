@@ -4,9 +4,13 @@ import autoTable, { type CellDef } from "jspdf-autotable"
 import { hojeNoFuso, paraDataDoBanco } from "@/lib/domain/datas"
 import { intervaloDaSemana } from "@/lib/domain/pendencias-nutricionais"
 import { naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
+import { carregarDados, linhasNutricao, obterFichaTecnica } from "@/lib/services/rotulagem"
+import {
+  acrescentarEtiquetaAoPdf,
+  formatoPadraoDaEtiqueta,
+  gerarEtiquetaPdf,
+} from "@/lib/services/rotulagem-etiqueta"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
-
-import { carregarDados, desenharEtiqueta, linhasNutricao, obterFichaTecnica } from "@/lib/services/rotulagem"
 
 async function produtosDoCardapio(tenantId: string, cardapioId: string) {
   const menu = await prismaDoTenant(tenantId).cardapio.findFirst({
@@ -41,12 +45,24 @@ export async function gerarEtiquetasDoCardapio(tenantId: string, cardapioId: str
   if (!resumo.prontas.length) {
     throw new ErroDeNegocio(422, "ETIQUETA_NAO_PRONTA", "Nenhum item deste cardápio está pronto para etiqueta.", { details: resumo.puladas })
   }
-  const doc = new jsPDF({ unit: "mm", format: [80, 180] })
-  for (const [indice, produto] of resumo.prontas.entries()) {
-    if (indice > 0) doc.addPage([80, 180], "portrait")
-    desenharEtiqueta(doc, await carregarDados(tenantId, produto.produtoId))
+  const amostra = await carregarDados(tenantId, resumo.prontas[0]!.produtoId)
+  const fabricacao = hojeNoFuso(amostra.produto.tenant.timezone)
+  const formato = formatoPadraoDaEtiqueta(Boolean(amostra.produto.tenant.logoChave))
+
+  if (resumo.prontas.length === 1) {
+    const gerado = await gerarEtiquetaPdf(tenantId, resumo.prontas[0]!.produtoId, formato, 1, undefined, fabricacao)
+    return { nomeDoArquivo: "etiquetas-do-cardapio.pdf", pdf: gerado.pdf, puladas: resumo.puladas }
   }
-  return { nomeDoArquivo: "etiquetas-do-cardapio.pdf", pdf: new Uint8Array(doc.output("arraybuffer")), puladas: resumo.puladas }
+
+  let doc: jsPDF | null = null
+  for (const produto of resumo.prontas) {
+    doc = await acrescentarEtiquetaAoPdf(doc, tenantId, produto.produtoId, formato, fabricacao)
+  }
+  return {
+    nomeDoArquivo: "etiquetas-do-cardapio.pdf",
+    pdf: new Uint8Array(doc!.output("arraybuffer")),
+    puladas: resumo.puladas,
+  }
 }
 
 export async function gerarFichaDaSemana(tenantId: string, cardapioId?: string) {

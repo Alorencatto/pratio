@@ -12,6 +12,7 @@ import { useState } from "react"
 import { errosDaApi, idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
 import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
+import { produtoDisponivelParaCliente } from "@/lib/domain/produto"
 import { atualizar, consultar, postar } from "@/lib/http/cliente"
 
 import { ClienteDoPedido, type ClienteDoPedido as Cliente, type EnderecoSalvo } from "./cliente-do-pedido"
@@ -63,13 +64,22 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   const [geral, setGeral] = useState("")
   const [salvando, setSalvando] = useState(false)
 
-  const totais = calcularTotaisDoPedido({ itens, produtos, tipoDesconto, valorDesconto, tipoEntrega, taxaEntrega: taxa })
+  const produtosDisponiveis = produtos.filter((p) =>
+    cliente ? produtoDisponivelParaCliente(p.clienteId, cliente.id) : (p.clienteId === null || p.clienteId === undefined),
+  )
+  const totais = calcularTotaisDoPedido({ itens, produtos: produtosDisponiveis, tipoDesconto, valorDesconto, tipoEntrega, taxaEntrega: taxa })
 
   function selecionarCliente(c: Cliente | null, enderecos: EnderecoSalvo[]) {
     setCliente(c)
     setEnderecosSalvos(enderecos)
     const p = enderecos.find((e) => e.padrao) ?? enderecos[0]
     if (p) setEndereco({ logradouro: p.logradouro, numero: p.numero ?? "", bairro: p.bairro, cidade: p.cidade, uf: p.uf })
+    // Remove personalizados de outro cliente ao trocar o pedido.
+    setItens((atuais) => atuais.filter((item) => {
+      const produto = produtos.find((x) => x.id === item.produtoId)
+      if (!produto) return false
+      return c ? produtoDisponivelParaCliente(produto.clienteId, c.id) : (produto.clienteId === null || produto.clienteId === undefined)
+    }))
   }
 
   const [repetindo, setRepetindo] = useState(false)
@@ -82,7 +92,9 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
       const anterior = await consultar<{ itens: ItemDoPedido[] } | null>(
         `/api/v1/clientes/${encodeURIComponent(clienteId)}/ultimo-pedido`,
       )
-      const ativos = anterior?.itens.filter((item) => produtos.some((p) => p.ativo && p.id === item.produtoId)) ?? []
+      const ativos = anterior?.itens.filter((item) =>
+        produtosDisponiveis.some((p) => p.ativo && p.id === item.produtoId),
+      ) ?? []
       if (ativos.length) {
         setItens(ativos)
         if (dataPadrao) setDataEntrega(dataPadrao)
@@ -167,7 +179,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
         </>
       }
       rotuloDoTrabalho="Produtos do pedido"
-      trabalho={<ItensDoPedido produtos={produtos} itens={itens} onChange={setItens} erros={erros} />}
+      trabalho={<ItensDoPedido produtos={produtosDisponiveis} itens={itens} onChange={setItens} erros={erros} />}
       rotuloDoResumo="Valores do pedido"
       resumo={
         <ResumoDoPedido

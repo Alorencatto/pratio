@@ -1,17 +1,15 @@
-import { obterValidadeParaEtiqueta } from "./consulta-de-lotes"
 import { jsPDF } from "jspdf"
 import autoTable, { type CellDef } from "jspdf-autotable"
 
 import { validarProntidaParaEtiqueta, type EntradaRotulagem, type ResultadoProntidaoEtiqueta } from "@/lib/domain/rotulagem"
-import { naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
-import { normalizarHex } from "@/lib/domain/cor"
-import { criarEtiquetaColorida } from "@/lib/services/etiqueta-colorida"
+import { naoEncontrado } from "@/lib/http/erros"
 import { garantirCalculoNutricionalDoProduto } from "@/lib/services/garantir-calculo-nutricional"
-import { lerLogoParaPdf } from "@/lib/storage/logos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
-const VERSAO_CHECKLIST = "RDC-429-2020_IN-75-2020_RDC-727-2022_MVP-1"
-const ROTULOS_NUTRIENTES: Record<string, string> = {
+export type FormatoEtiqueta = "termica" | "colorida" | "pb"
+
+export const VERSAO_CHECKLIST = "RDC-429-2020_IN-75-2020_RDC-727-2022_MVP-1"
+export const ROTULOS_NUTRIENTES: Record<string, string> = {
   calorias: "Valor energético",
   carboidratos: "Carboidratos",
   proteinas: "Proteínas",
@@ -71,7 +69,7 @@ export async function carregarDados(tenantId: string, produtoId: string) {
           },
         },
       },
-      tenant: { select: { nome: true, documento: true, corPrimaria: true, logoChave: true } },
+      tenant: { select: { nome: true, documento: true, corPrimaria: true, logoChave: true, timezone: true } },
     },
   })
   if (!produto) throw naoEncontrado("Produto")
@@ -166,7 +164,7 @@ export function linhasNutricao(calculo: CalculoRotulagem | null) {
   })
 }
 
-function alertasFrontais(calculo: CalculoRotulagem | null, unidade: "G" | "ML" | null) {
+export function alertasFrontais(calculo: CalculoRotulagem | null, unidade: "G" | "ML" | null) {
   const porChave = new Map(calculo?.nutrientes.map((item) => [item.chave, item]) ?? [])
   const limiar = unidade === "ML" ? { acucares_adicionados: 7.5, gorduras_saturadas: 3, sodio: 300 } : { acucares_adicionados: 15, gorduras_saturadas: 6, sodio: 600 }
   return Object.entries(limiar).filter(([chave, limite]) => {
@@ -175,7 +173,7 @@ function alertasFrontais(calculo: CalculoRotulagem | null, unidade: "G" | "ML" |
   }).map(([chave]) => ROTULOS_NUTRIENTES[chave])
 }
 
-function textoAlergenicos(alergenicos: Array<{ chave: string; estado: string }>) {
+export function textoAlergenicos(alergenicos: Array<{ chave: string; estado: string }>) {
   const ativos = alergenicos.filter((item) => item.estado === "CONTEM" || item.estado === "PODE_CONTER")
   if (!ativos.length) return "Nenhum alergênico declarado no cadastro."
   return ativos.map((item) => `${item.chave}: ${item.estado === "PODE_CONTER" ? "pode conter" : "contém"}`).join("; ")
@@ -230,92 +228,4 @@ export async function gerarFichaTecnicaPdf(tenantId: string, produtoId: string) 
     headStyles: { fillColor: 235, textColor: 0, fontStyle: "bold" },
   })
   return { nomeDoArquivo: `ficha-tecnica-${ficha.produto.id}.pdf`, pdf: new Uint8Array(doc.output("arraybuffer")) }
-}
-
-export function desenharEtiqueta(doc: jsPDF, dados: Awaited<ReturnType<typeof carregarDados>>, validade?: string) {
-  doc.setTextColor(0)
-  doc.setFontSize(11)
-  doc.text(dados.produto.nome, 5, 9, { maxWidth: 70 })
-  doc.setFontSize(7)
-  doc.text(dados.produto.tenant.nome, 5, 15, { maxWidth: 70 })
-  doc.text(`Produtor: ${dados.produto.tenant.documento ?? "identificação informada no cadastro"}`, 5, 20, { maxWidth: 70 })
-  let y = 27
-  doc.setFontSize(7)
-  doc.text(`Peso líquido: ${dados.entrada.produto.pesoLiquidoG} g`, 5, y)
-  doc.text(`Porção: ${dados.entrada.produto.porcaoQuantidade} ${dados.entrada.produto.porcaoUnidade}`, 5, y + 5)
-  doc.text(`Porções/embalagem: ${dados.entrada.produto.porcoesPorEmbalagem}`, 5, y + 10)
-  y += 17
-  doc.text(`Ingredientes: ${dados.ingredientes.join(", ")}`, 5, y, { maxWidth: 70 })
-  y += 7
-  doc.text(`ALÉRGICOS: ${textoAlergenicos(dados.alergenicos)}`, 5, y, { maxWidth: 70 })
-  y += 8
-  const alertas = alertasFrontais(dados.calculo, dados.entrada.produto.porcaoUnidade === "ML" ? "ML" : "G")
-  if (alertas.length) {
-    doc.setFontSize(9)
-    doc.text(`ALTO EM: ${alertas.join(", ")}`, 15, y)
-    y += 7
-  }
-  desenharTabelaDaEtiqueta(doc, dados, y, 235, validade)
-}
-
-function desenharTabelaDaEtiqueta(doc: jsPDF, dados: Awaited<ReturnType<typeof carregarDados>>, y: number, fundo: number, validade?: string) {
-  doc.setFontSize(8)
-  doc.text("INFORMAÇÃO NUTRICIONAL", 5, y)
-  y += 4
-  autoTable(doc, {
-    startY: y,
-    head: [["Nutriente", "100 g/ml", "Porção", "%VD"]],
-    body: linhasNutricao(dados.calculo) as CellDef[][],
-    theme: "grid",
-    margin: { left: 5, right: 5 },
-    tableWidth: 70,
-    columnStyles: { 0: { cellWidth: 28 }, 1: { cellWidth: 16 }, 2: { cellWidth: 16 }, 3: { cellWidth: 10 } },
-    styles: { fontSize: 6, cellPadding: 1, textColor: 0, lineColor: 0, lineWidth: 0.1 },
-    headStyles: { fillColor: fundo, textColor: 0, fontStyle: "bold" },
-  })
-  const fim = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y + 60
-  doc.setFontSize(8)
-  doc.setFont("helvetica", "normal")
-  doc.text(textoRodapeEtiqueta(dados, validade), 5, fim + 8, { maxWidth: 70 })
-}
-
-function textoRodapeEtiqueta(dados: Awaited<ReturnType<typeof carregarDados>>, validade?: string) {
-  return `Valores estimados. O produtor é responsável pela revisão do rótulo. * Percentual de valores diários fornecidos pela porção. Validade: ${validade?.split("-").reverse().join("/") ?? `${dados.entrada.produto.validadeDias} dias`}. Checklist ${VERSAO_CHECKLIST}`
-}
-
-export async function gerarEtiquetaPdf(tenantId: string, produtoId: string, formato: "termica" | "colorida" = "termica", quantidade = 1, loteId?: string) {
-  const validade = loteId === undefined ? undefined : await obterValidadeParaEtiqueta(tenantId, produtoId, loteId)
-  const dados = await carregarDados(tenantId, produtoId)
-  const bloqueios = dados.prontidao.bloqueios.filter((bloqueio) => !validade || bloqueio.codigo !== "VALIDADE_AUSENTE")
-  if (bloqueios.length) {
-    throw new ErroDeNegocio(422, "ETIQUETA_NAO_PRONTA", "A etiqueta não pode ser gerada enquanto houver requisitos pendentes.", { details: bloqueios })
-  }
-  const colorida = formato === "colorida"
-  const produto = dados.entrada.produto
-  const alertas = colorida ? alertasFrontais(dados.calculo, produto.porcaoUnidade === "ML" ? "ML" : "G") : []
-  const doc = colorida
-    ? criarEtiquetaColorida({
-      negocio: dados.produto.tenant.nome,
-      produto: dados.produto.nome,
-      peso: produto.pesoLiquidoG,
-      blocos: [
-        { texto: `Produtor: ${dados.produto.tenant.documento}`, tamanho: 7 },
-        { texto: `Porção: ${produto.porcaoQuantidade} ${produto.porcaoUnidade?.toLowerCase()} (${produto.medidaCaseira}) · Porções por embalagem: ${produto.porcoesPorEmbalagem}`, tamanho: 7 },
-        { texto: `Ingredientes: ${dados.ingredientes.join(", ")}`, tamanho: 8 },
-        { texto: `ALÉRGICOS: ${textoAlergenicos(dados.alergenicos)}`, tamanho: 8, negrito: true },
-        ...alertas.length ? [{ texto: `ALTO EM: ${alertas.join(", ")}`, tamanho: 9, negrito: true }] : [],
-      ],
-      desenharTabela: (pdf, y) => desenharTabelaDaEtiqueta(pdf, dados, y, 255, validade),
-      rodape: textoRodapeEtiqueta(dados, validade),
-    }, {
-      cor: normalizarHex(dados.produto.tenant.corPrimaria ?? "") ?? "#16A34A",
-      logo: await lerLogoParaPdf(tenantId, dados.produto.tenant.logoChave),
-    }, quantidade)
-    : new jsPDF({ unit: "mm", format: [80, 180] })
-  for (let indice = 0; !colorida && indice < quantidade; indice++) {
-    if (indice > 0) doc.addPage([80, 180], "portrait")
-    desenharEtiqueta(doc, dados, validade)
-  }
-  const nomeDoArquivo = `etiqueta-${dados.produto.id}${colorida ? "-colorida" : ""}.pdf`
-  return { nomeDoArquivo, pdf: new Uint8Array(doc.output("arraybuffer")) }
 }

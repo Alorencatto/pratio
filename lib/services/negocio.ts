@@ -4,7 +4,7 @@ import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 export async function obterNegocio(tenantId: string) {
   const negocio = await prismaDoTenant(tenantId).tenant.findUnique({
     where: { id: tenantId },
-    select: { id: true, nome: true, slug: true, logoUrl: true, logoChave: true, status: true, trialAteEm: true, timezone: true },
+    select: { id: true, nome: true, slug: true, logoUrl: true, logoChave: true, corPrimaria: true, status: true, trialAteEm: true, timezone: true },
   })
   if (!negocio) return null
   // Logos antigos apontavam para a vitrine pública; no painel usamos a rota autenticada.

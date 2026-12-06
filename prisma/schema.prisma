@@ -916,7 +916,11 @@ model Produto {
   createdAt                 DateTime       @default(now())
   updatedAt                 DateTime       @updatedAt
 
+  // Produto personalizado (#167 / D1 B): opcional; genéricos continuam sem cliente.
+  clienteId String?
+
   categoria          Categoria?              @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
+  cliente            Cliente?                @relation(fields: [clienteId], references: [id], onDelete: SetNull)
   itens              ProdutoItem[]
   cardapioItens      CardapioItem[]
   pedidoItens        PedidoItem[]
@@ -930,8 +934,9 @@ model Produto {
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  @@unique([tenantId, nome])
+  // Unicidade de nome: índices parciais na migração (genérico vs por cliente).
   @@index([tenantId, ativo])
+  @@index([tenantId, clienteId])
   @@map("produtos")
 }
 
@@ -1099,6 +1104,7 @@ model Cliente {
   perfil      ClientePerfilNutricional?
   pedidos     Pedido[]
   assinaturas AssinaturaCliente[]
+  produtos    Produto[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 

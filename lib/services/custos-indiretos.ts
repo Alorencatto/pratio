@@ -24,7 +24,8 @@ export async function somarCustosIndiretosVigentes(
 ): Promise<number> {
   const inicioMes = paraDataDoBanco(primeiroDiaDoMes(referencia))
   const fimMes = paraDataDoBanco(ultimoDiaDoMes(referencia))
-  const valores = await tx.custoIndiretoValor.findMany({
+  const db = tx as unknown as Prisma.TransactionClient
+  const valores = await db.custoIndiretoValor.findMany({
     where: {
       vigenteDesde: { lte: fimMes },
       OR: [{ vigenteAte: null }, { vigenteAte: { gte: inicioMes } }],
@@ -32,7 +33,7 @@ export async function somarCustosIndiretosVigentes(
     },
     select: { valorMensalCentavos: true },
   })
-  return valores.reduce((soma, item) => soma + item.valorMensalCentavos, 0)
+  return valores.reduce((soma: number, item: { valorMensalCentavos: number }) => soma + item.valorMensalCentavos, 0)
 }
 
 function projetar(custo: {

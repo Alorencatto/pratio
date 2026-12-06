@@ -1,14 +1,15 @@
 # Session Status
 
 **Updated:** 2026-12-06
-**Branch:** main
-**Focus:** Correções #157, #159, #164
+**Branch:** `feat/rf-203-produto-cliente`
+**Focus:** #167 produto personalizado (cliente opcional)
 
 ## Done
-- #157: `MARGEM_INCOMPATIVEL` 422, teto dinâmico na UI, cascata resiliente, assistente alinhado ao painel
-- #159 R1+R5: assinatura de alergênicos só por conjunto de itens; receita altera invalida produtos; ADR 0076
-- #164: decisão A documentada (ADR 0077 + D98); sem markup
+- Schema `Produto.clienteId` + índices únicos parciais; migração `20261206210000_produto_cliente`
+- API/lista/formulário com vínculo e filtro; Cozinha vê coluna, sem filtro (D3 A)
+- Guardrails: pedido `PRODUTO_DE_OUTRO_CLIENTE`, cardápio `PRODUTO_PERSONALIZADO`, LGPD desvincula (D5 A)
+- ADR 0078 + D99; testes unitários e `tests/integracao/produto-cliente.test.ts` (3/3)
 
 ## Next
-- Opcional: commit das correções na main
-- #159 PR3 (R2–R4/R6) após #161
+- Commit / PR da #167
+- Conferir UI no `pnpm dev` (lista + formulário + pedido)

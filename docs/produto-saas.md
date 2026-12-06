@@ -174,7 +174,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | --- | --- | :---: |
 | RF-201 | CRUD de receita: itens, rendimento (qtd e unidade), perda %, tempo de preparo, modo de preparo, validade | MVP |
 | RF-202 | Sub-receitas (uma receita usada como item de outra, 1 nível, sem ciclos) | MVP |
-| RF-203 | CRUD de produto vendável: nome, tipo, categoria, foto, descrição, composição (insumos, receitas e embalagens) | MVP |
+| RF-203 | CRUD de produto vendável: nome, tipo, categoria, foto, descrição, composição (insumos, receitas e embalagens); cliente opcional (produto personalizado) e filtro por cliente (#167, [ADR 0078](decisoes/0078-produto-personalizado-por-cliente.md)) | MVP |
 | RF-204 | Cálculo automático de custo (ingredientes, embalagem, mão de obra, indiretos) | MVP |
 | RF-205 | Calculadora de preço: preço sugerido por margem alvo, taxas e impostos; simulação; margem real do preço praticado | MVP |
 | RF-206 | Configuração financeira do negócio: margem padrão, taxa Pix e cartão, imposto %, custo/hora de mão de obra, volume mensal estimado | MVP |
@@ -293,6 +293,8 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-1002 | Tabela nutricional na etiqueta e na vitrine (opcional por produto) | F2 |
 | RF-1003 | Metas por cliente e comparação com o pedido | F3 |
 | RF-1004 | Sugestão de combinação de marmitas para fechar a meta de macros do cliente | F3 |
+| RF-1005 | Vitaminas e minerais com cobertura explícita (#72) | F2 |
+| RF-1006 | Porções por embalagem calculadas (peso ÷ porção em g), com override manual (#162) | F2 |
 
 ### 5.12 M11 — IA assistiva (somente consultiva)
 
@@ -2816,6 +2818,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D96 | Custos indiretos e fechamento (#165) | Só Configurações · Financeiro com vigência | **CRUD no Financeiro com categorias e histórico mensal; rateio pelos vigentes; snapshot direto×indireto no pedido; fechamento por competência sem dupla contagem** ([ADR 0075](decisoes/0075-custos-indiretos-e-fechamento.md)). |
 | D97 | Quando invalidar alergênicos (#159) | Qualquer mudança de quantidade · só conjunto de itens | **Quantidade/unidade/ordem não invalidam; troca de itens do produto ou da receita usada sim** ([ADR 0076](decisoes/0076-revisao-de-alergenicos-quando-invalidar.md)). R2–R4/R6 depois da #161. |
 | D98 | Margem vs markup (#157, #164) | Markup · margem sobre o preço · modo por negócio | **Mantém margem sobre o preço** com teto dinâmico e texto explicativo; markup/modo por negócio só se produtores confirmarem ([ADR 0077](decisoes/0077-margem-sobre-o-preco.md)). |
+| D99 | Produto personalizado (#167) | Sem vínculo · cliente opcional + unicidade por escopo | **Cliente opcional no produto**; nome único por escopo (genérico vs mesmo cliente); filtro e coluna na lista; personalizado só no pedido do cliente e fora do cardápio; anonimização desvincula ([ADR 0078](decisoes/0078-produto-personalizado-por-cliente.md)). |
+| D100 | Etiqueta marca, prazo e porções (#160, #162, #163) | Térmica padrão · marca opcional | **Marca como padrão com logo**; Fab/Val em destaque; porções = peso ÷ porção (RF-1006); P&B e prévia no painel ([ADR 0079](decisoes/0079-etiqueta-marca-e-prazo.md); atualiza ADR 0051). |
 
 ---
 

@@ -1,0 +1,101 @@
+import type { z } from "zod"
+
+import type { ContextoAssistente } from "@/lib/auth/assistente"
+import { podeAcessarProducao } from "@/lib/domain/permissoes"
+import type { Prisma } from "@/lib/generated/prisma/client"
+import type { PapelMembro } from "@/lib/generated/prisma/enums"
+import { conflito, semPermissao } from "@/lib/http/erros"
+import type { esquemaPrepararAcao } from "@/lib/schemas/assistente"
+import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
+
+export type EntradaAcao = z.output<typeof esquemaPrepararAcao>
+export type AtorAcao = { userId: string; papel: PapelMembro }
+
+/** Mesmos papéis de `POST /api/v1/pedidos/[id]/status`. */
+export const PAPEIS_DE_STATUS: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE", "COZINHA", "ENTREGADOR"]
+/** Mesmos papéis de `POST /api/v1/pedidos/[id]/pagamentos`. */
+export const PAPEIS_DE_PAGAMENTO: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
+export const CINCO_MINUTOS = 300_000
+
+export function identidadeDaAcao(ctx: ContextoAssistente) {
+  return { tenantId: ctx.tenantId, vinculoId: ctx.vinculoId, userId: ctx.userId, chatId: ctx.chatId }
+}
+
+export async function validarAcessoDaAcao(tx: TransacaoDoTenant, ctx: ContextoAssistente) {
+  if (ctx.canal !== "TELEGRAM" || !/^\d+$/.test(ctx.usuarioCanal) || ctx.usuarioCanal !== ctx.chatId) {
+    throw semPermissao()
+  }
+  const [vinculo, membro] = await Promise.all([
+    tx.vinculoCanal.findFirst({
+      where: { id: ctx.vinculoId, userId: ctx.userId, canal: ctx.canal, usuarioCanal: ctx.usuarioCanal, revogadoEm: null },
+      select: { id: true },
+    }),
+    tx.membership.findFirst({
+      where: { userId: ctx.userId, ativo: true, user: { ativo: true } },
+      select: { papel: true },
+    }),
+  ])
+  if (!vinculo || !membro) throw semPermissao()
+  return { userId: ctx.userId, papel: membro.papel }
+}
+
+export function exigirPapelDaAcao(tipo: string, papel: PapelMembro) {
+  if (tipo === "LISTA_MARCAR_COMPRADO") {
+    if (!podeAcessarProducao(papel)) throw semPermissao()
+    return
+  }
+  if (tipo === "PEDIDO_MUDAR_STATUS") {
+    if (!PAPEIS_DE_STATUS.includes(papel)) throw semPermissao()
+    return
+  }
+  if (tipo === "PEDIDO_REGISTRAR_PAGAMENTO") {
+    if (!PAPEIS_DE_PAGAMENTO.includes(papel)) throw semPermissao()
+    return
+  }
+  throw conflito("ACAO_DESCONHECIDA", "Esta ação não é reconhecida.")
+}
+
+export function mesmaIntencaoDaAcao(anterior: { tipo: string; parametros: unknown }, entrada: EntradaAcao) {
+  if (anterior.tipo !== entrada.tipo) return false
+  if (entrada.tipo === "PEDIDO_MUDAR_STATUS") {
+    const parametros = anterior.parametros as { numero?: number; status?: string }
+    return parametros.numero === entrada.parametros.numero && parametros.status === entrada.parametros.status
+  }
+  if (entrada.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") {
+    const parametros = anterior.parametros as { numero?: number; metodo?: string; valorCentavos?: number }
+    return parametros.numero === entrada.parametros.numero
+      && parametros.metodo === entrada.parametros.metodo
+      && parametros.valorCentavos === entrada.parametros.valorCentavos
+  }
+  const parametros = anterior.parametros as { listaId?: string; itens?: { insumo: string; comprado: boolean }[] }
+  return parametros.listaId === entrada.parametros.listaId
+    && JSON.stringify((parametros.itens ?? []).map((item) => [item.insumo, item.comprado]))
+    === JSON.stringify(entrada.parametros.itens.map((item) => [item.insumo, item.comprado]))
+}
+
+export async function transacaoDaAcao<T>(ctx: ContextoAssistente, executar: (tx: TransacaoDoTenant) => Promise<T>): Promise<T> {
+  const db = prismaDoTenant(ctx.tenantId)
+  for (let tentativa = 0; tentativa < 4; tentativa++) {
+    try {
+      return await db.$transaction(executar, { isolationLevel: "Serializable" })
+    } catch (erro) {
+      if (!erro || typeof erro !== "object" || !("code" in erro) || !["P2002", "P2034"].includes(String(erro.code))) throw erro
+    }
+  }
+  throw conflito("ACAO_CONCORRENTE", "A ação mudou. Tente novamente.")
+}
+
+export async function gravarAcao(
+  tx: TransacaoDoTenant,
+  ctx: ContextoAssistente,
+  entrada: EntradaAcao,
+  chavePreparo: string,
+  agora: Date,
+  previa: Prisma.InputJsonValue,
+) {
+  const acao = await tx.acaoAssistente.create({ data: {
+    ...identidadeDaAcao(ctx), chavePreparo, tipo: entrada.tipo, parametros: entrada.parametros, previa,
+    expiraEm: new Date(agora.getTime() + CINCO_MINUTOS),
+  } })
+  return { acaoId: acao.id, previa, expiraEm: acao.expiraEm, status: acao.status }
+}

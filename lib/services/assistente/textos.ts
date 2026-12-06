@@ -1,4 +1,11 @@
-import { formatarReais } from "@/lib/domain/rotulos"
+import { saldoDoPedido } from "@/lib/domain/pagamento"
+import {
+  formatarReais,
+  ROTULO_METODO_PAGAMENTO,
+  ROTULO_STATUS_PAGAMENTO,
+  ROTULO_STATUS_PEDIDO,
+} from "@/lib/domain/rotulos"
+import type { MetodoPagamento, StatusPagamento, StatusPagamentoPedido, StatusPedido } from "@/lib/generated/prisma/enums"
 import type { PainelDeHoje } from "@/lib/services/hoje"
 
 function dataBr(iso: string): string {
@@ -34,6 +41,47 @@ export function textoDePedidos(total: number, data?: string): string {
   return data
     ? `${total} pedido${total === 1 ? "" : "s"} em ${dataBr(data)}.`
     : `${total} pedido${total === 1 ? "" : "s"} encontrados.`
+}
+
+export function textoDePedidoDetalhe(
+  pedido: {
+    numero: number
+    status: StatusPedido
+    tipoEntrega: "RETIRADA" | "ENTREGA"
+    dataEntrega: string
+    cliente: { nome: string }
+    totalCentavos: number
+    statusPagamento: StatusPagamentoPedido
+    pagamentos: { valorCentavos: number; status: StatusPagamento; metodo: MetodoPagamento }[]
+    itens: { nomeSnapshot: string; quantidade: number }[]
+    janelaInicio?: string | null
+    janelaFim?: string | null
+  },
+  mostrarPagamento: boolean,
+): string {
+  const linhas = [
+    `Pedido ${pedido.numero} · ${pedido.cliente.nome}`,
+    `${ROTULO_STATUS_PEDIDO[pedido.status]} · ${pedido.tipoEntrega === "ENTREGA" ? "entrega" : "retirada"} · ${dataBr(pedido.dataEntrega)}`,
+  ]
+  if (pedido.janelaInicio && pedido.janelaFim) {
+    linhas.push(`Janela ${pedido.janelaInicio}–${pedido.janelaFim}`)
+  }
+  if (mostrarPagamento) {
+    const saldo = saldoDoPedido(pedido.totalCentavos, pedido.pagamentos)
+    linhas.push(
+      `Total ${formatarReais(pedido.totalCentavos)} · ${ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento]}`
+      + (saldo > 0 ? ` · saldo ${formatarReais(saldo)}` : ""),
+    )
+    for (const pagamento of pedido.pagamentos.filter((p) => p.status === "CONFIRMADO")) {
+      linhas.push(`Pago ${formatarReais(pagamento.valorCentavos)} (${ROTULO_METODO_PAGAMENTO[pagamento.metodo]})`)
+    }
+  } else {
+    linhas.push(`Total ${formatarReais(pedido.totalCentavos)}`)
+  }
+  if (pedido.itens.length) {
+    linhas.push(pedido.itens.map((item) => `${item.quantidade}× ${item.nomeSnapshot}`).join("; "))
+  }
+  return linhas.join("\n")
 }
 
 export function textoDeEntregas(total: number, data: string): string {

@@ -9,14 +9,14 @@ import {
 } from "@/lib/domain/permissoes"
 import { alertaDeMargem } from "@/lib/domain/preco"
 import type { CanalAssistente, PapelMembro } from "@/lib/generated/prisma/enums"
-import { ErroDeNegocio, semPermissao } from "@/lib/http/erros"
+import { ErroDeNegocio, naoEncontrado, semPermissao } from "@/lib/http/erros"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { listarEstoqueDeInsumos } from "@/lib/services/estoque-insumos"
 import { listarEntregasDoDia } from "@/lib/services/entregas"
 import { obterMargensFinanceiras } from "@/lib/services/financeiro"
 import { obterPainelDeHoje } from "@/lib/services/hoje"
-import { listarPedidos } from "@/lib/services/pedidos"
+import { listarPedidos, obterPedido } from "@/lib/services/pedidos"
 import { obterProducaoDoPeriodo } from "@/lib/services/producao"
 import { listarVinculosComResumo } from "@/lib/services/plataforma/assistente-vinculos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -26,6 +26,7 @@ import {
   textoDeEntregas,
   textoDeEstoque,
   textoDeMargens,
+  textoDePedidoDetalhe,
   textoDePedidos,
   textoDeProducao,
   textoDoPainelDeHoje,
@@ -71,6 +72,19 @@ export async function consultaPedidos(
   )
   await auditarLeitura(ctx, "pedidos", filtros)
   return { dados, texto: textoDePedidos(dados.itens.length, filtros.data) }
+}
+
+export async function consultaPedidoDetalhe(ctx: ContextoAssistente, numero: number) {
+  const resumo = await prismaDoTenant(ctx.tenantId).pedido.findFirst({
+    where: { numero },
+    select: { id: true },
+  })
+  if (!resumo) throw naoEncontrado("Pedido")
+  const dados = await obterPedido(ctx.tenantId, resumo.id, ctx.papel)
+  if (!dados) throw naoEncontrado("Pedido")
+  const mostrarPagamento = ["DONO", "GERENTE", "ATENDENTE"].includes(ctx.papel)
+  await auditarLeitura(ctx, "pedido-detalhe", { numero })
+  return { dados, texto: textoDePedidoDetalhe(dados, mostrarPagamento) }
 }
 
 export async function consultaEntregas(ctx: ContextoAssistente, dataInformada?: ISODateString) {

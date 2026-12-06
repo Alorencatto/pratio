@@ -1,63 +1,29 @@
-import type { z } from "zod"
-
 import type { ContextoAssistente } from "@/lib/auth/assistente"
 import { hojeNoFuso, paraDataDoBanco } from "@/lib/domain/datas"
-import { podeAcessarProducao } from "@/lib/domain/permissoes"
-import { conflito, ErroDeNegocio, naoEncontrado, semPermissao } from "@/lib/http/erros"
-import type { esquemaPrepararAcao } from "@/lib/schemas/assistente"
+import { conflito, ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import { marcarCompradosNaTransacao } from "@/lib/services/listas-compras"
-import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
-type Entrada = z.output<typeof esquemaPrepararAcao>
-const CINCO_MINUTOS = 300_000
+import {
+  CINCO_MINUTOS,
+  type EntradaAcao,
+  exigirPapelDaAcao,
+  gravarAcao,
+  identidadeDaAcao,
+  mesmaIntencaoDaAcao,
+  transacaoDaAcao,
+  validarAcessoDaAcao,
+} from "./acoes-nucleo"
+import { concluirPagamento, concluirStatus, prepararPagamento, prepararStatus } from "./acoes-pedido"
 
 const normalizar = (valor: string) => valor.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR")
 
-function identidade(ctx: ContextoAssistente) {
-  return { tenantId: ctx.tenantId, vinculoId: ctx.vinculoId, userId: ctx.userId, chatId: ctx.chatId }
-}
-
-async function validarAcesso(tx: TransacaoDoTenant, ctx: ContextoAssistente) {
-  if (ctx.canal !== "TELEGRAM" || !/^\d+$/.test(ctx.usuarioCanal) || ctx.usuarioCanal !== ctx.chatId) {
-    throw semPermissao()
-  }
-  const [vinculo, membro] = await Promise.all([
-    tx.vinculoCanal.findFirst({
-      where: { id: ctx.vinculoId, userId: ctx.userId, canal: ctx.canal, usuarioCanal: ctx.usuarioCanal, revogadoEm: null },
-      select: { id: true },
-    }),
-    tx.membership.findFirst({
-      where: { userId: ctx.userId, ativo: true, user: { ativo: true } },
-      select: { papel: true },
-    }),
-  ])
-  if (!vinculo || !membro || !podeAcessarProducao(membro.papel)) throw semPermissao()
-  return { userId: ctx.userId, papel: membro.papel }
-}
-
-async function transacaoDaAcao<T>(ctx: ContextoAssistente, executar: (tx: TransacaoDoTenant) => Promise<T>): Promise<T> {
-  const db = prismaDoTenant(ctx.tenantId)
-  for (let tentativa = 0; tentativa < 4; tentativa++) {
-    try {
-      return await db.$transaction(executar, { isolationLevel: "Serializable" })
-    } catch (erro) {
-      if (!erro || typeof erro !== "object" || !("code" in erro) || !["P2002", "P2034"].includes(String(erro.code))) throw erro
-    }
-  }
-  throw conflito("ACAO_CONCORRENTE", "A ação mudou. Tente novamente.")
-}
-
-export async function prepararAcao(ctx: ContextoAssistente, entrada: Entrada, chavePreparo: string) {
+export async function prepararAcao(ctx: ContextoAssistente, entrada: EntradaAcao, chavePreparo: string) {
   return transacaoDaAcao(ctx, async (tx) => {
-    await validarAcesso(tx, ctx)
-    const anterior = await tx.acaoAssistente.findFirst({ where: { ...identidade(ctx), chavePreparo } })
+    const ator = await validarAcessoDaAcao(tx, ctx)
+    exigirPapelDaAcao(entrada.tipo, ator.papel)
+    const anterior = await tx.acaoAssistente.findFirst({ where: { ...identidadeDaAcao(ctx), chavePreparo } })
     if (anterior) {
-      const parametros = anterior.parametros as Entrada["parametros"]
-      if (anterior.tipo !== entrada.tipo || parametros.listaId !== entrada.parametros.listaId
-        || JSON.stringify(parametros.itens.map((item) => [item.insumo, item.comprado]))
-        !== JSON.stringify(entrada.parametros.itens.map((item) => [item.insumo, item.comprado]))) {
-        throw conflito("CHAVE_REUTILIZADA", "Esta chave já foi usada para outra ação.")
-      }
+      if (!mesmaIntencaoDaAcao(anterior, entrada)) throw conflito("CHAVE_REUTILIZADA", "Esta chave já foi usada para outra ação.")
       return { acaoId: anterior.id, previa: anterior.previa, expiraEm: anterior.expiraEm, status: anterior.status }
     }
     const agora = new Date()
@@ -65,6 +31,8 @@ export async function prepararAcao(ctx: ContextoAssistente, entrada: Entrada, ch
       where: { vinculoId: ctx.vinculoId, createdAt: { gte: new Date(agora.getTime() - 60_000) } },
     })
     if (recentes >= 20) throw new ErroDeNegocio(429, "MUITAS_TENTATIVAS", "Aguarde um minuto e tente novamente.")
+    if (entrada.tipo === "PEDIDO_MUDAR_STATUS") return prepararStatus(tx, ctx, entrada, ator, chavePreparo, agora)
+    if (entrada.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return prepararPagamento(tx, ctx, entrada, chavePreparo, agora)
     const hoje = paraDataDoBanco(hojeNoFuso(ctx.timezone, agora))
     const lista = await tx.listaCompras.findFirst({
       where: entrada.parametros.listaId
@@ -92,19 +60,16 @@ export async function prepararAcao(ctx: ContextoAssistente, entrada: Entrada, ch
       antes: itens.map((item) => ({ id: item.id, comprado: item.antes })),
       depois: itens.map((item) => ({ id: item.id, comprado: item.depois })),
     }
-    const acao = await tx.acaoAssistente.create({ data: {
-      ...identidade(ctx), chavePreparo, tipo: entrada.tipo, parametros: entrada.parametros, previa,
-      expiraEm: new Date(agora.getTime() + CINCO_MINUTOS),
-    } })
-    return { acaoId: acao.id, previa, expiraEm: acao.expiraEm, status: acao.status }
+    return gravarAcao(tx, ctx, entrada, chavePreparo, agora, previa)
   })
 }
 
 export async function resolverAcao(ctx: ContextoAssistente, acaoId: string, operacao: "confirmar" | "cancelar" | "desfazer") {
   const resultado = await transacaoDaAcao(ctx, async (tx) => {
-    const acao = await tx.acaoAssistente.findFirst({ where: { ...identidade(ctx), id: acaoId } })
+    const acao = await tx.acaoAssistente.findFirst({ where: { ...identidadeDaAcao(ctx), id: acaoId } })
     if (!acao) throw naoEncontrado("Ação")
-    const ator = await validarAcesso(tx, ctx)
+    const ator = await validarAcessoDaAcao(tx, ctx)
+    exigirPapelDaAcao(acao.tipo, ator.papel)
     const agora = new Date()
     if (operacao === "cancelar") {
       if (acao.status === "CANCELADA") return { status: acao.status }
@@ -120,6 +85,8 @@ export async function resolverAcao(ctx: ContextoAssistente, acaoId: string, oper
       : acao.status !== "PENDENTE" || acao.expiraEm <= agora) {
       throw conflito("ACAO_INDISPONIVEL", "Esta ação expirou ou já foi encerrada.")
     }
+    if (acao.tipo === "PEDIDO_MUDAR_STATUS") return concluirStatus(tx, ctx, ator, acao, desfazer, agora)
+    if (acao.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return concluirPagamento(tx, ctx, ator, acao, desfazer, agora)
     const previa = acao.previa as { listaId: string; antes: { id: string; comprado: boolean }[]; depois: { id: string; comprado: boolean }[] }
     const antes = desfazer ? previa.depois : previa.antes
     const depois = desfazer ? previa.antes : previa.depois
@@ -134,19 +101,28 @@ export async function resolverAcao(ctx: ContextoAssistente, acaoId: string, oper
     }
     await marcarCompradosNaTransacao(tx, ator, previa.listaId, { itens: depois })
     const status = desfazer ? "DESFEITA" : "EXECUTADA"
-    const resultado = { status, listaId: previa.listaId, texto: desfazer ? "Marcação desfeita." : "Lista de compras atualizada." }
+    const resultadoLista = { status, listaId: previa.listaId, texto: desfazer ? "Marcação desfeita." : "Lista de compras atualizada." }
     await tx.auditLog.create({ data: {
       tenantId: ctx.tenantId, userId: ctx.userId, entidade: "ListaCompras", entidadeId: previa.listaId,
       acao: desfazer ? "DESFAZER_MARCACAO" : "MARCAR_COMPRADOS",
       antes: { itens: antes }, depois: { itens: depois, origem: "ASSISTENTE", canal: ctx.canal, vinculoId: ctx.vinculoId, acaoId },
     } })
     await tx.acaoAssistente.update({
-      where: { id: acao.id }, data: desfazer ? { status } : { status, resultado, executadaEm: agora },
+      where: { id: acao.id }, data: desfazer ? { status } : { status, resultado: resultadoLista, executadaEm: agora },
     })
-    return resultado
+    return resultadoLista
   })
-  if (resultado === "PREVIA_DESATUALIZADA") {
-    throw conflito("PREVIA_DESATUALIZADA", "A lista mudou. Solicite uma nova prévia.")
+  if (
+    resultado === "PREVIA_DESATUALIZADA"
+    || resultado === "PREVIA_DESATUALIZADA_PEDIDO"
+    || resultado === "PREVIA_DESATUALIZADA_PAGAMENTO"
+  ) {
+    throw conflito(
+      "PREVIA_DESATUALIZADA",
+      resultado === "PREVIA_DESATUALIZADA_PEDIDO" || resultado === "PREVIA_DESATUALIZADA_PAGAMENTO"
+        ? "O pedido mudou. Solicite uma nova prévia."
+        : "A lista mudou. Solicite uma nova prévia.",
+    )
   }
   return resultado
 }

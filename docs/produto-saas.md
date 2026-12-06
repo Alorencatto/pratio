@@ -2809,6 +2809,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D91 | Marcar produzido sem Estoque (RF-509, #146) | Só com Estoque (ADR 0025) · marcação leve | **Marcação leve por produto e dia, sem baixa de insumo.** Com Estoque ligado, a ordem e a baixa continuam iguais (D59, ADR 0025). Decisão do Augusto em 05/12/2026. Implementação: [ADR 0070](decisoes/0070-marcacao-leve-de-producao.md). |
 | D92 | Ordens de produção da semana (RF-510, #147) | Uma por dia · gerar as diárias de uma vez · ordem semanal única | **Adiada para a Fase 2.** Se voltar, a opção é gerar as ordens diárias dos dias com pedidos, não uma ordem semanal única. Decisão do Augusto em 05/12/2026. |
 | D93 | Impressão da produção (RF-511, #148) | Não imprimir · folha no navegador · PDF no servidor | **Folha do dia ou do período pelo navegador.** Comparação com a semana anterior e PDF no servidor ficam de fora. Decisão do Augusto em 05/12/2026. Implementação: ADR 0068. |
+| D94 | Status do pedido no assistente (RF-403) | Só no painel · prévia confirmada no chat | **O chat prepara e confirma a transição operacional.** Cancelamento com motivo continua no painel. A reversão vale por cinco minutos se o status não mudou ([ADR 0071](decisoes/0071-status-de-pedido-no-assistente.md)). |
+| D95 | Pagamento no assistente (RF-404) | Só no painel · prévia confirmada no chat | **O chat prepara e confirma o pagamento** (valor em reais → centavos). Dono e gerente desfazem em até cinco minutos; atendente só confirma ([ADR 0072](decisoes/0072-pagamento-no-assistente.md)). |
 
 ---
 

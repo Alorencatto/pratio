@@ -78,3 +78,5 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0068](0068-impressao-da-producao.md) | Impressão da produção pelo navegador (RF-511) | aceita |
 | [0069](0069-hoje-linha-do-tempo-e-grafico.md) | Linha do tempo e gráfico dos 7 dias no Hoje | aceita |
 | [0070](0070-marcacao-leve-de-producao.md) | Marcação leve de produção sem Estoque (RF-509) | aceita |
+| [0071](0071-status-de-pedido-no-assistente.md) | Status do pedido confirmado no assistente | aceita |
+| [0072](0072-pagamento-no-assistente.md) | Pagamento do pedido confirmado no assistente | aceita |

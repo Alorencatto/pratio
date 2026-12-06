@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { ehDataValida, type ISODateString } from "@/lib/domain/datas"
+import { esquemaStatusPedido } from "@/lib/schemas/pedido"
 
 const data = z
   .string()
@@ -26,6 +27,10 @@ export const esquemaQueryPedidos = z.object({
   data: data.optional(),
   status: z.string().optional(),
   cliente: z.string().trim().max(80).optional(),
+})
+
+export const esquemaParametroNumeroPedido = z.object({
+  numero: z.coerce.number().int().positive().max(1_000_000),
 })
 
 export const esquemaQueryEntregas = z.object({
@@ -113,10 +118,45 @@ export const esquemaQueryMensagensAssistente = z.object({
   cursor: identificadorAuditoria.optional(),
 })
 
-export const esquemaPrepararAcao = z.object({
+const esquemaPrepararLista = z.object({
   tipo: z.literal("LISTA_MARCAR_COMPRADO"),
   parametros: z.object({
     listaId: identificadorAuditoria.optional(),
     itens: z.array(z.object({ insumo: z.string().trim().min(1).max(150), comprado: z.boolean() })).min(1).max(100),
   }),
 })
+
+const esquemaPrepararStatus = z.object({
+  tipo: z.literal("PEDIDO_MUDAR_STATUS"),
+  parametros: z.object({
+    numero: z.coerce.number().int().positive().max(1_000_000),
+    status: esquemaStatusPedido.shape.para,
+  }),
+})
+
+const esquemaPrepararPagamento = z.object({
+  tipo: z.literal("PEDIDO_REGISTRAR_PAGAMENTO"),
+  parametros: z.object({
+    numero: z.coerce.number().int().positive().max(1_000_000),
+    metodo: z.enum(["PIX", "DINHEIRO", "CARTAO", "TRANSFERENCIA", "OUTRO"]),
+    valorReais: z.number().positive().max(1_000_000).transform((reais, ctx) => {
+      const centavos = Math.round(reais * 100)
+      if (centavos < 1) {
+        ctx.addIssue({ code: "custom", message: "Informe um valor maior que zero." })
+        return z.NEVER
+      }
+      return centavos
+    }),
+  }).transform(({ numero, metodo, valorReais }) => ({
+    numero,
+    metodo,
+    valorCentavos: valorReais,
+  })),
+})
+
+/** `PEDIDO_ENTREGAR` permanece aceito: o fluxo publicado do n8n ainda envia esse tipo para concluir a entrega. */
+export const esquemaPrepararAcao = z.preprocess((valor) => {
+  if (!valor || typeof valor !== "object" || !("tipo" in valor) || valor.tipo !== "PEDIDO_ENTREGAR") return valor
+  const parametros = "parametros" in valor && valor.parametros && typeof valor.parametros === "object" ? valor.parametros : {}
+  return { tipo: "PEDIDO_MUDAR_STATUS", parametros: { ...parametros, status: "ENTREGUE" } }
+}, z.discriminatedUnion("tipo", [esquemaPrepararLista, esquemaPrepararStatus, esquemaPrepararPagamento]))

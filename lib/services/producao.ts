@@ -1,4 +1,4 @@
-import { daDataDoBanco, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
+import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import type { CatalogoDeProducao } from "@/lib/domain/explosao-insumos"
 import { paraDecimal } from "@/lib/domain/decimal"
 import { calcularCompraDoInsumo } from "@/lib/domain/lista-compras"
@@ -10,10 +10,13 @@ import {
   type PedidoParaProducao,
   type PlanoDeProducao,
 } from "@/lib/domain/producao"
+import { montarQuadroPorDia, type ColunaDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio, semPermissao } from "@/lib/http/erros"
 import type { PeriodoDaRequisicao } from "@/lib/schemas/producao"
 import { prismaDoTenant, type PrismaDoTenant } from "@/lib/tenant/prisma-tenant"
+
+import { obterOrdensDoPeriodo, projetarFichasTecnicas, type FichaTecnicaDoProduto } from "./producao-quadro"
 
 /**
  * Produção planejada e necessidades de insumos (RF-502/503, ADR 0014). Lê só pelo client do tenant,
@@ -40,12 +43,14 @@ export interface PedidoDoPlano {
   numero: number
   status: StatusPedido
   dataEntrega: ISODateString
+  clienteNome: string | null
   itens: { produtoId: string; quantidade: number }[]
 }
 
 export interface PlanoCalculado {
   periodo: PeriodoDaRequisicao
   fuso: string
+  estoqueAtivo: boolean
   statusConsiderados: StatusPedido[]
   pedidos: PedidoDoPlano[]
   plano: PlanoDeProducao
@@ -53,6 +58,8 @@ export interface PlanoCalculado {
   catalogo: CatalogoDeProducao
   insumos: Map<string, InsumoDoPlano>
 }
+
+export type { FichaTecnicaDoProduto } from "./producao-quadro"
 
 /** Necessidade de um insumo já arredondada para embalagens inteiras (campos de custo só para quem pode ver). */
 export interface CompraCalculada {
@@ -153,20 +160,28 @@ export async function calcularPlanoDoPeriodo(tenantId: string, periodo: PeriodoD
     db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true, modulos: { where: { modulo: "ESTOQUE", ativo: true }, select: { id: true } } } }),
     db.pedido.findMany({
       where: { dataEntrega: { gte: paraDataDoBanco(periodo.de), lte: paraDataDoBanco(periodo.ate) }, status: { in: statusConsiderados } },
-      select: { id: true, numero: true, status: true, dataEntrega: true, itens: { select: { produtoId: true, quantidade: true } } },
+      select: { id: true, numero: true, status: true, dataEntrega: true, cliente: { select: { nome: true } }, itens: { select: { produtoId: true, quantidade: true } } },
       orderBy: [{ dataEntrega: "asc" }, { numero: "asc" }],
     }),
   ])
-  const pedidos: PedidoDoPlano[] = pedidosDb.map((p) => ({ ...p, dataEntrega: daDataDoBanco(p.dataEntrega) }))
+  const pedidos: PedidoDoPlano[] = pedidosDb.map((p) => ({
+    id: p.id,
+    numero: p.numero,
+    status: p.status,
+    dataEntrega: daDataDoBanco(p.dataEntrega),
+    clienteNome: p.cliente?.nome ?? null,
+    itens: p.itens,
+  }))
   const selecionados = selecionarPedidosDoPeriodo(pedidos, periodo) as PedidoDoPlano[]
-  const dados = await carregarCatalogo(db, soUnicos(selecionados.flatMap((p) => p.itens.map((i) => i.produtoId))), tenant.modulos.length > 0)
+  const estoqueAtivo = tenant.modulos.length > 0
+  const dados = await carregarCatalogo(db, soUnicos(selecionados.flatMap((p) => p.itens.map((i) => i.produtoId))), estoqueAtivo)
   let plano: PlanoDeProducao
   try {
     plano = planejarProducao(selecionados as PedidoParaProducao[], periodo, dados.catalogo)
   } catch (erro) {
     throw new ErroDeNegocio(422, "FICHA_TECNICA_INVALIDA", erro instanceof Error ? erro.message : "Não foi possível calcular a necessidade.")
   }
-  return { periodo, fuso: tenant.timezone, statusConsiderados, pedidos: selecionados, plano, produtos: dados.produtos, catalogo: dados.catalogo, insumos: dados.insumos }
+  return { periodo, fuso: tenant.timezone, estoqueAtivo, statusConsiderados, pedidos: selecionados, plano, produtos: dados.produtos, catalogo: dados.catalogo, insumos: dados.insumos }
 }
 
 /** Embalagens inteiras e custo estimado de cada insumo, ordenados por categoria e nome. */
@@ -270,9 +285,33 @@ export async function obterNecessidadesDoPeriodo(tenantId: string, papel: PapelM
   return projetarNecessidades(await calcularPlanoDoPeriodo(tenantId, periodo), verCusto)
 }
 
-/** Produção planejada e necessidades do período num único cálculo, para a tela de produção. */
-export async function obterProducaoCompleta(tenantId: string, papel: PapelMembro, periodo: PeriodoDaRequisicao) {
+/** Produção planejada, quadro por dia, fichas técnicas e necessidades do período, para a tela de produção. */
+export async function obterProducaoCompleta(
+  tenantId: string,
+  papel: PapelMembro,
+  periodo: PeriodoDaRequisicao,
+  hoje?: ISODateString,
+): Promise<{
+  producao: ReturnType<typeof projetarProducao>
+  necessidades: ReturnType<typeof projetarNecessidades>
+  quadro: ColunaDoQuadroDeProducao[]
+  fichasTecnicas: Record<string, FichaTecnicaDoProduto>
+}> {
   const verCusto = exigirAcessoAProducao(papel)
   const calculado = await calcularPlanoDoPeriodo(tenantId, periodo)
-  return { producao: projetarProducao(calculado, verCusto), necessidades: projetarNecessidades(calculado, verCusto) }
+  const ordensPorData = calculado.estoqueAtivo ? await obterOrdensDoPeriodo(tenantId, periodo) : undefined
+  const dataHoje = hoje ?? hojeNoFuso(calculado.fuso)
+  return {
+    producao: projetarProducao(calculado, verCusto),
+    necessidades: projetarNecessidades(calculado, verCusto),
+    quadro: montarQuadroPorDia({
+      periodo,
+      hoje: dataHoje,
+      pedidos: calculado.pedidos,
+      produtos: calculado.produtos,
+      ordensPorData,
+      verCusto,
+    }),
+    fichasTecnicas: projetarFichasTecnicas(calculado),
+  }
 }

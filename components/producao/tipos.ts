@@ -1,5 +1,7 @@
 import type { ISODateString } from "@/lib/domain/datas"
 import type { UnidadeDaLista } from "@/lib/domain/lista-compras-texto"
+import type { ColunaDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
+import type { FichaTecnicaDoProduto } from "@/lib/services/producao"
 
 /** Formato das respostas de `/api/v1/producao` e `/necessidades` usado pelas telas (campos de custo só Dono e Gerente). */
 export interface ProdutoPlanejado {
@@ -29,6 +31,8 @@ export interface DadosDeProducao {
   pedidos: number
   unidades: number
   produtos: ProdutoPlanejado[]
+  quadro: ColunaDoQuadroDeProducao[]
+  fichasTecnicas: Record<string, FichaTecnicaDoProduto>
   necessidades: NecessidadePlanejada[]
   /** Custo proporcional ao que será produzido (Dono e Gerente). */
   custoEstimadoCentavos?: number

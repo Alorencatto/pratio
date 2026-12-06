@@ -5,6 +5,7 @@ import { List, ListItem } from "@astryxdesign/core/List"
 import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
 
+import type { ISODateString } from "@/lib/domain/datas"
 import { dataBrasileira } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 
@@ -19,8 +20,24 @@ function porDia(produto: ProdutoPlanejado): string {
   return produto.porData.map((d) => `${dataBrasileira(d.data).slice(0, 5)}: ${quantidade.format(d.quantidade)}`).join(" · ")
 }
 
-/** Necessidade planejada por produto (total do período e por data). Nunca "produzido" (RF-502, D50). */
-export function ProdutosPlanejados({ produtos, celular }: { produtos: ProdutoPlanejado[]; celular: boolean }) {
+function quantidadeNaData(produto: ProdutoPlanejado, data: ISODateString): string {
+  const encontrado = produto.porData.find((item) => item.data === data)
+  return encontrado ? `${quantidade.format(encontrado.quantidade)} un` : "—"
+}
+
+/**
+ * Necessidade planejada por produto: uma coluna por dia do período e total no fim (RF-502, #145).
+ * Nunca "produzido" (D50).
+ */
+export function ProdutosPlanejados({
+  produtos,
+  datas,
+  celular,
+}: {
+  produtos: ProdutoPlanejado[]
+  datas: ISODateString[]
+  celular: boolean
+}) {
   if (produtos.length === 0) {
     return (
       <EmptyState
@@ -52,10 +69,16 @@ export function ProdutosPlanejados({ produtos, celular }: { produtos: ProdutoPla
     )
   }
 
+  const colunasDeData: TableColumn<Linha>[] = datas.map((data) => ({
+    key: `dia_${data}`,
+    header: dataBrasileira(data).slice(0, 5),
+    renderCell: (p) => quantidadeNaData(p, data),
+  }))
+
   const colunas: TableColumn<Linha>[] = [
     { key: "nome", header: "Produto" },
-    { key: "quantidade", header: "Quantidade planejada", renderCell: (p) => `${quantidade.format(p.quantidade)} un` },
-    { key: "porData", header: "Por data", renderCell: (p) => porDia(p) },
+    ...colunasDeData,
+    { key: "quantidade", header: "Total", renderCell: (p) => `${quantidade.format(p.quantidade)} un` },
     ...(mostraCusto
       ? [
           {

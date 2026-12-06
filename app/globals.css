@@ -311,6 +311,19 @@
     gap: 1.25rem;
   }
 
+  .pratio-producao-quadro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 1023px) {
+    .pratio-producao-quadro button,
+    .pratio-producao-quadro a {
+      min-height: 44px;
+    }
+  }
+
   @media (min-width: 1024px) {
     .pratio-hoje-corpo {
       display: grid;
@@ -353,6 +366,16 @@
 
     .pratio-producao-principal {
       min-width: 0;
+    }
+
+    .pratio-producao-quadro {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(12rem, 1fr);
+      gap: 0.75rem;
+      align-items: stretch;
+      overflow-x: auto;
+      padding-block-end: 0.25rem;
     }
   }
 }

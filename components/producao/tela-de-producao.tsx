@@ -1,34 +1,35 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl"
 import { StackItem } from "@astryxdesign/core/Stack"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import type { ISODateString } from "@/lib/domain/datas"
 import { tituloCurtoDaProducao } from "@/lib/domain/producao-compras"
+import type { CartaoDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import { formatarReais } from "@/lib/domain/rotulos"
 
 import { AcaoGerarLista } from "./acao-gerar-lista"
 import { FiltrosDeProducao } from "./filtros-de-producao"
 import { NecessidadesPorCategoria } from "./necessidades-por-categoria"
+import { PainelDetalheProduto } from "./painel-detalhe-produto"
 import { ProdutosPlanejados } from "./produtos-planejados"
+import { QuadroPorDia } from "./quadro-por-dia"
 import type { DadosDeProducao } from "./tipos"
 
 /**
- * Produção planejada do período e o que comprar (RF-502 a RF-504 / #144).
+ * Produção planejada do período e o que comprar (RF-502 a RF-505 / #144, #145).
  *
- * Largura (#144 item 7): a captura do UX (~735 px) vinha do `contentWidth={1120}`
- * centralizando/limitando a coluna dentro do AppShell (side nav ~260 px + gutters).
- * A 1280 px a área útil do LayoutContent fica ~1020 px; o número 1120 não a preenche
- * em viewports maiores e reforça faixas vazias. Seguimos o kanban: `contentWidth="100%"`.
- * A grade principal × compras usa CSS (ADR 0067), não `useMediaQuery`.
+ * Largura (#144 item 7): `contentWidth="100%"` para usar toda a área útil no desktop.
+ * A grade principal × compras e o quadro por dia usam CSS (ADR 0067), não `useMediaQuery`.
  */
 export function TelaDeProducao({
   dados,
@@ -40,6 +41,8 @@ export function TelaDeProducao({
   ordem?: ReactNode
 }) {
   const celular = useMediaQuery("(max-width: 768px)", false)
+  const [visao, setVisao] = useState<"dia" | "produto">("dia")
+  const [cartaoSelecionado, setCartaoSelecionado] = useState<CartaoDoQuadroDeProducao | null>(null)
   const { periodo } = dados
   const semPedidos = dados.produtos.length === 0 && dados.necessidades.length === 0
   const titulo = tituloCurtoDaProducao(periodo, hoje, {
@@ -91,8 +94,33 @@ export function TelaDeProducao({
             ) : (
               <section className="pratio-producao-corpo" aria-label="Produção e compras do período">
                 <VStack gap={3} className="pratio-producao-principal">
-                  <Heading level={2}>O que produzir</Heading>
-                  <ProdutosPlanejados produtos={dados.produtos} celular={celular} />
+                  <HStack gap={3} vAlign="center" wrap="wrap">
+                    <StackItem size="fill">
+                      <Heading level={2}>O que produzir</Heading>
+                    </StackItem>
+                    <SegmentedControl
+                      label="Visão de produção"
+                      value={visao}
+                      onChange={(valor) => setVisao(valor as "dia" | "produto")}
+                      size="sm"
+                    >
+                      <SegmentedControlItem value="dia" label="Por dia" />
+                      <SegmentedControlItem value="produto" label="Por produto" />
+                    </SegmentedControl>
+                  </HStack>
+
+                  {visao === "dia" ? (
+                    <QuadroPorDia
+                      colunas={dados.quadro}
+                      onSelecionarCartao={setCartaoSelecionado}
+                    />
+                  ) : (
+                    <ProdutosPlanejados
+                      produtos={dados.produtos}
+                      datas={dados.quadro.map((c) => c.data)}
+                      celular={celular}
+                    />
+                  )}
                 </VStack>
                 <VStack gap={3} className="pratio-producao-compras">
                   <Heading level={2}>O que comprar</Heading>
@@ -105,6 +133,12 @@ export function TelaDeProducao({
                 </VStack>
               </section>
             )}
+
+            <PainelDetalheProduto
+              cartao={cartaoSelecionado}
+              fichaTecnica={cartaoSelecionado ? dados.fichasTecnicas[cartaoSelecionado.produtoId] : undefined}
+              onFechar={() => setCartaoSelecionado(null)}
+            />
           </VStack>
         </LayoutContent>
       }

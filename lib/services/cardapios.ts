@@ -21,8 +21,10 @@ function dadosItens(tenantId: string, dados: DadosSalvarCardapio) {
 async function validarProdutos(tenantId: string, produtoIds: string[]) {
   const ids = [...new Set(produtoIds)]
   if (!ids.length) return
-  const encontrados = await prismaDoTenant(tenantId).produto.findMany({ where: { id: { in: ids }, ativo: true }, select: { id: true } })
+  const encontrados = await prismaDoTenant(tenantId).produto.findMany({ where: { id: { in: ids }, ativo: true }, select: { id: true, nome: true, clienteId: true } })
   if (encontrados.length !== ids.length) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Selecione apenas produtos ativos deste negócio.")
+  const personalizado = encontrados.find((produto) => produto.clienteId)
+  if (personalizado) throw new ErroDeNegocio(422, "PRODUTO_PERSONALIZADO", `O produto “${personalizado.nome}” é personalizado para um cliente e não pode entrar no cardápio.`)
 }
 
 export async function listarCardapios(tenantId: string, filtros: FiltrosDeCardapios = { publicado: "todos", limite: 50 }) {
@@ -47,7 +49,7 @@ export async function listarCardapios(tenantId: string, filtros: FiltrosDeCardap
 
 export async function listarProdutosParaCardapio(tenantId: string) {
   const produtos = await prismaDoTenant(tenantId).produto.findMany({
-    where: { ativo: true }, orderBy: { nome: "asc" },
+    where: { ativo: true, clienteId: null }, orderBy: { nome: "asc" },
     select: {
       id: true, nome: true, descricao: true, precoVendaCentavos: true, capacidadeDiaria: true, rotuloUnidadeVenda: true,
       calculoNutricional: { select: { estado: true, nutrientes: { where: { nutriente: { chave: { in: ["calorias", "proteinas", "carboidratos", "gorduras"] } } }, select: { valorPorPorcao: true, estado: true, unidade: true, nutriente: { select: { nome: true } } } } } },

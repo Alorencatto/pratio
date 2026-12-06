@@ -64,13 +64,22 @@ function dadosFinanceiros(dados: Pick<DadosCriarPedido, "itens" | "taxaEntregaCe
 }
 
 const selectCustoProduto = {
-  id: true, nome: true, precoVendaCentavos: true, custoTotalCentavos: true, custoDiretoCentavos: true, custoIndiretoCentavos: true,
+  id: true, nome: true, clienteId: true, precoVendaCentavos: true, custoTotalCentavos: true, custoDiretoCentavos: true, custoIndiretoCentavos: true,
 } as const
+
+/** D4 A (#167): produto personalizado só pode ser vendido ao cliente dono do vínculo. */
+function validarProdutosDoCliente(produtos: ReadonlyArray<{ nome: string; clienteId: string | null }>, clienteId: string) {
+  const deOutroCliente = produtos.find((produto) => produto.clienteId && produto.clienteId !== clienteId)
+  if (deOutroCliente) {
+    throw new ErroDeNegocio(422, "PRODUTO_DE_OUTRO_CLIENTE", `O produto “${deOutroCliente.nome}” é personalizado para outro cliente. Escolha um produto genérico ou o produto deste cliente.`)
+  }
+}
 
 export async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: string, ator: AtorDoPedido, dados: DadosCriarPedido | DadosAtualizarPedido, extras: { clienteId: string; confirmar: boolean; motivoDesconto?: string }, opcoes: OpcaoPreco = {}) {
   const numero = await proximoNumero(tenantId, "pedido", tx)
   const produtos = await tx.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: selectCustoProduto })
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
+  validarProdutosDoCliente(produtos, extras.clienteId)
   const financeiros = dadosFinanceiros(dados, produtos)
   const snapshot = financeiros.linhas.map((i) => ({ ...i, precoUnitarioCentavos: opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos, totalCentavos: Math.round(i.quantidade * (opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos)) }))
   const subtotal = subtotalDoPedido(snapshot), desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : 0
@@ -150,6 +159,7 @@ export async function atualizarPedido(tenantId: string, ator: AtorDoPedido, id: 
   validarData(dados.dataEntrega, timezone.timezone)
   const produtos = await db.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: selectCustoProduto })
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
+  validarProdutosDoCliente(produtos, atual.clienteId)
   const existentes = new Map(atual.itens.map((i) => [i.produtoId, i]))
   const linhas = dados.itens.map((i) => {
     const p = produtos.find((x) => x.id === i.produtoId)!

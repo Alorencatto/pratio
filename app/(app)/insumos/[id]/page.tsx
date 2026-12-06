@@ -9,9 +9,11 @@ import { listarHistoricoDeInsumo } from "@/lib/services/historico-de-insumo"
 import { Suspense } from "react"
 
 import { FormularioInsumo } from "@/components/insumos/formulario-insumo"
+import { AlergenicosDoInsumo } from "@/components/insumos/alergenicos-do-insumo"
 import { Carregando } from "@/components/shell/carregando"
 import { podeEditarCatalogo } from "@/lib/domain/permissoes"
 import { listarCategoriasDeInsumo } from "@/lib/services/categorias-de-insumo"
+import { obterAlergenicosDoInsumo } from "@/lib/services/alergenicos"
 import { obterInsumo } from "@/lib/services/insumos"
 import { obterCadastroNutricional } from "@/lib/services/insumos-nutricao"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
@@ -38,10 +40,11 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
   ])
   if (!insumo) notFound()
   const db = prismaDoTenant(contexto.tenantId)
-  const [ajustes, fornecedores, cadastroNutricional] = await Promise.all([
+  const [ajustes, fornecedores, cadastroNutricional, alergenicos] = await Promise.all([
     db.insumo.findFirstOrThrow({ where: { id }, select: { fornecedorPadraoId: true, xicaraNaBase: true, colherNaBase: true } }),
     db.fornecedor.findMany({ orderBy: { nome: "asc" }, select: { id: true, nome: true, telefone: true, observacoes: true, ativo: true } }),
     contexto.modulos.includes("NUTRICAO") ? obterCadastroNutricional(contexto.tenantId, id) : Promise.resolve(null),
+    contexto.modulos.includes("NUTRICAO") ? obterAlergenicosDoInsumo(contexto.tenantId, id) : Promise.resolve(null),
   ])
   return (
     <FormularioInsumo
@@ -60,6 +63,11 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
         exigeValidade: insumo.exigeValidade,
       }}
       conteudoNutricao={cadastroNutricional ? <FormularioNutricionalInsumo insumoId={id} cadastro={cadastroNutricional} /> : undefined}
+      conteudoAlergenicos={
+        alergenicos ? (
+          <AlergenicosDoInsumo insumoId={id} inicial={alergenicos} podeEditar={podeEditarCatalogo(contexto.papel)} />
+        ) : undefined
+      }
       conteudoAjustes={
         <VStack gap={4}>
           <Text>ID para importação: {insumo.id}</Text>

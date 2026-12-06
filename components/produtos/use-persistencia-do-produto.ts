@@ -14,6 +14,7 @@ export interface ProdutoPersistivel {
   descricao?: string
   tipo: string
   categoriaId: string | null
+  clienteId?: string | null
   rotuloUnidadeVenda: string
   tempoPreparoMin?: number | null
   exigeValidade?: boolean

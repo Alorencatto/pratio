@@ -6,6 +6,7 @@ import { Carregando } from "@/components/shell/carregando"
 import { podeEditarCatalogo, podeVerCusto } from "@/lib/domain/permissoes"
 import { esquemaFiltrosInsumos } from "@/lib/schemas/insumo"
 import { listarCategoriasDeInsumo } from "@/lib/services/categorias-de-insumo"
+import { existeDeclaracaoDeAlergenicos } from "@/lib/services/alergenicos"
 import { listarInsumos } from "@/lib/services/insumos"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
@@ -26,9 +27,10 @@ async function ConteudoDeInsumos({ searchParams }: { searchParams: Consulta }) {
   const verCusto = podeVerCusto(contexto.papel)
   const consulta = await searchParams
   const filtros = esquemaFiltrosInsumos.safeParse(consulta)
-  const [pagina, categorias] = await Promise.all([
+  const [pagina, categorias, existeDeclaracao] = await Promise.all([
     listarInsumos(contexto.tenantId, filtros.success ? filtros.data : esquemaFiltrosInsumos.parse({}), verCusto),
     listarCategoriasDeInsumo(contexto.tenantId),
+    contexto.modulos.includes("NUTRICAO") ? existeDeclaracaoDeAlergenicos(contexto.tenantId) : Promise.resolve(true),
   ])
   return (
     <ListaDeInsumos
@@ -37,6 +39,7 @@ async function ConteudoDeInsumos({ searchParams }: { searchParams: Consulta }) {
       podeEditar={podeEditarCatalogo(contexto.papel)}
       verCusto={verCusto}
       permiteNutricao={contexto.modulos.includes("NUTRICAO")}
+      existeDeclaracaoDeAlergenicos={existeDeclaracao}
     />
   )
 }

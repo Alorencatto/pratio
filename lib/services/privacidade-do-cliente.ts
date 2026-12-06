@@ -30,6 +30,15 @@ export async function anonimizarCliente(tenantId: string, userId: string, client
     await tx.pedidoItem.updateMany({ where: { pedidoId: { in: pedidoIds } }, data: { observacao: null } })
     await tx.pedidoEvento.updateMany({ where: { pedidoId: { in: pedidoIds } }, data: { descricao: null } })
     await tx.entrega.updateMany({ where: { pedidoId: { in: pedidoIds } }, data: { observacao: null } })
+    // D5 A (#167): o produto continua existindo, mas perde o vínculo com o dado pessoal.
+    const produtosDoCliente = await tx.produto.findMany({ where: { clienteId }, select: { id: true } })
+    await tx.produto.updateMany({ where: { clienteId }, data: { clienteId: null } })
+    for (const produto of produtosDoCliente) {
+      await tx.auditLog.create({ data: {
+        tenantId, userId, entidade: "Produto", entidadeId: produto.id, acao: "DESVINCULAR_CLIENTE_ANONIMIZADO",
+        antes: { clienteId }, depois: { clienteId: null },
+      } })
+    }
     await tx.auditLog.updateMany({
       where: { entidade: "Pedido", entidadeId: { in: pedidoIds }, acao: { in: ["CANCELAR", "DESCONTO"] } },
       data: { antes: Prisma.DbNull, depois: Prisma.DbNull },

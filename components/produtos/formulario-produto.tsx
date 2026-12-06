@@ -17,6 +17,7 @@ import { idDoCampo, statusDoCampo } from "@/components/comuns/erros-de-campo"
 import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
 import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
+import { SeletorDeCliente, type ClienteSelecionado } from "@/components/comuns/seletor-de-cliente"
 import { ROTULO_TIPO_PRODUTO } from "@/lib/domain/rotulos"
 import type { TipoProduto } from "@/lib/generated/prisma/enums"
 import { ErroApi, excluir, postar } from "@/lib/http/cliente"
@@ -41,6 +42,7 @@ interface Form {
   descricao?: string
   tipo: TipoProduto
   categoriaId: string | null
+  clienteId: string | null
   rotuloUnidadeVenda: string
   tempoPreparoMin?: number | null
   validadeDias?: number | null
@@ -72,6 +74,7 @@ export function FormularioProduto({
   resumoAlergenicos,
   bloqueiosDoRotulo,
   temNutricao = false,
+  clienteInicial = null,
 }: {
   opcoes: OpcaoDeComposicao[]
   categorias: { id: string; nome: string }[]
@@ -82,6 +85,7 @@ export function FormularioProduto({
   resumoAlergenicos?: ResumoAlergenicosProdutoData | null
   bloqueiosDoRotulo?: { pronta: boolean; bloqueios: Array<{ codigo: string; mensagem: string }> } | null
   temNutricao?: boolean
+  clienteInicial?: ClienteSelecionado | null
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -93,8 +97,9 @@ export function FormularioProduto({
     return etapaNaUrl
   })
   const [form, setForm] = useState<Form>(
-    inicial ?? { nome: "", tipo: "OUTRO", categoriaId: null, rotuloUnidadeVenda: "un", ativo: true, itens: [] },
+    inicial ?? { nome: "", tipo: "OUTRO", categoriaId: null, clienteId: null, rotuloUnidadeVenda: "un", ativo: true, itens: [] },
   )
+  const [clienteSelecionado, setClienteSelecionado] = useState<ClienteSelecionado | null>(clienteInicial)
   const [opcoesConhecidas, setOpcoesConhecidas] = useState(opcoes)
   const [simulacao, setSimulacao] = useState<SimulacaoDePreco | null>(null)
   const [avisoSimulacao, setAvisoSimulacao] = useState("")
@@ -214,6 +219,15 @@ export function FormularioProduto({
             <CheckboxInput label="Exigir validade no estoque" value={form.exigeValidade ?? false} onChange={(exigeValidade) => set({ exigeValidade })} />
             <Switch label="Produto ativo" value={form.ativo} onChange={(ativo) => set({ ativo })} />
           </section>
+          <SeletorDeCliente
+            label="Cliente (produto personalizado)"
+            value={clienteSelecionado}
+            onChange={(cliente) => {
+              setClienteSelecionado(cliente)
+              set({ clienteId: cliente?.id ?? null })
+            }}
+            descricao="Deixe vazio para um produto genérico. O vínculo serve para encontrar e vender este produto apenas para o cliente certo."
+          />
           {proxima ? <Button label={rotuloDoContinuarDoProduto(proxima)} variant="secondary" onClick={() => setAbaAtiva(proxima)} /> : null}
         </>
       }

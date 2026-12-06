@@ -3,7 +3,9 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { PATCH as PATCH_INSUMO } from "@/app/api/v1/insumos/[id]/alergenicos/route"
 import { GET, PATCH, POST } from "@/app/api/v1/produtos/[id]/alergenicos/route"
 import { env } from "@/lib/config/env"
+import { CHAVES_ALERGENICOS } from "@/lib/domain/alergenicos"
 import { prisma } from "@/lib/prisma"
+import { obterAlergenicosDoInsumo } from "@/lib/services/alergenicos"
 
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 
@@ -80,8 +82,36 @@ describe("API de ingredientes e alergênicos (RF-212)", () => {
     expect(corpo.ingredientes).not.toContain("Caixa de bolo")
   })
 
-  it("isola tenant e bloqueia mutação para papel sem edição", async () => {
-    const params = { params: Promise.resolve({ id: insumoA }) }
+  it("declara os 11 alergênicos e só invalida o produto quando a derivação fica mais forte (#161)", async () => {
+    const paramsInsumo = { params: Promise.resolve({ id: insumoA }) }
+    const paramsProduto = { params: Promise.resolve({ id: produtoA }) }
+    const todos = (contem: string[], estadoPadrao: "NAO_CONTEM" | "DESCONHECIDO" = "NAO_CONTEM") =>
+      CHAVES_ALERGENICOS.map((chave) => ({ chave, estado: contem.includes(chave) ? "CONTEM" : estadoPadrao }))
+
+    const vazio = await obterAlergenicosDoInsumo(tenantA, insumoA)
+    expect(vazio.declarado).toBe(false)
+    expect(vazio.alergenicos).toHaveLength(11)
+    expect(vazio.alergenicos.every((item) => item.estado === "DESCONHECIDO")).toBe(true)
+
+    expect((await PATCH_INSUMO(requisicao("PATCH", `/api/v1/insumos/${insumoA}/alergenicos`, { alergenicos: todos(["LEITE"]) }), paramsInsumo)).status).toBe(200)
+    const declarado = await obterAlergenicosDoInsumo(tenantA, insumoA)
+    expect(declarado.declarado).toBe(true)
+    expect(declarado.alergenicos.find((item) => item.chave === "LEITE")?.estado).toBe("CONTEM")
+
+    await POST(requisicao("POST", `/api/v1/produtos/${produtoA}/alergenicos`), paramsProduto)
+    await PATCH(requisicao("PATCH", `/api/v1/produtos/${produtoA}/alergenicos`, { ingredientes: ["Farinha"], alergenicos: [{ chave: "LEITE", estado: "CONTEM" }] }), paramsProduto)
+    await expect((await GET(requisicao("GET", `/api/v1/produtos/${produtoA}/alergenicos`), paramsProduto)).json()).resolves.toMatchObject({ estado: "REVISADO" })
+
+    // A declaração deixou de conter leite: nada mais forte entrou, a revisão humana continua válida.
+    expect((await PATCH_INSUMO(requisicao("PATCH", `/api/v1/insumos/${insumoA}/alergenicos`, { alergenicos: todos([]) }), paramsInsumo)).status).toBe(200)
+    await expect((await GET(requisicao("GET", `/api/v1/produtos/${produtoA}/alergenicos`), paramsProduto)).json()).resolves.toMatchObject({ estado: "REVISADO" })
+
+    // Entrou trigo, que não estava na revisão: precisa revisar de novo.
+    expect((await PATCH_INSUMO(requisicao("PATCH", `/api/v1/insumos/${insumoA}/alergenicos`, { alergenicos: todos(["TRIGO"]) }), paramsInsumo)).status).toBe(200)
+    await expect((await GET(requisicao("GET", `/api/v1/produtos/${produtoA}/alergenicos`), paramsProduto)).json()).resolves.toMatchObject({ estado: "PENDENTE" })
+  })
+
+  it("isola tenant e bloqueia mutação para papel sem edição", async () => {    const params = { params: Promise.resolve({ id: insumoA }) }
     sessao.tenantId = tenantB
     expect((await PATCH_INSUMO(requisicao("PATCH", `/api/v1/insumos/${insumoA}/alergenicos`, { alergenicos: [] }), params)).status).toBe(404)
     sessao.tenantId = tenantA

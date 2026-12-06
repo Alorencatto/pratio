@@ -75,6 +75,19 @@ describe("pedidos RF-401/402/409", () => {
     expect((await obterPedido(tenant.id, pedidos[1]!.id, "DONO"))?.canceladoMotivo).toBe("Cliente desistiu")
   })
 
+  it("RF-203 (#167): recusa produto personalizado no pedido de outro cliente", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Pedido personalizado")
+    const maria = await criarCliente(tenant.id, { nome: "Maria", telefone: "+5511999990101" })
+    const joao = await criarCliente(tenant.id, { nome: "João", telefone: "+5511999990102" })
+    const boloDaMaria = await prismaDoTenant(tenant.id).produto.create({ data: { tenantId: tenant.id, nome: "Bolo da Maria", clienteId: maria.id, precoVendaCentavos: 5000, ativo: true } })
+    const generico = await prismaDoTenant(tenant.id).produto.create({ data: { tenantId: tenant.id, nome: "Bolo genérico", precoVendaCentavos: 3000, ativo: true } })
+    const base = { tipoEntrega: "RETIRADA" as const, dataEntrega: diaDaquiA(1), taxaEntregaCentavos: 0 }
+
+    await expect(criarPedido(tenant.id, { userId: user.id, papel: "DONO" }, esquemaCriarPedido.parse({ ...base, clienteId: joao.id, itens: [{ produtoId: boloDaMaria.id, quantidade: 1 }] }))).rejects.toMatchObject({ code: "PRODUTO_DE_OUTRO_CLIENTE", status: 422 })
+    await expect(criarPedido(tenant.id, { userId: user.id, papel: "DONO" }, esquemaCriarPedido.parse({ ...base, clienteId: joao.id, itens: [{ produtoId: generico.id, quantidade: 1 }] }))).resolves.toMatchObject({ numero: expect.any(Number) })
+    await expect(criarPedido(tenant.id, { userId: user.id, papel: "DONO" }, esquemaCriarPedido.parse({ ...base, clienteId: maria.id, itens: [{ produtoId: boloDaMaria.id, quantidade: 1 }] }))).resolves.toMatchObject({ numero: expect.any(Number) })
+  })
+
   it("volta o status um passo, desfaz a entrega e audita a reabertura (ADR 0012)", async () => {
     const { tenant, user } = await criarTenantDeTeste("Pedidos Voltar")
     const cliente = await criarCliente(tenant.id, { nome: "Bia Souza", telefone: "+5511999990002" })

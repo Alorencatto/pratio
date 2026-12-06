@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
-import { criarCardapio, copiarCardapio, listarCardapios } from "@/lib/services/cardapios"
+import { criarCardapio, copiarCardapio, listarCardapios, listarProdutosParaCardapio } from "@/lib/services/cardapios"
+import { criarCliente } from "@/lib/services/clientes"
 import { esquemaFiltrosCardapios } from "@/lib/schemas/cardapio"
 import { prisma } from "@/lib/prisma"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -38,5 +39,16 @@ describe("cardápios RF-301/RF-310", () => {
     expect(new Set([...primeira.itens, ...segunda.itens].map((item) => item.id)).size).toBe(3)
     expect((await listarCardapios(tenant.id, esquemaFiltrosCardapios.parse({ publicado: "true" }))).itens.map((item) => item.titulo)).toEqual(["Especial"])
     expect(await listarCardapios(outro.id)).toEqual({ itens: [], proximoCursor: null })
+  })
+
+  it("RF-203 (#167): produto personalizado não entra no cardápio", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Cardápio personalizado")
+    const cliente = await criarCliente(tenant.id, { nome: "Maria", telefone: "+5511999990301" })
+    const personalizado = await prismaDoTenant(tenant.id).produto.create({ data: { tenantId: tenant.id, nome: "Bolo da Maria", clienteId: cliente.id, precoVendaCentavos: 4000, ativo: true } })
+    const generico = await prismaDoTenant(tenant.id).produto.create({ data: { tenantId: tenant.id, nome: "Bolo genérico", precoVendaCentavos: 3000, ativo: true } })
+
+    const opcoes = await listarProdutosParaCardapio(tenant.id)
+    expect(opcoes.map((produto) => produto.id)).toEqual([generico.id])
+    await expect(criarCardapio(tenant.id, user.id, { titulo: "Semana personalizada", tipo: "SEMANA", dataInicio: "2026-12-01", dataFim: "2026-12-07", itens: [{ produtoId: personalizado.id, precoCentavos: null, limiteQuantidade: null, data: null }] })).rejects.toMatchObject({ code: "PRODUTO_PERSONALIZADO", status: 422 })
   })
 })

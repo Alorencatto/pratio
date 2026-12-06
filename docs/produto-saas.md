@@ -174,7 +174,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | --- | --- | :---: |
 | RF-201 | CRUD de receita: itens, rendimento (qtd e unidade), perda %, tempo de preparo, modo de preparo, validade | MVP |
 | RF-202 | Sub-receitas (uma receita usada como item de outra, 1 nível, sem ciclos) | MVP |
-| RF-203 | CRUD de produto vendável: nome, tipo, categoria, foto, descrição, composição (insumos, receitas e embalagens) | MVP |
+| RF-203 | CRUD de produto vendável: nome, tipo, categoria, cliente opcional (produto personalizado), foto, descrição, composição (insumos, receitas e embalagens) | MVP |
 | RF-204 | Cálculo automático de custo (ingredientes, embalagem, mão de obra, indiretos) | MVP |
 | RF-205 | Calculadora de preço: preço sugerido por margem alvo, taxas e impostos; simulação; margem real do preço praticado | MVP |
 | RF-206 | Configuração financeira do negócio: margem padrão, taxa Pix e cartão, imposto %, custo/hora de mão de obra, volume mensal estimado | MVP |
@@ -183,7 +183,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-209 | Cálculo nutricional por produto (calorias, proteínas, carboidratos, gorduras, fibras, sódio) por porção e por 100 g | F2 (NUTRICAO) |
 | RF-210 | Ficha técnica em PDF (ingredientes, modo de preparo, custo, macros) | F2 |
 | RF-211 | Etiqueta do produto (ingredientes, alergênicos, validade, tabela nutricional) em PDF e impressão térmica | F2 |
-| RF-212 | Lista de alergênicos por produto (derivada dos insumos e editável) | F2 |
+| RF-212 | Lista de alergênicos por produto (declaração dos 11 alergênicos no insumo e derivada dos insumos, editável) | F2 |
 | RF-213 | Variações (P/M/G) e adicionais (extras com preço) | F3 |
 | RF-214 | Recálculo em cascata quando o preço de um insumo muda, com aviso dos produtos impactados | MVP |
 
@@ -2814,8 +2814,9 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D94 | Status do pedido no assistente (RF-403) | Só no painel · prévia confirmada no chat | **O chat prepara e confirma a transição operacional.** Cancelamento com motivo continua no painel. A reversão vale por cinco minutos se o status não mudou ([ADR 0071](decisoes/0071-status-de-pedido-no-assistente.md)). |
 | D95 | Pagamento no assistente (RF-404) | Só no painel · prévia confirmada no chat | **O chat prepara e confirma o pagamento** (valor em reais → centavos). Dono e gerente desfazem em até cinco minutos; atendente só confirma ([ADR 0072](decisoes/0072-pagamento-no-assistente.md)). |
 | D96 | Custos indiretos e fechamento (#165) | Só Configurações · Financeiro com vigência | **CRUD no Financeiro com categorias e histórico mensal; rateio pelos vigentes; snapshot direto×indireto no pedido; fechamento por competência sem dupla contagem** ([ADR 0075](decisoes/0075-custos-indiretos-e-fechamento.md)). |
-| D97 | Quando invalidar alergênicos (#159) | Qualquer mudança de quantidade · só conjunto de itens | **Quantidade/unidade/ordem não invalidam; troca de itens do produto ou da receita usada sim** ([ADR 0076](decisoes/0076-revisao-de-alergenicos-quando-invalidar.md)). R2–R4/R6 depois da #161. |
+| D97 | Quando invalidar alergênicos (#159) | Qualquer mudança de quantidade · só conjunto de itens | **Quantidade/unidade/ordem não invalidam; troca de itens do produto ou da receita usada sim** ([ADR 0076](decisoes/0076-revisao-de-alergenicos-quando-invalidar.md)). A #161 implementa o recálculo e a comparação ao salvar a declaração do insumo; revisão pré-preenchida e auditoria de manutenção/invalidação seguem pendentes. |
 | D98 | Margem vs markup (#157, #164) | Markup · margem sobre o preço · modo por negócio | **Mantém margem sobre o preço** com teto dinâmico e texto explicativo; markup/modo por negócio só se produtores confirmarem ([ADR 0077](decisoes/0077-margem-sobre-o-preco.md)). |
+| D99 | Produto personalizado por cliente (#167) | Nome único global · único por escopo · sem unicidade | **Vínculo opcional com cliente; nome único por escopo (genérico × cliente), filtro por busca + “Sem cliente”, coluna para todos e filtro só para `PAPEIS_DE_CLIENTES`.** Produto personalizado só entra no pedido do próprio cliente e fica fora do cardápio; anonimização desvincula e audita ([ADR 0078](decisoes/0078-produto-personalizado-por-cliente.md)). |
 
 ---
 

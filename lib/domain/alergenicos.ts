@@ -28,6 +28,11 @@ export interface ResultadoAlergenicos {
 
 const FORCA: Record<EstadoAlergenico, number> = { NAO_CONTEM: 0, DESCONHECIDO: 1, PODE_CONTER: 2, CONTEM: 3 }
 
+/** Força do estado para comparações: Contém > Pode conter > Não sei > Não contém. */
+export function forcaDoEstadoAlergenico(estado: EstadoAlergenico): number {
+  return FORCA[estado]
+}
+
 function achatar(
   componentes: readonly ComponenteAlergenico[],
   quantidades: Map<string, number>,
@@ -37,7 +42,11 @@ function achatar(
   for (const componente of componentes) {
     const quantidade = Number.isFinite(componente.quantidade) ? Math.max(0, Number(componente.quantidade)) : 0
     quantidades.set(componente.nome, (quantidades.get(componente.nome) ?? 0) + quantidade)
-    if (!componente.alergenicos.length) semRegistro.push(componente.id)
+    // Fail-safe (#159): "Não sei" ou chave faltante impedem a etiqueta de fechar.
+    const faltaDeclaracao =
+      componente.alergenicos.length < CHAVES_ALERGENICOS.length ||
+      componente.alergenicos.some((registro) => registro.estado === "DESCONHECIDO")
+    if (faltaDeclaracao) semRegistro.push(componente.id)
     for (const registro of componente.alergenicos) {
       const atual = registros.get(registro.chave)
       if (!atual || FORCA[registro.estado] > FORCA[atual.estado]) {

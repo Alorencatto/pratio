@@ -32,6 +32,7 @@ interface Props {
   inicial: DadosInsumo
   categoriasIniciais: CategoriaDeInsumo[]
   conteudoNutricao?: ReactNode
+  conteudoAlergenicos?: ReactNode
   conteudoAjustes?: ReactNode
   conteudoHistorico?: ReactNode
 }
@@ -42,6 +43,7 @@ export function FormularioInsumo({
   inicial,
   categoriasIniciais,
   conteudoNutricao,
+  conteudoAlergenicos,
   conteudoAjustes,
   conteudoHistorico,
 }: Props) {
@@ -128,6 +130,7 @@ export function FormularioInsumo({
   const abas = [
     { id: "cadastro", label: "Cadastro" },
     ...(insumoId && conteudoNutricao ? [{ id: "nutricao", label: "Nutrição" }] : []),
+    ...(insumoId && conteudoAlergenicos ? [{ id: "alergenicos", label: "Alergênicos" }] : []),
     { id: "embalagem", label: "Embalagem e custo" },
     { id: "preparo", label: "Perdas e preparo" },
     ...(insumoId && conteudoAjustes ? [{ id: "ajustes", label: "Ajustes e medidas" }] : []),
@@ -145,7 +148,7 @@ export function FormularioInsumo({
         rotuloAcao="Excluir insumo" carregando={excluindo} aoConfirmar={excluirInsumo} />
       {impacto.length || alertas.length ? <DialogoDeImpacto alertas={alertas} itens={impacto} onClose={() => { setImpacto([]); setAlertas([]); sessionStorage.setItem("insumos:toast", "Insumo atualizado e custos recalculados"); navegarParaListaDeInsumos() }} /> : null}
       <Layout
-        contentWidth={abaAtiva === "nutricao" ? 960 : 640}
+        contentWidth={abaAtiva === "nutricao" || abaAtiva === "alergenicos" ? 960 : 640}
         header={
           <LayoutHeader hasDivider>
             <HStack gap={3} vAlign="center">
@@ -177,6 +180,7 @@ export function FormularioInsumo({
                 ) : null}
                 {abaAtiva === "preparo" ? <CamposPreparoInsumo control={control} statusDe={statusDe} /> : null}
                 {insumoId && abaAtiva === "nutricao" && conteudoNutricao ? conteudoNutricao : null}
+                {insumoId && abaAtiva === "alergenicos" && conteudoAlergenicos ? conteudoAlergenicos : null}
                 {insumoId && abaAtiva === "ajustes" && conteudoAjustes ? conteudoAjustes : null}
                 {insumoId && abaAtiva === "historico" && conteudoHistorico ? conteudoHistorico : null}
               </AbasDeFormulario>

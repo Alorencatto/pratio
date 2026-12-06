@@ -35,10 +35,11 @@ interface Props {
   podeEditar: boolean
   verCusto: boolean
   permiteNutricao: boolean
+  existeDeclaracaoDeAlergenicos: boolean
 }
 
 /** RF-101 e RF-104: lista de insumos com busca, categoria e situação. */
-export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, permiteNutricao }: Props) {
+export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, permiteNutricao, existeDeclaracaoDeAlergenicos }: Props) {
   const showToast = useToast()
   useEffect(() => {
     const mensagem = sessionStorage.getItem("insumos:toast")
@@ -70,6 +71,15 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, perm
         podeEditar ? <Link href={`/insumos/${item.id}`}>{item.nome}</Link> : <Text>{item.nome}</Text>,
     },
     { key: "categoria", header: "Categoria", renderCell: (item) => item.categoria?.nome ?? "—" },
+    ...(permiteNutricao
+      ? [
+          {
+            key: "alergenicos",
+            header: "Alergênicos",
+            renderCell: (item: LinhaDaTabela) => (item.temAlergenicosDeclarados ? "Informado" : "Não informado"),
+          },
+        ]
+      : []),
     {
       key: "embalagem",
       header: "Embalagem",
@@ -154,6 +164,15 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, perm
                   />
                 </HStack>
 
+                {permiteNutricao && !existeDeclaracaoDeAlergenicos ? (
+                  <Banner
+                    status="info"
+                    title="Nenhum insumo tem alergênicos declarados"
+                    description="Sem essa declaração, a etiqueta do produto não consegue afirmar presença ou ausência de alergênicos. Abra um insumo e preencha a aba Alergênicos."
+                    collapsible={false}
+                  />
+                ) : null}
+
                 {paginacao.erro !== null ? (
                   <Banner
                     status="error"
@@ -185,7 +204,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, perm
                     />
                   )
                 ) : (
-                  isMobile ? <VStack gap={2}>{itens.map((item) => <CartaoDeLista key={item.id} titulo={item.nome} subtitulo={`${item.categoria?.nome ?? "Sem categoria"} · ${formatarQuantidade(item.embalagemQtde)} ${ROTULO_UNIDADE_BASE[item.unidadeBase]}`} descricao={verCusto ? `Preço: ${item.embalagemPrecoCentavos === null ? "—" : formatarReais(item.embalagemPrecoCentavos)} · Custo: ${item.custoPorUnidadeBaseCentavos === null ? "—" : textoDoCusto(item.custoPorUnidadeBaseCentavos, item.unidadeBase)}` : undefined} status={item.ativo ? undefined : { variant: "neutral", label: "Inativo" }} href={podeEditar ? `/insumos/${item.id}` : undefined} />)}</VStack> : <Table data={itens as LinhaDaTabela[]} columns={colunas} idKey="id" density="balanced" hasHover />
+                  isMobile ? <VStack gap={2}>{itens.map((item) => <CartaoDeLista key={item.id} titulo={item.nome} subtitulo={`${item.categoria?.nome ?? "Sem categoria"} · ${formatarQuantidade(item.embalagemQtde)} ${ROTULO_UNIDADE_BASE[item.unidadeBase]}${permiteNutricao ? ` · Alergênicos: ${item.temAlergenicosDeclarados ? "informado" : "não informado"}` : ""}`} descricao={verCusto ? `Preço: ${item.embalagemPrecoCentavos === null ? "—" : formatarReais(item.embalagemPrecoCentavos)} · Custo: ${item.custoPorUnidadeBaseCentavos === null ? "—" : textoDoCusto(item.custoPorUnidadeBaseCentavos, item.unidadeBase)}` : undefined} status={item.ativo ? undefined : { variant: "neutral", label: "Inativo" }} href={podeEditar ? `/insumos/${item.id}` : undefined} />)}</VStack> : <Table data={itens as LinhaDaTabela[]} columns={colunas} idKey="id" density="balanced" hasHover />
                 )}
 
                 <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de insumos" />

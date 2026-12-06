@@ -5,6 +5,8 @@ export interface ProdutoDoPedido {
   nome: string
   precoVendaCentavos: number
   ativo: boolean
+  /** Produto personalizado (#167): só pode entrar no pedido deste cliente. */
+  clienteId?: string | null
   /** Custo unitário; null quando o papel não vê custo (podeVerCusto). */
   custoTotalCentavos?: number | null
 }

@@ -874,6 +874,7 @@ model Produto {
   descricao                 String?
   tipo                      TipoProduto    @default(OUTRO)
   categoriaId               String?
+  clienteId                 String?
   imagemUrl                 String?
   rotuloUnidadeVenda        String         @default("un") // "un", "marmita", "caixa c/ 12"
   // Preço
@@ -917,6 +918,7 @@ model Produto {
   updatedAt                 DateTime       @updatedAt
 
   categoria          Categoria?              @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
+  cliente            Cliente?                @relation(fields: [clienteId], references: [id], onDelete: SetNull)
   itens              ProdutoItem[]
   cardapioItens      CardapioItem[]
   pedidoItens        PedidoItem[]
@@ -930,8 +932,8 @@ model Produto {
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  @@unique([tenantId, nome])
   @@index([tenantId, ativo])
+  @@index([tenantId, clienteId])
   @@map("produtos")
 }
 
@@ -1099,6 +1101,7 @@ model Cliente {
   perfil      ClientePerfilNutricional?
   pedidos     Pedido[]
   assinaturas AssinaturaCliente[]
+  produtos    Produto[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 

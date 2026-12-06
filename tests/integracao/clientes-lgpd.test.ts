@@ -5,6 +5,7 @@ import { esquemaAtualizarCliente, esquemaCliente, esquemaFiltrosClientes } from 
 import { esquemaCriarPedido } from "@/lib/schemas/pedido"
 import { atualizarCliente, criarCliente, listarClientes, obterCliente } from "@/lib/services/clientes"
 import { criarPedido } from "@/lib/services/pedidos"
+import { anonimizarCliente } from "@/lib/services/privacidade-do-cliente"
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 
 describe("consentimento LGPD e opt-in de marketing (RF-703)", () => {
@@ -129,5 +130,21 @@ describe("consentimento LGPD e opt-in de marketing (RF-703)", () => {
       aceitaMarketing: false,
       enderecos: [],
     })
+  })
+  it("RF-203 (#167): anonimização desvincula produtos personalizados e audita", async () => {
+    const { tenant, user } = await criarTenantDeTeste("LGPD produto")
+    const cliente = await criarCliente(tenant.id, esquemaCliente.parse({ nome: "Carla", telefone: "+5511999990201", consentimentoLgpd: true }))
+    const personalizado = await prisma.produto.create({ data: { tenantId: tenant.id, nome: "Bolo da Carla", clienteId: cliente.id, precoVendaCentavos: 4500, ativo: true } })
+    const generico = await prisma.produto.create({ data: { tenantId: tenant.id, nome: "Bolo genérico", precoVendaCentavos: 3000, ativo: true } })
+
+    await anonimizarCliente(tenant.id, user.id, cliente.id)
+
+    const produtos = await prisma.produto.findMany({ where: { tenantId: tenant.id }, orderBy: { nome: "asc" } })
+    expect(produtos.map((produto) => produto.nome)).toEqual(["Bolo da Carla", "Bolo genérico"])
+    expect(produtos.every((produto) => produto.clienteId === null)).toBe(true)
+    expect(produtos.some((produto) => produto.id === personalizado.id)).toBe(true)
+    expect(produtos.some((produto) => produto.id === generico.id)).toBe(true)
+    const auditoria = await prisma.auditLog.findFirst({ where: { tenantId: tenant.id, entidade: "Produto", entidadeId: personalizado.id, acao: "DESVINCULAR_CLIENTE_ANONIMIZADO" } })
+    expect(auditoria).toMatchObject({ userId: user.id })
   })
 })

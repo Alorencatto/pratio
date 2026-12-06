@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { atualizarInsumo, criarInsumo } from "@/lib/services/insumos"
 import { atualizarReceita, criarReceita, listarReceitas, listarSubReceitas, obterReceita } from "@/lib/services/receitas"
-import { criarProduto, listarProdutos, obterProduto, simularPreco } from "@/lib/services/produtos"
+import { criarProduto, duplicarProduto, listarProdutos, obterProduto, simularPreco } from "@/lib/services/produtos"
+import { criarCliente } from "@/lib/services/clientes"
+import { esquemaCliente } from "@/lib/schemas/cliente"
 import { esquemaFiltrosReceitas } from "@/lib/schemas/receita"
 import { esquemaFiltrosProdutos } from "@/lib/schemas/produto"
 import { atualizarConfigFinanceira } from "@/lib/services/config-financeira"
@@ -142,5 +144,32 @@ describe("receitas e produtos RF-201 a RF-214", () => {
     expect(novoProduto.custoTotalCentavos.toNumber()).toBe(180)
     expect(novoProduto.precoVendaCentavos).toBe(antes.precoVendaCentavos)
     expect(impacto.produtosImpactados).toMatchObject([{ id: produto, custoAntesCentavos: 175, custoDepoisCentavos: 180, precoManual: false }])
+  })
+  it("RF-203 (#167): produto personalizado por cliente, filtros, unicidade por escopo e duplicação", async () => {
+    const { tenant, user } = await criarTenantDeTeste("Produtos por cliente")
+    const outro = (await criarTenantDeTeste("Produtos por cliente B")).tenant
+    const farinha = await criarInsumo(tenant.id, user.id, dadosInsumo("Farinha"))
+    const clienteDeOutroTenant = await criarCliente(outro.id, esquemaCliente.parse({ nome: "Cliente B", telefone: "+5511999990100" }))
+    const maria = await criarCliente(tenant.id, esquemaCliente.parse({ nome: "Maria", telefone: "+5511999990101" }))
+    const joao = await criarCliente(tenant.id, esquemaCliente.parse({ nome: "João", telefone: "+5511999990102" }))
+    const item = [{ insumoId: farinha, receitaId: null, quantidade: 100, unidade: "G" as const, ordem: 0 }]
+    const generico = await criarProduto(tenant.id, user.id, { ...dadosProduto("", farinha), nome: "Bolo genérico", clienteId: null, itens: item })
+    const boloMaria = await criarProduto(tenant.id, user.id, { ...dadosProduto("", farinha), nome: "Bolo personalizado", clienteId: maria.id, itens: item })
+    const boloJoao = await criarProduto(tenant.id, user.id, { ...dadosProduto("", farinha), nome: "Bolo personalizado", clienteId: joao.id, itens: item })
+
+    await expect(criarProduto(tenant.id, user.id, { ...dadosProduto("", farinha), nome: "Bolo genérico", clienteId: null, itens: item })).rejects.toMatchObject({ code: "NOME_EM_USO" })
+    await expect(criarProduto(tenant.id, user.id, { ...dadosProduto("", farinha), nome: "Bolo personalizado", clienteId: maria.id, itens: item })).rejects.toMatchObject({ code: "NOME_EM_USO" })
+    await expect(criarProduto(tenant.id, user.id, { ...dadosProduto("", farinha), nome: "Produto alheio", clienteId: clienteDeOutroTenant.id, itens: item })).rejects.toMatchObject({ code: "NAO_ENCONTRADO" })
+
+    const daMaria = await listarProdutos(tenant.id, esquemaFiltrosProdutos.parse({ clienteId: maria.id, ativo: "todos" }), true)
+    expect(daMaria.itens.map((produto) => produto.id)).toEqual([boloMaria])
+    expect(daMaria.itens[0]?.cliente).toMatchObject({ id: maria.id, nome: "Maria" })
+    const genericos = await listarProdutos(tenant.id, esquemaFiltrosProdutos.parse({ semCliente: "true", ativo: "todos" }), true)
+    expect(genericos.itens.map((produto) => produto.id)).toEqual([generico])
+    expect(genericos.itens.some((produto) => produto.id === boloJoao)).toBe(false)
+    expect(await obterProduto(tenant.id, boloMaria, true)).toMatchObject({ clienteId: maria.id, cliente: { nome: "Maria" } })
+
+    const copia = await duplicarProduto(tenant.id, user.id, boloMaria)
+    expect(await obterProduto(tenant.id, copia, true)).toMatchObject({ clienteId: maria.id, nome: "Bolo personalizado (cópia)" })
   })
 })

@@ -64,9 +64,17 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   const [salvando, setSalvando] = useState(false)
 
   const totais = calcularTotaisDoPedido({ itens, produtos, tipoDesconto, valorDesconto, tipoEntrega, taxaEntrega: taxa })
+  // Produto personalizado só aparece para o cliente do vínculo (D4 A / #167).
+  const produtosDisponiveis = produtos.filter((produto) => !produto.clienteId || produto.clienteId === cliente?.id)
 
   function selecionarCliente(c: Cliente | null, enderecos: EnderecoSalvo[]) {
     setCliente(c)
+    setItens((atuais) =>
+      atuais.filter((item) => {
+        const produto = produtos.find((p) => p.id === item.produtoId)
+        return produto && (!produto.clienteId || produto.clienteId === c?.id)
+      }),
+    )
     setEnderecosSalvos(enderecos)
     const p = enderecos.find((e) => e.padrao) ?? enderecos[0]
     if (p) setEndereco({ logradouro: p.logradouro, numero: p.numero ?? "", bairro: p.bairro, cidade: p.cidade, uf: p.uf })
@@ -167,7 +175,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
         </>
       }
       rotuloDoTrabalho="Produtos do pedido"
-      trabalho={<ItensDoPedido produtos={produtos} itens={itens} onChange={setItens} erros={erros} />}
+      trabalho={<ItensDoPedido produtos={produtosDisponiveis} itens={itens} onChange={setItens} erros={erros} />}
       rotuloDoResumo="Valores do pedido"
       resumo={
         <ResumoDoPedido

@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test"
 import { urlBancoDeTeste } from "../banco-de-teste"
 import { cadastrarPelaTela } from "./ajudantes"
 
-test("RF-203: pagina 51 produtos, filtra e preserva a consulta na URL", async ({ page }) => {
+test("RF-203: pagina 16 produtos em páginas de 15, filtra e preserva a consulta na URL", async ({ page }) => {
   const usuario = await cadastrarPelaTela(page)
   const banco = new Client({ connectionString: urlBancoDeTeste() })
   await banco.connect()
@@ -14,7 +14,7 @@ test("RF-203: pagina 51 produtos, filtra e preserva a consulta na URL", async ({
       `SELECT m."tenantId" FROM memberships m JOIN users u ON u.id = m."userId" WHERE u.email = $1`,
       [usuario.email],
     )
-    for (let numero = 1; numero <= 51; numero++) {
+    for (let numero = 1; numero <= 16; numero++) {
       await banco.query(
         `INSERT INTO produtos (id, "tenantId", nome, tipo, "rotuloUnidadeVenda", "precoVendaCentavos", "createdAt", "updatedAt") VALUES ($1, $2, $3, 'OUTRO', 'un', 1200, NOW(), NOW())`,
         [randomUUID(), membro.rows[0].tenantId, `Produto Lista ${String(numero).padStart(2, "0")}`],
@@ -30,7 +30,7 @@ test("RF-203: pagina 51 produtos, filtra e preserva a consulta na URL", async ({
 
   await page.goto("/produtos")
   if (page.viewportSize()!.width <= 768) {
-    await expect(page.getByRole("link", { name: /^Produto Lista \d+$/ })).toHaveCount(50)
+    await expect(page.getByRole("link", { name: /^Produto Lista \d+$/ })).toHaveCount(15)
     const controles = page.getByRole("navigation", { name: "Páginas de produtos" }).getByRole("button")
     for (const controle of await controles.all()) {
       const caixa = await controle.boundingBox()
@@ -38,18 +38,18 @@ test("RF-203: pagina 51 produtos, filtra e preserva a consulta na URL", async ({
       expect(caixa!.height).toBeGreaterThanOrEqual(44)
     }
   } else {
-    await expect(page.getByRole("table").getByRole("row")).toHaveCount(51)
+    await expect(page.getByRole("table").getByRole("row")).toHaveCount(16)
   }
   await page.getByRole("button", { name: /próxima/i }).click()
-  await expect(page.getByRole("link", { name: "Produto Lista 51" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Produto Lista 16" })).toBeVisible()
   await page.getByRole("button", { name: /anterior/i }).click()
   await expect(page.getByRole("link", { name: "Produto Lista 01" })).toBeVisible()
 
-  await page.getByRole("textbox", { name: "Buscar produto" }).fill("Produto Lista 51")
-  await expect(page).toHaveURL(/busca=Produto(?:\+|%20)Lista(?:\+|%20)51/)
+  await page.getByRole("textbox", { name: "Buscar produto" }).fill("Produto Lista 16")
+  await expect(page).toHaveURL(/busca=Produto(?:\+|%20)Lista(?:\+|%20)16/)
   await page.reload()
-  await expect(page.getByRole("textbox", { name: "Buscar produto" })).toHaveValue("Produto Lista 51")
-  await expect(page.getByRole("link", { name: "Produto Lista 51" })).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "Buscar produto" })).toHaveValue("Produto Lista 16")
+  await expect(page.getByRole("link", { name: "Produto Lista 16" })).toBeVisible()
 
   await page.getByRole("textbox", { name: "Buscar produto" }).fill("nome impossível")
   await expect(page.getByRole("button", { name: "Limpar filtros" })).toBeVisible()

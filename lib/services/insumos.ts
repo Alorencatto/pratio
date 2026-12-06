@@ -26,6 +26,7 @@ const SELECAO_BASE = {
   ativo: true,
   exigeValidade: true,
   categoria: { select: { id: true, nome: true } },
+  _count: { select: { alergenicosDetalhados: { where: { estado: { not: "DESCONHECIDO" } } } } },
 } as const
 
 type LinhaDeInsumo = Prisma.InsumoGetPayload<{ select: typeof SELECAO_BASE }>
@@ -44,6 +45,8 @@ export interface ItemDeInsumo {
   ativo: boolean
   exigeValidade: boolean
   categoria: { id: string; nome: string } | null
+  /** Há pelo menos um alergênico declarado como Contém, Pode conter ou Não contém. */
+  temAlergenicosDeclarados: boolean
   embalagemPrecoCentavos: number | null
   custoPorUnidadeBaseCentavos: number | null
 }
@@ -62,6 +65,7 @@ function paraItem(linha: LinhaDeInsumo, verCusto: boolean): ItemDeInsumo {
     ativo: linha.ativo,
     exigeValidade: linha.exigeValidade,
     categoria: linha.categoria,
+    temAlergenicosDeclarados: linha._count.alergenicosDetalhados > 0,
     embalagemPrecoCentavos: verCusto ? linha.embalagemPrecoCentavos : null,
     custoPorUnidadeBaseCentavos: verCusto ? linha.custoPorUnidadeBaseCentavos.toNumber() : null,
   }

@@ -24,7 +24,9 @@ export async function somarCustosIndiretosVigentes(
 ): Promise<number> {
   const inicioMes = paraDataDoBanco(primeiroDiaDoMes(referencia))
   const fimMes = paraDataDoBanco(ultimoDiaDoMes(referencia))
-  const valores = await tx.custoIndiretoValor.findMany({
+  // Os dois clients executam a mesma operação; a união dos delegates genéricos
+  // do Prisma não possui uma assinatura chamável pelo TypeScript.
+  const valores = await (tx as Prisma.TransactionClient).custoIndiretoValor.findMany({
     where: {
       vigenteDesde: { lte: fimMes },
       OR: [{ vigenteAte: null }, { vigenteAte: { gte: inicioMes } }],

@@ -71,8 +71,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
 
   const periodo = analise.data
   const exibirOrdem = periodo.de === periodo.ate && contexto.modulos.includes("ESTOQUE")
-  const [{ producao, necessidades }, ordem] = await Promise.all([
-    obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo),
+  const [{ producao, necessidades, quadro, fichasTecnicas }, ordem] = await Promise.all([
+    obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo, hoje),
     exibirOrdem ? obterOrdemDoDia(contexto.tenantId, periodo.de) : null,
   ])
   return (
@@ -86,6 +86,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         pedidos: producao.resumo.pedidos,
         unidades: producao.resumo.unidades,
         produtos: producao.produtos,
+        quadro,
+        fichasTecnicas,
         necessidades: necessidades.necessidades,
         ...("custoEstimadoCentavos" in producao.resumo ? { custoEstimadoCentavos: producao.resumo.custoEstimadoCentavos } : {}),
         ...("custoEstimadoCentavos" in necessidades ? { custoDeComprasCentavos: necessidades.custoEstimadoCentavos } : {}),

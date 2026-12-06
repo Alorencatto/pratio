@@ -12,13 +12,19 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import { FechamentoDoPeriodo } from "@/components/financeiro/fechamento-do-periodo"
 import { dataBrasileira } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 import { esquemaPeriodoFinanceiro } from "@/lib/schemas/financeiro"
-import type { obterMargensFinanceiras, obterResumoFinanceiro } from "@/lib/services/financeiro"
+import type {
+  obterFechamentoFinanceiro,
+  obterMargensFinanceiras,
+  obterResumoFinanceiro,
+} from "@/lib/services/financeiro"
 
 type Resumo = Awaited<ReturnType<typeof obterResumoFinanceiro>>
 type Margens = Awaited<ReturnType<typeof obterMargensFinanceiras>>
+type Fechamento = Awaited<ReturnType<typeof obterFechamentoFinanceiro>>
 type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
 type LinhaDeMargem = Margens["porProduto"][number] | Margens["porPedido"][number]
 
@@ -60,7 +66,15 @@ function TabelaDeMargens({ titulo, linhas, colunas }: { titulo: string; linhas: 
   </VStack>
 }
 
-export function PainelFinanceiro({ resumo, margens }: { resumo: Resumo; margens: Margens }) {
+export function PainelFinanceiro({
+  resumo,
+  margens,
+  fechamento,
+}: {
+  resumo: Resumo
+  margens: Margens
+  fechamento: Fechamento
+}) {
   const router = useRouter()
   const [de, setDe] = useState<DataAstryx | undefined>(resumo.periodo.de as DataAstryx)
   const [ate, setAte] = useState<DataAstryx | undefined>(resumo.periodo.ate as DataAstryx)
@@ -107,6 +121,7 @@ export function PainelFinanceiro({ resumo, margens }: { resumo: Resumo; margens:
             </VStack></Card>)}
           </HStack>
         </VStack>
+        <FechamentoDoPeriodo fechamento={fechamento} />
         <VStack gap={6}>
           <Text color="secondary">Margem pelo custo do pedido (com descontos e taxas). Entrega fica fora da receita de produtos.</Text>
           <TabelaDeMargens titulo="Margem por pedido" linhas={margens.porPedido} colunas={colunasPedidos} />

@@ -1,7 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { GET as fechamento } from "@/app/api/v1/financeiro/fechamento/route"
 import { GET as margens } from "@/app/api/v1/financeiro/margens/route"
 import { GET as resumo } from "@/app/api/v1/financeiro/resumo/route"
+import { hojeNoFuso } from "@/lib/domain/datas"
+import { primeiroDiaDoMes } from "@/lib/domain/fechamento"
 import { prisma } from "@/lib/prisma"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { diaDaquiA, montarCenarioDeProducao } from "./ajudantes-producao"
@@ -58,5 +61,40 @@ describe("RF-901/902 financeiro", () => {
     Object.assign(sessao, { papel: "DONO", modulos: [] })
     expect((await resumo(requisicao("resumo"), params)).status).toBe(403)
     expect((await margens(requisicao("margens"), params)).status).toBe(403)
+  })
+
+  it("fecha o período com custo direto do pedido e indiretos por competência, sem dupla contagem", async () => {
+    const c = await montarCenarioDeProducao("Fechamento")
+    const entrega = diaDaquiA(1)
+    const pedido = await c.pedido(1, 2, "CONFIRMADO")
+    const db = prismaDoTenant(c.tenant.id)
+    await db.pedido.update({
+      where: { id: pedido.id },
+      data: { custoDiretoCentavos: 400, custoIndiretoCentavos: 100, custoTotalCentavos: 500 },
+    })
+    const vigenteDesde = primeiroDiaDoMes(hojeNoFuso("America/Sao_Paulo"))
+    const custo = await db.custoIndireto.create({
+      data: { tenantId: c.tenant.id, nome: "Aluguel", categoria: "ALUGUEL", ativo: true },
+    })
+    await db.custoIndiretoValor.create({
+      data: {
+        tenantId: c.tenant.id,
+        custoIndiretoId: custo.id,
+        valorMensalCentavos: 6200,
+        vigenteDesde: new Date(`${vigenteDesde}T00:00:00.000Z`),
+      },
+    })
+    Object.assign(sessao, { tenantId: c.tenant.id, papel: "DONO", modulos: ["FINANCEIRO"] })
+    const dados = await (await fechamento(requisicao("fechamento", entrega, entrega), params)).json()
+    expect(dados.custoDiretoCentavos).toBe(400)
+    expect(dados.custosIndiretosCentavos).toBeGreaterThan(0)
+    expect(dados.resultadoCentavos).toBe(
+      dados.receitaLiquidaCentavos - dados.custoDiretoCentavos - dados.custosIndiretosCentavos,
+    )
+    expect(dados.semCustosIndiretos).toBe(false)
+    // Sem dupla contagem: se usasse custoTotal (500) o resultado seria outro.
+    expect(dados.resultadoCentavos).not.toBe(
+      dados.receitaLiquidaCentavos - 500 - dados.custosIndiretosCentavos,
+    )
   })
 })

@@ -4,8 +4,14 @@ import { daDataDoBanco, paraDataDoBanco, type ISODateString } from "@/lib/domain
 import { calcularBaixasDaProducao } from "@/lib/domain/consumo-da-producao"
 import { paraDecimal } from "@/lib/domain/decimal"
 import { explodirInsumos } from "@/lib/domain/explosao-insumos"
-import { conflito, naoEncontrado } from "@/lib/http/erros"
-import type { esquemaAtualizarOrdem } from "@/lib/schemas/producao"
+import {
+  montarResumoDasOrdensDoPeriodo,
+  validarPeriodoParaOrdensEmLote,
+  type ResultadoDoDiaNoLote,
+} from "@/lib/domain/ordens-producao-lote"
+import { listarDatasDoPeriodo } from "@/lib/domain/producao-quadro"
+import { ErroDeNegocio, conflito, naoEncontrado } from "@/lib/http/erros"
+import type { PeriodoDaRequisicao, esquemaAtualizarOrdem } from "@/lib/schemas/producao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { creditarProdutoDaOrdem } from "./estoque-produtos"
 import { calcularPlanoDoPeriodo } from "./producao"
@@ -30,8 +36,8 @@ function buscarOrdem(tenantId: string, data: ISODateString) {
 function projetarOrdem(ordem: Ordem) {
   return {
     id: ordem.id, data: daDataDoBanco(ordem.data), status: ordem.status,
-    itens: ordem.itens.map(({ id, produto, qtdePlanejada, qtdeProduzida }) => ({
-      id, nome: produto.nome, qtdePlanejada, qtdeProduzida, estocavel: Boolean(produto.estoque),
+    itens: ordem.itens.map(({ id, produtoId, produto, qtdePlanejada, qtdeProduzida }) => ({
+      id, produtoId, nome: produto.nome, qtdePlanejada, qtdeProduzida, estocavel: Boolean(produto.estoque),
     })),
   }
 }
@@ -68,6 +74,36 @@ export async function gerarOrdemDoDia(tenantId: string, data: ISODateString, inc
     if (!criada) throw erro
     return criada
   }
+}
+
+/**
+ * RF-510: gera uma ordem diária por dia do período (≤ 7 dias).
+ * Idempotente nas que já existem; dias sem plano contam à parte; falhas em um dia não interrompem os demais.
+ */
+export async function gerarOrdensDoPeriodo(tenantId: string, periodo: PeriodoDaRequisicao) {
+  validarPeriodoParaOrdensEmLote(periodo)
+  const resultados: ResultadoDoDiaNoLote[] = []
+
+  for (const data of listarDatasDoPeriodo(periodo.de, periodo.ate)) {
+    const existente = await obterOrdemDoDia(tenantId, data)
+    if (existente) {
+      resultados.push({ data, status: "ja_existia" })
+      continue
+    }
+    try {
+      await gerarOrdemDoDia(tenantId, data, periodo.incluirPendentes)
+      resultados.push({ data, status: "criada" })
+    } catch (erro) {
+      if (erro instanceof ErroDeNegocio && erro.code === "SEM_PRODUCAO") {
+        resultados.push({ data, status: "sem_producao" })
+        continue
+      }
+      const mensagem = erro instanceof Error ? erro.message : "Não foi possível gerar a ordem deste dia."
+      resultados.push({ data, status: "falha", mensagem })
+    }
+  }
+
+  return montarResumoDasOrdensDoPeriodo(resultados)
 }
 
 const esquemaConsumo = z.array(z.object({

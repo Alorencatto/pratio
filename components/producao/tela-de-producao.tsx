@@ -18,7 +18,9 @@ import type { CartaoDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import { formatarReais } from "@/lib/domain/rotulos"
 
 import { AcaoGerarLista } from "./acao-gerar-lista"
+import { AcaoGerarOrdensPeriodo } from "./acao-gerar-ordens-periodo"
 import { AcaoImprimirProducao } from "./acao-imprimir-producao"
+import { AcaoModoFoco } from "./acao-modo-foco"
 import { FiltrosDeProducao } from "./filtros-de-producao"
 import { NecessidadesPorCategoria } from "./necessidades-por-categoria"
 import { PainelDetalheProduto } from "./painel-detalhe-produto"
@@ -69,6 +71,16 @@ export function TelaDeProducao({
               </VStack>
             </StackItem>
             <HStack gap={2} wrap="wrap" vAlign="end">
+              {periodo.de === periodo.ate ? (
+                <AcaoModoFoco
+                  data={periodo.de}
+                  incluirPendentes={periodo.incluirPendentes}
+                  desabilitado={semProducao}
+                />
+              ) : null}
+              {dados.podeGerarOrdensDoPeriodo ? (
+                <AcaoGerarOrdensPeriodo periodo={periodo} desabilitado={semProducao} />
+              ) : null}
               <AcaoImprimirProducao periodo={periodo} desabilitado={semProducao} />
               <AcaoGerarLista periodo={periodo} desabilitado={semPedidos} />
             </HStack>
@@ -119,6 +131,7 @@ export function TelaDeProducao({
                       key={`${periodo.de}-${periodo.ate}-${periodo.incluirPendentes}`}
                       colunas={dados.quadro}
                       podeMarcar={Boolean(dados.podeMarcarProducao)}
+                      incluirPendentes={periodo.incluirPendentes}
                       onSelecionarCartao={setCartaoSelecionado}
                     />
                   ) : (

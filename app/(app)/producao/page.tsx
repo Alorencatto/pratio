@@ -12,7 +12,9 @@ import { FiltrosDeProducao } from "@/components/producao/filtros-de-producao"
 import { OrdemDoDia } from "@/components/producao/ordem-do-dia"
 import { TelaDeProducao } from "@/components/producao/tela-de-producao"
 import { hojeNoFuso } from "@/lib/domain/datas"
+import { PERIODO_MAXIMO_ORDENS_EM_LOTE } from "@/lib/domain/ordens-producao-lote"
 import { datasIniciaisDaProducao } from "@/lib/domain/producao"
+import { listarDatasDoPeriodo } from "@/lib/domain/producao-quadro"
 import { podeAcessarProducao } from "@/lib/domain/permissoes"
 import { esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
 import { obterNegocio } from "@/lib/services/negocio"
@@ -70,7 +72,11 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   }
 
   const periodo = analise.data
-  const exibirOrdem = periodo.de === periodo.ate && contexto.modulos.includes("ESTOQUE")
+  const comEstoque = contexto.modulos.includes("ESTOQUE")
+  const diasDoPeriodo = listarDatasDoPeriodo(periodo.de, periodo.ate).length
+  const exibirOrdem = periodo.de === periodo.ate && comEstoque
+  const podeGerarOrdensDoPeriodo =
+    comEstoque && periodo.de !== periodo.ate && diasDoPeriodo <= PERIODO_MAXIMO_ORDENS_EM_LOTE
   const [{ producao, necessidades, quadro, fichasTecnicas }, ordem] = await Promise.all([
     obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo, hoje),
     exibirOrdem ? obterOrdemDoDia(contexto.tenantId, periodo.de) : null,
@@ -89,7 +95,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         quadro,
         fichasTecnicas,
         necessidades: necessidades.necessidades,
-        podeMarcarProducao: !contexto.modulos.includes("ESTOQUE"),
+        podeMarcarProducao: !comEstoque,
+        podeGerarOrdensDoPeriodo,
         ...("custoEstimadoCentavos" in producao.resumo ? { custoEstimadoCentavos: producao.resumo.custoEstimadoCentavos } : {}),
         ...("custoEstimadoCentavos" in necessidades ? { custoDeComprasCentavos: necessidades.custoEstimadoCentavos } : {}),
       }}

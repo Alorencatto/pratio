@@ -66,7 +66,18 @@ export async function prepararAcao(ctx: ContextoAssistente, entrada: EntradaAcao
 
 export async function resolverAcao(ctx: ContextoAssistente, acaoId: string, operacao: "confirmar" | "cancelar" | "desfazer") {
   const resultado = await transacaoDaAcao(ctx, async (tx) => {
-    const acao = await tx.acaoAssistente.findFirst({ where: { ...identidadeDaAcao(ctx), id: acaoId } })
+    const identidade = identidadeDaAcao(ctx)
+    const agoraLookup = new Date()
+    const acao = acaoId === "ultima"
+      ? await tx.acaoAssistente.findFirst({
+          where: {
+            ...identidade,
+            status: "PENDENTE",
+            expiraEm: { gt: agoraLookup },
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        })
+      : await tx.acaoAssistente.findFirst({ where: { ...identidade, id: acaoId } })
     if (!acao) throw naoEncontrado("Ação")
     const ator = await validarAcessoDaAcao(tx, ctx)
     exigirPapelDaAcao(acao.tipo, ator.papel)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { esquemaGerarListaCompras, esquemaMarcarComprados } from "@/lib/schemas/lista-compras"
-import { esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
+import { esquemaOrdensDoPeriodo, esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
 
 describe("período de produção RF-502/RF-503", () => {
   it("usa o mesmo dia como fim e não inclui pendentes por padrão", () => {
@@ -30,6 +30,17 @@ describe("período de produção RF-502/RF-503", () => {
     const invertido = esquemaPeriodoDeProducao.safeParse({ de: "2026-12-12", ate: "2026-12-10" })
     expect(invertido.success ? "" : invertido.error.issues[0]?.message).toBe("A data inicial não pode ser posterior à data final.")
     expect(esquemaPeriodoDeProducao.safeParse({ de: "2026-12-01", ate: "2026-12-31" }).success).toBe(true)
+  })
+})
+
+describe("schema de ordens em lote RF-510", () => {
+  it("aceita até 7 dias e rejeita 8", () => {
+    expect(esquemaOrdensDoPeriodo.parse({ de: "2026-12-01", ate: "2026-12-07" })).toEqual({
+      de: "2026-12-01",
+      ate: "2026-12-07",
+      incluirPendentes: false,
+    })
+    expect(esquemaOrdensDoPeriodo.safeParse({ de: "2026-12-01", ate: "2026-12-08" }).success).toBe(false)
   })
 })
 

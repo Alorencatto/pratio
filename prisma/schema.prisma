@@ -212,10 +212,15 @@ enum TipoLancamento {
   DESPESA
 }
 
-enum TipoCustoIndireto {
-  FIXO
-  MAO_DE_OBRA
-  ENERGIA_GAS
+enum CategoriaCustoIndireto {
+  ENERGIA
+  AGUA
+  GAS
+  ALUGUEL
+  INTERNET
+  TELEFONE
+  MANUTENCAO
+  MAO_DE_OBRA_INDIRETA
   OUTRO
 }
 
@@ -340,6 +345,7 @@ model Tenant {
   produtoItens           ProdutoItem[]
   produtosAlergenicos    ProdutoAlergenico[]
   custosIndiretos        CustoIndireto[]
+  custoIndiretoValores   CustoIndiretoValor[]
   cardapios              Cardapio[]
   cardapioItens          CardapioItem[]
   clientes               Cliente[]
@@ -884,6 +890,7 @@ model Produto {
   custoIngredientesCentavos Decimal        @default(0) @db.Decimal(14, 6)
   custoEmbalagemCentavos    Decimal        @default(0) @db.Decimal(14, 6)
   custoMaoDeObraCentavos    Decimal        @default(0) @db.Decimal(14, 6)
+  custoDiretoCentavos       Decimal        @default(0) @db.Decimal(14, 6) // ingredientes + embalagem + MO direta
   custoIndiretoCentavos     Decimal        @default(0) @db.Decimal(14, 6)
   custoTotalCentavos        Decimal        @default(0) @db.Decimal(14, 6)
   precoSugeridoCentavos     Int            @default(0)
@@ -987,17 +994,37 @@ model ProdutoItem {
 }
 
 model CustoIndireto {
-  id                  String            @id @default(cuid())
-  tenantId            String
-  nome                String
-  tipo                TipoCustoIndireto @default(FIXO)
-  valorMensalCentavos Int
-  ativo               Boolean           @default(true)
+  id        String                 @id @default(cuid())
+  tenantId  String
+  nome      String
+  categoria CategoriaCustoIndireto @default(OUTRO)
+  ativo     Boolean                @default(true)
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  valores CustoIndiretoValor[]
+  tenant  Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([tenantId, ativo])
+  @@index([tenantId, categoria])
   @@map("custos_indiretos")
+}
+
+model CustoIndiretoValor {
+  id                  String    @id @default(cuid())
+  tenantId            String
+  custoIndiretoId     String
+  valorMensalCentavos Int
+  vigenteDesde        DateTime  @db.Date
+  vigenteAte          DateTime? @db.Date
+  createdAt           DateTime  @default(now())
+
+  custoIndireto CustoIndireto @relation(fields: [custoIndiretoId], references: [id], onDelete: Cascade)
+  tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, custoIndiretoId, vigenteDesde])
+  @@index([tenantId, custoIndiretoId, vigenteDesde])
+  @@map("custo_indireto_valores")
 }
 
 // ============================================================
@@ -1157,9 +1184,11 @@ model Pedido {
   descontoCentavos    Int                   @default(0)
   descontoMotivo      String?
   taxaEntregaCentavos Int                   @default(0)
-  totalCentavos       Int
-  custoTotalCentavos  Int                   @default(0) // snapshot para margem
-  observacoes         String?
+  totalCentavos         Int
+  custoDiretoCentavos   Int                   @default(0)
+  custoIndiretoCentavos Int                   @default(0)
+  custoTotalCentavos    Int                   @default(0) // snapshot = direto + indireto
+  observacoes           String?
   canceladoMotivo     String?
   canceladoEm         DateTime?
   criadoPorId         String? // userId (null = vitrine)
@@ -1189,16 +1218,18 @@ model Pedido {
 }
 
 model PedidoItem {
-  id                    String  @id @default(cuid())
-  tenantId              String
-  pedidoId              String
-  produtoId             String
-  nomeSnapshot          String
-  quantidade            Int
-  precoUnitarioCentavos Int
-  custoUnitarioCentavos Int     @default(0)
-  totalCentavos         Int
-  observacao            String?
+  id                           String  @id @default(cuid())
+  tenantId                     String
+  pedidoId                     String
+  produtoId                    String
+  nomeSnapshot                 String
+  quantidade                   Int
+  precoUnitarioCentavos        Int
+  custoDiretoUnitarioCentavos  Int     @default(0)
+  custoIndiretoUnitarioCentavos Int    @default(0)
+  custoUnitarioCentavos        Int     @default(0) // direto + indireto
+  totalCentavos                Int
+  observacao                   String?
 
   pedido  Pedido  @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   produto Produto @relation(fields: [produtoId], references: [id])

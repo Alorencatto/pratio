@@ -235,7 +235,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-507 | Previsão de produção da semana com base no histórico | F3 |
 | RF-508 | Compartilhar lista de compras (texto ou PDF) | MVP |
 | RF-509 | Marcar a quantidade produzida por produto e dia, sem exigir o módulo Estoque e sem baixa de insumo (#146) | F2 |
-| RF-510 | Gerar, de uma só vez, as ordens de produção diárias dos dias de um período (adiada, #147) | F2 |
+| RF-510 | Gerar, de uma só vez, as ordens de produção diárias dos dias de um período (#147) | F2 |
 | RF-511 | Imprimir a produção do dia ou do período pelo navegador, sem comparação com a semana anterior (#148) | F2 |
 | RF-512 | Busca global no topo do painel (pedido, cliente e produto) com atalho Ctrl K (#152) | F2 |
 
@@ -283,6 +283,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-903 | Lançamentos de despesas e receitas avulsas | F2 |
 | RF-904 | Ranking de produtos e de clientes | F2 |
 | RF-905 | Exportação CSV | F2 |
+| RF-906 | Fechamento do período: receita líquida, custo direto, margem de contribuição, custos indiretos e resultado (#165) | F2 |
 
 ### 5.11 M10 — Nutrição (módulo opcional)
 
@@ -2170,11 +2171,12 @@ Sub-receita como item: `custoItem = quantidadeNaUnidadeDoRendimento × custoPorR
 custoIngredientes = Σ custo dos ProdutoItem de insumos INGREDIENTE e de receitas
 custoEmbalagem    = Σ custo dos ProdutoItem de insumos EMBALAGEM
 custoMaoDeObra    = (tempoPreparoMin / 60) × custoHoraMaoDeObra
-custoIndireto     = Σ CustoIndireto.valorMensal / volumeMensalEstimado     (por unidade vendida)
-custoTotal        = custoIngredientes + custoEmbalagem + custoMaoDeObra + custoIndireto
+custoDireto       = custoIngredientes + custoEmbalagem + custoMaoDeObra
+custoIndireto     = Σ CustoIndiretoValor vigente no mês / volumeMensalEstimado     (por unidade vendida)
+custoTotal        = custoDireto + custoIndireto
 ```
 
-RF-207 soma os custos indiretos ativos do negócio. Ao alterar um custo ou o volume mensal, recalcula o custo e preço sugerido dos produtos ativos ([ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md)).
+RF-207 soma os valores vigentes no mês dos custos indiretos ativos. Ao alterar um custo, a vigência ou o volume mensal, recalcula o custo e preço sugerido dos produtos ativos ([ADR 0022](decisoes/0022-fornecedores-custos-e-medidas.md), [ADR 0075](decisoes/0075-custos-indiretos-e-fechamento.md)). O CRUD fica em Financeiro; o fechamento do período (RF-906) usa custo direto dos pedidos e indiretos por competência, sem dupla contagem.
 
 ### 10.6 Preço sugerido e margem
 
@@ -2318,7 +2320,7 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 
 **Saldo na lista (RF-504/801).** Cada versão registra o saldo usado para estimar a compra. Insumos cobertos ficam disponíveis para conferência, fora do checklist e dos compartilhamentos. Uma lista totalmente coberta é concluída na geração. [ADR 0027](decisoes/0027-estoque-na-lista-de-compras.md).
 
-**Ordem de produção (RF-505/803).** Com Estoque ativo, a ordem diária congela o consumo bruto por produto. A baixa usa as quantidades produzidas e soma o consumo por insumo. A conclusão e as movimentações são atômicas e preservam os estados dos pedidos. Consulte o [ADR 0025](decisoes/0025-ordens-de-producao.md).
+**Ordem de produção (RF-505/803).** Com Estoque ativo, a ordem diária congela o consumo bruto por produto. A baixa usa as quantidades produzidas e soma o consumo por insumo. A conclusão e as movimentações são atômicas e preservam os estados dos pedidos. Consulte o [ADR 0025](decisoes/0025-ordens-de-producao.md). **RF-510:** com Estoque, a Produção pode gerar de uma vez as ordens diárias dos dias de um período de até 7 dias (idempotente; dias sem plano e falhas entram no resumo). Consulte o [ADR 0073](decisoes/0073-ordens-de-producao-do-periodo.md). **Modo foco (#150):** tela cheia de um dia no grupo `(folha)`, com −/+ e “Marcar como pronto”; a baixa só na conclusão confirmada; sem Estoque usa a marcação leve (RF-509). Consulte o [ADR 0074](decisoes/0074-modo-foco-de-producao.md).
 
 **Produtos prontos (RF-805/408).** O controle começa com o primeiro lançamento ou a definição do mínimo. A conclusão de produção credita o saldo. O pedido dá baixa ao ficar pronto e estorna a baixa registrada ao voltar para Em produção ou ao cancelar, com Estoque ativo. Consulte o [ADR 0026](decisoes/0026-estoque-de-produtos-prontos.md).
 
@@ -2773,7 +2775,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D59 | Consumo da ordem (RF-505/803) | Ficha congelada na geração, baixa pela produção real | Uma ordem por dia, consumo agregado por insumo, baixa e conclusão atômicas ([ADR 0025](decisoes/0025-ordens-de-producao.md)). Sem Estoque, a marcação leve (RF-509 / D91, [ADR 0070](decisoes/0070-marcacao-leve-de-producao.md)) registra quantidade sem baixa e não altera este fluxo. |
 | D60 | Estoque de produtos prontos (RF-805/408) | Controle individual por produto | Conclusão credita produção. Pedido pronto dá baixa, com estorno no retrocesso ou cancelamento ([ADR 0026](decisoes/0026-estoque-de-produtos-prontos.md)). |
 | D61 | Saldo na lista de compras (RF-504/801) | Abater saldo com Estoque ativo | Congelar saldo e falta por versão e incluir no checklist apenas compras necessárias ([ADR 0027](decisoes/0027-estoque-na-lista-de-compras.md)). |
-| D62 | Painel financeiro e margens (RF-901/902) | Período por entrega e custos gravados no pedido | Resumo de pedidos confirmados em diante, margem por pedido e produto, acesso Dono/Gerente ([ADR 0028](decisoes/0028-painel-financeiro-e-margens.md)). |
+| D62 | Painel financeiro e margens (RF-901/902/906) | Período por entrega e custos gravados no pedido | Resumo de pedidos confirmados em diante, margem por pedido e produto, fechamento com custo direto + indiretos por competência sem dupla contagem; acesso Dono/Gerente ([ADR 0028](decisoes/0028-painel-financeiro-e-margens.md), [ADR 0075](decisoes/0075-custos-indiretos-e-fechamento.md)). |
 | D63 | Backoffice do piloto (RF-010) | Convite em cortesia e suporte temporário | Registro do Pix manual e suporte de leitura auditado ([ADR 0029](decisoes/0029-backoffice-do-piloto.md)). |
 | D64 | Métricas de produto (#37) | Reaproveitar registros dos serviços | Metadados em auditoria e visão agregada no backoffice ([ADR 0030](decisoes/0030-metricas-do-produto.md)). |
 | D65 | Privacidade dos clientes (RF-703) | Anonimizar após fechar pedidos em aberto | Preservar histórico financeiro e remover dados de contato e links antigos ([ADR 0031](decisoes/0031-privacidade-do-cliente.md)). |
@@ -2807,10 +2809,11 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D89 | Marcação confirmada no assistente (RF-504, #137) | Escrita direta · prévia persistida | Ação confirmada e auditada em transação, com reversão por cinco minutos ([ADR 0066](decisoes/0066-marcacao-de-compras-confirmada-no-assistente.md)). |
 | D90 | Layout de Hoje e Produção (#143, #144) | Mobile-first nestas telas · desktop como referência | **Desktop como referência em `/hoje` e `/producao`, celular em uma coluna**, estendendo a ADR 0038. A ADR 0067 entra na primeira PR de #143 ou #144. Decisão do Augusto em 05/12/2026. |
 | D91 | Marcar produzido sem Estoque (RF-509, #146) | Só com Estoque (ADR 0025) · marcação leve | **Marcação leve por produto e dia, sem baixa de insumo.** Com Estoque ligado, a ordem e a baixa continuam iguais (D59, ADR 0025). Decisão do Augusto em 05/12/2026. Implementação: [ADR 0070](decisoes/0070-marcacao-leve-de-producao.md). |
-| D92 | Ordens de produção da semana (RF-510, #147) | Uma por dia · gerar as diárias de uma vez · ordem semanal única | **Adiada para a Fase 2.** Se voltar, a opção é gerar as ordens diárias dos dias com pedidos, não uma ordem semanal única. Decisão do Augusto em 05/12/2026. |
+| D92 | Ordens de produção da semana (RF-510, #147) | Uma por dia · gerar as diárias de uma vez · ordem semanal única | **Gerar as ordens diárias do período (até 7 dias) de uma vez**, sem ordem semanal única. Decisão do Augusto em 05/12/2026 (opção B); implementação antecipada: [ADR 0073](decisoes/0073-ordens-de-producao-do-periodo.md). |
 | D93 | Impressão da produção (RF-511, #148) | Não imprimir · folha no navegador · PDF no servidor | **Folha do dia ou do período pelo navegador.** Comparação com a semana anterior e PDF no servidor ficam de fora. Decisão do Augusto em 05/12/2026. Implementação: ADR 0068. |
 | D94 | Status do pedido no assistente (RF-403) | Só no painel · prévia confirmada no chat | **O chat prepara e confirma a transição operacional.** Cancelamento com motivo continua no painel. A reversão vale por cinco minutos se o status não mudou ([ADR 0071](decisoes/0071-status-de-pedido-no-assistente.md)). |
 | D95 | Pagamento no assistente (RF-404) | Só no painel · prévia confirmada no chat | **O chat prepara e confirma o pagamento** (valor em reais → centavos). Dono e gerente desfazem em até cinco minutos; atendente só confirma ([ADR 0072](decisoes/0072-pagamento-no-assistente.md)). |
+| D96 | Custos indiretos e fechamento (#165) | Só Configurações · Financeiro com vigência | **CRUD no Financeiro com categorias e histórico mensal; rateio pelos vigentes; snapshot direto×indireto no pedido; fechamento por competência sem dupla contagem** ([ADR 0075](decisoes/0075-custos-indiretos-e-fechamento.md)). |
 
 ---
 

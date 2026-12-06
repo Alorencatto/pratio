@@ -2,6 +2,7 @@ import { camposDoLote } from "./lote-estoque"
 import { z } from "zod"
 
 import { ehDataValida, type ISODateString } from "@/lib/domain/datas"
+import { PERIODO_MAXIMO_ORDENS_EM_LOTE, validarPeriodoParaOrdensEmLote } from "@/lib/domain/ordens-producao-lote"
 import { validarPeriodo } from "@/lib/domain/producao"
 
 const dataDeCalendario = (mensagem: string) =>
@@ -48,6 +49,25 @@ export const esquemaNovaOrdem = z.object({
   data: dataDeCalendario("Informe a data da produção.").transform((data) => data as ISODateString),
   incluirPendentes,
 })
+
+/** Corpo de POST /api/v1/producao/ordens/lote (RF-510): período ≤ 7 dias. */
+export const esquemaOrdensDoPeriodo = z
+  .object(camposDoPeriodo)
+  .superRefine((dados, ctx) => {
+    if (!ehDataValida(dados.de) || (dados.ate !== undefined && !ehDataValida(dados.ate))) return
+    const de = dados.de
+    const ate = dados.ate ?? dados.de
+    try {
+      validarPeriodoParaOrdensEmLote({ de, ate })
+    } catch (erro) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ate"],
+        message: erro instanceof Error ? erro.message : `Período inválido (máximo ${PERIODO_MAXIMO_ORDENS_EM_LOTE} dias).`,
+      })
+    }
+  })
+  .transform(normalizarPeriodo)
 
 export const esquemaAtualizarOrdem = z.object({
   concluir: z.boolean().default(false),

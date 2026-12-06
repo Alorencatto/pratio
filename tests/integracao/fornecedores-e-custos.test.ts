@@ -2,15 +2,18 @@ import { atualizarConfigFinanceira, obterConfigFinanceira } from "@/lib/services
 import { listarFornecedores as consultarFornecedores } from "@/lib/services/fornecedores"
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { GET as listarFornecedores, POST as salvarFornecedor } from "@/app/api/v1/fornecedores/route"
-import { POST as salvarCusto } from "@/app/api/v1/custos-indiretos/route"
+import { POST as criarCusto } from "@/app/api/v1/custos-indiretos/route"
+import { DELETE as desativarCusto, PUT as atualizarCusto } from "@/app/api/v1/custos-indiretos/[id]/route"
 import { PUT as salvarMedidas } from "@/app/api/v1/insumos/[id]/medidas/route"
 import { env } from "@/lib/config/env"
+import { hojeNoFuso } from "@/lib/domain/datas"
+import { primeiroDiaDoMes } from "@/lib/domain/fechamento"
 import { prisma } from "@/lib/prisma"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 import { montarCenarioDeProducao } from "./ajudantes-producao"
 
-const contexto = vi.hoisted(() => ({ tenantId: "", userId: "" }))
+const contexto = vi.hoisted(() => ({ tenantId: "", userId: "", papel: "DONO" as const, modulos: ["FINANCEIRO"] as string[] }))
 vi.mock("@/lib/tenant/guards", () => ({ exigirContextoDoTenantNaApi: async () => contexto }))
 
 function requisicao(method: string, dados?: unknown) {
@@ -90,12 +93,21 @@ describe("RF-109, RF-207 e D12", () => {
     const a = await montarCenarioDeProducao("A")
     const b = await montarCenarioDeProducao("B")
     Object.assign(contexto, { tenantId: a.tenant.id, userId: a.user.id })
-    const dados = { nome: "Gás", tipo: "ENERGIA_GAS", valorMensalCentavos: 12000, ativo: true }
+    const vigenteDesde = primeiroDiaDoMes(hojeNoFuso("America/Sao_Paulo"))
+    const dados = {
+      nome: "Gás",
+      categoria: "GAS",
+      valorMensalCentavos: 12000,
+      vigenteDesde,
+      ativo: true,
+    }
+    const alvo = { params: Promise.resolve({ id: "" }) }
     const db = prismaDoTenant(a.tenant.id)
     const antes = await db.produto.findFirstOrThrow()
-    const resposta = await salvarCusto(requisicao("POST", dados), params)
+    const resposta = await criarCusto(requisicao("POST", dados), params)
     expect(resposta.ok).toBe(true)
     const { id } = await resposta.json()
+    alvo.params = Promise.resolve({ id })
     const atualizado = await db.produto.findFirstOrThrow()
     const config = await db.configFinanceira.findFirstOrThrow()
     expect(atualizado.custoIndiretoCentavos.toNumber()).toBeCloseTo(12000 / config.volumeMensalEstimado)
@@ -104,10 +116,10 @@ describe("RF-109, RF-207 e D12", () => {
     await atualizarConfigFinanceira(a.tenant.id, a.user.id, { ...financeiro, volumeMensalEstimado: 200 })
     expect((await db.produto.findFirstOrThrow()).custoIndiretoCentavos.toNumber()).toBe(60)
     Object.assign(contexto, { tenantId: b.tenant.id, userId: b.user.id })
-    expect((await salvarCusto(requisicao("POST", { ...dados, id }), params)).status).toBe(404)
+    expect((await atualizarCusto(requisicao("PUT", { nome: "Gás", categoria: "GAS", ativo: true }), alvo)).status).toBe(404)
     expect((await prismaDoTenant(b.tenant.id).produto.findFirstOrThrow()).custoIndiretoCentavos.toNumber()).toBe(0)
     Object.assign(contexto, { tenantId: a.tenant.id, userId: a.user.id })
-    expect((await salvarCusto(requisicao("POST", { ...dados, id, ativo: false }), params)).ok).toBe(true)
+    expect((await desativarCusto(requisicao("DELETE"), alvo)).ok).toBe(true)
     expect((await db.produto.findFirstOrThrow()).custoIndiretoCentavos.toNumber()).toBe(0)
   })
 })

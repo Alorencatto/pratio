@@ -81,7 +81,7 @@ O módulo de **Receitas** é a referência de UX de lista e formulário multi-et
 3. Na calculadora, simule custo, preço sugerido, margem e lucro unitário. Confira as taxas, a margem alvo e o arredondamento. Defina o preço praticado e salve.
 4. Quando o preço de um insumo muda, confira a cascata sobre receitas e produtos. O preço praticado só muda quando o produtor aplica a alteração.
 
-O custo soma ingredientes, embalagem e mão de obra calculada pelo tempo de preparo. O **RF-207** acrescenta despesas mensais ativas divididas pelo volume mensal estimado. O Dono edita esses valores em **Configurações → Custos indiretos**. Alterar a despesa ou o volume atualiza custo e preço sugerido dos produtos ativos. [PR #64](https://github.com/Alorencatto/pratio/pull/64)
+O custo soma ingredientes, embalagem e mão de obra calculada pelo tempo de preparo. O **RF-207** acrescenta despesas mensais vigentes no mês divididas pelo volume mensal estimado. O Dono/Gerente edita esses valores em **Financeiro → Custos indiretos** (histórico por vigência; [ADR 0075](decisoes/0075-custos-indiretos-e-fechamento.md)). Alterar a despesa ou o volume atualiza custo e preço sugerido dos produtos ativos. O fechamento do período (**RF-906**) usa custo direto dos pedidos e indiretos por competência. [PR #64](https://github.com/Alorencatto/pratio/pull/64)
 
 Fichas técnicas, cálculo de macros, alergênicos e etiquetas nutricionais estão disponíveis. Variações (P/M/G) e adicionais (RF-213) seguem no plano. Consulte os RF-209 a RF-213 no [plano do produto](produto-saas.md#53-m2--receitas-e-produtos-ficha-técnica-e-precificação).
 

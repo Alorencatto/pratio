@@ -19,6 +19,7 @@ export type NomeDoIconeDeNavegacao =
   | "fornecedores"
   | "estoque"
   | "financeiro"
+  | "custosIndiretos"
   | "assinatura"
   | "clientes"
   | "onboarding"
@@ -68,6 +69,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
     itens: [
       { label: "Assinatura", href: "/assinatura", icone: "assinatura" },
       { label: "Financeiro", href: "/financeiro", icone: "financeiro" },
+      { label: "Custos indiretos", href: "/financeiro/custos-indiretos", icone: "custosIndiretos" },
       { label: "Clientes", href: "/clientes", icone: "clientes" },
       { label: "Configuração inicial", href: "/onboarding", icone: "onboarding" },
       { label: "Configurações", href: "/configuracoes", icone: "configuracoes" },
@@ -97,6 +99,7 @@ export function navegacaoDoTenant({
         !item.emBreve &&
         !(item.href === "/estoque" && (!estoqueAtivo || !papel || !podeAcessarEstoque(papel))) &&
         !(item.href === "/financeiro" && (!financeiroAtivo || !papel || !podeVerCusto(papel))) &&
+        !(item.href === "/financeiro/custos-indiretos" && (!financeiroAtivo || !papel || !podeVerCusto(papel))) &&
         !(item.href === "/recorrencias" && (!recorrenciasAtivas || !papel || !podeAcessarClientes(papel))) &&
         !(item.href === "/assinatura" && (!papel || !podeVerCusto(papel))) &&
         !(onboardingConcluido && item.href === "/onboarding") &&

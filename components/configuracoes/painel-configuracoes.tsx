@@ -11,8 +11,6 @@ import { CustosIndiretos } from "./custos-indiretos"
 import { SecaoUsoAssistente } from "./secao-uso-assistente"
 import { SecaoAssistente } from "./secao-assistente"
 
-type Custo = { id: string; nome: string; tipo: string; valorMensalCentavos: number; ativo: boolean }
-
 type VinculoInicial = {
   id: string
   canal: "TELEGRAM" | "WHATSAPP"
@@ -26,7 +24,6 @@ type VinculoInicial = {
 interface Props {
   negocioInicial: InicialConfiguracoes & { onboardingConcluido: boolean }
   financeiroInicial: ConfigFinanceiraUI
-  custosInicial: Custo[]
   vinculosInicial: VinculoInicial[]
   /** Só o Dono edita negócio, preços e custos; os demais veem só o Assistente. */
   podeEditarNegocio: boolean
@@ -36,7 +33,6 @@ interface Props {
 export function PainelConfiguracoes({
   negocioInicial,
   financeiroInicial,
-  custosInicial,
   vinculosInicial,
   podeEditarNegocio,
   podeVerUsoAssistente,
@@ -73,9 +69,7 @@ export function PainelConfiguracoes({
               <SecaoPrecosMargem inicial={financeiroInicial} podeEditar={true} />
             ) : null}
 
-            {abaAtiva === "custos" && podeEditarNegocio ? (
-              <CustosIndiretos inicial={custosInicial} />
-            ) : null}
+            {abaAtiva === "custos" && podeEditarNegocio ? <CustosIndiretos /> : null}
 
             {abaAtiva === "assistente" ? (
               <VStack gap={5}>

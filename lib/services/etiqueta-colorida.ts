@@ -126,7 +126,11 @@ function desenharConteudo(
     const escala = Math.min(max / logo.largura, max / logo.altura)
     const w = logo.largura * escala
     const h = logo.altura * escala
-    if (!medir) doc.addImage(logo.bytes, "PNG", (LARGURA - w) / 2, y, w, h)
+    if (!medir) {
+      // Base64: jsPDF no Node costuma falhar com Buffer/Uint8Array cru.
+      const base64 = Buffer.from(logo.bytes).toString("base64")
+      doc.addImage(base64, "PNG", (LARGURA - w) / 2, y, w, h)
+    }
     y += h + 2
   } else {
     doc.setTextColor(titulo[0], titulo[1], titulo[2])

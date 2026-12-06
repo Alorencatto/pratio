@@ -116,31 +116,63 @@ export function caminhoLocalDoLogo(tenantId: string, nomeDoArquivo: string): str
   return path.join(raizLocal(), chave)
 }
 
-/** Lê somente logos do negócio e prepara uma imagem com transparência para o PDF. */
-export async function lerLogoParaPdf(tenantId: string, chave: string | null) {
-  if (!chave || !chaveValidaDoTenant(tenantId, chave)) return null
+/** Logos estáticos do seed/demo em `public/marcas/` (ex.: `/marcas/da-gabs.webp`). */
+function caminhoPublicoDoLogo(logoUrl: string | null | undefined): string | null {
+  if (!logoUrl) return null
+  const match = /^\/marcas\/([a-z0-9][a-z0-9_-]*\.(?:webp|png|jpe?g))$/i.exec(logoUrl.trim())
+  if (!match) return null
+  return path.join(process.cwd(), "public", "marcas", match[1]!)
+}
+
+async function pngParaPdf(bytes: Uint8Array) {
+  // jsPDF lida mal com PNG com alpha; achata em fundo branco.
+  const { data, info } = await sharp(bytes, { limitInputPixels: 16_000_000 })
+    .rotate()
+    .resize(320, 320, { fit: "inside", withoutEnlargement: true })
+    .flatten({ background: { r: 255, g: 255, b: 255 } })
+    .png()
+    .toBuffer({ resolveWithObject: true })
+  return { bytes: data, largura: info.width, altura: info.height }
+}
+
+/**
+ * Lê o logo do negócio para o PDF: chave no armazenamento (upload) ou URL estática `/marcas/…`.
+ * Sempre devolve PNG opaco — o jsPDF não renderiza bem transparência.
+ */
+export async function lerLogoParaPdf(
+  tenantId: string,
+  chave: string | null,
+  logoUrl?: string | null,
+) {
   try {
     let bytes: Uint8Array | undefined
-    if (configuracaoS3Disponivel()) {
-      const cliente = clienteS3()
-      try {
-        const objeto = await cliente.send(new GetObjectCommand({ Bucket: env().S3_BUCKET, Key: chave }), {
-          abortSignal: AbortSignal.timeout(3000),
-        })
-        bytes = await objeto.Body?.transformToByteArray()
-      } finally {
-        cliente.destroy()
+    if (chave && chaveValidaDoTenant(tenantId, chave)) {
+      if (configuracaoS3Disponivel()) {
+        const cliente = clienteS3()
+        try {
+          const objeto = await cliente.send(new GetObjectCommand({ Bucket: env().S3_BUCKET, Key: chave }), {
+            abortSignal: AbortSignal.timeout(3000),
+          })
+          bytes = await objeto.Body?.transformToByteArray()
+        } finally {
+          cliente.destroy()
+        }
+      } else if (env().NODE_ENV !== "production") {
+        bytes = await readFile(path.join(raizLocal(), chave))
       }
-    } else if (env().NODE_ENV !== "production") {
-      bytes = await readFile(path.join(raizLocal(), chave))
+    }
+    if (!bytes) {
+      const publico = caminhoPublicoDoLogo(logoUrl)
+      if (publico) bytes = await readFile(publico)
     }
     if (!bytes) return null
-    const { data, info } = await sharp(bytes, { limitInputPixels: 16_000_000 })
-      .resize(320, 320, { fit: "inside", withoutEnlargement: true })
-      .png()
-      .toBuffer({ resolveWithObject: true })
-    return { bytes: data, largura: info.width, altura: info.height }
+    return await pngParaPdf(bytes)
   } catch {
     return null
   }
+}
+
+/** True quando o negócio tem logo de upload ou marca estática utilizável no PDF/prévia. */
+export function negocioTemLogo(logoChave: string | null | undefined, logoUrl?: string | null) {
+  return Boolean((logoChave && logoChave.length > 0) || caminhoPublicoDoLogo(logoUrl))
 }

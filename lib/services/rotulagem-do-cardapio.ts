@@ -10,6 +10,7 @@ import {
   formatoPadraoDaEtiqueta,
   gerarEtiquetaPdf,
 } from "@/lib/services/rotulagem-etiqueta"
+import { negocioTemLogo } from "@/lib/storage/logos"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 async function produtosDoCardapio(tenantId: string, cardapioId: string) {
@@ -47,7 +48,9 @@ export async function gerarEtiquetasDoCardapio(tenantId: string, cardapioId: str
   }
   const amostra = await carregarDados(tenantId, resumo.prontas[0]!.produtoId)
   const fabricacao = hojeNoFuso(amostra.produto.tenant.timezone)
-  const formato = formatoPadraoDaEtiqueta(Boolean(amostra.produto.tenant.logoChave))
+  const formato = formatoPadraoDaEtiqueta(
+    negocioTemLogo(amostra.produto.tenant.logoChave, amostra.produto.tenant.logoUrl),
+  )
 
   if (resumo.prontas.length === 1) {
     const gerado = await gerarEtiquetaPdf(tenantId, resumo.prontas[0]!.produtoId, formato, 1, undefined, fabricacao)

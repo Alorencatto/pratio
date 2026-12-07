@@ -8,6 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { MarcacaoProduzido } from "@/components/producao/marcacao-produzido"
 import type { ISODateString } from "@/lib/domain/datas"
 import { descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
+import { rotuloDoMotivo } from "@/lib/domain/lista-compras"
 import { formatarReais } from "@/lib/domain/rotulos"
 import type { PainelDeProducao } from "@/lib/services/hoje"
 
@@ -74,8 +75,8 @@ export function SecaoDeCompras({ producao }: { producao: PainelDeProducao }) {
       titulo="Comprar"
       apoio={
         producao.custoEstimadoCentavos === undefined
-          ? "Insumos para a produção do dia."
-          : `Insumos para a produção do dia · custo estimado ${formatarReais(producao.custoEstimadoCentavos)}`
+          ? "Compras para o dia e reposição do estoque mínimo."
+          : `Compras do dia · total ${formatarReais(producao.custoEstimadoCentavos)} · produção ${formatarReais(producao.custoProducaoCentavos ?? 0)} · reposição do mínimo ${formatarReais(producao.custoReposicaoCentavos ?? 0)}. Embalagens compartilhadas são atribuídas primeiro à produção.`
       }
     >
       {producao.compras.length === 0 ? (
@@ -86,11 +87,11 @@ export function SecaoDeCompras({ producao }: { producao: PainelDeProducao }) {
             <ListItem
               key={compra.insumoId}
               label={compra.nome}
-              description={`${compra.embalagens} ${compra.embalagens === 1 ? "embalagem" : "embalagens"} · ${descreverEmbalagens({
+              description={<Text type="supporting">{`${rotuloDoMotivo(compra.motivo)} · ${compra.embalagens} ${compra.embalagens === 1 ? "embalagem" : "embalagens"} · ${descreverEmbalagens({
                 embalagens: compra.embalagens,
                 embalagem: { quantidade: compra.embalagemQuantidade },
                 unidade: compra.unidade,
-              })}`}
+              })}`}</Text>}
               endContent={
                 <Text weight="semibold">{formatarQuantidade(compra.quantidadeNecessaria, compra.unidade)}</Text>
               }

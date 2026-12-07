@@ -10,7 +10,18 @@ export interface EmbalagemDeCompra {
   precoCentavos: number
 }
 
+export type MotivoDaCompra = "producao" | "reposicao_minimo" | "producao_e_reposicao"
+
+export function rotuloDoMotivo(motivo: MotivoDaCompra | null): string {
+  if (motivo === "reposicao_minimo") return "Reposição do mínimo"
+  if (motivo === "producao_e_reposicao") return "Produção + reposição do mínimo"
+  return "Produção do período"
+}
+
 export interface CompraDoInsumo {
+  motivo: MotivoDaCompra | null
+  custoProducaoCentavos: number
+  custoReposicaoCentavos: number
   quantidadeAComprar: Decimal
   /** Embalagens inteiras a comprar (arredondadas para cima). */
   embalagens: number
@@ -35,7 +46,17 @@ export function calcularCompraDoInsumo(necessidade: EntradaDecimal, embalagem: E
   const falta = necessaria.plus(estoqueMinimo).minus(disponivel)
   const quantidadeAComprar = falta.lt(0) ? zero() : falta
   const embalagens = quantidadeAComprar.div(tamanho).ceil().toNumber()
+  const faltaProducao = necessaria.minus(disponivel)
+  const quantidadeProducao = faltaProducao.gt(0) ? faltaProducao : zero()
+  const quantidadeReposicao = quantidadeAComprar.minus(quantidadeProducao)
+  const embalagensProducao = quantidadeProducao.div(tamanho).ceil().toNumber()
+  const motivo: MotivoDaCompra | null = quantidadeAComprar.isZero() ? null
+    : quantidadeProducao.gt(0) && quantidadeReposicao.gt(0) ? "producao_e_reposicao"
+    : quantidadeProducao.gt(0) ? "producao" : "reposicao_minimo"
   return {
+    motivo,
+    custoProducaoCentavos: embalagensProducao * embalagem.precoCentavos,
+    custoReposicaoCentavos: (embalagens - embalagensProducao) * embalagem.precoCentavos,
     quantidadeAComprar,
     embalagens,
     quantidadeComprada: tamanho.mul(embalagens),

@@ -1,3 +1,4 @@
+import type { MotivoDaCompra } from "@/lib/domain/lista-compras"
 import type { ISODateString } from "@/lib/domain/datas"
 import type { UnidadeDaLista } from "@/lib/domain/lista-compras-texto"
 import type { ColunaDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
@@ -19,6 +20,7 @@ export interface NecessidadePlanejada {
   fornecedorPadrao: string | null
   unidade: UnidadeDaLista
   quantidadeNecessaria: number
+  motivo: MotivoDaCompra | null
   quantidadeEmEstoque: number
   quantidadeAComprar: number
   embalagem: { quantidade: number; precoCentavos?: number }
@@ -38,6 +40,8 @@ export interface DadosDeProducao {
   custoEstimadoCentavos?: number
   /** Custo das embalagens inteiras a comprar (Dono e Gerente). */
   custoDeComprasCentavos?: number
+  custoComprasProducaoCentavos?: number
+  custoComprasReposicaoCentavos?: number
   /** RF-509: marcar produzido sem módulo Estoque. */
   podeMarcarProducao?: boolean
   /** RF-510: gerar ordens diárias do período de uma vez (só com Estoque, ≤ 7 dias). */

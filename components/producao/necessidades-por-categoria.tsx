@@ -13,6 +13,7 @@ import {
   separarNecessidadesDeCompra,
 } from "@/lib/domain/producao-compras"
 import { agruparPorCategoria, descreverAbatimento, descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
+import { rotuloDoMotivo } from "@/lib/domain/lista-compras"
 import { formatarReais } from "@/lib/domain/rotulos"
 
 import type { NecessidadePlanejada } from "./tipos"
@@ -27,6 +28,7 @@ function colunas(mostraCusto: boolean): TableColumn<Linha>[] {
       header: "Necessidade",
       renderCell: (n) => (n.insumoId ? formatarQuantidade(n.quantidadeNecessaria, n.unidade) : ""),
     },
+    { key: "compra", header: "A comprar · motivo", renderCell: (n) => n.insumoId ? `${formatarQuantidade(n.quantidadeAComprar, n.unidade)} · ${rotuloDoMotivo(n.motivo)}` : "" },
     {
       key: "embalagens",
       header: "Embalagens",
@@ -62,7 +64,7 @@ function ListaMobile({ itens, mostraCusto }: { itens: NecessidadePlanejada[]; mo
                 key={n.insumoId}
                 href={`/insumos/${n.insumoId}`}
                 label={n.nome}
-                description={[descreverEmbalagens(n), descreverAbatimento(n)].filter(Boolean).join(" · ")}
+                description={<Text type="supporting">{[rotuloDoMotivo(n.motivo), `A comprar: ${formatarQuantidade(n.quantidadeAComprar, n.unidade)}`, descreverEmbalagens(n), descreverAbatimento(n)].filter(Boolean).join(" · ")}</Text>}
                 endContent={
                   <Text weight="semibold">
                     {formatarQuantidade(n.quantidadeNecessaria, n.unidade)}

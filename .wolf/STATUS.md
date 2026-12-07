@@ -1,15 +1,13 @@
 # Session Status
 
-**Updated:** 2026-12-06
-**Branch:** `feat/rf-203-produto-cliente`
-**Focus:** #167 produto personalizado (cliente opcional)
+**Updated:** 2026-12-07
+**Branch:** `feat/rf-506-etiqueta-pedido` (limpa; feature desfeita)
+**Focus:** RF-506 etiqueta por pedido — **pausada / removida**
 
 ## Done
-- Schema `Produto.clienteId` + índices únicos parciais; migração `20261206210000_produto_cliente`
-- API/lista/formulário com vínculo e filtro; Cozinha vê coluna, sem filtro (D3 A)
-- Guardrails: pedido `PRODUTO_DE_OUTRO_CLIENTE`, cardápio `PRODUTO_PERSONALIZADO`, LGPD desvincula (D5 A)
-- ADR 0078 + D99; testes unitários e `tests/integracao/produto-cliente.test.ts` (3/3)
+- Removida a implementação local de RF-506/#171 (rotas, domínio, PDF de expedição, UI, ADR 0080, migration `etiquetaPedidoMostrarPagamento` e coluna no banco local).
+- `etiqueta-colorida` (nutricional de produto) voltou ao estado de `main` / HEAD.
 
 ## Next
-- Commit / PR da #167
-- Conferir UI no `pnpm dev` (lista + formulário + pedido)
+- Retomar RF-506 do zero quando o produto definir o conteúdo certo da etiqueta do pedido (não misturar com gate de Nutrição / rótulo).
+- Issue #171 permanece aberta; branch pode ser descartada ou reutilizada depois.

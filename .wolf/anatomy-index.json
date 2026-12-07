@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T23:10:37.959Z",
-    "fileCount": 734,
+    "lastScanned": "2026-12-07T13:15:39.173Z",
+    "fileCount": 749,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8e8c8b9f64d4401427185c52655a4a9cacd60dfc8f4a84525cf20587d4c38d66",
-    "storeUpdatedAt": "2026-12-06T23:11:35.149Z",
-    "rootHash": "802780cb96220d19"
+    "renderedHash": "4b307b61105a30074d2083928a95860606984f76e46421c7361af2436271c743",
+    "storeUpdatedAt": "2026-12-07T13:15:39.186Z",
+    "rootHash": "3c5af8503c1907d0"
   },
   "files": {
     "AGENTS.md": {
@@ -32,13 +32,12 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 52528,
-      "hash": "8285f336873d92b9",
-      "size": 214835,
-      "mtimeMs": 1796597956156.6433,
-      "updatedAt": "2026-12-06T23:11:35.122Z",
-      "source": "scan",
-      "importance": 0.1209
+      "tokens": 52610,
+      "hash": "c9cd72c07d722eee",
+      "size": 215169,
+      "mtimeMs": 1796649334195.75,
+      "updatedAt": "2026-12-07T13:15:34.263Z",
+      "source": "hook"
     },
     "GEMINI.md": {
       "description": "OpenWolf",
@@ -399,13 +398,12 @@
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 10549,
-      "hash": "00a82e1660ce8db4",
-      "size": 42600,
-      "mtimeMs": 1796597956156.8674,
-      "updatedAt": "2026-12-06T23:11:35.122Z",
-      "source": "scan",
-      "importance": 0.1209
+      "tokens": 10697,
+      "hash": "a25402754c86deda",
+      "size": 43197,
+      "mtimeMs": 1796649336035.7932,
+      "updatedAt": "2026-12-07T13:15:36.097Z",
+      "source": "hook"
     },
     "README.md": {
       "description": "Project documentation",
@@ -525,78 +523,68 @@
       "tokens": 2750,
       "hash": "afefe0273fb3d7dc",
       "size": 9680,
-      "mtimeMs": 1796417319709.265,
-      "updatedAt": "2026-12-06T23:11:35.088Z",
-      "source": "scan",
+      "mtimeMs": 1796649115613.2056,
+      "updatedAt": "2026-12-07T13:11:55.672Z",
+      "source": "hook",
       "symbols": [
-        {
-          "name": "Valores",
-          "kind": "section",
-          "startLine": 18,
-          "endLine": 18,
-          "tokens": 14
-        },
         {
           "name": "SecaoProps",
           "kind": "section",
           "startLine": 20,
-          "endLine": 23,
-          "tokens": 22
+          "endLine": 25,
+          "tokens": 50
         },
         {
           "name": "SecaoNegocio",
           "kind": "fn",
           "startLine": 26,
-          "endLine": 66,
+          "endLine": 67,
           "tokens": 455
         },
         {
           "name": "SecaoMarca",
           "kind": "fn",
           "startLine": 68,
-          "endLine": 95,
+          "endLine": 96,
           "tokens": 311
         },
         {
           "name": "SecaoLinguagem",
           "kind": "fn",
           "startLine": 97,
-          "endLine": 114,
+          "endLine": 115,
           "tokens": 221
         },
         {
           "name": "SecaoPagamento",
           "kind": "fn",
           "startLine": 116,
-          "endLine": 147,
-          "tokens": 379
+          "endLine": 148,
+          "tokens": 380
         },
         {
           "name": "SecaoEntrega",
           "kind": "fn",
           "startLine": 149,
-          "endLine": 223,
-          "tokens": 706
+          "endLine": 232,
+          "tokens": 880
         },
         {
           "name": "SecaoModulos",
           "kind": "fn",
           "startLine": 233,
-          "endLine": 257,
-          "tokens": 208
+          "endLine": 258,
+          "tokens": 209
         }
-      ],
-      "symbolSource": "ts",
-      "importance": 0.2412,
-      "skeleton": "export type Valores = DadosFormularioConfiguracao\ninterface SecaoProps {\nexport function SecaoNegocio({\nexport function SecaoMarca({ control, podeEditar, nomeDoNegocio, logoUrl }: SecaoProps & { nomeDoNegocio: string; logoUrl: string | null }) {\nexport function SecaoLinguagem({ control, podeEditar }: SecaoProps) {\nexport function SecaoPagamento({ control, podeEditar }: SecaoProps) {\nexport function SecaoEntrega({ control, podeEditar }: SecaoProps) {\nexport function SecaoModulos({ control, podeEditar }: SecaoProps) {"
+      ]
     },
     "tests/integracao/negocio.test.ts": {
       "description": "RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos.",
-      "tokens": 3296,
-      "hash": "41e2f6b628aeea52",
-      "size": 11581,
-      "mtimeMs": 1796460354327.1118,
-      "updatedAt": "2026-12-05T08:45:54.430Z",
+      "tokens": 3308,
+      "hash": "2908971c034aa335",
+      "size": 11623,
+      "mtimeMs": 1796648133239.4973,
+      "updatedAt": "2026-12-07T12:55:33.346Z",
       "source": "hook"
     },
     "tests/e2e/negocio.spec.ts": {
@@ -639,12 +627,12 @@
     },
     "app/(app)/configuracoes/page.tsx": {
       "description": "RF-004/RF-005 e #130: Dono edita negócio; qualquer membro gerencia o vínculo do assistente.",
-      "tokens": 780,
-      "hash": "7ffcc2a3b896413a",
-      "size": 2731,
-      "mtimeMs": 1796581843286.4575,
-      "updatedAt": "2026-12-06T23:11:35.042Z",
-      "source": "scan",
+      "tokens": 801,
+      "hash": "15c98c56b8c6dc93",
+      "size": 2807,
+      "mtimeMs": 1796648093947.649,
+      "updatedAt": "2026-12-07T12:54:54.018Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "PaginaDeConfiguracoes",
@@ -657,11 +645,10 @@
           "name": "ConteudoDasConfiguracoes",
           "kind": "fn",
           "startLine": 24,
-          "endLine": 65,
-          "tokens": 507
+          "endLine": 66,
+          "tokens": 529
         }
-      ],
-      "importance": 0.1209
+      ]
     },
     "tests/integracao/insumos.test.ts": {
       "description": "RF-101 a RF-104 e RF-110: insumos, categorias e preço em lote, com isolamento de tenant.",
@@ -2462,72 +2449,43 @@
       ]
     },
     "components/pedidos/lista-de-pedidos.tsx": {
-      "description": "PAGAMENTOS — renders table — uses useCallback",
-      "tokens": 4061,
-      "hash": "0a851ad750a80838",
-      "size": 14249,
-      "mtimeMs": 1796408233300.1492,
-      "updatedAt": "2026-12-06T23:11:35.103Z",
-      "source": "scan",
+      "description": "PAGAMENTOS — renders table",
+      "tokens": 4145,
+      "hash": "81b9590caca80e7f",
+      "size": 14545,
+      "mtimeMs": 1796648105203.385,
+      "updatedAt": "2026-12-07T12:55:05.306Z",
+      "source": "hook",
       "symbols": [
-        {
-          "name": "DataAstryx",
-          "kind": "section",
-          "startLine": 48,
-          "endLine": 48,
-          "tokens": 27
-        },
-        {
-          "name": "LinhaTabela",
-          "kind": "section",
-          "startLine": 49,
-          "endLine": 49,
-          "tokens": 16
-        },
-        {
-          "name": "PAGAMENTOS",
-          "kind": "fn",
-          "startLine": 51,
-          "endLine": 54,
-          "tokens": 42
-        },
         {
           "name": "ListaDePedidos",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 236,
-          "tokens": 3053
+          "startLine": 64,
+          "endLine": 243,
+          "tokens": 3120
         },
         {
           "name": "tituloDoVazio",
           "kind": "fn",
-          "startLine": 238,
-          "endLine": 244,
-          "tokens": 98
+          "startLine": 244,
+          "endLine": 251,
+          "tokens": 99
         },
         {
           "name": "rotuloDoProximoPasso",
           "kind": "fn",
-          "startLine": 246,
-          "endLine": 249,
+          "startLine": 252,
+          "endLine": 256,
           "tokens": 75
         },
         {
           "name": "RotuloDeStatus",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 258,
-          "tokens": 80
+          "startLine": 257,
+          "endLine": 265,
+          "tokens": 81
         }
-      ],
-      "symbolSource": "ts",
-      "imports": [
-        "components/pedidos/kanban-em-abas.tsx",
-        "components/pedidos/periodo-dos-pedidos.ts",
-        "components/pedidos/quadro-kanban.tsx"
-      ],
-      "importance": 0.1209,
-      "skeleton": "type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`\ntype LinhaTabela = PedidoLinha & Record<string, unknown>\nconst PAGAMENTOS = ([\"PENDENTE\", \"PARCIAL\", \"PAGO\", \"ESTORNADO\"] as const).map((value) => ({\nexport function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedidos; papel: PapelMembro; hoje: ISODateString }) {\nfunction tituloDoVazio(periodo: string) {\nfunction rotuloDoProximoPasso(pedido: PedidoLinha, papel: PapelMembro) {\nfunction RotuloDeStatus({ rotulo, variant }: { rotulo: string; variant: \"neutral\" | \"accent\" | \"warning\" | \"success\" | \"error\" }) {"
+      ]
     },
     "lib/domain/status-pedido.test.ts": {
       "description": "",
@@ -3443,13 +3401,12 @@
     },
     "docs/manual-de-modulos.md": {
       "description": "Pratio — Manual dos módulos",
-      "tokens": 6785,
-      "hash": "d26937c7fd05751c",
-      "size": 27887,
-      "mtimeMs": 1796581843295.302,
-      "updatedAt": "2026-12-06T23:11:35.121Z",
-      "source": "scan",
-      "importance": 0.1209
+      "tokens": 6838,
+      "hash": "8dbe904364cb6fae",
+      "size": 28105,
+      "mtimeMs": 1796649148836.6594,
+      "updatedAt": "2026-12-07T13:12:28.892Z",
+      "source": "hook"
     },
     "docs/padroes/prompt-alinhar-modulo-ao-crud.md": {
       "description": "Prompt — alinhar módulo ao CRUD canônico (receitas)",
@@ -6169,54 +6126,42 @@
     },
     "components/configuracoes/formulario-configuracoes.tsx": {
       "description": "Seção que contém o campo com erro (para levar o produtor até ele).",
-      "tokens": 1684,
-      "hash": "39b4248d0b2cafa3",
-      "size": 5909,
-      "mtimeMs": 1796460782372.0256,
-      "updatedAt": "2026-12-06T23:11:35.087Z",
-      "source": "scan",
+      "tokens": 1696,
+      "hash": "16a87c727a09606d",
+      "size": 5952,
+      "mtimeMs": 1796649132673.1062,
+      "updatedAt": "2026-12-07T13:12:12.772Z",
+      "source": "hook",
       "symbols": [
-        {
-          "name": "Secao",
-          "kind": "section",
-          "startLine": 21,
-          "endLine": 21,
-          "tokens": 24
-        },
         {
           "name": "secaoDoCampo",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 39,
+          "startLine": 44,
+          "endLine": 47,
           "tokens": 45
         },
         {
           "name": "InicialConfiguracoes",
           "kind": "section",
-          "startLine": 41,
-          "endLine": 47,
+          "startLine": 48,
+          "endLine": 55,
           "tokens": 50
         },
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 49,
-          "endLine": 53,
-          "tokens": 30
+          "startLine": 56,
+          "endLine": 62,
+          "tokens": 60
         },
         {
           "name": "FormularioConfiguracoes",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 161,
+          "startLine": 63,
+          "endLine": 169,
           "tokens": 998
         }
-      ],
-      "symbolSource": "ts",
-      "imports": [
-        "components/configuracoes/secoes.tsx"
-      ],
-      "importance": 0.1415
+      ]
     },
     "prisma/seed-demo/geral.ts": {
       "description": "Quando ausente, usa SEED_DEMO_SENHA ou a senha de desenvolvimento.",
@@ -6474,34 +6419,21 @@
     },
     "components/producao/tela-de-producao.tsx": {
       "description": "Produção planejada do período e o que comprar (RF-502 a RF-505 / #144, #145).",
-      "tokens": 2033,
-      "hash": "107fa7570b3ce508",
-      "size": 7135,
-      "mtimeMs": 1796581843293.2542,
-      "updatedAt": "2026-12-06T23:11:35.108Z",
-      "source": "scan",
+      "tokens": 2100,
+      "hash": "fb663c8c3ba83bf6",
+      "size": 7369,
+      "mtimeMs": 1796648107046.8804,
+      "updatedAt": "2026-12-07T12:55:07.265Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "TelaDeProducao",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 168,
-          "tokens": 1525
+          "startLine": 39,
+          "endLine": 173,
+          "tokens": 1569
         }
-      ],
-      "imports": [
-        "components/producao/acao-gerar-lista.tsx",
-        "components/producao/acao-gerar-ordens-periodo.tsx",
-        "components/producao/acao-imprimir-producao.tsx",
-        "components/producao/acao-modo-foco.tsx",
-        "components/producao/filtros-de-producao.tsx",
-        "components/producao/necessidades-por-categoria.tsx",
-        "components/producao/painel-detalhe-produto.tsx",
-        "components/producao/produtos-planejados.tsx",
-        "components/producao/quadro-por-dia.tsx",
-        "components/producao/tipos.ts"
-      ],
-      "importance": 0.1209
+      ]
     },
     "components/producao/acao-gerar-lista.tsx": {
       "description": "Gera (ou reabre) a lista de compras do período (RF-504). Se já existe lista para o mesmo período e",
@@ -6532,41 +6464,28 @@
     },
     "components/entregas/agenda-de-entregas.tsx": {
       "description": "LEGENDA_PEDIDO",
-      "tokens": 2100,
-      "hash": "311905d0ab763d65",
-      "size": 7370,
-      "mtimeMs": 1796482106224.3923,
-      "updatedAt": "2026-12-06T23:11:35.089Z",
-      "source": "scan",
+      "tokens": 2186,
+      "hash": "55ee4a0ebd1b9fab",
+      "size": 7671,
+      "mtimeMs": 1796648111263.4993,
+      "updatedAt": "2026-12-07T12:55:11.969Z",
+      "source": "hook",
       "symbols": [
-        {
-          "name": "DataAstryx",
-          "kind": "section",
-          "startLine": 23,
-          "endLine": 23,
-          "tokens": 27
-        },
         {
           "name": "AgendaEntregasDados",
           "kind": "section",
-          "startLine": 25,
-          "endLine": 31,
-          "tokens": 54
+          "startLine": 26,
+          "endLine": 47,
+          "tokens": 274
         },
         {
           "name": "AgendaDeEntregas",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 173,
-          "tokens": 1498
+          "startLine": 48,
+          "endLine": 181,
+          "tokens": 1562
         }
-      ],
-      "symbolSource": "ts",
-      "imports": [
-        "components/entregas/cartao-item-entrega.tsx"
-      ],
-      "importance": 0.1209,
-      "skeleton": "type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`\nexport interface AgendaEntregasDados {\nexport function AgendaDeEntregas({"
+      ]
     },
     "components/comuns/use-paginacao-por-cursor.test.tsx": {
       "description": "TelaDeTeste",
@@ -11098,43 +11017,28 @@
     },
     "components/pedidos/acoes-do-pedido.tsx": {
       "description": "Orquestra as ações do detalhe do pedido mantendo a próxima etapa fixa no rodapé (RF-402–412).",
-      "tokens": 1972,
-      "hash": "20c45eec56b8580e",
-      "size": 6913,
-      "mtimeMs": 1796079694077.9856,
-      "updatedAt": "2026-12-06T23:11:35.101Z",
-      "source": "scan",
+      "tokens": 2027,
+      "hash": "1884643a631f944d",
+      "size": 7106,
+      "mtimeMs": 1796648103557.6763,
+      "updatedAt": "2026-12-07T12:55:03.737Z",
+      "source": "hook",
       "symbols": [
-        {
-          "name": "DataAstryx",
-          "kind": "section",
-          "startLine": 23,
-          "endLine": 23,
-          "tokens": 27
-        },
         {
           "name": "PedidoAcao",
           "kind": "section",
-          "startLine": 25,
-          "endLine": 38,
-          "tokens": 97
+          "startLine": 26,
+          "endLine": 51,
+          "tokens": 206
         },
         {
           "name": "AcoesDoPedido",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 200,
-          "tokens": 1463
+          "startLine": 52,
+          "endLine": 205,
+          "tokens": 1500
         }
-      ],
-      "symbolSource": "ts",
-      "imports": [
-        "components/pedidos/acoes-de-status.tsx",
-        "components/pedidos/dialogo-cancelamento.tsx",
-        "components/pedidos/painel-desconto.tsx",
-        "components/pedidos/painel-pagamento.tsx"
-      ],
-      "importance": 0.1209
+      ]
     },
     "components/pedidos/botao-copiar-pix.tsx": {
       "description": "RF-311: copia o código Pix copia e cola. Copiar não confirma nada; o pagamento é conferido pelo negócio.",
@@ -12660,13 +12564,12 @@
     },
     "docs/documentacao-do-sistema.md": {
       "description": "Pratio — Documentação do sistema",
-      "tokens": 14228,
-      "hash": "9fed5bec80827113",
-      "size": 58590,
-      "mtimeMs": 1796413279016.7322,
-      "updatedAt": "2026-12-06T23:11:35.121Z",
-      "source": "scan",
-      "importance": 0.1209
+      "tokens": 14229,
+      "hash": "17520e9addde8548",
+      "size": 58597,
+      "mtimeMs": 1796648149300.1719,
+      "updatedAt": "2026-12-07T12:55:49.468Z",
+      "source": "hook"
     },
     "docs/modulos-e-funcionalidades.md": {
       "description": "Pratio — Módulos e funcionalidades",
@@ -12680,13 +12583,12 @@
     },
     "docs/revisao-m0-m7.md": {
       "description": "Revisão de implementação M0–M7",
-      "tokens": 786,
-      "hash": "5aa5efdfdf3c6644",
-      "size": 3263,
-      "mtimeMs": 1796224315513.647,
-      "updatedAt": "2026-12-06T23:11:35.122Z",
-      "source": "scan",
-      "importance": 0.1209
+      "tokens": 783,
+      "hash": "9bb057372ce0a908",
+      "size": 3247,
+      "mtimeMs": 1796648151197.4524,
+      "updatedAt": "2026-12-07T12:55:51.359Z",
+      "source": "hook"
     },
     "package.json": {
       "description": "Node.js package manifest",
@@ -13215,11 +13117,11 @@
     },
     "prisma/schema.prisma": {
       "description": "Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design.",
-      "tokens": 16041,
-      "hash": "7483948ebd71cbea",
-      "size": 60256,
-      "mtimeMs": 1796593687241.526,
-      "updatedAt": "2026-12-06T21:48:07.311Z",
+      "tokens": 16079,
+      "hash": "dcfb8e5bfc89cbf5",
+      "size": 60399,
+      "mtimeMs": 1796647968633.63,
+      "updatedAt": "2026-12-07T12:52:48.698Z",
       "source": "hook"
     },
     "prisma/migrations/20261206070000_marcacao_producao_leve/migration.sql": {
@@ -15096,95 +14998,74 @@
     },
     "lib/services/etiqueta-colorida.ts": {
       "description": "Conteúdo estruturado no layout da referência (#163).",
-      "tokens": 2941,
-      "hash": "0496218dae55476c",
-      "size": 10313,
-      "mtimeMs": 1796598637900.0405,
-      "updatedAt": "2026-12-06T23:10:37.958Z",
+      "tokens": 2338,
+      "hash": "30076033bcdbe003",
+      "size": 8193,
+      "mtimeMs": 1796648620436.553,
+      "updatedAt": "2026-12-07T13:03:40.532Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ConteudoEtiqueta",
           "kind": "section",
-          "startLine": 6,
+          "startLine": 16,
           "endLine": 34,
-          "tokens": 195
-        },
-        {
-          "name": "hexParaRgb",
-          "kind": "fn",
-          "startLine": 35,
-          "endLine": 40,
-          "tokens": 74
-        },
-        {
-          "name": "misturar",
-          "kind": "fn",
-          "startLine": 41,
-          "endLine": 48,
-          "tokens": 74
-        },
-        {
-          "name": "textoCentralizado",
-          "kind": "fn",
-          "startLine": 49,
-          "endLine": 56,
-          "tokens": 115
+          "tokens": 141
         },
         {
           "name": "iconeBalanca",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 45,
+          "tokens": 118
+        },
+        {
+          "name": "iconeTigela",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 56,
+          "tokens": 123
+        },
+        {
+          "name": "iconeAlerta",
           "kind": "fn",
           "startLine": 57,
           "endLine": 67,
           "tokens": 118
         },
         {
-          "name": "iconeTigela",
-          "kind": "fn",
-          "startLine": 68,
-          "endLine": 78,
-          "tokens": 123
-        },
-        {
-          "name": "iconeAlerta",
-          "kind": "fn",
-          "startLine": 79,
-          "endLine": 89,
-          "tokens": 118
-        },
-        {
           "name": "linhaComIcone",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 107,
-          "tokens": 154
+          "startLine": 68,
+          "endLine": 85,
+          "tokens": 158
         },
         {
           "name": "desenharConteudo",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 244,
-          "tokens": 1563
+          "startLine": 86,
+          "endLine": 194,
+          "tokens": 1218
         },
         {
           "name": "medirAltura",
           "kind": "fn",
-          "startLine": 245,
-          "endLine": 250,
+          "startLine": 195,
+          "endLine": 200,
           "tokens": 85
         },
         {
           "name": "criarEtiquetaColorida",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 264,
+          "startLine": 201,
+          "endLine": 214,
           "tokens": 158
         },
         {
           "name": "acrescentarEtiquetaColorida",
           "kind": "fn",
-          "startLine": 265,
-          "endLine": 280,
+          "startLine": 215,
+          "endLine": 230,
           "tokens": 123
         }
       ]
@@ -15405,6 +15286,439 @@
           "startLine": 176,
           "endLine": 179,
           "tokens": 53
+        }
+      ]
+    },
+    "lib/domain/etiqueta-do-pedido.ts": {
+      "description": "Limite do lote diário (mesmo teto das etiquetas de produto).",
+      "tokens": 1578,
+      "hash": "1f890575a7dda9d2",
+      "size": 5526,
+      "mtimeMs": 1796649269878.9714,
+      "updatedAt": "2026-12-07T13:14:29.948Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "mascararTelefoneEtiqueta",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 61,
+          "tokens": 130
+        },
+        {
+          "name": "rotuloTipoEntrega",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 65,
+          "tokens": 37
+        },
+        {
+          "name": "rotuloJanela",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 72,
+          "tokens": 66
+        },
+        {
+          "name": "textoPagamentoNaEtiqueta",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 82,
+          "tokens": 98
+        },
+        {
+          "name": "resumirEnderecoDaEtiqueta",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 90,
+          "tokens": 102
+        },
+        {
+          "name": "paginarItensEtiqueta",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 100,
+          "tokens": 104
+        },
+        {
+          "name": "montarPaginasEtiquetaPedido",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 133,
+          "tokens": 352
+        },
+        {
+          "name": "linhaDoItemEtiqueta",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 139,
+          "tokens": 54
+        },
+        {
+          "name": "urlEtiquetaDoPedido",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 144,
+          "tokens": 69
+        },
+        {
+          "name": "urlEtiquetasDoDia",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 157,
+          "tokens": 135
+        }
+      ]
+    },
+    "lib/domain/etiqueta-do-pedido.test.ts": {
+      "description": "Declares itens",
+      "tokens": 779,
+      "hash": "6435b797ea326f77",
+      "size": 2732,
+      "mtimeMs": 1796649327762.796,
+      "updatedAt": "2026-12-07T13:15:27.824Z",
+      "source": "hook"
+    },
+    "lib/services/etiquetas-de-pedido.ts": {
+      "description": "Formatos iguais aos da etiqueta de produto (visual/marca), conteúdo de expedição.",
+      "tokens": 2472,
+      "hash": "dee0759b6a2b1178",
+      "size": 8661,
+      "mtimeMs": 1796649289354.1636,
+      "updatedAt": "2026-12-07T13:14:49.420Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "carregarPedido",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 61,
+          "tokens": 114
+        },
+        {
+          "name": "negocioDaEtiqueta",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 74,
+          "tokens": 87
+        },
+        {
+          "name": "paginasDoPedido",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 96,
+          "tokens": 242
+        },
+        {
+          "name": "marcaDoNegocio",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 119,
+          "tokens": 171
+        },
+        {
+          "name": "pdfComMarca",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 141,
+          "tokens": 195
+        },
+        {
+          "name": "pdfTermica",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 158,
+          "tokens": 134
+        },
+        {
+          "name": "gerarEtiquetaDePedidoPdf",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 178,
+          "tokens": 254
+        },
+        {
+          "name": "gerarEtiquetasDoDiaPdf",
+          "kind": "fn",
+          "startLine": 179,
+          "endLine": 249,
+          "tokens": 749
+        }
+      ]
+    },
+    "app/api/v1/pedidos/[id]/etiqueta-pdf/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 324,
+      "hash": "317fc0bac351bd01",
+      "size": 1131,
+      "mtimeMs": 1796649305643.0806,
+      "updatedAt": "2026-12-07T13:15:05.718Z",
+      "source": "hook"
+    },
+    "app/api/v1/pedidos/etiquetas-pdf/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 535,
+      "hash": "0266e642d3933254",
+      "size": 1872,
+      "mtimeMs": 1796649307870.5903,
+      "updatedAt": "2026-12-07T13:15:07.938Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "lerFormato",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 51,
+          "tokens": 395
+        }
+      ]
+    },
+    "lib/schemas/negocio.ts": {
+      "description": "Onboarding (RF-003): nome, endereço (slug) e tipo de operação. A unicidade do slug é checada no serv",
+      "tokens": 1469,
+      "hash": "4f17768a4de979c5",
+      "size": 5196,
+      "mtimeMs": 1796648231265.0015,
+      "updatedAt": "2026-12-07T12:57:11.332Z",
+      "source": "hook"
+    },
+    "lib/services/configuracao-do-negocio.ts": {
+      "description": "Tela de configurações: dados do negócio, configuração e módulos do tenant da sessão.",
+      "tokens": 2313,
+      "hash": "f2d621f528d0acaf",
+      "size": 8125,
+      "mtimeMs": 1796648093114.4954,
+      "updatedAt": "2026-12-07T12:54:53.268Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "obterConfiguracaoDoNegocio",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 62,
+          "tokens": 244
+        },
+        {
+          "name": "paraGravacao",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 89,
+          "tokens": 464
+        },
+        {
+          "name": "valoresIguais",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 103,
+          "tokens": 201
+        },
+        {
+          "name": "atualizarConfiguracaoDoNegocio",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 127,
+          "tokens": 361
+        },
+        {
+          "name": "atualizarLogoDoNegocio",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 155,
+          "tokens": 309
+        },
+        {
+          "name": "atualizarModulosDoNegocio",
+          "kind": "fn",
+          "startLine": 156,
+          "endLine": 186,
+          "tokens": 339
+        }
+      ]
+    },
+    "components/pedidos/acao-imprimir-etiqueta.tsx": {
+      "description": "Etiqueta de expedição do pedido (visual da marca). RF-506.",
+      "tokens": 317,
+      "hash": "525448e4de6f3351",
+      "size": 1111,
+      "mtimeMs": 1796649337204.9607,
+      "updatedAt": "2026-12-07T13:15:37.274Z",
+      "source": "hook"
+    },
+    "components/pedidos/acao-etiquetas-do-dia.tsx": {
+      "description": "Etiquetas de expedição dos pedidos do dia. RF-506.",
+      "tokens": 386,
+      "hash": "cd81c47f0d866268",
+      "size": 1352,
+      "mtimeMs": 1796649339074.1355,
+      "updatedAt": "2026-12-07T13:15:39.172Z",
+      "source": "hook"
+    },
+    "tests/integracao/etiquetas-de-pedido.test.ts": {
+      "description": "API routes: GET (1 endpoints)",
+      "tokens": 1348,
+      "hash": "3d8cd25d8d5a636c",
+      "size": 4722,
+      "mtimeMs": 1796649333374.2566,
+      "updatedAt": "2026-12-07T13:15:33.434Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "requisicao",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 29,
+          "tokens": 45
+        },
+        {
+          "name": "cenario",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 109,
+          "tokens": 1009
+        }
+      ]
+    },
+    "docs/decisoes/0080-etiqueta-por-pedido.md": {
+      "description": "0080 — Etiqueta por pedido (expedição com marca)",
+      "tokens": 262,
+      "hash": "912b22e42bdd2273",
+      "size": 1082,
+      "mtimeMs": 1796649310103.9575,
+      "updatedAt": "2026-12-07T13:15:10.239Z",
+      "source": "hook"
+    },
+    "lib/schemas/negocio.test.ts": {
+      "description": "onboardingValido: mensagens",
+      "tokens": 1754,
+      "hash": "f363628b35a42c7e",
+      "size": 6169,
+      "mtimeMs": 1796648132477.2505,
+      "updatedAt": "2026-12-07T12:55:32.576Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "mensagens",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 123,
+          "tokens": 1536
+        }
+      ]
+    },
+    "lib/services/etiquetas-de-pedido-pdf.ts": {
+      "description": "Monta o conteúdo no contrato da etiqueta com marca (mesmo chrome do produto).",
+      "tokens": 1023,
+      "hash": "cf4c236d8532267a",
+      "size": 3584,
+      "mtimeMs": 1796648623572.7812,
+      "updatedAt": "2026-12-07T13:03:43.848Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "conteudoExpedicaoDaPagina",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 24,
+          "tokens": 197
+        },
+        {
+          "name": "desenharPaginaTermica",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 97,
+          "tokens": 723
+        }
+      ]
+    },
+    "lib/services/etiqueta-marca-comum.ts": {
+      "description": "Chrome compartilhado da etiqueta 80 mm com marca (produto e pedido).",
+      "tokens": 904,
+      "hash": "19343a89280a340a",
+      "size": 3163,
+      "mtimeMs": 1796648594526.7012,
+      "updatedAt": "2026-12-07T13:03:14.597Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "hexParaRgb",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 21,
+          "tokens": 76
+        },
+        {
+          "name": "misturarRgb",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 33,
+          "tokens": 80
+        },
+        {
+          "name": "coresDaMarca",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 41,
+          "tokens": 172
+        },
+        {
+          "name": "textoCentralizadoEtiqueta",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 57,
+          "tokens": 146
+        },
+        {
+          "name": "desenharCabecalhoMarca",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 88,
+          "tokens": 241
+        },
+        {
+          "name": "desenharBordaEtiqueta",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 98,
+          "tokens": 78
+        }
+      ]
+    },
+    "lib/services/etiqueta-expedicao.ts": {
+      "description": "Conteúdo da etiqueta de expedição do pedido (RF-506).",
+      "tokens": 1158,
+      "hash": "1ee285886b221696",
+      "size": 4057,
+      "mtimeMs": 1796648601439.0498,
+      "updatedAt": "2026-12-07T13:03:21.693Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "desenharExpedicao",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 88,
+          "tokens": 619
+        },
+        {
+          "name": "medirAltura",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 94,
+          "tokens": 90
+        },
+        {
+          "name": "criarEtiquetaExpedicao",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 109,
+          "tokens": 139
+        },
+        {
+          "name": "acrescentarEtiquetaExpedicao",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 125,
+          "tokens": 127
         }
       ]
     }

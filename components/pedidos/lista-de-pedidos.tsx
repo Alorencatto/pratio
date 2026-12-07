@@ -1,5 +1,6 @@
 "use client"
 
+import { AcoesDeEtiquetaDePedido } from "@/components/pedidos/acoes-de-etiqueta-de-pedido"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Collapsible } from "@astryxdesign/core/Collapsible"
@@ -143,7 +144,13 @@ export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedi
       <EmptyState
         title={tituloDoVazio(efetivo.periodo)}
         description={efetivo.periodo === "todos" ? "Cadastre o primeiro pedido para acompanhar a produção." : "A entrega de um pedido novo cai nos próximos dias, e essa janela já inclui esse pedido."}
-        actions={<HStack gap={2}>{efetivo.periodo === "todos" ? null : <Button label="Ver todos" variant="secondary" onClick={() => escolherPeriodo("todos")} />}<Button label="Criar pedido" variant="primary" href="/pedidos/novo" /></HStack>}
+        actions={
+          <HStack gap={2} wrap="wrap">
+            {status !== "CANCELADO" ? <AcoesDeEtiquetaDePedido data={hoje} status={status} /> : null}
+            {efetivo.periodo === "todos" ? null : <Button label="Ver todos" variant="secondary" onClick={() => escolherPeriodo("todos")} />}
+            <Button label="Criar pedido" variant="primary" href="/pedidos/novo" />
+          </HStack>
+        }
       />
     )
   ) : efetivo.visao === "lista" ? (

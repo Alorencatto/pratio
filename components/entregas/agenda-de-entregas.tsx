@@ -1,5 +1,6 @@
 "use client"
 
+import { AcoesDeEtiquetaDePedido } from "@/components/pedidos/acoes-de-etiqueta-de-pedido"
 import { useState } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
@@ -95,6 +96,7 @@ export function AgendaDeEntregas({
               </Text>
             </VStack>
             <HStack gap={2} wrap="wrap" vAlign="end">
+              {papel !== "ENTREGADOR" || agenda.data === hoje ? <AcoesDeEtiquetaDePedido data={agenda.data} somenteEntregas /> : null}
               <Button label="Anterior" variant="secondary" size="sm" isDisabled={carregando} onClick={() => void carregarData(somarDias(agenda.data, -1))} />
               <DateInput label="Data" value={agenda.data as DataAstryx} onChange={(v) => v && void carregarData(v as ISODateString)} presentation="adaptive-bottom-sheet" />
               <Button label="Próximo" variant="secondary" size="sm" isDisabled={carregando} onClick={() => void carregarData(somarDias(agenda.data, 1))} />

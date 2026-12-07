@@ -275,7 +275,7 @@ export function conteudoDaEtiqueta(dados: DadosEtiqueta, datas?: string): Conteu
   }
 }
 
-export async function carregarMarcaDaEtiqueta(tenantId: string, negocio: DadosEtiqueta["produto"]["tenant"], formato?: "colorida" | "termica") {
+export async function carregarMarcaDaEtiqueta(tenantId: string, negocio: Pick<DadosEtiqueta["produto"]["tenant"], "corPrimaria" | "logoChave">, formato?: "colorida" | "termica") {
   const usarCor = formato === "colorida" || (formato === undefined && Boolean(negocio.logoChave))
   const logo = usarCor ? await lerLogoParaPdf(tenantId, negocio.logoChave) : null
   return {

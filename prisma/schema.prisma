@@ -311,6 +311,7 @@ model Tenant {
   descricao                 String?
   logoUrl                   String?
   logoChave                 String?
+  mostrarPagamentoNaEtiqueta Boolean @default(true)
   corPrimaria               String?      @default("#16a34a")
   termosPersonalizados      Json?
   politicasComerciais       String?

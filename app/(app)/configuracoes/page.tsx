@@ -37,6 +37,7 @@ async function ConteudoDasConfiguracoes() {
     email: negocio.email ?? "",
     telefone: formatarTelefoneBR(negocio.telefone),
     whatsapp: formatarTelefoneBR(negocio.whatsapp),
+    mostrarPagamentoNaEtiqueta: negocio.mostrarPagamentoNaEtiqueta,
     corPrimaria: negocio.corPrimaria ?? "#16A34A",
     termos: negocio.termos,
     politicasComerciais: negocio.politicasComerciais ?? "",

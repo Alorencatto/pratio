@@ -171,6 +171,14 @@ O sistema bloqueia saldo negativo. Com Estoque ativo, a lista de compras descont
 
 A confirmação registra apenas o que chegou. Em caso de entrega incompleta, o registro guarda a divergência e uma entrega posterior é lançada como outra compra. [ADR 0062](decisoes/0062-conferencia-no-recebimento-de-compras.md)
 
+### Imprimir etiquetas para a expedição (RF-506)
+
+No detalhe de um pedido, use **Imprimir etiqueta**. Em **Pedidos**, **Produção** ou **Entregas**, use **Etiquetas do dia**. Escolha térmica para uma etiqueta de 80 mm por página ou A4 para uma grade com linhas de corte. Imprima no tamanho real. Produção usa o dia selecionado quando o período é de um dia. Entregas usa a data da agenda e imprime só entregas.
+
+A etiqueta inclui cliente, modalidade, data, janela, endereço de entrega, itens, quantidades e observações. Pedidos longos continuam em etiquetas numeradas. O lote exclui cancelados e aceita até 100 etiquetas, contando continuações. Para reduzir o lote, selecione um status em Pedidos ou use Entregas para imprimir só os pedidos com entrega.
+
+O valor a cobrar ou a indicação **Pago** pode ser ocultado em **Configurações › Etiquetas**. A impressão funciona sem Nutrição. Entregadores veem apenas as suas entregas atribuídas do dia.
+
 ### Concluir a ordem de produção do dia (RF-505/803)
 
 1. Com Estoque ativo, abra **Produção** e selecione um único dia. Confira se quer incluir pedidos pendentes e escolha **Gerar ordem de produção**.

@@ -231,7 +231,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-503 | Explosão de insumos: necessidade total por insumo a partir dos pedidos (receitas e sub-receitas incluídas) | MVP |
 | RF-504 | Lista de compras por período, arredondada para embalagens, com custo estimado e marcação de "comprado" | MVP |
 | RF-505 | Ordem de produção com marcação de produzido e baixa de estoque | F2 |
-| RF-506 | Impressão de etiquetas por pedido | F2 |
+| RF-506 | Impressão de etiquetas por pedido, individual e em lote | F2 |
 | RF-507 | Previsão de produção da semana com base no histórico | F3 |
 | RF-508 | Compartilhar lista de compras (texto ou PDF) | MVP |
 | RF-509 | Marcar a quantidade produzida por produto e dia, sem exigir o módulo Estoque e sem baixa de insumo (#146) | F2 |
@@ -2348,9 +2348,15 @@ Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-as
 - Ao atingir 80%, aviso; ao atingir 100%, bloqueio **somente de criação** (nunca de leitura nem do acompanhamento de pedidos existentes).
 - Tenant suspenso: leitura e exportação liberadas, criação bloqueada, vitrine pública mostra aviso de indisponibilidade.
 
+### 10.14 Etiquetas de expedição (RF-506)
+
+A etiqueta usa os itens e o endereço do pedido, exclui cancelados e mantém o conteúdo em folhas de continuação. O saldo considera pagamentos confirmados. A impressão está disponível em térmica de 80 mm e A4, sem depender do módulo Nutrição. O lote diário aceita até 100 etiquetas, incluindo continuações.
+
 ---
 
 ## 11. API
+
+**RF-506:** `GET /api/v1/pedidos/{id}/etiqueta-pdf?formato=termica|a4` e `GET /api/v1/pedidos/etiquetas-pdf?data=YYYY-MM-DD&tipoEntrega=&status=&formato=termica|a4`. A data padrão do lote é hoje no fuso do negócio.
 
 ### 11.1 Convenções
 
@@ -2504,7 +2510,7 @@ Este quadro resume o que foi encontrado no código e nas sessões OpenWolf até 
 | M2 · Receitas e produtos | Implementado, com lacunas | Fichas, sub-receitas, custos, preço/margem, cascata, custos indiretos, nutrição, alergênicos, fichas e etiquetas presentes. RF-213 (variações/adicionais) pendente; conteúdo nutricional ainda depende de dados completos e revisão humana do rótulo. |
 | M3 · Cardápio e vitrine | Implementado | Gestão e publicação, QR/compartilhamento, checkout público, capacidade, pagamento manual, acompanhamento, cópia de cardápio e Pix estático presentes. Pix dinâmico, cupons e domínio próprio pendentes. |
 | M4 · Pedidos | Implementado, com pendência de validação | Pedido manual e da vitrine, lista/kanban, estados e timeline, pagamentos/estornos, recibo, WhatsApp assistido, desconto, repetição, sinal/saldo e aviso de novo pedido presentes. RF-414 e a homologação ponta a ponta do fluxo recente ainda precisam ser concluídos; a recorrência RF-411 gera pedidos pendentes e o envio automático segue planejado. |
-| M5 · Produção e compras | Implementado | Hoje, planejamento e explosão de insumos, lista versionada/exportável/compartilhável, ordem diária e baixa de insumos presentes. Previsão de demanda e etiquetas por pedido pendentes. |
+| M5 · Produção e compras | Implementado | Hoje, planejamento e explosão de insumos, lista versionada/exportável/compartilhável, ordem diária e baixa de insumos presentes. Etiquetas por pedido (RF-506) em térmica e A4. Previsão de demanda pendente. |
 | M6 · Entregas | Parcial | Taxa fixa e agenda por janela/bairro presentes. Zonas, atribuição de entregador, rotas e comprovantes pendentes. |
 | M7 · Clientes | Implementado, com lacunas | Cadastro, endereços, busca, histórico, consentimento, opt-in separado e anonimização auditada presentes. Segmentação/reativação e perfil nutricional do cliente pendentes. |
 | M8 · Estoque e compras registradas | Implementado | Saldos e mínimos de insumos/produtos prontos, histórico, compras, lista com abatimento do saldo e movimentos automáticos da produção/pedido presentes. Importação de nota por foto (RF-806) foi adicionada no workspace; depende de credencial de visão e validação operacional. |
@@ -2819,6 +2825,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D98 | Margem vs markup (#157, #164) | Markup · margem sobre o preço · modo por negócio | **Mantém margem sobre o preço** com teto dinâmico e texto explicativo; markup/modo por negócio só se produtores confirmarem ([ADR 0077](decisoes/0077-margem-sobre-o-preco.md)). |
 | D99 | Produto personalizado por cliente (#167) | Nome único global · único por escopo · sem unicidade | **Vínculo opcional com cliente; nome único por escopo (genérico × cliente), filtro por busca + “Sem cliente”, coluna para todos e filtro só para `PAPEIS_DE_CLIENTES`.** Produto personalizado só entra no pedido do próprio cliente e fica fora do cardápio; anonimização desvincula e audita ([ADR 0078](decisoes/0078-produto-personalizado-por-cliente.md)). |
 | D100 | Porções por embalagem (#162) | Manter manual · calcular sempre · calcular com override | **Calcula peso líquido ÷ porção em g com uma casa decimal, selo “calculado”, ajuste manual preservado e “Voltar ao automático”.** Sem coluna nova: o valor salvo que difere do cálculo é manual. Porção em ml ou unidade não calcula e explica; produto vazio recebe a frase de orientação. O servidor também deriva quando o valor não é informado. Numeração: RF-1005 já pertence a vitaminas e minerais (#72), então a entrega usa RF-1006. |
+| D101 | Etiquetas de expedição por pedido (RF-506, #171) | Térmica ou térmica e A4 · cobrança visível ou oculta · continuar ou truncar · com ou sem Nutrição | **Térmica e A4, pagamento ligado por padrão e configurável por negócio, continuações numeradas e acesso sem Nutrição.** [ADR 0080](decisoes/0080-etiquetas-de-expedicao-por-pedido.md). |
 
 ---
 

@@ -53,6 +53,7 @@ export const esquemaConfiguracaoDoNegocio = z
         (v) => normalizarHex(v) === null || corDeMarcaAceitavel(v),
         "Essa cor tem pouco contraste com o texto dos botões. Escolha um tom mais escuro ou mais claro.",
       ),
+    mostrarPagamentoNaEtiqueta: z.boolean().optional(),
     termos: esquemaTermosDaMarca,
     politicasComerciais: z.string().trim().max(2_000, "As políticas comerciais podem ter no máximo 2.000 caracteres."),
     chavePix: z

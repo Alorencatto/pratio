@@ -264,3 +264,20 @@ test("RF-901/902: exibe resumo e margens do pedido confirmado", async ({ page })
   await expect(page.getByRole("link", { name: "#1", exact: true })).toBeVisible()
   await expect(page.getByRole("cell", { name: "72,5%", exact: true }).first()).toBeVisible()
 })
+
+test("RF-506 · oferece etiqueta do pedido e lote da data no fluxo de produção", async ({ page }) => {
+  await prepararDono(page)
+  const a4 = page.getByRole("link", { name: "Imprimir etiqueta (A4)" })
+  const termica = page.getByRole("link", { name: "Imprimir etiqueta (térmica)" })
+  for (const [acao, formato] of [[a4, "a4"], [termica, "termica"]] as const) {
+    const href = await acao.getAttribute("href")
+    expect(href).toMatch(new RegExp(`/etiqueta-pdf\\?formato=${formato}$`))
+    const resposta = await page.request.get(href!)
+    expect(resposta.ok()).toBe(true)
+    expect(resposta.headers()["content-type"]).toBe("application/pdf")
+  }
+
+  await page.goto("/producao")
+  await expect(page.getByRole("link", { name: "Etiquetas do dia (A4)" }))
+    .toHaveAttribute("href", /\/etiquetas-pdf\?data=\d{4}-\d{2}-\d{2}&formato=a4/)
+})

@@ -1,5 +1,6 @@
 "use client"
 
+import { AcoesDeEtiquetaDePedido } from "@/components/pedidos/acoes-de-etiqueta-de-pedido"
 import { useState, type ReactNode } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
@@ -82,6 +83,7 @@ export function TelaDeProducao({
                 <AcaoGerarOrdensPeriodo periodo={periodo} desabilitado={semProducao} />
               ) : null}
               <AcaoImprimirProducao periodo={periodo} desabilitado={semProducao} />
+              <AcoesDeEtiquetaDePedido data={periodo.de === periodo.ate ? periodo.de : hoje} />
               <AcaoGerarLista periodo={periodo} desabilitado={semPedidos} />
             </HStack>
           </HStack>

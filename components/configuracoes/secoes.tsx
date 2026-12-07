@@ -255,3 +255,20 @@ export function SecaoModulos({ control, podeEditar }: SecaoProps) {
     </VStack>
   )
 }
+
+export function SecaoEtiquetas({ control, podeEditar }: SecaoProps) {
+  return (
+    <Controller
+      name="mostrarPagamentoNaEtiqueta"
+      control={control}
+      render={({ field }) => (
+        <Switch
+          label="Mostrar pagamento na etiqueta do pedido"
+          value={field.value ?? true}
+          onChange={field.onChange}
+          isDisabled={!podeEditar}
+        />
+      )}
+    />
+  )
+}

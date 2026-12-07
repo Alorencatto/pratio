@@ -24,6 +24,7 @@ const CAMPOS_DE_CONFIGURACAO = {
   corPrimaria: true,
   logoUrl: true,
   logoChave: true,
+  mostrarPagamentoNaEtiqueta: true,
   termosPersonalizados: true,
   politicasComerciais: true,
   chavePix: true,
@@ -68,6 +69,7 @@ function paraGravacao(dados: DadosConfiguracaoDoNegocio) {
     telefone: dados.telefone === "" ? null : normalizarTelefoneBR(dados.telefone),
     whatsapp: dados.whatsapp === "" ? null : normalizarTelefoneBR(dados.whatsapp),
     corPrimaria: normalizarHex(dados.corPrimaria) ?? dados.corPrimaria,
+    ...(dados.mostrarPagamentoNaEtiqueta === undefined ? {} : { mostrarPagamentoNaEtiqueta: dados.mostrarPagamentoNaEtiqueta }),
     termosPersonalizados: dados.termos,
     politicasComerciais: textoOuNulo(dados.politicasComerciais),
     // Grava a chave já normalizada (CPF/CNPJ sem máscara, telefone em E.164, e-mail em minúsculas); texto fora do

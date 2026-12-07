@@ -16,9 +16,9 @@ import { atualizar } from "@/lib/http/cliente"
 import type { TipoOperacao } from "@/lib/generated/prisma/enums"
 import { esquemaFormularioConfiguracao, type DadosFormularioConfiguracao } from "@/lib/schemas/negocio"
 
-import { SecaoEntrega, SecaoLinguagem, SecaoMarca, SecaoModulos, SecaoNegocio, SecaoPagamento, type Valores } from "./secoes"
+import { SecaoEtiquetas, SecaoEntrega, SecaoLinguagem, SecaoMarca, SecaoModulos, SecaoNegocio, SecaoPagamento, type Valores } from "./secoes"
 
-type Secao = "negocio" | "marca" | "linguagem" | "pagamento" | "entrega" | "modulos"
+type Secao = "negocio" | "marca" | "linguagem" | "pagamento" | "entrega" | "etiquetas" | "modulos"
 
 const SECOES: { id: Secao; titulo: string; campos: string[] }[] = [
   { id: "negocio", titulo: "Negócio", campos: ["documento", "descricao", "email", "telefone", "whatsapp"] },
@@ -30,6 +30,7 @@ const SECOES: { id: Secao; titulo: string; campos: string[] }[] = [
     titulo: "Entrega e pedidos",
     campos: ["aceitaRetirada", "aceitaEntrega", "taxaEntregaPadraoCentavos", "pedidoMinimoCentavos", "antecedenciaMinimaHoras", "horarioCorte"],
   },
+  { id: "etiquetas", titulo: "Etiquetas", campos: ["mostrarPagamentoNaEtiqueta"] },
   { id: "modulos", titulo: "Módulos", campos: ["modulos"] },
 ]
 
@@ -117,6 +118,8 @@ export function FormularioConfiguracoes({ inicial, podeEditar, onboardingConclui
         return <SecaoPagamento {...props} />
       case "entrega":
         return <SecaoEntrega {...props} />
+      case "etiquetas":
+        return <SecaoEtiquetas {...props} />
       case "modulos":
         return <SecaoModulos {...props} />
     }

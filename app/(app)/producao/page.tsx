@@ -98,7 +98,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         podeMarcarProducao: !comEstoque,
         podeGerarOrdensDoPeriodo,
         ...("custoEstimadoCentavos" in producao.resumo ? { custoEstimadoCentavos: producao.resumo.custoEstimadoCentavos } : {}),
-        ...("custoEstimadoCentavos" in necessidades ? { custoDeComprasCentavos: necessidades.custoEstimadoCentavos } : {}),
+        ...("custoEstimadoCentavos" in necessidades ? { custoDeComprasCentavos: necessidades.custoEstimadoCentavos, custoComprasProducaoCentavos: necessidades.custoProducaoCentavos, custoComprasReposicaoCentavos: necessidades.custoReposicaoCentavos } : {}),
       }}
     />
   )

@@ -1,7 +1,7 @@
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import type { CatalogoDeProducao } from "@/lib/domain/explosao-insumos"
 import { paraDecimal } from "@/lib/domain/decimal"
-import { calcularCompraDoInsumo } from "@/lib/domain/lista-compras"
+import { calcularCompraDoInsumo, type MotivoDaCompra } from "@/lib/domain/lista-compras"
 import { podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
 import {
   planejarProducao,
@@ -66,6 +66,9 @@ export type { FichaTecnicaDoProduto } from "./producao-quadro"
 export interface CompraCalculada {
   insumo: InsumoDoPlano
   quantidadeNecessaria: string
+  motivo: MotivoDaCompra | null
+  custoProducaoCentavos: number
+  custoReposicaoCentavos: number
   quantidadeAComprar: string
   embalagens: number
   quantidadeComprada: string
@@ -200,6 +203,9 @@ export function calcularCompras(calculado: PlanoCalculado): CompraCalculada[] {
     return {
       insumo,
       quantidadeNecessaria: quantidade.toString(),
+      motivo: compra.motivo,
+      custoProducaoCentavos: compra.custoProducaoCentavos,
+      custoReposicaoCentavos: compra.custoReposicaoCentavos,
       quantidadeAComprar: compra.quantidadeAComprar.toString(),
       embalagens: compra.embalagens,
       quantidadeComprada: compra.quantidadeComprada.toString(),
@@ -258,6 +264,7 @@ export function projetarNecessidades(calculado: PlanoCalculado, verCusto: boolea
       fornecedorPadrao: c.insumo.fornecedorPadrao,
       unidade: c.insumo.unidade,
       quantidadeNecessaria: Number(c.quantidadeNecessaria),
+      motivo: c.motivo,
       quantidadeEmEstoque: Number(c.insumo.saldo),
       quantidadeAComprar: Number(c.quantidadeAComprar),
       embalagem: { quantidade: Number(c.insumo.embalagemQtde) },
@@ -270,7 +277,7 @@ export function projetarNecessidades(calculado: PlanoCalculado, verCusto: boolea
   })
   const total = compras.reduce((soma, c) => soma + c.custoEstimadoCentavos, 0)
   return verCusto
-    ? { criterios: criterios(calculado), necessidades, custoEstimadoCentavos: total }
+    ? { criterios: criterios(calculado), necessidades, custoEstimadoCentavos: total, custoProducaoCentavos: compras.reduce((soma, c) => soma + c.custoProducaoCentavos, 0), custoReposicaoCentavos: compras.reduce((soma, c) => soma + c.custoReposicaoCentavos, 0) }
     : { criterios: criterios(calculado), necessidades }
 }
 

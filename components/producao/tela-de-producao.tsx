@@ -146,7 +146,7 @@ export function TelaDeProducao({
                   <Heading level={2}>O que comprar</Heading>
                   {dados.custoDeComprasCentavos === undefined ? null : (
                     <Text color="secondary">
-                      {`Custo estimado das compras: ${formatarReais(dados.custoDeComprasCentavos)}, em embalagens inteiras.`}
+                      {`Custo estimado das compras: ${formatarReais(dados.custoDeComprasCentavos)}, em embalagens inteiras. Produção do período: ${formatarReais(dados.custoComprasProducaoCentavos ?? 0)} · reposição do mínimo: ${formatarReais(dados.custoComprasReposicaoCentavos ?? 0)}. Embalagens compartilhadas são atribuídas primeiro à produção.`}
                     </Text>
                   )}
                   <NecessidadesPorCategoria necessidades={dados.necessidades} celular={celular} />

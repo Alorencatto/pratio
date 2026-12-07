@@ -33,3 +33,13 @@ it("repõe o mínimo mesmo sem demanda", () => {
   expect(compra.quantidadeAComprar.toString()).toBe("700")
   expect(compra.embalagens).toBe(2)
 })
+
+
+it("atribui embalagens à produção primeiro e o restante à reposição", () => {
+  const embalagem = { quantidade: 10, precoCentavos: 125 }
+  expect(calcularCompraDoInsumo(0, { quantidade: 1, precoCentavos: 250 }, 1, 50)).toMatchObject({ motivo: "reposicao_minimo", embalagens: 49, custoProducaoCentavos: 0, custoReposicaoCentavos: 12250 })
+  expect(calcularCompraDoInsumo(12, embalagem, 0, 9)).toMatchObject({ motivo: "producao_e_reposicao", embalagens: 3, custoProducaoCentavos: 250, custoReposicaoCentavos: 125 })
+  expect(calcularCompraDoInsumo(5, embalagem, 0, 3)).toMatchObject({ motivo: "producao_e_reposicao", custoProducaoCentavos: 125, custoReposicaoCentavos: 0 })
+  expect(calcularCompraDoInsumo(5, embalagem, 0, 0)).toMatchObject({ motivo: "producao", custoProducaoCentavos: 125, custoReposicaoCentavos: 0 })
+  expect(calcularCompraDoInsumo(5, embalagem, 10, 3)).toMatchObject({ motivo: null, custoProducaoCentavos: 0, custoReposicaoCentavos: 0 })
+})

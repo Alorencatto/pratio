@@ -1,13 +1,12 @@
 # Session Status
 
 **Updated:** 2026-12-07
-**Branch:** `feat/rf-506-etiqueta-pedido` (limpa; feature desfeita)
-**Focus:** RF-506 etiqueta por pedido — **pausada / removida**
+**Focus:** Issue #140 — motivo e parcelas das compras (RF-501/503/504/801).
 
 ## Done
-- Removida a implementação local de RF-506/#171 (rotas, domínio, PDF de expedição, UI, ADR 0080, migration `etiquetaPedidoMostrarPagamento` e coluna no banco local).
-- `etiqueta-colorida` (nutricional de produto) voltou ao estado de `main` / HEAD.
+- Planejamento ao vivo de Hoje e Produção mostra motivo e custo de produção e reposição; embalagem compartilhada é atribuída primeiro à produção (ADR 0080).
+- Testes unitários de domínio e projeção cobrem reposição sem demanda e restrição de custos; rastreabilidade atualizada.
 
 ## Next
-- Retomar RF-506 do zero quando o produto definir o conteúdo certo da etiqueta do pedido (não misturar com gate de Nutrição / rótulo).
-- Issue #171 permanece aberta; branch pode ser descartada ou reutilizada depois.
+- Revisar e integrar as alterações da issue #140. Snapshots de listas não armazenam o motivo.
+- RF-506/#171 permanece pausada; definição de produto pendente.

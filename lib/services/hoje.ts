@@ -1,4 +1,5 @@
 import { daDataDoBanco, paraDataDoBanco, somarDias, type ISODateString } from "@/lib/domain/datas"
+import type { MotivoDaCompra } from "@/lib/domain/lista-compras"
 import type { UnidadeDaLista } from "@/lib/domain/lista-compras-texto"
 import { podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
 import { planejarProducao } from "@/lib/domain/producao"
@@ -67,10 +68,12 @@ export interface PainelDeProducao {
     quantidadeProduzida?: number
   }[]
   unidades: number
-  compras: { insumoId: string; nome: string; unidade: UnidadeDaLista; quantidadeNecessaria: number; embalagens: number; embalagemQuantidade: number }[]
+  compras: { insumoId: string; nome: string; unidade: UnidadeDaLista; quantidadeNecessaria: number; motivo: MotivoDaCompra | null; embalagens: number; embalagemQuantidade: number }[]
   totalDeInsumos: number
   /** Só Dono e Gerente. */
   custoEstimadoCentavos?: number
+  custoProducaoCentavos?: number
+  custoReposicaoCentavos?: number
   /** RF-509: permite marcar produzido neste painel. */
   podeMarcarProducao?: boolean
 }
@@ -118,12 +121,17 @@ function painelDeProducaoDe(calculado: PlanoCalculado, verCusto: boolean): Paine
       nome: n.nome,
       unidade: n.unidade as UnidadeDaLista,
       quantidadeNecessaria: n.quantidadeAComprar,
+      motivo: n.motivo,
       embalagens: n.embalagens,
       embalagemQuantidade: n.embalagem.quantidade,
     })),
     totalDeInsumos: compras.length,
   }
-  if ("custoEstimadoCentavos" in necessidades) painel.custoEstimadoCentavos = necessidades.custoEstimadoCentavos
+  if ("custoEstimadoCentavos" in necessidades) {
+    painel.custoEstimadoCentavos = necessidades.custoEstimadoCentavos
+    painel.custoProducaoCentavos = necessidades.custoProducaoCentavos
+    painel.custoReposicaoCentavos = necessidades.custoReposicaoCentavos
+  }
   return painel
 }
 

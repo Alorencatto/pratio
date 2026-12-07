@@ -20,6 +20,7 @@ export async function aplicarTransicaoDeStatus(
   ator: AtorDoPedido,
   id: string,
   para: StatusPedido,
+  opcoes?: { descricaoExtra?: string },
 ) {
   const pedido = await tx.pedido.findFirst({
     where: { id },
@@ -50,6 +51,9 @@ export async function aplicarTransicaoDeStatus(
   if (baixavaEstoque && !baixaraEstoque) {
     await movimentarProdutosDoPedido(tx, tenantId, ator.userId, id, true)
   }
+  const descricao = [retrocesso ? "Status revertido" : undefined, opcoes?.descricaoExtra]
+    .filter(Boolean)
+    .join(" · ") || undefined
   await tx.pedidoEvento.create({
     data: {
       tenantId,
@@ -57,7 +61,7 @@ export async function aplicarTransicaoDeStatus(
       tipo: "STATUS",
       statusAnterior: pedido.status,
       statusNovo: para,
-      descricao: retrocesso ? "Status revertido" : undefined,
+      descricao,
       userId: ator.userId,
     },
   })

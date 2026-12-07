@@ -529,16 +529,18 @@ model Sessao {
 }
 
 model PlanoSaas {
-  id                  String   @id @default(cuid())
-  codigo              String   @unique // "gratis", "essencial", "pro"
-  nome                String
-  precoMensalCentavos Int
-  limitePedidosMes    Int? // null = ilimitado
-  limiteProdutos      Int?
-  limiteMembros       Int?
-  modulosIncluidos    Modulo[]
-  ativo               Boolean  @default(true)
-  createdAt           DateTime @default(now())
+  id                         String   @id @default(cuid())
+  codigo                     String   @unique // "gratis", "essencial", "pro"
+  nome                       String
+  precoMensalCentavos        Int
+  limitePedidosMes           Int? // null = ilimitado
+  limiteProdutos             Int?
+  limiteMembros              Int?
+  /** Créditos mensais do assistente por chat; null = ilimitado (#180). */
+  limiteCreditosAssistenteMes Int?
+  modulosIncluidos           Modulo[]
+  ativo                      Boolean  @default(true)
+  createdAt                  DateTime @default(now())
 
   assinaturas AssinaturaSaas[]
 
@@ -2095,4 +2097,34 @@ model AcaoAssistente {
   @@unique([tenantId, vinculoId, chavePreparo], map: "acoes_assistente_preparo_key")
   @@index([tenantId, vinculoId, status], map: "acoes_assistente_vinculo_status_idx")
   @@map("acoes_assistente")
+}
+
+/** Consumo atômico de créditos do assistente (#180). Idempotente por mensagemId. */
+model ConsumoCreditoAssistente {
+  id          String   @id @default(cuid())
+  tenantId    String
+  userId      String
+  vinculoId   String
+  mensagemId  String
+  tipo        String
+  creditos    Int
+  createdAt   DateTime @default(now())
+
+  @@unique([tenantId, mensagemId], map: "consumo_credito_assistente_msg_key")
+  @@index([tenantId, createdAt], map: "consumo_credito_assistente_mes_idx")
+  @@map("consumos_credito_assistente")
+}
+
+/** Créditos extras do mês concedidos pelo backoffice (#180). */
+model CreditoExtraAssistente {
+  id             String   @id @default(cuid())
+  tenantId       String
+  mesReferencia  String
+  quantidade     Int
+  motivo         String
+  concedidoPorId String
+  createdAt      DateTime @default(now())
+
+  @@index([tenantId, mesReferencia], map: "credito_extra_assistente_mes_idx")
+  @@map("creditos_extra_assistente")
 }

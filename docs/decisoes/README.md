@@ -91,3 +91,5 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0081](0081-pacotes-prepagos.md) | Pacotes pré-pagos com saldo de unidades (RF-415, #172) | aceita |
 | [0082](0082-agenda-aviso-capacidade.md) | Agenda mensal com aviso de capacidade (RF-416, #173) | aceita |
 | [0083](0083-compra-por-foto-no-assistente.md) | Compra por foto/texto no assistente Fatia 1 (RF-806, #178) | aceita |
+| [0084](0084-acoes-do-assistente-no-painel.md) | Ações do assistente no painel com desfazer (#179) | aceita |
+| [0085](0085-creditos-do-assistente-por-plano.md) | Créditos do assistente por plano (#180) | aceita |

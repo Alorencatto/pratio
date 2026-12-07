@@ -1,18 +1,25 @@
 import type { ContextoAssistente } from "@/lib/auth/assistente"
 import { hojeNoFuso, paraDataDoBanco } from "@/lib/domain/datas"
-import { conflito, ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
+import type { PapelMembro } from "@/lib/generated/prisma/enums"
+import { conflito, ErroDeNegocio, naoEncontrado, semPermissao } from "@/lib/http/erros"
 import { marcarCompradosNaTransacao } from "@/lib/services/listas-compras"
+import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import {
   type AtorAcao,
   CINCO_MINUTOS,
   type EntradaAcao,
+  type OrigemResolucao,
   exigirPapelDaAcao,
+  exigirPapelParaDesfazer,
   gravarAcao,
   identidadeDaAcao,
+  marcaViaCanal,
   mesmaIntencaoDaAcao,
+  podeDesfazerAcaoDoAssistente,
   transacaoDaAcao,
   validarAcessoDaAcao,
+  veTodasAsAcoesDoAssistente,
 } from "./acoes-nucleo"
 import { concluirCompraStandalone, prepararCompra } from "./acoes-compra"
 import { concluirPagamento, concluirStatus, prepararPagamento, prepararStatus } from "./acoes-pedido"
@@ -29,6 +36,29 @@ type SinalCompra = {
   ator: AtorAcao
   desfazer: boolean
   agora: Date
+  efeito: ContextoDeEfeito
+}
+
+type ContextoDeEfeito = {
+  tenantId: string
+  userId: string
+  nomeUsuario: string
+  canal?: string | null
+  vinculoId?: string | null
+  origem: OrigemResolucao
+}
+
+type AcaoCarregada = {
+  id: string
+  tipo: string
+  status: string
+  expiraEm: Date
+  executadaEm: Date | null
+  previa: unknown
+  resultado: unknown
+  vinculoId: string
+  chatId: string
+  userId: string
 }
 
 function ehSinalCompra(valor: unknown): valor is SinalCompra {
@@ -36,6 +66,144 @@ function ehSinalCompra(valor: unknown): valor is SinalCompra {
 }
 
 const normalizar = (valor: string) => valor.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR")
+
+function efeitoDoChat(ctx: ContextoAssistente): ContextoDeEfeito {
+  return {
+    tenantId: ctx.tenantId,
+    userId: ctx.userId,
+    nomeUsuario: ctx.nomeUsuario,
+    canal: ctx.canal,
+    vinculoId: ctx.vinculoId,
+    origem: "ASSISTENTE",
+  }
+}
+
+async function executarOperacaoDaAcao(
+  tx: TransacaoDoTenant,
+  efeito: ContextoDeEfeito,
+  ator: AtorAcao,
+  acao: AcaoCarregada,
+  operacao: "confirmar" | "cancelar" | "desfazer",
+) {
+  if (operacao === "desfazer") exigirPapelParaDesfazer(acao.tipo, ator.papel)
+  else exigirPapelDaAcao(acao.tipo, ator.papel)
+
+  const agora = new Date()
+  if (operacao === "cancelar") {
+    if (acao.status === "CANCELADA") return { status: acao.status }
+    if (acao.status !== "PENDENTE") throw conflito("ACAO_ENCERRADA", "A ação já foi encerrada.")
+    await tx.acaoAssistente.update({ where: { id: acao.id }, data: { status: "CANCELADA" } })
+    return { status: "CANCELADA" }
+  }
+  const desfazer = operacao === "desfazer"
+  if (desfazer && acao.status === "DESFEITA") return { status: "DESFEITA" }
+  if (!desfazer && acao.status === "EXECUTADA") return acao.resultado
+  if (desfazer
+    ? !podeDesfazerAcaoDoAssistente(acao, ator.papel, agora)
+    : acao.status !== "PENDENTE" || acao.expiraEm <= agora) {
+    throw conflito("ACAO_INDISPONIVEL", "Esta ação expirou ou já foi encerrada.")
+  }
+  if (acao.tipo === "PEDIDO_MUDAR_STATUS") return concluirStatus(tx, efeito, ator, acao, desfazer, agora)
+  if (acao.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return concluirPagamento(tx, efeito, ator, acao, desfazer, agora)
+  if (acao.tipo === "COMPRA_REGISTRAR") {
+    const sinal: SinalCompra = { __compra: true, acao, ator, desfazer, agora, efeito }
+    return sinal
+  }
+  const previa = acao.previa as { listaId: string; antes: { id: string; comprado: boolean }[]; depois: { id: string; comprado: boolean }[] }
+  const antes = desfazer ? previa.depois : previa.antes
+  const depois = desfazer ? previa.antes : previa.depois
+  const atuais = await tx.listaComprasItem.findMany({
+    where: { listaId: previa.listaId, id: { in: antes.map((item) => item.id) } },
+    select: { id: true, comprado: true },
+  })
+  const estado = new Map(atuais.map((item) => [item.id, item.comprado]))
+  if (antes.some((item) => estado.get(item.id) !== item.comprado)) {
+    if (!desfazer) await tx.acaoAssistente.update({ where: { id: acao.id }, data: { status: "FALHOU" } })
+    return "PREVIA_DESATUALIZADA" as const
+  }
+  await marcarCompradosNaTransacao(tx, ator, previa.listaId, { itens: depois })
+  const status = desfazer ? "DESFEITA" : "EXECUTADA"
+  const marca = efeito.origem === "ASSISTENTE" ? marcaViaCanal(efeito.canal, efeito.nomeUsuario) : undefined
+  const resultadoLista = {
+    status,
+    listaId: previa.listaId,
+    texto: desfazer ? "Marcação desfeita." : "Lista de compras atualizada.",
+    ...(desfazer && efeito.origem === "PAINEL" ? { desfeitaVia: "painel" as const } : {}),
+    ...(marca ? { marca } : {}),
+  }
+  await tx.auditLog.create({ data: {
+    tenantId: efeito.tenantId, userId: efeito.userId, entidade: "ListaCompras", entidadeId: previa.listaId,
+    acao: desfazer ? "DESFAZER_MARCACAO" : "MARCAR_COMPRADOS",
+    antes: { itens: antes },
+    depois: {
+      itens: depois,
+      origem: efeito.origem,
+      canal: efeito.canal ?? null,
+      vinculoId: efeito.vinculoId ?? null,
+      acaoId: acao.id,
+      ...(marca ? { marca } : {}),
+    },
+  } })
+  await tx.acaoAssistente.update({
+    where: { id: acao.id },
+    data: desfazer
+      ? {
+        status,
+        resultado: {
+          ...(acao.resultado && typeof acao.resultado === "object" ? acao.resultado as object : {}),
+          ...resultadoLista,
+        },
+      }
+      : { status, resultado: resultadoLista, executadaEm: agora },
+  })
+  return resultadoLista
+}
+
+async function finalizarResultado(resultado: unknown, efeito?: ContextoDeEfeito) {
+  if (ehSinalCompra(resultado)) {
+    const ctxCompra = {
+      tenantId: resultado.efeito.tenantId,
+      userId: resultado.efeito.userId,
+      papel: resultado.ator.papel,
+      nomeUsuario: resultado.efeito.nomeUsuario,
+      canal: (resultado.efeito.canal ?? "TELEGRAM") as ContextoAssistente["canal"],
+      usuarioCanal: "",
+      chatId: "",
+      vinculoId: resultado.efeito.vinculoId ?? "",
+      timezone: "America/Sao_Paulo",
+    } satisfies ContextoAssistente
+    const saida = await concluirCompraStandalone(
+      ctxCompra,
+      resultado.ator,
+      resultado.acao,
+      resultado.desfazer,
+      resultado.agora,
+    )
+    if (resultado.desfazer && resultado.efeito.origem === "PAINEL" && saida && typeof saida === "object") {
+      const comMarca = { ...saida, desfeitaVia: "painel" as const }
+      await prismaDoTenant(resultado.efeito.tenantId).acaoAssistente.update({
+        where: { id: resultado.acao.id },
+        data: { resultado: comMarca },
+      })
+      return comMarca
+    }
+    return saida
+  }
+  if (
+    resultado === "PREVIA_DESATUALIZADA"
+    || resultado === "PREVIA_DESATUALIZADA_PEDIDO"
+    || resultado === "PREVIA_DESATUALIZADA_PAGAMENTO"
+  ) {
+    throw conflito(
+      "PREVIA_DESATUALIZADA",
+      resultado === "PREVIA_DESATUALIZADA_PEDIDO" || resultado === "PREVIA_DESATUALIZADA_PAGAMENTO"
+        ? "O pedido mudou. Solicite uma nova prévia."
+        : "A lista mudou. Solicite uma nova prévia.",
+    )
+  }
+  void efeito
+  return resultado
+}
 
 export async function prepararAcao(ctx: ContextoAssistente, entrada: EntradaAcao, chavePreparo: string) {
   return transacaoDaAcao(ctx, async (tx) => {
@@ -101,74 +269,44 @@ export async function resolverAcao(ctx: ContextoAssistente, acaoId: string, oper
       : await tx.acaoAssistente.findFirst({ where: { ...identidade, id: acaoId } })
     if (!acao) throw naoEncontrado("Ação")
     const ator = await validarAcessoDaAcao(tx, ctx)
-    exigirPapelDaAcao(acao.tipo, ator.papel)
-    const agora = new Date()
-    if (operacao === "cancelar") {
-      if (acao.status === "CANCELADA") return { status: acao.status }
-      if (acao.status !== "PENDENTE") throw conflito("ACAO_ENCERRADA", "A ação já foi encerrada.")
-      await tx.acaoAssistente.update({ where: { id: acao.id }, data: { status: "CANCELADA" } })
-      return { status: "CANCELADA" }
-    }
-    const desfazer = operacao === "desfazer"
-    if (desfazer && acao.status === "DESFEITA") return { status: "DESFEITA" }
-    if (!desfazer && acao.status === "EXECUTADA") return acao.resultado
-    if (desfazer
-      ? acao.status !== "EXECUTADA" || !acao.executadaEm || agora.getTime() - acao.executadaEm.getTime() >= CINCO_MINUTOS
-      : acao.status !== "PENDENTE" || acao.expiraEm <= agora) {
-      throw conflito("ACAO_INDISPONIVEL", "Esta ação expirou ou já foi encerrada.")
-    }
-    if (acao.tipo === "PEDIDO_MUDAR_STATUS") return concluirStatus(tx, ctx, ator, acao, desfazer, agora)
-    if (acao.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return concluirPagamento(tx, ctx, ator, acao, desfazer, agora)
-    if (acao.tipo === "COMPRA_REGISTRAR") {
-      // Compra usa transações próprias; sai da tx da ação via sinal.
-      const sinal: SinalCompra = { __compra: true, acao, ator, desfazer, agora }
-      return sinal
-    }
-    const previa = acao.previa as { listaId: string; antes: { id: string; comprado: boolean }[]; depois: { id: string; comprado: boolean }[] }
-    const antes = desfazer ? previa.depois : previa.antes
-    const depois = desfazer ? previa.antes : previa.depois
-    const atuais = await tx.listaComprasItem.findMany({
-      where: { listaId: previa.listaId, id: { in: antes.map((item) => item.id) } },
-      select: { id: true, comprado: true },
-    })
-    const estado = new Map(atuais.map((item) => [item.id, item.comprado]))
-    if (antes.some((item) => estado.get(item.id) !== item.comprado)) {
-      if (!desfazer) await tx.acaoAssistente.update({ where: { id: acao.id }, data: { status: "FALHOU" } })
-      return "PREVIA_DESATUALIZADA" as const
-    }
-    await marcarCompradosNaTransacao(tx, ator, previa.listaId, { itens: depois })
-    const status = desfazer ? "DESFEITA" : "EXECUTADA"
-    const resultadoLista = { status, listaId: previa.listaId, texto: desfazer ? "Marcação desfeita." : "Lista de compras atualizada." }
-    await tx.auditLog.create({ data: {
-      tenantId: ctx.tenantId, userId: ctx.userId, entidade: "ListaCompras", entidadeId: previa.listaId,
-      acao: desfazer ? "DESFAZER_MARCACAO" : "MARCAR_COMPRADOS",
-      antes: { itens: antes }, depois: { itens: depois, origem: "ASSISTENTE", canal: ctx.canal, vinculoId: ctx.vinculoId, acaoId },
-    } })
-    await tx.acaoAssistente.update({
-      where: { id: acao.id }, data: desfazer ? { status } : { status, resultado: resultadoLista, executadaEm: agora },
-    })
-    return resultadoLista
+    return executarOperacaoDaAcao(tx, efeitoDoChat(ctx), ator, acao, operacao)
   })
-  if (ehSinalCompra(resultado)) {
-    return concluirCompraStandalone(
-      ctx,
-      resultado.ator,
-      resultado.acao,
-      resultado.desfazer,
-      resultado.agora,
-    )
-  }
-  if (
-    resultado === "PREVIA_DESATUALIZADA"
-    || resultado === "PREVIA_DESATUALIZADA_PEDIDO"
-    || resultado === "PREVIA_DESATUALIZADA_PAGAMENTO"
-  ) {
-    throw conflito(
-      "PREVIA_DESATUALIZADA",
-      resultado === "PREVIA_DESATUALIZADA_PEDIDO" || resultado === "PREVIA_DESATUALIZADA_PAGAMENTO"
-        ? "O pedido mudou. Solicite uma nova prévia."
-        : "A lista mudou. Solicite uma nova prévia.",
-    )
-  }
-  return resultado
+  return finalizarResultado(resultado)
 }
+
+/** Desfaz pelo painel com as mesmas regras/prazo do chat (ADR 0084 / #179). */
+export async function desfazerAcaoPeloPainel(
+  tenantId: string,
+  ator: { userId: string; papel: PapelMembro; nome: string },
+  acaoId: string,
+) {
+  const db = prismaDoTenant(tenantId)
+  let resultado: unknown
+  for (let tentativa = 0; tentativa < 4; tentativa++) {
+    try {
+      resultado = await db.$transaction(async (tx) => {
+        const acao = await tx.acaoAssistente.findFirst({ where: { id: acaoId } })
+        if (!acao) throw naoEncontrado("Ação")
+        if (!veTodasAsAcoesDoAssistente(ator.papel) && acao.userId !== ator.userId) throw semPermissao()
+        const efeito: ContextoDeEfeito = {
+          tenantId,
+          userId: ator.userId,
+          nomeUsuario: ator.nome,
+          canal: null,
+          vinculoId: acao.vinculoId,
+          origem: "PAINEL",
+        }
+        return executarOperacaoDaAcao(tx, efeito, { userId: ator.userId, papel: ator.papel }, acao, "desfazer")
+      }, { isolationLevel: "Serializable" })
+      break
+    } catch (erro) {
+      if (!erro || typeof erro !== "object" || !("code" in erro) || !["P2002", "P2034"].includes(String(erro.code))) {
+        throw erro
+      }
+      if (tentativa === 3) throw conflito("ACAO_CONCORRENTE", "A ação mudou. Tente novamente.")
+    }
+  }
+  return finalizarResultado(resultado)
+}
+
+export { CINCO_MINUTOS, podeDesfazerAcaoDoAssistente, veTodasAsAcoesDoAssistente }

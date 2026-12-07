@@ -42,6 +42,8 @@ export function PainelDoPiloto({ linhas }: { linhas: LinhaDeNegocio[] }) {
   const [data, setData] = useState<DataAstryx>()
   const [referencia, setReferencia] = useState("")
   const [motivo, setMotivo] = useState("")
+  const [creditosExtra, setCreditosExtra] = useState("")
+  const [motivoCreditos, setMotivoCreditos] = useState("")
   const [historico, setHistorico] = useState<Pix[]>()
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState<{ texto: string; erro: boolean }>()
@@ -133,6 +135,25 @@ export function PainelDoPiloto({ linhas }: { linhas: LinhaDeNegocio[] }) {
         } />
       </HStack>
       {historico ? <Table data={historico} columns={COLUNAS_PIX} idKey="id" emptyState={<Text>Nenhum Pix registrado.</Text>} /> : null}
+      <HStack gap={3} vAlign="end" wrap="wrap">
+        <TextInput label="Créditos extras do assistente" inputMode="numeric" value={creditosExtra} onChange={setCreditosExtra} />
+        <TextInput label="Motivo dos créditos" value={motivoCreditos} onChange={setMotivoCreditos} />
+        <Button
+          label="Conceder créditos"
+          variant="secondary"
+          isDisabled={ocupado || !creditosExtra.trim() || motivoCreditos.trim().length < 5}
+          onClick={() => void executar(async () => {
+            const quantidade = Number(creditosExtra)
+            if (!Number.isInteger(quantidade) || quantidade < 1) throw new Error("Informe uma quantidade inteira de créditos.")
+            await postar(`/api/v1/plataforma/negocios/${selecionado.id}/creditos-assistente`, {
+              quantidade,
+              motivo: motivoCreditos,
+            })
+            setCreditosExtra("")
+            setMotivoCreditos("")
+          }, "Créditos concedidos.")}
+        />
+      </HStack>
     </VStack> : null}
   </VStack>
 }

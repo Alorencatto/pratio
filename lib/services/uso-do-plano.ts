@@ -1,3 +1,8 @@
+import {
+  estadoDosCreditosAssistente,
+  limiteEfetivoDeCreditos,
+  mesCivilNoFuso,
+} from "@/lib/domain/creditos-assistente"
 import { estadoDoLimite, intervaloDoMesCivil } from "@/lib/domain/uso-do-plano"
 import { conflito } from "@/lib/http/erros"
 import { resolverTrial } from "@/lib/services/resolver-trial"
@@ -7,18 +12,32 @@ export async function consultarUsoDoPlano(
   db: TransacaoDoTenant,
   fuso: string,
   agora: Date,
-  plano: { limitePedidosMes: number | null; limiteProdutos: number | null; limiteMembros: number | null },
+  plano: {
+    limitePedidosMes: number | null
+    limiteProdutos: number | null
+    limiteMembros: number | null
+    limiteCreditosAssistenteMes?: number | null
+  },
 ) {
-  const [pedidos, produtos, membros, convites] = await Promise.all([
-    db.pedido.count({ where: { createdAt: intervaloDoMesCivil(agora, fuso) } }),
+  const mes = intervaloDoMesCivil(agora, fuso)
+  const mesRef = mesCivilNoFuso(agora, fuso)
+  const [pedidos, produtos, membros, convites, consumos, extras] = await Promise.all([
+    db.pedido.count({ where: { createdAt: mes } }),
     db.produto.count({ where: { ativo: true } }),
     db.membership.count({ where: { ativo: true } }),
     db.convite.count({ where: { aceitoEm: null, expiraEm: { gt: agora } } }),
+    db.consumoCreditoAssistente.aggregate({ where: { createdAt: mes }, _sum: { creditos: true } }),
+    db.creditoExtraAssistente.aggregate({ where: { mesReferencia: mesRef }, _sum: { quantidade: true } }),
   ])
+  const limiteCreditos = limiteEfetivoDeCreditos(
+    plano.limiteCreditosAssistenteMes ?? null,
+    extras._sum.quantidade ?? 0,
+  )
   return {
     pedidos: estadoDoLimite(pedidos, plano.limitePedidosMes),
     produtos: estadoDoLimite(produtos, plano.limiteProdutos),
     membros: estadoDoLimite(membros + convites, plano.limiteMembros),
+    creditosAssistente: estadoDosCreditosAssistente(consumos._sum.creditos ?? 0, limiteCreditos),
   }
 }
 

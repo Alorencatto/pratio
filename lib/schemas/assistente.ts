@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import { ehDataValida, type ISODateString } from "@/lib/domain/datas"
 import { esquemaStatusPedido } from "@/lib/schemas/pedido"
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 
 const data = z
   .string()
@@ -116,6 +117,29 @@ export const esquemaQueryUsoAssistente = z.object({
 export const esquemaQueryMensagensAssistente = z.object({
   userId: identificadorAuditoria.optional(),
   cursor: identificadorAuditoria.optional(),
+})
+
+export const esquemaCotaAssistente = z.object({
+  tipo: z.enum(["MENSAGEM", "FOTO_NOTA"]),
+  mensagemId: z.string().trim().min(1).max(150),
+})
+
+export const esquemaQueryAcoesAssistentePainel = z.object({
+  de: data.optional(),
+  ate: data.optional(),
+  userId: identificadorAuditoria.optional(),
+  tipo: z.enum([
+    "LISTA_MARCAR_COMPRADO",
+    "PEDIDO_MUDAR_STATUS",
+    "PEDIDO_REGISTRAR_PAGAMENTO",
+    "COMPRA_REGISTRAR",
+  ]).optional(),
+  status: z.enum(["PENDENTE", "EXECUTADA", "CANCELADA", "DESFEITA", "FALHOU", "EXPIRADA"]).optional(),
+  cursor: identificadorAuditoria.optional(),
+  limite: z.coerce.number().int().min(1).max(100).default(LIMITE_PADRAO_LISTA),
+}).refine((d) => !d.de || !d.ate || d.de <= d.ate, {
+  message: "A data inicial deve ser anterior à final.",
+  path: ["de"],
 })
 
 const esquemaPrepararLista = z.object({

@@ -11,6 +11,8 @@ export interface PlanoSaasSeed {
   limitePedidosMes: number | null
   limiteProdutos: number | null
   limiteMembros: number | null
+  /** Créditos do assistente por mês civil; `null` = ilimitado (#180). */
+  limiteCreditosAssistenteMes: number | null
   modulosIncluidos: Modulo[]
 }
 
@@ -23,6 +25,7 @@ export const PLANOS_SAAS: readonly PlanoSaasSeed[] = [
     limitePedidosMes: 30,
     limiteProdutos: 15,
     limiteMembros: 1,
+    limiteCreditosAssistenteMes: 50,
     modulosIncluidos: [],
   },
   {
@@ -32,6 +35,7 @@ export const PLANOS_SAAS: readonly PlanoSaasSeed[] = [
     limitePedidosMes: 300,
     limiteProdutos: null,
     limiteMembros: 1,
+    limiteCreditosAssistenteMes: 300,
     modulosIncluidos: ["ENTREGAS", "FINANCEIRO"],
   },
   {
@@ -41,6 +45,7 @@ export const PLANOS_SAAS: readonly PlanoSaasSeed[] = [
     limitePedidosMes: null,
     limiteProdutos: null,
     limiteMembros: 5,
+    limiteCreditosAssistenteMes: 1500,
     modulosIncluidos: ["NUTRICAO", "ENTREGAS", "ASSINATURAS", "ESTOQUE", "FINANCEIRO"],
   },
 ]

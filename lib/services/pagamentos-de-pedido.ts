@@ -24,6 +24,7 @@ export async function aplicarRegistroDePagamento(
   pedidoId: string,
   dados: DadosPagamento,
   pedido: { totalCentavos: number; status: string },
+  opcoes?: { descricaoExtra?: string },
 ) {
   if (pedido.status === "CANCELADO") {
     throw new ErroDeNegocio(409, "PEDIDO_CANCELADO", "Não é possível registrar pagamento em pedido cancelado.")
@@ -52,12 +53,16 @@ export async function aplicarRegistroDePagamento(
       registradoPorId: ator.userId,
     },
   })
+  const descricao = [
+    `Pagamento de ${dados.valorCentavos} centavos registrado`,
+    opcoes?.descricaoExtra,
+  ].filter(Boolean).join(" · ")
   await tx.pedidoEvento.create({
     data: {
       tenantId,
       pedidoId,
       tipo: "PAGAMENTO",
-      descricao: `Pagamento de ${dados.valorCentavos} centavos registrado`,
+      descricao,
       userId: ator.userId,
     },
   })
@@ -73,6 +78,7 @@ export async function aplicarEstornoDePagamento(
   pagamentoId: string,
   motivo: string,
   totalCentavos: number,
+  opcoes?: { descricaoExtra?: string },
 ) {
   if (!["DONO", "GERENTE"].includes(ator.papel)) {
     throw new ErroDeNegocio(403, "SEM_PERMISSAO", "Somente Dono ou Gerente pode estornar pagamentos.")
@@ -83,12 +89,16 @@ export async function aplicarEstornoDePagamento(
     throw new ErroDeNegocio(409, "PAGAMENTO_NAO_ESTORNAVEL", "Somente pagamentos confirmados podem ser estornados.")
   }
   await tx.pagamento.update({ where: { id: pagamentoId }, data: { status: "ESTORNADO" } })
+  const descricao = [
+    `Pagamento estornado: ${motivo}`,
+    opcoes?.descricaoExtra,
+  ].filter(Boolean).join(" · ")
   await tx.pedidoEvento.create({
     data: {
       tenantId,
       pedidoId,
       tipo: "PAGAMENTO",
-      descricao: `Pagamento estornado: ${motivo}`,
+      descricao,
       userId: ator.userId,
     },
   })

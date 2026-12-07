@@ -7,7 +7,22 @@ import { aplicarEstornoDePagamento, aplicarRegistroDePagamento } from "@/lib/ser
 import { aplicarTransicaoDeStatus } from "@/lib/services/status-do-pedido"
 import type { TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
-import { type AtorAcao, type EntradaAcao, gravarAcao } from "./acoes-nucleo"
+import {
+  type AtorAcao,
+  type EntradaAcao,
+  type OrigemResolucao,
+  gravarAcao,
+  marcaViaCanal,
+} from "./acoes-nucleo"
+
+type ContextoDeEfeito = {
+  tenantId: string
+  userId: string
+  nomeUsuario: string
+  canal?: string | null
+  vinculoId?: string | null
+  origem: OrigemResolucao
+}
 
 type PreviaDeStatus = {
   pedidoId: string
@@ -101,9 +116,9 @@ export async function prepararPagamento(
 
 export async function concluirStatus(
   tx: TransacaoDoTenant,
-  ctx: ContextoAssistente,
+  ctx: ContextoDeEfeito,
   ator: AtorAcao,
-  acao: { id: string; previa: unknown },
+  acao: { id: string; previa: unknown; resultado?: unknown },
   desfazer: boolean,
   agora: Date,
 ) {
@@ -115,7 +130,10 @@ export async function concluirStatus(
     if (!desfazer) await tx.acaoAssistente.update({ where: { id: acao.id }, data: { status: "FALHOU" } })
     return "PREVIA_DESATUALIZADA_PEDIDO" as const
   }
-  await aplicarTransicaoDeStatus(tx, ctx.tenantId, ator, previa.pedidoId, destino)
+  const marca = ctx.origem === "ASSISTENTE" ? marcaViaCanal(ctx.canal, ctx.nomeUsuario) : undefined
+  await aplicarTransicaoDeStatus(tx, ctx.tenantId, ator, previa.pedidoId, destino, {
+    descricaoExtra: marca,
+  })
   const status = desfazer ? "DESFEITA" : "EXECUTADA"
   const resultado = {
     status,
@@ -126,28 +144,45 @@ export async function concluirStatus(
     texto: desfazer
       ? `Pedido ${previa.numero} voltou para ${ROTULO_STATUS_PEDIDO[destino]}.`
       : `Pedido ${previa.numero} atualizado para ${ROTULO_STATUS_PEDIDO[destino]}.`,
+    ...(desfazer && ctx.origem === "PAINEL" ? { desfeitaVia: "painel" as const } : {}),
   }
   await tx.auditLog.create({ data: {
     tenantId: ctx.tenantId, userId: ctx.userId, entidade: "Pedido", entidadeId: previa.pedidoId,
     acao: desfazer ? "DESFAZER_STATUS" : "STATUS",
     antes: { status: esperado },
-    depois: { status: destino, origem: "ASSISTENTE", canal: ctx.canal, vinculoId: ctx.vinculoId, acaoId: acao.id },
+    depois: {
+      status: destino,
+      origem: ctx.origem,
+      canal: ctx.canal ?? null,
+      vinculoId: ctx.vinculoId ?? null,
+      acaoId: acao.id,
+    },
   } })
   await tx.acaoAssistente.update({
-    where: { id: acao.id }, data: desfazer ? { status } : { status, resultado, executadaEm: agora },
+    where: { id: acao.id },
+    data: desfazer
+      ? {
+        status,
+        resultado: {
+          ...(acao.resultado && typeof acao.resultado === "object" ? acao.resultado as object : {}),
+          ...resultado,
+        },
+      }
+      : { status, resultado, executadaEm: agora },
   })
   return resultado
 }
 
 export async function concluirPagamento(
   tx: TransacaoDoTenant,
-  ctx: ContextoAssistente,
+  ctx: ContextoDeEfeito,
   ator: AtorAcao,
   acao: { id: string; previa: unknown; resultado: unknown },
   desfazer: boolean,
   agora: Date,
 ) {
   const previa = acao.previa as PreviaDePagamento
+  const marca = ctx.origem === "ASSISTENTE" ? marcaViaCanal(ctx.canal, ctx.nomeUsuario) : undefined
   if (desfazer) {
     const resultado = acao.resultado as { pagamentoId?: string } | null
     if (!resultado?.pagamentoId) throw conflito("ACAO_INDISPONIVEL", "Esta ação expirou ou já foi encerrada.")
@@ -159,8 +194,9 @@ export async function concluirPagamento(
       ator,
       previa.pedidoId,
       resultado.pagamentoId,
-      "Desfeito pelo assistente",
+      ctx.origem === "PAINEL" ? "Desfeito no painel" : "Desfeito pelo assistente",
       pedido.totalCentavos,
+      { descricaoExtra: marca },
     )
     const status = "DESFEITA" as const
     const saida = {
@@ -169,14 +205,21 @@ export async function concluirPagamento(
       numero: previa.numero,
       pagamentoId: resultado.pagamentoId,
       texto: `Pagamento do pedido ${previa.numero} desfeito.`,
+      ...(ctx.origem === "PAINEL" ? { desfeitaVia: "painel" as const } : {}),
     }
     await tx.auditLog.create({ data: {
       tenantId: ctx.tenantId, userId: ctx.userId, entidade: "Pagamento", entidadeId: resultado.pagamentoId,
       acao: "DESFAZER_PAGAMENTO",
       antes: { status: "CONFIRMADO" },
-      depois: { status: "ESTORNADO", origem: "ASSISTENTE", canal: ctx.canal, vinculoId: ctx.vinculoId, acaoId: acao.id },
+      depois: {
+        status: "ESTORNADO",
+        origem: ctx.origem,
+        canal: ctx.canal ?? null,
+        vinculoId: ctx.vinculoId ?? null,
+        acaoId: acao.id,
+      },
     } })
-    await tx.acaoAssistente.update({ where: { id: acao.id }, data: { status } })
+    await tx.acaoAssistente.update({ where: { id: acao.id }, data: { status, resultado: saida } })
     return saida
   }
 
@@ -202,6 +245,7 @@ export async function concluirPagamento(
     previa.pedidoId,
     { metodo: previa.metodo, valorCentavos: previa.valorCentavos },
     { totalCentavos: pedido.totalCentavos, status: pedido.status },
+    { descricaoExtra: marca },
   )
   const status = "EXECUTADA" as const
   const resultado = {
@@ -218,9 +262,9 @@ export async function concluirPagamento(
     depois: {
       status: "CONFIRMADO",
       valorCentavos: previa.valorCentavos,
-      origem: "ASSISTENTE",
-      canal: ctx.canal,
-      vinculoId: ctx.vinculoId,
+      origem: ctx.origem,
+      canal: ctx.canal ?? null,
+      vinculoId: ctx.vinculoId ?? null,
       acaoId: acao.id,
       ...(registrado.statusPagamento === "PAGO" ? { eventoProduto: "pedido_pago", pedidoId: previa.pedidoId } : {}),
     },

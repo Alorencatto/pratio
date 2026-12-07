@@ -32,6 +32,7 @@ const itemExistenteDaNota = z.object({
   precoTotalCentavos: z.number().int().min(1).max(100_000_000),
   ...camposDoLote,
   atualizaCusto: z.boolean(),
+  descricaoNota: z.string().trim().min(1).max(160).optional(),
 })
 
 const itemNovoDaNota = z.object({
@@ -48,6 +49,7 @@ const itemNovoDaNota = z.object({
   precoTotalCentavos: z.number().int().min(1).max(100_000_000),
   ...camposDoLote,
   atualizaCusto: z.boolean(),
+  descricaoNota: z.string().trim().min(1).max(160).optional(),
 }).refine((d) => d.unidadeEntrada !== "UN" || Number.isInteger(d.embalagemQuantidade), {
   message: "Para unidades, use um número inteiro.",
   path: ["embalagemQuantidade"],
@@ -59,6 +61,7 @@ export const esquemaCompraPorNota = z.object({
   data: z.string().refine(ehDataValida, "Informe uma data válida.").transform((data) => data as ISODateString),
   fornecedorId: z.string().min(1).nullable(),
   observacoes: z.string().trim().max(500),
+  rascunhoId: z.string().min(1).optional(),
   itens: z.array(z.discriminatedUnion("modo", [itemExistenteDaNota, itemNovoDaNota]))
     .min(1, "Inclua ao menos um item.")
     .max(50),

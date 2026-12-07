@@ -395,6 +395,8 @@ model Tenant {
   pagamentosPacote       PagamentoPacote[]
   consumosPacote         ConsumoPacote[]
   bloqueiosAgenda        BloqueioAgenda[]
+  apelidosInsumo         ApelidoInsumo[]
+  rascunhosCompra        RascunhoCompra[]
 
   @@map("tenants")
 }
@@ -691,8 +693,10 @@ model Fornecedor {
   ativo       Boolean  @default(true)
   createdAt   DateTime @default(now())
 
-  insumos Insumo[]
-  compras Compra[]
+  insumos          Insumo[]
+  compras          Compra[]
+  apelidosInsumo   ApelidoInsumo[]
+  rascunhosCompra  RascunhoCompra[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -747,12 +751,57 @@ model Insumo {
   movimentacoes      MovimentacaoEstoque[]
   compraItens        CompraItem[]
   listaComprasItens  ListaComprasItem[]
+  apelidos           ApelidoInsumo[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, nome])
   @@index([tenantId, ativo])
   @@map("insumos")
+}
+
+/** Apelido aprendido da descrição da nota → insumo (RF-806 / #178). */
+model ApelidoInsumo {
+  id               String   @id @default(cuid())
+  tenantId         String
+  insumoId         String
+  textoNormalizado String
+  /// Escopo do apelido: vazio = global no tenant; senão, id do fornecedor.
+  escopoFornecedor String   @default("")
+  fornecedorId     String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  insumo     Insumo      @relation(fields: [insumoId], references: [id], onDelete: Cascade)
+  fornecedor Fornecedor? @relation(fields: [fornecedorId], references: [id], onDelete: SetNull)
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, textoNormalizado, escopoFornecedor])
+  @@index([tenantId, insumoId])
+  @@map("apelidos_insumo")
+}
+
+/** Rascunho de compra por foto/texto (painel ou assistente). Expira em 7 dias. */
+model RascunhoCompra {
+  id             String                @id @default(cuid())
+  tenantId       String
+  origem         OrigemRascunhoCompra
+  status         StatusRascunhoCompra  @default(ABERTO)
+  estabelecimento String?
+  dataNota       DateTime?             @db.Date
+  fornecedorId   String?
+  itens          Json
+  compraId       String?
+  criadoPorId    String?
+  expiraEm       DateTime
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  fornecedor Fornecedor? @relation(fields: [fornecedorId], references: [id], onDelete: SetNull)
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status, expiraEm])
+  @@map("rascunhos_compra")
 }
 
 model InsumoNutriente {
@@ -1773,6 +1822,18 @@ enum StatusCompra {
   RECEBIDA
   DIVERGENTE
   CANCELADA
+}
+
+enum OrigemRascunhoCompra {
+  PAINEL
+  ASSISTENTE
+}
+
+enum StatusRascunhoCompra {
+  ABERTO
+  PARCIAL
+  CONCLUIDO
+  EXPIRADO
 }
 
 model Compra {

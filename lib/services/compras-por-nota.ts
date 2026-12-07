@@ -4,18 +4,54 @@ import type { DadosCompra, DadosCompraPorNota } from "@/lib/schemas/compra"
 import type { DadosInsumo } from "@/lib/schemas/insumo"
 import { registrarCompra } from "@/lib/services/compras-registradas"
 import { criarInsumoNaTransacao } from "@/lib/services/insumos"
+import {
+  fecharRascunhoAposPainel,
+  registrarApelidosDasDescricoes,
+} from "@/lib/services/rascunhos-compra"
 import type { TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
 /**
  * RF-806: cria insumos novos da revisão e registra a compra no fluxo existente (ADR 0024).
- * A foto não é gravada.
+ * A foto não é gravada. Confirmações alimentam ApelidoInsumo (#178).
  */
 export async function registrarCompraPorNota(
   tenantId: string,
   userId: string,
   dados: DadosCompraPorNota,
 ) {
-  return registrarCompra(tenantId, userId, (tx) => prepararItensDaNota(tx, tenantId, userId, dados))
+  const resultado = await registrarCompra(tenantId, userId, async (tx) => {
+    const preparados = await prepararItensDaNota(tx, tenantId, userId, dados)
+    const pares = dados.itens.flatMap((item, indice) => {
+      const descricao = item.descricaoNota?.trim()
+        || (item.modo === "novo" ? item.nome : "")
+      const insumoId = preparados.itens[indice]?.insumoId
+      if (!descricao || !insumoId) return []
+      return [{ descricao, insumoId, fornecedorId: dados.fornecedorId }]
+    })
+    if (pares.length) await registrarApelidosDasDescricoes(tx, tenantId, pares)
+    return preparados
+  })
+
+  if (dados.rascunhoId && !resultado.repetida) {
+    const porInsumo = new Map(resultado.compra.itens.map((item) => [item.insumoId, item.insumoId]))
+    const pares = dados.itens.flatMap((item) => {
+      const descricao = item.descricaoNota?.trim() || (item.modo === "novo" ? item.nome : "")
+      const insumoId = item.modo === "existente"
+        ? item.insumoId
+        : resultado.compra.itens.find((linha) => linha.insumo.nome === item.nome)?.insumoId
+      if (!descricao || !insumoId || !porInsumo.has(insumoId)) return []
+      return [{ descricao, insumoId }]
+    })
+    await fecharRascunhoAposPainel(
+      tenantId,
+      dados.rascunhoId,
+      resultado.compra.id,
+      pares,
+      dados.fornecedorId,
+    )
+  }
+
+  return resultado
 }
 
 async function prepararItensDaNota(tx: TransacaoDoTenant, tenantId: string, userId: string, dados: DadosCompraPorNota) {

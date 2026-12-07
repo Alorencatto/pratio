@@ -38,7 +38,10 @@ export function LinhaDaRevisaoDaNota({
 
   return (
     <VStack gap={2}>
-      <Heading level={3}>{linha.descricao}</Heading>
+      <Heading level={3}>
+        {linha.descricao}
+        {linha.confianca ? ` · confiança ${linha.confianca.toLowerCase()}` : ""}
+      </Heading>
       <Selector
         label={`Destino de ${linha.descricao}`}
         value={linha.modo}

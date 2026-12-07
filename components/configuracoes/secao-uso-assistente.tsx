@@ -25,12 +25,22 @@ import {
 type DataAstryx = NonNullable<ComponentProps<typeof DateInput>["value"]>
 type Acao = "uso" | "historico" | null
 
+type Cota = {
+  usado: number
+  limite: number | null
+  restantes: number | null
+  estado: string
+  renovaEm: string
+  extrasMes?: number
+}
+
 export function SecaoUsoAssistente() {
   const [de, setDe] = useState<DataAstryx | undefined>()
   const [ate, setAte] = useState<DataAstryx | undefined>()
   const [modelo, setModelo] = useState("")
   const [buscaUsuario, setBuscaUsuario] = useState("")
   const [uso, setUso] = useState<Uso | null>(null)
+  const [cota, setCota] = useState<Cota | null>(null)
   const [historico, setHistorico] = useState<Historico | null>(null)
   const [usuarioHistorico, setUsuarioHistorico] = useState("")
   const [erro, setErro] = useState("")
@@ -54,7 +64,12 @@ export function SecaoUsoAssistente() {
       if (de) params.set("de", de)
       if (ate) params.set("ate", ate)
       if (modelo.trim()) params.set("modelo", modelo.trim())
-      setUso(await consultar<Uso>(`/api/v1/assistente/uso?${params}`))
+      const [usoCarregado, cotaCarregada] = await Promise.all([
+        consultar<Uso>(`/api/v1/assistente/uso?${params}`),
+        consultar<Cota>("/api/v1/assistente/cotas"),
+      ])
+      setUso(usoCarregado)
+      setCota(cotaCarregada)
       setHistorico(null)
       setUsuarioHistorico("")
     } catch (e) {
@@ -125,6 +140,34 @@ export function SecaoUsoAssistente() {
       </Card>
 
       {erro ? <Banner status="error" title={erro} collapsible={false} /> : null}
+
+      {cota ? (
+        <Card padding={5}>
+          <VStack gap={2}>
+            <Heading level={4}>Créditos deste mês</Heading>
+            <Text>
+              {cota.usado}
+              {cota.limite === null ? " usados (ilimitado)" : ` de ${cota.limite} créditos`}
+              {cota.restantes !== null ? ` · restam ${cota.restantes}` : ""}
+            </Text>
+            <Text type="supporting" color="secondary">
+              Renova em {new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" }).format(new Date(cota.renovaEm))}.
+              Mensagem = 1 crédito; foto de nota = 5.
+            </Text>
+            {cota.estado === "QUASE_NO_LIMITE" ? (
+              <Banner status="warning" title="Perto do limite de créditos do assistente" collapsible={false} />
+            ) : null}
+            {cota.estado === "ESGOTADO" ? (
+              <Banner
+                status="warning"
+                title="Créditos esgotados"
+                description="Confirmar e desfazer no chat continuam. Veja Assinatura para mudar de plano."
+                collapsible={false}
+              />
+            ) : null}
+          </VStack>
+        </Card>
+      ) : null}
 
       {!uso ? (
         <EmptyState

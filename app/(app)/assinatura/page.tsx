@@ -51,6 +51,28 @@ async function Conteudo() {
           {limite.estado === "ATINGIDO" ? <Banner status="warning" title={`${nome}: limite atingido`} collapsible={false} /> : null}
         </VStack>
       ))}
+      {uso.creditosAssistente ? (
+        <VStack gap={1}>
+          <Text>
+            Créditos do assistente neste mês · {uso.creditosAssistente.usado}
+            {uso.creditosAssistente.limite === null ? " (ilimitado)" : ` de ${uso.creditosAssistente.limite}`}
+          </Text>
+          <Text type="supporting" color="secondary">
+            1 crédito por mensagem; 5 por foto de nota. Renova no início do mês no fuso do negócio.
+          </Text>
+          {uso.creditosAssistente.estado === "QUASE_NO_LIMITE" ? (
+            <Banner status="warning" title="Assistente perto do limite de créditos" collapsible={false} />
+          ) : null}
+          {uso.creditosAssistente.estado === "ESGOTADO" ? (
+            <Banner
+              status="warning"
+              title="Créditos do assistente esgotados"
+              description="Confirmar e desfazer no chat continuam funcionando. Considere mudar de plano para conversar de novo."
+              collapsible={false}
+            />
+          ) : null}
+        </VStack>
+      ) : null}
     </VStack> : null}
   </VStack>
 }

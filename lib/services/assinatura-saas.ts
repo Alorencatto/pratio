@@ -9,7 +9,17 @@ import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 const SELECAO_ASSINATURA = {
   id: true, status: true, inicioEm: true, proximaCobrancaEm: true, canceladaEm: true,
   gateway: true, gatewayClienteId: true, gatewayAssinaturaId: true, inadimplenteDesdeEm: true, suspenderEm: true,
-  plano: { select: { codigo: true, nome: true, limitePedidosMes: true, limiteProdutos: true, limiteMembros: true, modulosIncluidos: true } },
+  plano: {
+    select: {
+      codigo: true,
+      nome: true,
+      limitePedidosMes: true,
+      limiteProdutos: true,
+      limiteMembros: true,
+      limiteCreditosAssistenteMes: true,
+      modulosIncluidos: true,
+    },
+  },
 } as const
 
 export async function obterAssinaturaSaas(tenantId: string, agora = new Date()) {

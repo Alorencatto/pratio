@@ -12,6 +12,8 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "AcaoAssistente",
   "MensagemAssistente",
   "ChamadaModeloAssistente",
+  "ConsumoCreditoAssistente",
+  "CreditoExtraAssistente",
   "Cardapio",
   "CardapioItem",
   "CalculoNutricional",

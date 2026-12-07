@@ -1,18 +1,21 @@
 # Session Status
 
 **Updated:** 2026-12-07
-**Focus:** Issue #178 — Assistente: compra por foto/texto (Fatia 1).
+**Focus:** Issue #180 — créditos mensais do assistente por plano (branch `feat/178-compra-por-foto-assistente`).
 
 ## Done
-- Schema: `ApelidoInsumo`, `RascunhoCompra` + migração `20261207180000_rascunho_compra_apelido`; ambos em `MODELOS_COM_TENANT`.
-- Domínio `correspondencia-de-insumo` (apelido → fuzzy + confiança); `sugerirInsumoDaNota` vira wrapper.
-- Serviços de rascunho/apelidos; painel e `COMPRA_REGISTRAR` alimentam apelidos.
-- `POST /api/assistente/v1/compras/leitura` (multipart + JSON); ação `COMPRA_REGISTRAR` com prévia/desfazer.
-- Painel: `ImportacaoDeNota` abre por `?rascunho=`; `GET /api/v1/compras/rascunhos/[id]`.
-- ADR 0083 (não 0082 — já usado pela agenda), D102, rastreabilidade RF-806/#178.
-- Testes: unitários de domínio/tenant OK; integração `compras-assistente` 3/3 OK.
+- #178 Fatia 1 (compra por foto/texto) + n8n Assistente publicado.
+- #179: listagem/desfazer no painel (D1–D3 = A); ADR 0084 + D103.
+- #180 (D1–D5):
+  - Schema: `limiteCreditosAssistenteMes`, `ConsumoCreditoAssistente`, `CreditoExtraAssistente` + migração `20261207200000_creditos_assistente`
+  - Domínio/serviço: `lib/domain/creditos-assistente.ts`, `lib/services/assistente/cota.ts` (consulta/consumo atômico + extras)
+  - Teto IA unificado R$50 (painel + bot) em `uso-e-limites.ts`
+  - APIs: `POST/GET /api/assistente/v1/cota`, `GET /api/v1/assistente/cotas`, `POST …/creditos-assistente`
+  - UI: assinatura, secao-uso-assistente, painel-do-piloto (extras)
+  - Docs: ADR 0085, D104, seção 13, rastreabilidade
+  - Testes OK: unit `creditos-assistente` + `planos` (8); integração `creditos-assistente` (5)
 
 ## Next
-- Revisão humana e PR da #178. Commit só sob pedido.
-- Fatia 2 (NFC-e/QR), conjunto dourado CI e A/B OCR ficam fora.
-- Rodar `pnpm prisma generate` no ambiente do usuário se o shim local de `zeptomatch` não existir.
+- Revisão humana / PR da branch (agora #178+#179+#180).
+- Commit só sob pedido.
+- Fora: pacotes pagos de crédito, templates WhatsApp, histórico de mensagens no painel.

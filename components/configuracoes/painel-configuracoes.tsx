@@ -8,6 +8,7 @@ import { useState } from "react"
 import { FormularioConfiguracoes, type InicialConfiguracoes } from "./formulario-configuracoes"
 import { SecaoPrecosMargem, type ConfigFinanceiraUI } from "./secao-precos-margem"
 import { CustosIndiretos } from "./custos-indiretos"
+import { SecaoAcoesAssistente } from "./secao-acoes-assistente"
 import { SecaoUsoAssistente } from "./secao-uso-assistente"
 import { SecaoAssistente } from "./secao-assistente"
 import { SecaoFuncionamento } from "./secao-funcionamento"
@@ -41,6 +42,7 @@ export function PainelConfiguracoes({
   funcionamentoInicial,
 }: Props) {
   const [abaAtiva, setAbaAtiva] = useState(podeEditarNegocio ? "negocio" : funcionamentoInicial ? "funcionamento" : "assistente")
+  const [abaAssistente, setAbaAssistente] = useState("vinculos")
 
   return (
     <Layout
@@ -79,8 +81,16 @@ export function PainelConfiguracoes({
 
             {abaAtiva === "assistente" ? (
               <VStack gap={5}>
-                <SecaoAssistente inicial={vinculosInicial} />
-                {podeVerUsoAssistente ? <SecaoUsoAssistente /> : null}
+                <TabList value={abaAssistente} onChange={setAbaAssistente}>
+                  <Tab value="vinculos" label="Vínculos" />
+                  <Tab value="acoes" label="Ações" />
+                  {podeVerUsoAssistente ? <Tab value="uso" label="Uso" /> : null}
+                </TabList>
+                {abaAssistente === "vinculos" ? <SecaoAssistente inicial={vinculosInicial} /> : null}
+                {abaAssistente === "acoes" ? (
+                  <SecaoAcoesAssistente podeFiltrarMembros={podeVerUsoAssistente} />
+                ) : null}
+                {abaAssistente === "uso" && podeVerUsoAssistente ? <SecaoUsoAssistente /> : null}
               </VStack>
             ) : null}
           </VStack>

@@ -17,10 +17,18 @@ export const PAPEIS_DE_STATUS: readonly PapelMembro[] = ["DONO", "GERENTE", "ATE
 export const PAPEIS_DE_PAGAMENTO: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
 /** Compra por foto/texto no assistente: quem vê custo (Dono/Gerente). */
 export const PAPEIS_DE_COMPRA: readonly PapelMembro[] = ["DONO", "GERENTE"]
+/** Desfazer pagamento (ADR 0072): só Dono/Gerente, mesmo se Atendente confirmou. */
+export const PAPEIS_DE_DESFAZER_PAGAMENTO: readonly PapelMembro[] = ["DONO", "GERENTE"]
 export const CINCO_MINUTOS = 300_000
+
+export type OrigemResolucao = "ASSISTENTE" | "PAINEL"
 
 export function identidadeDaAcao(ctx: ContextoAssistente) {
   return { tenantId: ctx.tenantId, vinculoId: ctx.vinculoId, userId: ctx.userId, chatId: ctx.chatId }
+}
+
+export function veTodasAsAcoesDoAssistente(papel: PapelMembro) {
+  return papel === "DONO" || papel === "GERENTE"
 }
 
 export async function validarAcessoDaAcao(tx: TransacaoDoTenant, ctx: ContextoAssistente) {
@@ -59,6 +67,36 @@ export function exigirPapelDaAcao(tipo: string, papel: PapelMembro) {
     return
   }
   throw conflito("ACAO_DESCONHECIDA", "Esta ação não é reconhecida.")
+}
+
+/** Papéis para desfazer: pagamento é mais restrito que confirmar (ADR 0072). */
+export function exigirPapelParaDesfazer(tipo: string, papel: PapelMembro) {
+  if (tipo === "PEDIDO_REGISTRAR_PAGAMENTO") {
+    if (!PAPEIS_DE_DESFAZER_PAGAMENTO.includes(papel)) throw semPermissao()
+    return
+  }
+  exigirPapelDaAcao(tipo, papel)
+}
+
+export function podeDesfazerAcaoDoAssistente(
+  acao: { tipo: string; status: string; executadaEm: Date | null },
+  papel: PapelMembro,
+  agora = new Date(),
+) {
+  if (acao.status !== "EXECUTADA" || !acao.executadaEm) return false
+  if (agora.getTime() - acao.executadaEm.getTime() >= CINCO_MINUTOS) return false
+  try {
+    exigirPapelParaDesfazer(acao.tipo, papel)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function marcaViaCanal(canal: string | null | undefined, nome: string) {
+  const rotulo = canal === "WHATSAPP" ? "WhatsApp" : canal === "TELEGRAM" ? "Telegram" : null
+  if (!rotulo) return undefined
+  return `via ${rotulo} (${nome})`
 }
 
 export function mesmaIntencaoDaAcao(anterior: { tipo: string; parametros: unknown }, entrada: EntradaAcao) {

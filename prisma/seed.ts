@@ -20,6 +20,7 @@ async function semearPlanos() {
       limitePedidosMes: plano.limitePedidosMes,
       limiteProdutos: plano.limiteProdutos,
       limiteMembros: plano.limiteMembros,
+      limiteCreditosAssistenteMes: plano.limiteCreditosAssistenteMes,
       modulosIncluidos: plano.modulosIncluidos,
       ativo: true,
     }

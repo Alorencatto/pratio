@@ -20,4 +20,12 @@ describe("PLANOS_SAAS (seção 13)", () => {
       expect(Number.isInteger(plano.precoMensalCentavos)).toBe(true)
     }
   })
+
+  it("define créditos mensais do assistente (#180)", () => {
+    expect(PLANOS_SAAS.map((plano) => [plano.codigo, plano.limiteCreditosAssistenteMes])).toEqual([
+      ["gratis", 50],
+      ["essencial", 300],
+      ["pro", 1500],
+    ])
+  })
 })

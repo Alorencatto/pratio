@@ -2515,9 +2515,9 @@ Lista de tenants (status, plano, última atividade), detalhe com métricas de us
 
 | Plano | Preço mensal (hipótese) | Limites | Módulos |
 | --- | --- | --- | --- |
-| **Grátis** | R$ 0 | 30 pedidos/mês · 15 produtos · 1 usuário | Core |
-| **Essencial** | **R$ 39,90** | 300 pedidos/mês · produtos ilimitados · 1 usuário | Core + Entregas + Financeiro |
-| **Pro** | R$ 79–99 | Ilimitado · até 5 usuários | Todos (Nutrição, Assinaturas, Estoque, etiquetas, WhatsApp automático) |
+| **Grátis** | R$ 0 | 30 pedidos/mês · 15 produtos · 1 usuário · **50 créditos do assistente/mês** | Core |
+| **Essencial** | **R$ 39,90** | 300 pedidos/mês · produtos ilimitados · 1 usuário · **300 créditos do assistente/mês** | Core + Entregas + Financeiro |
+| **Pro** | R$ 79–99 | Ilimitado · até 5 usuários · **1.500 créditos do assistente/mês** | Todos (Nutrição, Assinaturas, Estoque, etiquetas, WhatsApp automático) |
 
 Regras:
 
@@ -2526,6 +2526,7 @@ Regras:
 - Inadimplência: aviso → carência de três dias → suspensão apenas da criação; dados nunca são apagados por inadimplência.
 - Alternativa a avaliar: **taxa por pedido pago via vitrine** (modelo híbrido), caso a disposição a pagar mensalidade seja baixa.
 - Cupom e indicação (F3).
+- Assistente por chat (#180): **1 crédito por mensagem**, **5 por foto de nota**; resumo/alertas não consomem; ao esgotar, confirmar/desfazer seguem; teto de custo de IA unificado (painel + bot).
 
 ---
 
@@ -2860,6 +2861,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D100 | Pacotes pré-pagos (RF-415, #172) | Crédito em reais · unidades elegíveis; receita na venda · no consumo; módulo pago · núcleo | **Saldo em unidades elegíveis; receita no consumo; recebido antecipado na venda; recurso do núcleo nesta fatia; recorrência automática fora de escopo** ([ADR 0081](decisoes/0081-pacotes-prepagos.md)). |
 | D101 | Agenda de encomendas (RF-416, #173) | Capacidade em pedidos, unidades ou as duas; aviso · bloqueio ao exceder; dia bloqueado com aviso · bloqueio total; dias da semana + bloqueios · só bloqueios; `CapacidadeDia` agora · depois | **Pedidos e unidades opcionais; aviso com confirmação no pedido manual e evento `CAPACIDADE`; dia bloqueado avisa e a recorrência pula; dias da semana fixos + bloqueios pontuais; sobrescrita pontual de capacidade fica para issue filha** ([ADR 0082](decisoes/0082-agenda-aviso-capacidade.md)). |
 | D102 | Compra por foto/texto no assistente (RF-806, #178) | Só painel · chat com rascunho e prévia | **Fatia 1: leitura síncrona (foto ou JSON) → rascunho 7 d → `COMPRA_REGISTRAR` só ALTA/escolhidos; sem criar insumo no chat; compra `LANCADA` e estoque no recebimento; OCR mantém D71; NFC-e/QR fora** ([ADR 0083](decisoes/0083-compra-por-foto-no-assistente.md)). |
+| D103 | Ações do assistente no painel (#179) | Só chat · painel com histórico | **Aba Ações em Configurações → Assistente; Dono/Gerente veem todas e demais só as próprias; desfazer com as mesmas regras/prazo do chat; timeline com “via Telegram (nome)”** ([ADR 0084](decisoes/0084-acoes-do-assistente-no-painel.md)). |
+| D104 | Limite do assistente por plano (#180) | Sem limite · créditos · custo em R$ | **Créditos mensais (1 msg / 5 foto); Grátis 50, Essencial 300, Pro 1.500; esgotado bloqueia IA mas não confirmar/desfazer; teto de custo unificado; extras via backoffice** ([ADR 0085](decisoes/0085-creditos-do-assistente-por-plano.md)). |
 | D100 | Etiqueta marca, prazo e porções (#160, #162, #163) | Térmica padrão · marca opcional | **Marca como padrão com logo**; Fab/Val em destaque; porções = peso ÷ porção (RF-1006); P&B e prévia no painel ([ADR 0079](decisoes/0079-etiqueta-marca-e-prazo.md); atualiza ADR 0051). |
 
 ---

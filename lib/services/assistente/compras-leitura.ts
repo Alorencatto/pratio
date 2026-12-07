@@ -12,7 +12,7 @@ import {
 } from "@/lib/services/rascunhos-compra"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
-export async function exigirAcessoCompraAssistente(ctx: ContextoAssistente) {
+export async function exigirAcessoCompraAssistente(ctx: { tenantId: string; papel: ContextoAssistente["papel"] }) {
   if (!PAPEIS_QUE_EDITAM_CATALOGO.includes(ctx.papel) || !podeVerCusto(ctx.papel)) {
     throw semPermissao()
   }

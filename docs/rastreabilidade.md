@@ -95,3 +95,5 @@ Atualizada a cada PR (seção 22.1 e 22.6 de `docs/produto-saas.md`).
 | RF-005, RF-211, RF-212 | CPF/CNPJ do produtor nas configurações e revisão de ingredientes e alergênicos na edição do produto | F2 | `components/configuracoes/secoes.tsx`, `components/produtos/resumo-alergenicos.tsx`, `lib/schemas/negocio.ts`, `lib/services/configuracao-do-negocio.ts` | `lib/schemas/negocio.test.ts`, `components/produtos/revisao-alergenicos.test.ts` |
 
 RF-211 — Quantidade de cópias por PDF individual: `components/nutricao/painel-do-rotulo.tsx`, `lib/services/rotulagem.ts` e `lib/services/etiqueta-colorida.ts`. Validação em `lib/domain/quantidade-etiquetas.test.ts`.
+
+RF-211 — Fabricação, validade, marca e prévia (#160, #163): `components/nutricao/painel-do-rotulo.tsx`, `lib/services/{rotulagem,etiqueta-colorida,rotulagem-do-cardapio,consulta-de-lotes}.ts`. ADR 0079. Validação em `lib/domain/datas.test.ts` e `lib/services/etiqueta-colorida.test.ts`.

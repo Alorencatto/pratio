@@ -18,6 +18,7 @@ import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import type { TipoCardapio } from "@/lib/generated/prisma/enums"
 import { datasDoPeriodo, horaLocalParaInstante } from "@/lib/domain/cardapio"
+import { buscarPdfDeEtiquetas, salvarPdfDeEtiquetas } from "@/lib/http/baixar-etiquetas"
 import { atualizar, consultar, ErroApi, postar } from "@/lib/http/cliente"
 import { CampoMoeda } from "@/components/comuns/campo-moeda"
 import { AbasDeFormulario } from "@/components/comuns/abas-de-formulario"
@@ -45,11 +46,32 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
   const [mensagemTopo, setMensagemTopo] = useState(inicial?.mensagemTopo ?? "")
   const [itens, setItens] = useState<Item[]>(inicial?.itens ?? [])
   const [erro, setErro] = useState("")
+  const [baixandoEtiquetas, setBaixandoEtiquetas] = useState(false)
+  const [avisoLogo, setAvisoLogo] = useState(false)
   const [puladas, setPuladas] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false)
   const [abaAtiva, setAbaAtiva] = useState("periodo")
   const datas = datasDoPeriodo(dataInicio, dataFim)
   const opcoesData = [{ value: "*", label: "Todo o período" }, ...datas.map((data) => ({ value: data, label: new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(`${data}T00:00:00Z`)) }))]
+
+  async function baixarEtiquetas() {
+    if (!id) return
+    setBaixandoEtiquetas(true)
+    setErro("")
+    setAvisoLogo(false)
+    try {
+      const resumo = await consultar<{ prontas: unknown[]; puladas: Array<{ nome: string }> }>(`/api/v1/cardapios/${id}/etiquetas`)
+      setPuladas(resumo.puladas.map((item) => item.nome))
+      if (!resumo.prontas.length) return
+      const pdf = await buscarPdfDeEtiquetas(`/api/v1/cardapios/${id}/etiquetas-pdf`)
+      setAvisoLogo(pdf.avisoLogo)
+      salvarPdfDeEtiquetas(pdf.arquivo, "etiquetas-do-cardapio.pdf")
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : "Não foi possível baixar as etiquetas.")
+    } finally {
+      setBaixandoEtiquetas(false)
+    }
+  }
 
   function atualizarItem(indice: number, mudanca: Partial<Item>) {
     setItens((atuais) => atuais.map((item, i) => i === indice ? { ...item, ...mudanca } : item))
@@ -130,9 +152,10 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial }: { 
     <HStack gap={3} wrap="wrap">
       <Button label="Salvar rascunho" variant="primary" isLoading={salvando} onClick={salvar} />
       <Button label="Cancelar" variant="ghost" onClick={() => router.push("/cardapios")} />
-      {id ? <Button label="Baixar etiquetas" variant="secondary" onClick={() => void consultar<{ prontas: unknown[]; puladas: Array<{ nome: string }> }>(`/api/v1/cardapios/${id}/etiquetas`).then((resumo) => { setPuladas(resumo.puladas.map((item) => item.nome)); if (resumo.prontas.length) window.open(`/api/v1/cardapios/${id}/etiquetas-pdf`, "_blank", "noopener") }).catch((falha: unknown) => setErro(falha instanceof Error ? falha.message : "Não foi possível baixar as etiquetas."))} /> : null}
+      {id ? <Button label="Baixar etiquetas" variant="secondary" isLoading={baixandoEtiquetas} onClick={baixarEtiquetas} /> : null}
       {id ? <Button label="Ficha da semana" variant="secondary" onClick={() => window.open(`/api/v1/cardapios/${id}/ficha-semana-pdf`, "_blank", "noopener")} /> : null}
     </HStack>
+    {avisoLogo ? <Text>Não foi possível ler o logo. As etiquetas usam o nome do negócio.</Text> : null}
     {puladas.length ? <Text>Etiquetas puladas, ainda não prontas: {puladas.join(", ")}.</Text> : null}
   </VStack>
 }

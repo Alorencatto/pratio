@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { calcularCompraDoInsumo } from "@/lib/domain/lista-compras"
+import { calcularCompraDoInsumo, calcularMotivoDaCompra } from "@/lib/domain/lista-compras"
 
 describe("compra por embalagens RF-504 (seção 10.11)", () => {
   it("arredonda para cima em embalagens inteiras e calcula o custo estimado", () => {
@@ -32,4 +32,51 @@ it("repõe o mínimo mesmo sem demanda", () => {
   const compra = calcularCompraDoInsumo(0, { quantidade: 500, precoCentavos: 200 }, 200, 900)
   expect(compra.quantidadeAComprar.toString()).toBe("700")
   expect(compra.embalagens).toBe(2)
+})
+
+describe("motivo da compra #140 (RF-503/504)", () => {
+  it("compra só para produção quando não há mínimo a repor", () => {
+    const compra = calcularCompraDoInsumo(500, { quantidade: 100, precoCentavos: 50 }, 100, 0)
+    expect(compra.quantidadeAComprar.toString()).toBe("400")
+    expect(compra.embalagens).toBe(4)
+  })
+
+  it("compra para produção e reposição quando há ambos", () => {
+    // demanda 500, saldo 100, mínimo 200
+    // falta = 500 + 200 - 100 = 600
+    const compra = calcularCompraDoInsumo(500, { quantidade: 100, precoCentavos: 50 }, 100, 200)
+    expect(compra.quantidadeAComprar.toString()).toBe("600")
+    expect(compra.embalagens).toBe(6)
+  })
+
+  it("compra só para reposição quando não há demanda", () => {
+    // demanda 0, saldo 1, mínimo 50
+    // falta = 0 + 50 - 1 = 49
+    const compra = calcularCompraDoInsumo(0, { quantidade: 10, precoCentavos: 25 }, 1, 50)
+    expect(compra.quantidadeAComprar.toString()).toBe("49")
+    expect(compra.embalagens).toBe(5)
+  })
+})
+
+describe("calcularMotivoDaCompra #140", () => {
+  it("retorna 'producao' quando não há reposição do mínimo", () => {
+    const { motivo, quantidadeDaProducao, quantidadeDaReposicao } = calcularMotivoDaCompra(500, 100, 0, false)
+    expect(motivo).toBe("producao")
+    expect(quantidadeDaProducao).toBe("400")
+    expect(quantidadeDaReposicao).toBe("0")
+  })
+
+  it("retorna 'reposicao_minimo' quando só há reposição", () => {
+    const { motivo, quantidadeDaProducao, quantidadeDaReposicao } = calcularMotivoDaCompra(0, 1, 50, true)
+    expect(motivo).toBe("reposicao_minimo")
+    expect(quantidadeDaProducao).toBe("0")
+    expect(quantidadeDaReposicao).toBe("49")
+  })
+
+  it("retorna 'producao_e_reposicao' quando há ambos", () => {
+    const { motivo, quantidadeDaProducao, quantidadeDaReposicao } = calcularMotivoDaCompra(500, 100, 200, false)
+    expect(motivo).toBe("producao_e_reposicao")
+    expect(quantidadeDaProducao).toBe("400")
+    expect(quantidadeDaReposicao).toBe("100")
+  })
 })

@@ -13,6 +13,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
+import type { ProntidaoDoPainel } from "@/components/nutricao/painel-do-rotulo"
 import { idDoCampo, statusDoCampo } from "@/components/comuns/erros-de-campo"
 import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
@@ -83,7 +84,7 @@ export function FormularioProduto({
   calculoNutricional?: CalculoNutricionalProduto | null
   explicacao?: ExplicacaoNutricional | null
   resumoAlergenicos?: ResumoAlergenicosProdutoData | null
-  bloqueiosDoRotulo?: { pronta: boolean; bloqueios: Array<{ codigo: string; mensagem: string }> } | null
+  bloqueiosDoRotulo?: ProntidaoDoPainel | null
   temNutricao?: boolean
   clienteInicial?: ClienteSelecionado | null
 }) {
@@ -192,7 +193,10 @@ export function FormularioProduto({
       rotuloDoCliente={rotuloDaEtapaDoProduto("cliente")}
       nutricao={temNutricaoNaJornada ? (
         <VStack gap={3}>
-          <SecaoNutricionalProduto id={id} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />
+          <SecaoNutricionalProduto id={id} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null} bloqueios={bloqueiosDoRotulo ?? null} aoEditarValidade={() => {
+            setAbaAtiva("identidade")
+            requestAnimationFrame(() => document.getElementById(idDoCampo("validadeDias"))?.focus())
+          }} itens={form.itens} peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade} porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional} set={set} />
           {proxima ? <Button label={rotuloDoContinuarDoProduto(proxima)} variant="secondary" onClick={() => setAbaAtiva(proxima)} /> : null}
         </VStack>
       ) : undefined}

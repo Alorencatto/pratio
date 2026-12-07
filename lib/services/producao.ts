@@ -1,7 +1,7 @@
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import type { CatalogoDeProducao } from "@/lib/domain/explosao-insumos"
 import { paraDecimal } from "@/lib/domain/decimal"
-import { calcularCompraDoInsumo } from "@/lib/domain/lista-compras"
+import { calcularCompraDoInsumo, calcularMotivoDaCompra, separarCustoDeProducaoEReposicao, type MotivoDaCompra } from "@/lib/domain/lista-compras"
 import { podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
 import {
   planejarProducao,
@@ -70,6 +70,10 @@ export interface CompraCalculada {
   embalagens: number
   quantidadeComprada: string
   custoEstimadoCentavos: number
+  /** #140: motivo da compra e parcelas de quantidade. */
+  motivo: MotivoDaCompra
+  quantidadeDaProducao: string
+  quantidadeDaReposicao: string
 }
 
 const soUnicos = (valores: (string | null | undefined)[]): string[] => [...new Set(valores.filter((v): v is string => Boolean(v)))]
@@ -188,15 +192,19 @@ export async function calcularPlanoDoPeriodo(tenantId: string, periodo: PeriodoD
 /** Embalagens inteiras e custo estimado de cada insumo, ordenados por categoria e nome. */
 export function calcularCompras(calculado: PlanoCalculado): CompraCalculada[] {
   const necessidades = new Map(calculado.plano.necessidades.map((item) => [item.insumoId, item.quantidade]))
+  // #140: rastreia quais insumos entraram só por reposição do mínimo
+  const soReposicao = new Set<string>()
   for (const insumo of calculado.insumos.values()) {
     if (!necessidades.has(insumo.id) && paraDecimal(insumo.minimo, "O estoque mínimo").gt(insumo.saldo)) {
       necessidades.set(insumo.id, paraDecimal(0, "A necessidade"))
+      soReposicao.add(insumo.id)
     }
   }
   const compras = Array.from(necessidades, ([insumoId, quantidade]): CompraCalculada => {
     const insumo = calculado.insumos.get(insumoId)
     if (!insumo) throw new ErroDeNegocio(422, "FICHA_TECNICA_INVALIDA", "Um insumo da ficha técnica não foi encontrado.")
     const compra = calcularCompraDoInsumo(quantidade, { quantidade: insumo.embalagemQtde, precoCentavos: insumo.embalagemPrecoCentavos }, insumo.saldo, insumo.minimo)
+    const { motivo, quantidadeDaProducao, quantidadeDaReposicao } = calcularMotivoDaCompra(quantidade, insumo.saldo, insumo.minimo, soReposicao.has(insumoId))
     return {
       insumo,
       quantidadeNecessaria: quantidade.toString(),
@@ -204,6 +212,9 @@ export function calcularCompras(calculado: PlanoCalculado): CompraCalculada[] {
       embalagens: compra.embalagens,
       quantidadeComprada: compra.quantidadeComprada.toString(),
       custoEstimadoCentavos: compra.custoEstimadoCentavos,
+      motivo,
+      quantidadeDaProducao,
+      quantidadeDaReposicao,
     }
   })
   const texto = (v: string | null) => v ?? "\uffff"
@@ -263,15 +274,20 @@ export function projetarNecessidades(calculado: PlanoCalculado, verCusto: boolea
       embalagem: { quantidade: Number(c.insumo.embalagemQtde) },
       embalagens: c.embalagens,
       quantidadeComprada: Number(c.quantidadeComprada),
+      motivo: c.motivo,
+      quantidadeDaProducao: Number(c.quantidadeDaProducao),
+      quantidadeDaReposicao: Number(c.quantidadeDaReposicao),
     }
     return verCusto
       ? { ...base, embalagem: { ...base.embalagem, precoCentavos: c.insumo.embalagemPrecoCentavos }, custoEstimadoCentavos: c.custoEstimadoCentavos }
       : base
   })
-  const total = compras.reduce((soma, c) => soma + c.custoEstimadoCentavos, 0)
-  return verCusto
-    ? { criterios: criterios(calculado), necessidades, custoEstimadoCentavos: total }
-    : { criterios: criterios(calculado), necessidades }
+  if (verCusto) {
+    const total = compras.reduce((soma, c) => soma + c.custoEstimadoCentavos, 0)
+    const { custoDaProducao, custoDaReposicao } = separarCustoDeProducaoEReposicao(compras)
+    return { criterios: criterios(calculado), necessidades, custoEstimadoCentavos: total, custoDaProducaoCentavos: custoDaProducao, custoDaReposicaoCentavos: custoDaReposicao }
+  }
+  return { criterios: criterios(calculado), necessidades }
 }
 
 /** GET /api/v1/producao: necessidade planejada por produto e data. */

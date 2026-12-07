@@ -12,15 +12,17 @@ export const GET = rota<Params>(async ({ params, request }) => {
   const consulta = new URL(request.url).searchParams
   const quantidade = quantidadeDeEtiquetas(consulta.get("quantidade"))
   if (quantidade === null) throw new ErroDeNegocio(422, "QUANTIDADE_ETIQUETAS_INVALIDA", MENSAGEM_QUANTIDADE_ETIQUETAS)
-  const formato = consulta.get("formato") === "colorida" ? "colorida" : "termica"
+  const pedido = consulta.get("formato")
+  const formato = pedido === "colorida" || pedido === "termica" ? pedido : undefined
   const loteId = consulta.get("loteId")
   if (loteId !== null) await exigirEstoqueNaApi()
-  const { nomeDoArquivo, pdf } = await gerarEtiquetaPdf(contexto.tenantId, params.id, formato, quantidade, loteId ?? undefined)
+  const { nomeDoArquivo, pdf, avisoLogo } = await gerarEtiquetaPdf(contexto.tenantId, params.id, formato, quantidade, loteId ?? undefined, consulta.get("fabricacao") ?? undefined)
   const conteudo = pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer
   return new Response(conteudo, {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `inline; filename="${nomeDoArquivo}"`,
+      ...(avisoLogo ? { "X-Pratio-Aviso-Logo": "indisponivel" } : {}),
       "Cache-Control": "private, no-store",
     },
   })

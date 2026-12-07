@@ -99,6 +99,9 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         podeGerarOrdensDoPeriodo,
         ...("custoEstimadoCentavos" in producao.resumo ? { custoEstimadoCentavos: producao.resumo.custoEstimadoCentavos } : {}),
         ...("custoEstimadoCentavos" in necessidades ? { custoDeComprasCentavos: necessidades.custoEstimadoCentavos } : {}),
+        // #140: custos separados de produção vs reposição
+        ...("custoDaProducaoCentavos" in necessidades ? { custoDaProducaoCentavos: necessidades.custoDaProducaoCentavos } : {}),
+        ...("custoDaReposicaoCentavos" in necessidades ? { custoDaReposicaoCentavos: necessidades.custoDaReposicaoCentavos } : {}),
       }}
     />
   )

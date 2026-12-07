@@ -6,7 +6,9 @@ import { intervaloDaSemana } from "@/lib/domain/pendencias-nutricionais"
 import { naoEncontrado, ErroDeNegocio } from "@/lib/http/erros"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
-import { carregarDados, desenharEtiqueta, linhasNutricao, obterFichaTecnica } from "@/lib/services/rotulagem"
+import { carregarDados, carregarMarcaDaEtiqueta, conteudoDaEtiqueta, linhasNutricao, obterFichaTecnica } from "@/lib/services/rotulagem"
+
+import { criarPdfDeEtiquetas } from "@/lib/services/etiqueta-colorida"
 
 async function produtosDoCardapio(tenantId: string, cardapioId: string) {
   const menu = await prismaDoTenant(tenantId).cardapio.findFirst({
@@ -24,29 +26,32 @@ async function produtosDoCardapio(tenantId: string, cardapioId: string) {
   return { titulo: menu.titulo, produtos }
 }
 
-export async function resumirEtiquetasDoCardapio(tenantId: string, cardapioId: string) {
+async function prepararEtiquetasDoCardapio(tenantId: string, cardapioId: string) {
   const menu = await produtosDoCardapio(tenantId, cardapioId)
-  const prontas: Array<{ produtoId: string; nome: string }> = []
+  const prontas: Awaited<ReturnType<typeof carregarDados>>[] = []
   const puladas: Array<{ produtoId: string; nome: string; motivos: string[] }> = []
   for (const produto of menu.produtos) {
     const dados = await carregarDados(tenantId, produto.id)
-    if (dados.prontidao.pronta) prontas.push({ produtoId: produto.id, nome: produto.nome })
+    if (dados.prontidao.pronta) prontas.push(dados)
     else puladas.push({ produtoId: produto.id, nome: produto.nome, motivos: dados.prontidao.bloqueios.map((item) => item.mensagem) })
   }
   return { titulo: menu.titulo, prontas, puladas }
 }
 
+export async function resumirEtiquetasDoCardapio(tenantId: string, cardapioId: string) {
+  const { titulo, prontas, puladas } = await prepararEtiquetasDoCardapio(tenantId, cardapioId)
+  return { titulo, prontas: prontas.map(({ produto }) => ({ produtoId: produto.id, nome: produto.nome })), puladas }
+}
+
 export async function gerarEtiquetasDoCardapio(tenantId: string, cardapioId: string) {
-  const resumo = await resumirEtiquetasDoCardapio(tenantId, cardapioId)
+  const resumo = await prepararEtiquetasDoCardapio(tenantId, cardapioId)
   if (!resumo.prontas.length) {
     throw new ErroDeNegocio(422, "ETIQUETA_NAO_PRONTA", "Nenhum item deste cardápio está pronto para etiqueta.", { details: resumo.puladas })
   }
-  const doc = new jsPDF({ unit: "mm", format: [80, 180] })
-  for (const [indice, produto] of resumo.prontas.entries()) {
-    if (indice > 0) doc.addPage([80, 180], "portrait")
-    desenharEtiqueta(doc, await carregarDados(tenantId, produto.produtoId))
-  }
-  return { nomeDoArquivo: "etiquetas-do-cardapio.pdf", pdf: new Uint8Array(doc.output("arraybuffer")), puladas: resumo.puladas }
+  const dados = resumo.prontas
+  const marca = await carregarMarcaDaEtiqueta(tenantId, dados[0].produto.tenant)
+  const doc = criarPdfDeEtiquetas(dados.map((produto) => conteudoDaEtiqueta(produto)), marca)
+  return { nomeDoArquivo: "etiquetas-do-cardapio.pdf", pdf: new Uint8Array(doc.output("arraybuffer")), puladas: resumo.puladas, avisoLogo: marca.avisoLogo }
 }
 
 export async function gerarFichaDaSemana(tenantId: string, cardapioId?: string) {

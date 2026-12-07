@@ -145,9 +145,22 @@ export function TelaDeProducao({
                 <VStack gap={3} className="pratio-producao-compras">
                   <Heading level={2}>O que comprar</Heading>
                   {dados.custoDeComprasCentavos === undefined ? null : (
-                    <Text color="secondary">
-                      {`Custo estimado das compras: ${formatarReais(dados.custoDeComprasCentavos)}, em embalagens inteiras.`}
-                    </Text>
+                    <VStack gap={1}>
+                      {dados.custoDaReposicaoCentavos && dados.custoDaReposicaoCentavos > 0 ? (
+                        <>
+                          <Text color="secondary">
+                            {`Custo da produção: ${formatarReais(dados.custoDaProducaoCentavos ?? 0)} · Reposição do mínimo: ${formatarReais(dados.custoDaReposicaoCentavos)}`}
+                          </Text>
+                          <Text color="secondary">
+                            {`Total: ${formatarReais(dados.custoDeComprasCentavos)}, em embalagens inteiras.`}
+                          </Text>
+                        </>
+                      ) : (
+                        <Text color="secondary">
+                          {`Custo estimado das compras: ${formatarReais(dados.custoDeComprasCentavos)}, em embalagens inteiras.`}
+                        </Text>
+                      )}
+                    </VStack>
                   )}
                   <NecessidadesPorCategoria necessidades={dados.necessidades} celular={celular} />
                 </VStack>

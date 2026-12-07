@@ -9,6 +9,7 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 import { BannerDeErro } from "@/components/auth/erro-do-formulario"
+import { buscarPdfDeEtiquetas, salvarPdfDeEtiquetas } from "@/lib/http/baixar-etiquetas"
 import { postar } from "@/lib/http/cliente"
 import type { listarLotesDeEstoque } from "@/lib/services/consulta-de-lotes"
 
@@ -32,7 +33,25 @@ export function LotesDeEstoque({ lotes, doItem, podeImprimir, podeRegistrarPerda
   const [perda, setPerda] = useState<Lote>()
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState("")
+  const [avisoLogo, setAvisoLogo] = useState(false)
+  const [baixando, setBaixando] = useState<string>()
   const visiveis = filtro === "todos" ? lotes : lotes.filter((lote) => lote.alerta === filtro)
+
+  async function baixarEtiqueta(lote: Lote, url: string) {
+    if (baixando) return
+    setBaixando(url)
+    setErro("")
+    setAvisoLogo(false)
+    try {
+      const pdf = await buscarPdfDeEtiquetas(url)
+      setAvisoLogo(pdf.avisoLogo)
+      salvarPdfDeEtiquetas(pdf.arquivo, `etiqueta-${lote.id}.pdf`)
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : "Não foi possível gerar a etiqueta. Tente de novo.")
+    } finally {
+      setBaixando(undefined)
+    }
+  }
 
   async function confirmarPerda() {
     if (!perda || ocupado) return
@@ -64,6 +83,7 @@ export function LotesDeEstoque({ lotes, doItem, podeImprimir, podeRegistrarPerda
         ))}
       </HStack>
       <BannerDeErro mensagem={erro} />
+      {avisoLogo ? <Text>Não foi possível ler o logo. A etiqueta usa o nome do negócio.</Text> : null}
       {visiveis.length === 0 ? <Text>Nenhum lote neste filtro.</Text> : (
         <List hasDividers edge="flush">
           {visiveis.map((lote) => {
@@ -82,8 +102,11 @@ export function LotesDeEstoque({ lotes, doItem, podeImprimir, podeRegistrarPerda
                       ) : null}
                       {podeImprimir && lote.produtoId && lote.ordemProducaoId && lote.validade ? (
                         <>
-                          <Button label="Etiqueta térmica" variant="secondary" href={etiqueta} />
-                          <Button label="Etiqueta colorida" variant="secondary" href={`${etiqueta}&formato=colorida`} />
+                          <Button label="Baixar etiqueta" variant="secondary" isLoading={baixando === etiqueta} isDisabled={Boolean(baixando) && baixando !== etiqueta}
+                            onClick={() => baixarEtiqueta(lote, etiqueta)} />
+                          <Button label="Etiqueta térmica" variant="secondary" isLoading={baixando === `${etiqueta}&formato=termica`}
+                            isDisabled={Boolean(baixando) && baixando !== `${etiqueta}&formato=termica`}
+                            onClick={() => baixarEtiqueta(lote, `${etiqueta}&formato=termica`)} />
                         </>
                       ) : null}
                     </HStack>

@@ -28,11 +28,11 @@ export async function listarLotesDeEstoque(tenantId: string, hoje: ISODateString
   })
 }
 
-export async function obterValidadeParaEtiqueta(tenantId: string, produtoId: string, loteId: string) {
+export async function obterLoteParaEtiqueta(tenantId: string, produtoId: string, loteId: string) {
   const lote = await prismaDoTenant(tenantId).loteEstoque.findFirst({
     where: { id: loteId, produtoId, tipoItem: "PRODUTO", ordemProducaoId: { not: null }, validade: { not: null } },
-    select: { validade: true },
+    select: { validade: true, codigo: true },
   })
   if (!lote?.validade) throw naoEncontrado("Lote de produção com validade")
-  return daDataDoBanco(lote.validade)
+  return { validade: daDataDoBanco(lote.validade), codigo: lote.codigo }
 }

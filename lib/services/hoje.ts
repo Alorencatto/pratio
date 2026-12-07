@@ -8,6 +8,9 @@ import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { obterMarcacoesDoPeriodo } from "./marcacoes-producao"
 import { listarPendenciasDeHoje, type PendenciaNutricional } from "./pendencias-nutricionais"
 import { calcularPlanoDoPeriodo, projetarNecessidades, projetarProducao, type PlanoCalculado } from "./producao"
+import type { MotivoDaCompra } from "@/lib/domain/lista-compras"
+
+export type { MotivoDaCompra }
 
 /**
  * Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio.
@@ -67,10 +70,14 @@ export interface PainelDeProducao {
     quantidadeProduzida?: number
   }[]
   unidades: number
-  compras: { insumoId: string; nome: string; unidade: UnidadeDaLista; quantidadeNecessaria: number; embalagens: number; embalagemQuantidade: number }[]
+  compras: { insumoId: string; nome: string; unidade: UnidadeDaLista; quantidadeNecessaria: number; embalagens: number; embalagemQuantidade: number; motivo: MotivoDaCompra }[]
   totalDeInsumos: number
   /** Só Dono e Gerente. */
   custoEstimadoCentavos?: number
+  /** #140: custo da produção do período. */
+  custoDaProducaoCentavos?: number
+  /** #140: custo da reposição do mínimo. */
+  custoDaReposicaoCentavos?: number
   /** RF-509: permite marcar produzido neste painel. */
   podeMarcarProducao?: boolean
 }
@@ -120,10 +127,15 @@ function painelDeProducaoDe(calculado: PlanoCalculado, verCusto: boolean): Paine
       quantidadeNecessaria: n.quantidadeAComprar,
       embalagens: n.embalagens,
       embalagemQuantidade: n.embalagem.quantidade,
+      motivo: n.motivo,
     })),
     totalDeInsumos: compras.length,
   }
-  if ("custoEstimadoCentavos" in necessidades) painel.custoEstimadoCentavos = necessidades.custoEstimadoCentavos
+  if ("custoEstimadoCentavos" in necessidades) {
+    painel.custoEstimadoCentavos = necessidades.custoEstimadoCentavos
+    painel.custoDaProducaoCentavos = necessidades.custoDaProducaoCentavos
+    painel.custoDaReposicaoCentavos = necessidades.custoDaReposicaoCentavos
+  }
   return painel
 }
 

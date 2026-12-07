@@ -1,6 +1,6 @@
 # Session Status
 
-**Updated:** 2026-12-06
+**Updated:** 2026-12-07
 **Branch:** main
 **Focus:** Correções #157, #159, #164
 
@@ -12,3 +12,14 @@
 ## Next
 - Opcional: commit das correções na main
 - #159 PR3 (R2–R4/R6) após #161
+
+## RF-211 · #160 e #163
+- Datas de fabricação e validade no PDF individual, validade e código para lotes de produção. O cardápio mantém prazo em dias.
+- Marca como padrão no individual e no cardápio, prévia e aviso de falha do logo. ADR 0079.
+- Pendências externas: verificar S3 em produção e confirmar impressora e papel para a versão monocromática com logo.
+
+## Graphify
+- CLI `graphifyy` 0.9.127 via `uv` em `~/.local/bin` (extra `sql` para migrations).
+- Integração OpenCode: `.opencode/skills/graphify/`, `.opencode/plugins/graphify.js` e seção `## graphify` no `AGENTS.md`.
+- Grafo só-código em `graphify-out/` (4.876 nós, 16.611 arestas, 183 comunidades); pasta ignorada no Git.
+- Manter atualizado: `graphify update .`; consultar: `graphify query "..."`.

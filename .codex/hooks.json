@@ -46,6 +46,15 @@
             "statusMessage": "OpenWolf write precheck"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/alorencatto/.local/bin/graphify hook-check"
+          }
+        ]
       }
     ],
     "PostToolUse": [

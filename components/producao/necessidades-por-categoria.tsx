@@ -14,8 +14,16 @@ import {
 } from "@/lib/domain/producao-compras"
 import { agruparPorCategoria, descreverAbatimento, descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
+import type { MotivoDaCompra } from "@/lib/domain/lista-compras"
 
 import type { NecessidadePlanejada } from "./tipos"
+
+/** #140: texto do motivo da compra. */
+function textoDoMotivo(motivo: MotivoDaCompra): string | null {
+  if (motivo === "reposicao_minimo") return "reposição do mínimo"
+  if (motivo === "producao_e_reposicao") return "produção + reposição do mínimo"
+  return null
+}
 
 type Linha = NecessidadePlanejada & Record<string, unknown> & { categoriaChave: string }
 
@@ -26,6 +34,14 @@ function colunas(mostraCusto: boolean): TableColumn<Linha>[] {
       key: "necessidade",
       header: "Necessidade",
       renderCell: (n) => (n.insumoId ? formatarQuantidade(n.quantidadeNecessaria, n.unidade) : ""),
+    },
+    {
+      key: "motivo",
+      header: "",
+      renderCell: (n) => {
+        const texto = n.insumoId ? textoDoMotivo(n.motivo) : null
+        return texto ?? ""
+      },
     },
     {
       key: "embalagens",
@@ -57,22 +73,25 @@ function ListaMobile({ itens, mostraCusto }: { itens: NecessidadePlanejada[]; mo
         <VStack key={grupo.categoria} gap={2}>
           <Heading level={3}>{grupo.categoria}</Heading>
           <List hasDividers>
-            {grupo.itens.map((n) => (
-              <ListItem
-                key={n.insumoId}
-                href={`/insumos/${n.insumoId}`}
-                label={n.nome}
-                description={[descreverEmbalagens(n), descreverAbatimento(n)].filter(Boolean).join(" · ")}
-                endContent={
-                  <Text weight="semibold">
-                    {formatarQuantidade(n.quantidadeNecessaria, n.unidade)}
-                    {mostraCusto && n.custoEstimadoCentavos !== undefined
-                      ? ` · ${formatarReais(n.custoEstimadoCentavos)}`
-                      : ""}
-                  </Text>
-                }
-              />
-            ))}
+            {grupo.itens.map((n) => {
+              const motivo = textoDoMotivo(n.motivo)
+              return (
+                <ListItem
+                  key={n.insumoId}
+                  href={`/insumos/${n.insumoId}`}
+                  label={n.nome}
+                  description={[descreverEmbalagens(n), descreverAbatimento(n), motivo].filter(Boolean).join(" · ")}
+                  endContent={
+                    <Text weight="semibold">
+                      {formatarQuantidade(n.quantidadeNecessaria, n.unidade)}
+                      {mostraCusto && n.custoEstimadoCentavos !== undefined
+                        ? ` · ${formatarReais(n.custoEstimadoCentavos)}`
+                        : ""}
+                    </Text>
+                  }
+                />
+              )
+            })}
           </List>
         </VStack>
       ))}

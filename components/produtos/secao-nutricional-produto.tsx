@@ -9,7 +9,7 @@ import { Token } from "@astryxdesign/core/Token"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useEffect, useState } from "react"
 
-import { PainelDoRotulo } from "@/components/nutricao/painel-do-rotulo"
+import { PainelDoRotulo, type ProntidaoDoPainel } from "@/components/nutricao/painel-do-rotulo"
 import { PreviaNutricional } from "@/components/nutricao/previa-nutricional"
 import {
   calcularPorcoesPorEmbalagem,
@@ -51,12 +51,13 @@ function mensagemDoCalculo(calculo: CalculoDePorcoes, manual: boolean, unidade: 
 }
 
 export function SecaoNutricionalProduto({
-  id, calculo, explicacao, bloqueios, itens, peso, porcao, unidade, porcoesEmbalagem, medida, exibir, set,
+  id, calculo, explicacao, bloqueios, aoEditarValidade, itens, peso, porcao, unidade, porcoesEmbalagem, medida, exibir, set,
 }: {
   id?: string
   calculo: CalculoNutricionalProduto | null
   explicacao: ExplicacaoNutricional | null
-  bloqueios: { pronta: boolean; bloqueios: Array<{ codigo: string; mensagem: string }> } | null
+  bloqueios: ProntidaoDoPainel | null
+  aoEditarValidade: () => void
   itens: Array<{ insumoId?: string | null; receitaId?: string | null; quantidade: number; unidade: Unidade }>
   peso?: number | null
   porcao?: number | null
@@ -126,7 +127,7 @@ export function SecaoNutricionalProduto({
     <VStack gap={3}>
       {id ? <ResumoNutricionalProduto calculo={calculo} explicacao={explicacao} /> : null}
       {id ? <PreviaNutricional tipo="produto" id={id} itens={itens} porcoes={porcoesEmbalagem ?? undefined} pesoLiquidoG={peso} /> : null}
-      {id && bloqueios ? <PainelDoRotulo produtoId={id} prontidao={bloqueios} /> : null}
+      {id && bloqueios ? <PainelDoRotulo produtoId={id} prontidao={bloqueios} aoEditarValidade={aoEditarValidade} /> : null}
       <Heading level={2}>Porção do rótulo</Heading>
       {vazio ? <Text size="sm" color="secondary">Informe peso líquido e porção; as porções por embalagem são calculadas.</Text> : null}
       <section className="pratio-campos-da-porcao">

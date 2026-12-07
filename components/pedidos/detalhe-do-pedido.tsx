@@ -1,4 +1,3 @@
-import { AcoesDeEtiquetaDePedido } from "@/components/pedidos/acoes-de-etiqueta-de-pedido"
 import { cobrancaDoPedido } from "@/lib/domain/sinal-do-pedido"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
@@ -108,10 +107,6 @@ export function DetalheDoPedido({
             <Heading level={1}>Pedido #{pedido.numero}</Heading>
             <StatusDot label={ROTULO_STATUS_PEDIDO[pedido.status]} variant={corDoStatus(pedido.status)} />
             <Button label="Voltar aos pedidos" variant="secondary" size="lg" href="/pedidos" />
-            {podeImprimirEtiqueta ? <AcoesDeEtiquetaDePedido pedidoId={pedido.id} /> : null}
-            {podeEditar && ["PENDENTE", "CONFIRMADO"].includes(pedido.status) ? (
-              <Button label="Editar pedido" variant="secondary" size="lg" href={`/pedidos/${pedido.id}/editar`} />
-            ) : null}
           </HStack>
         </LayoutHeader>
       }
@@ -215,6 +210,7 @@ export function DetalheDoPedido({
               anteriores={anteriores}
               podeEditar={podeEditar}
               podeEstornar={verCusto}
+            podeImprimirEtiqueta={podeImprimirEtiqueta}
               depoisDasAcoes={historico}
             />
           </VStack>

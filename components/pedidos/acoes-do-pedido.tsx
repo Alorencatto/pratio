@@ -11,6 +11,8 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
 import { useState, type ReactNode } from "react"
 
+import { AcoesDeEtiquetaDePedido } from "./acoes-de-etiqueta-de-pedido"
+
 import { formatarReais, ROTULO_STATUS_PEDIDO } from "@/lib/domain/rotulos"
 import type { StatusPedido } from "@/lib/generated/prisma/enums"
 import { consultar, postar } from "@/lib/http/cliente"
@@ -55,6 +57,7 @@ export function AcoesDoPedido({
   podeEditar,
   podeEstornar,
   depoisDasAcoes,
+  podeImprimirEtiqueta,
 }: {
   pedido: PedidoAcao
   proximos: StatusPedido[]
@@ -62,6 +65,7 @@ export function AcoesDoPedido({
   podeEditar: boolean
   podeEstornar: boolean
   depoisDasAcoes?: ReactNode
+  podeImprimirEtiqueta: boolean
 }) {
   const router = useRouter()
   const [erro, setErro] = useState("")
@@ -110,6 +114,10 @@ export function AcoesDoPedido({
           <Heading level={2}>Ações</Heading>
           {erro ? <Banner status="error" title="Ação não concluída" description={erro} collapsible={false} /> : null}
           <HStack gap={2} wrap="wrap">
+            {podeEditar && ["PENDENTE", "CONFIRMADO"].includes(pedido.status) ? (
+              <Button label="Editar pedido" variant="primary" size="lg" href={`/pedidos/${pedido.id}/editar`} />
+            ) : null}
+            {podeImprimirEtiqueta ? <AcoesDeEtiquetaDePedido pedidoId={pedido.id} /> : null}
             {pedido.status !== "CANCELADO" ? (
               <Button label="Avisar no WhatsApp" variant="secondary" size="lg" isLoading={carregando} onClick={avisar} />
             ) : null}

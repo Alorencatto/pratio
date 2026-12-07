@@ -83,3 +83,9 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0073](0073-ordens-de-producao-do-periodo.md) | Ordens de produção do período de uma vez (RF-510) | aceita |
 | [0074](0074-modo-foco-de-producao.md) | Modo foco de produção em tela cheia (#150) | aceita |
 | [0075](0075-custos-indiretos-e-fechamento.md) | Custos indiretos com vigência e fechamento (#165) | aceita |
+| [0076](0076-revisao-de-alergenicos-quando-invalidar.md) | Quando invalidar alergênicos (#159) | aceita |
+| [0077](0077-margem-sobre-o-preco.md) | Margem sobre o preço (#157/#164) | aceita |
+| [0078](0078-produto-personalizado-por-cliente.md) | Produto personalizado por cliente (#167) | aceita |
+| [0079](0079-etiqueta-marca-e-prazo.md) | Etiqueta: marca e prazo (#160/#163) | aceita |
+| [0080](0080-motivo-e-parcelas-das-compras.md) | Motivo e parcelas das compras (#140) | aceita |
+| [0081](0081-pacotes-prepagos.md) | Pacotes pré-pagos com saldo de unidades (RF-415, #172) | aceita |

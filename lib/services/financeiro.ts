@@ -14,11 +14,26 @@ function pedidosDoPeriodo(periodo: PeriodoFinanceiro): Prisma.PedidoWhereInput {
 }
 
 export async function obterResumoFinanceiro(tenantId: string, periodo: PeriodoFinanceiro) {
-  const pedidos = await prismaDoTenant(tenantId).pedido.findMany({
-    where: pedidosDoPeriodo(periodo),
-    select: { totalCentavos: true, pagamentos: { where: { status: "CONFIRMADO" }, select: { valorCentavos: true } } },
-  })
-  return { periodo, ...totalizarResumoFinanceiro(pedidos) }
+  const db = prismaDoTenant(tenantId)
+  const [pedidos, pagamentosPacote] = await Promise.all([
+    db.pedido.findMany({
+      where: pedidosDoPeriodo(periodo),
+      select: { totalCentavos: true, pagamentos: { where: { status: "CONFIRMADO" }, select: { valorCentavos: true } } },
+    }),
+    db.pagamentoPacote.findMany({
+      where: {
+        status: "CONFIRMADO",
+        pagoEm: {
+          gte: paraDataDoBanco(periodo.de),
+          // pagoEm é instante; limita pelo fim do dia civil em UTC do período.
+          lt: new Date(paraDataDoBanco(periodo.ate).getTime() + 24 * 60 * 60 * 1000),
+        },
+      },
+      select: { valorCentavos: true },
+    }),
+  ])
+  const recebidoAntecipadoPacotesCentavos = pagamentosPacote.reduce((s, p) => s + p.valorCentavos, 0)
+  return { periodo, ...totalizarResumoFinanceiro(pedidos), recebidoAntecipadoPacotesCentavos }
 }
 
 export async function obterPainelFinanceiro(tenantId: string, periodo: PeriodoFinanceiro) {
@@ -41,7 +56,8 @@ export async function obterPainelFinanceiro(tenantId: string, periodo: PeriodoFi
   ])
   const taxas = { pixPercent: config?.taxaPixPercent.toNumber() ?? 0, cartaoPercent: config?.taxaCartaoPercent.toNumber() ?? 0 }
   const margens = calcularMargensFinanceiras(pedidos, taxas, ({ id, numero, dataEntrega }) => ({ id, numero, dataEntrega: daDataDoBanco(dataEntrega) }))
-  return { resumo: { periodo, ...totalizarResumoFinanceiro(pedidos) }, margens: { periodo, ...margens } }
+  const resumoBase = await obterResumoFinanceiro(tenantId, periodo)
+  return { resumo: resumoBase, margens: { periodo, ...margens } }
 }
 
 export async function obterMargensFinanceiras(tenantId: string, periodo: PeriodoFinanceiro) {

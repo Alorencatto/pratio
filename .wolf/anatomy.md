@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T13:15:39.173Z
-> Files: 749 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T15:59:15.077Z
+> Files: 773 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -139,7 +139,7 @@
 
 ## app/(app)/clientes/[id]/
 
-- `page.tsx` — metadata (~517 tok)
+- `page.tsx` — metadata (~709 tok)
 
 ## app/(app)/clientes/[id]/editar/
 
@@ -224,6 +224,18 @@
 ## app/(app)/onboarding/
 
 - `page.tsx` — RF-003: onboarding do negócio. Os dados vêm da sessão; o layout do app já mostra o shell. (~444 tok)
+
+## app/(app)/pacotes/
+
+- `page.tsx` — metadata (~399 tok)
+
+## app/(app)/pacotes/[id]/editar/
+
+- `page.tsx` — metadata — renders form (~579 tok)
+
+## app/(app)/pacotes/novo/
+
+- `page.tsx` — metadata — renders form (~358 tok)
 
 ## app/(app)/pedidos/
 
@@ -526,6 +538,14 @@
 
 - `route.ts` — Next.js API route (~394 tok)
 
+## app/api/v1/clientes/[id]/pacotes/
+
+- `route.ts` — Next.js API route (~426 tok)
+
+## app/api/v1/clientes/[id]/pacotes/[pacoteId]/
+
+- `route.ts` — Next.js API route (~254 tok)
+
 ## app/api/v1/clientes/[id]/pedidos/
 
 - `route.ts` — Next.js API route (~216 tok)
@@ -729,6 +749,18 @@
 ## app/api/v1/nutricao/previa/
 
 - `route.ts` — Next.js API route (~477 tok)
+
+## app/api/v1/pacotes/alertas/
+
+- `route.ts` — Next.js API route (~187 tok)
+
+## app/api/v1/pacotes/modelos/
+
+- `route.ts` — Next.js API route (~302 tok)
+
+## app/api/v1/pacotes/modelos/[id]/
+
+- `route.ts` — Next.js API route (~340 tok)
 
 ## app/api/v1/pedidos/
 
@@ -936,7 +968,7 @@
 
 ## components/clientes/
 
-- `detalhe-do-cliente.tsx` — formatarDataHora — uses useRouter, useState (~3200 tok)
+- `detalhe-do-cliente.tsx` — formatarDataHora (~3409 tok)
 - `editor-de-enderecos.tsx` — OPCOES_UF (~1359 tok)
 - `formulario-cliente.tsx` — ENDERECO_VAZIO — uses useRouter, useState (~2870 tok)
 - `historico-de-pedidos.tsx` — HistoricoDePedidosCliente — renders table (~1276 tok)
@@ -1080,6 +1112,12 @@
 - `checklist-de-ativacao.tsx` — Checklist de ativação com progresso real do catálogo (RF-003). (~589 tok)
 - `formulario-onboarding.tsx` — RF-003: onboarding em dois passos (negócio, depois o checklist). Layout do template `form-wizard-vertical`, sem a régua lateral. (~2726 tok)
 
+## components/pacotes/
+
+- `formulario-modelo-pacote.tsx` — Selecionar “Todas” limpa o resto; escolher um item específico remove “Todas”. (~2331 tok)
+- `lista-de-modelos-pacote.tsx` — ListaDeModelosPacote — renders table (~1609 tok)
+- `painel-pacotes-do-cliente.tsx` — METODOS (~1294 tok)
+
 ## components/pedidos/
 
 - `acao-etiquetas-do-dia.tsx` — Etiquetas de expedição dos pedidos do dia. RF-506. (~386 tok)
@@ -1093,7 +1131,7 @@
 - `dialogo-cancelamento.tsx` — Diálogo destrutivo de confirmação com motivo obrigatório (RF-408). (~732 tok)
 - `dialogo-motivo-cancelamento.tsx` — Motivo obrigatório antes de cancelar a partir do quadro (RF-408). (~504 tok)
 - `entrega-do-pedido.tsx` — Passo 4 do pedido: onde e quando entregar, e observações. Abaixo do trabalho principal. (~976 tok)
-- `formulario-pedido.tsx` — Pedido manual do painel (RF-401), no layout desktop do ADR 0038: (~3218 tok)
+- `formulario-pedido.tsx` — Pedido manual do painel (RF-401), no layout desktop do ADR 0038: (~4106 tok)
 - `itens-do-pedido.tsx` — Passo 2 do pedido: produtos e quantidades. A lista de itens rola na própria região. (~1364 tok)
 - `kanban-em-abas.tsx` — No celular, uma etapa por vez, com o mesmo card e a mesma gravação do quadro (RF-402, RF-403). (~799 tok)
 - `lista-de-pedidos.tsx` — PAGAMENTOS — renders table (~4145 tok)
@@ -1106,7 +1144,7 @@
 - `quadro-kanban.tsx` — Distância (px) que o ponteiro precisa percorrer para um clique virar arrasto. (~2005 tok)
 - `resumo-do-pedido.tsx` — Só ao criar: o pedido começa pendente por padrão. (~1291 tok)
 - `totais-do-pedido.test.ts` — Declares bolo (~531 tok)
-- `totais-do-pedido.ts` — null = genérico; preenchido = personalizado (#167). (~727 tok)
+- `totais-do-pedido.ts` — null = genérico; preenchido = personalizado (#167). (~750 tok)
 - `use-movimento-do-pedido.ts` — Arrasto, menu e atalho de avanço compartilham a mesma gravação de status. (~846 tok)
 - `validacao-pedido.test.ts` — Declares base (~370 tok)
 - `validacao-pedido.ts` — Validação no envio, espelhando `esquemaCriarPedido`, com texto de correção em pt-BR (ADR 0038). (~1112 tok)
@@ -1189,7 +1227,7 @@
 - `carregando.tsx` — Carregando (~74 tok)
 - `icones-de-navegacao.ts` — Ícones exibidos quando o menu lateral está recolhido (só ícone). (~244 tok)
 - `navegacao-inferior.tsx` — Atalhos fixos no rodapé do celular (seção 21.6). O menu completo continua na gaveta lateral. (~682 tok)
-- `navegacao.ts` — Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar  (~1338 tok)
+- `navegacao.ts` — Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar  (~1388 tok)
 - `preferencia-do-menu.ts` — Dinâmico: só chamar dentro de <Suspense>, junto da leitura da sessão. (~168 tok)
 - `shell-autenticado.tsx` — Lê a sessão (dinâmico: precisa estar dentro de <Suspense>) e monta o shell do produtor. (~536 tok)
 - `shell-da-plataforma.tsx` — ShellDaPlataforma (~270 tok)
@@ -1201,8 +1239,8 @@
 - `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~14229 tok)
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6838 tok)
 - `modulos-e-funcionalidades.md` — Pratio — Módulos e funcionalidades (~9267 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~52610 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~10697 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~53115 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~10781 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 - `revisao-m0-m7.md` — Revisão de implementação M0–M7 (~783 tok)
 
@@ -1292,8 +1330,9 @@
 - `0078-produto-personalizado-por-cliente.md` — 0078 — Produto personalizado por cliente (~310 tok)
 - `0079-etiqueta-marca-e-prazo.md` — 0079 — Etiqueta com marca, prazo em destaque e porções calculadas (~427 tok)
 - `0080-etiqueta-por-pedido.md` — 0080 — Etiqueta por pedido (expedição com marca) (~262 tok)
+- `0081-pacotes-prepagos.md` — 0081 — Pacotes pré-pagos com saldo de unidades (~500 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
-- `README.md` — Project documentation (~1991 tok)
+- `README.md` — Project documentation (~2138 tok)
 
 ## docs/padroes/
 
@@ -1344,8 +1383,13 @@
 - `nutricao.ts` — Calcula nutrientes sem banco ou efeitos colaterais. RF-209/RF-1001. (~2509 tok)
 - `ordens-producao-lote.test.ts` — Declares ResultadoDoDiaNoLote (~510 tok)
 - `ordens-producao-lote.ts` — Maior período (inclusive) para gerar ordens diárias de uma vez (RF-510). (~796 tok)
+- `pacote.test.ts` — Declares elegiveis (~1173 tok)
+- `pacote.ts` — Marcador de snapshot / UI para “todas” as opções elegíveis. (~1435 tok)
+- `pagamento.test.ts` — Declares p (~276 tok)
+- `pagamento.ts` — Exports statusPagamentoDoPedido, saldoDoPedido (~292 tok)
 - `pendencias-nutricionais.test.ts` — Declares ordenadas (~355 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaOrdenavel, intervaloDaSemana, cardapioCobreSemana, ordenarPendencias (~294 tok)
+- `permissoes.ts` — Quem cadastra e altera insumos, receitas e produtos (seção 8.4). Cozinha só vê. (~649 tok)
 - `porcoes-do-rotulo.test.ts` (~487 tok)
 - `porcoes-do-rotulo.ts` — RF-1006 / #162: porções por embalagem a partir de peso ÷ porção (só em g). (~716 tok)
 - `prazo-da-etiqueta.test.ts` (~359 tok)
@@ -1399,9 +1443,10 @@
 - `negocio.test.ts` — onboardingValido: mensagens (~1754 tok)
 - `negocio.ts` — Onboarding (RF-003): nome, endereço (slug) e tipo de operação. A unicidade do slug é checada no serv (~1469 tok)
 - `nutricao.ts` — Zod schemas: valorNutricional, itemDePrevia, esquemaPreviaNutricional (~621 tok)
+- `pacote.ts` — Zod schemas: metodo, esquemaFiltrosModelosPacote, esquemaVenderPacote, esquemaAbatimentoItem + 1 mor (~611 tok)
 - `paginacao-do-estoque.test.ts` (~210 tok)
 - `pedido-filtros.test.ts` (~99 tok)
-- `pedido.ts` — Zod schemas: endereco, desconto, base, esquemaStatusPedido + 7 more (~1227 tok)
+- `pedido.ts` — Zod schemas: endereco, desconto, base, esquemaStatusPedido + 7 more (~1265 tok)
 - `producao.test.ts` — Declares entrada (~1021 tok)
 - `producao.ts` — Na query string chega "true"/"false"; no corpo JSON, booleano. Padrão: não incluir pendentes. (~931 tok)
 - `produto.ts` — Zod schemas: item, itens, esquemaProduto, esquemaFiltrosProdutos + 1 more (~767 tok)
@@ -1425,18 +1470,22 @@
 - `etiquetas-de-pedido-pdf.ts` — Monta o conteúdo no contrato da etiqueta com marca (mesmo chrome do produto). (~1023 tok)
 - `etiquetas-de-pedido.ts` — Formatos iguais aos da etiqueta de produto (visual/marca), conteúdo de expedição. (~2472 tok)
 - `explicacao-nutricional.ts` — Exports explicarNutricao, simularComposicao (~1688 tok)
-- `financeiro.ts` — RF-906: fechamento do período sem dupla contagem (custo direto + indiretos reais). (~1569 tok)
+- `financeiro.ts` — RF-906: fechamento do período sem dupla contagem (custo direto + indiretos reais). (~1742 tok)
 - `garantir-calculo-nutricional.ts` — Se o cache do produto está DESATUALIZADO, tenta recalcular antes de exibir ou validar o rótulo. (~154 tok)
 - `hash-entrada-nutricional.ts` — Exports hashEntradaNutricional (~399 tok)
-- `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~3137 tok)
+- `hoje.ts` — Painel "Hoje" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio. (~3498 tok)
 - `insumos-nutricao.ts` — Exports LinhaNutricionalDoInsumo, obterCadastroNutricional, sobrescreverNutrientesDoInsumo (~1904 tok)
 - `marcacoes-producao.ts` — Marcação leve só existe sem o módulo Estoque (RF-509). (~1309 tok)
 - `negocio.ts` — Dados básicos do negócio do tenant da sessão (a extension restringe o `Tenant` ao próprio id). (~255 tok)
 - `nutricao.ts` — Marca caches derivados como obsoletos sem executar o recálculo dentro da transação de origem. RF-209 (~4881 tok)
 - `onboarding.ts` — Verdadeiro com o marco no AuditLog, ou quando nome e endereço físico já estão preenchidos (seeds). (~1546 tok)
 - `ordens-producao.ts` — RF-510: gera uma ordem diária por dia do período (≤ 7 dias). (~2354 tok)
-- `pagamentos-de-pedido.ts` — Exports aplicarRegistroDePagamento, aplicarEstornoDePagamento, registrarPagamento, estornarPagamento (~2066 tok)
-- `pedidos.ts` — Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse (~6122 tok)
+- `pacotes-abatimento.ts` — Aplica abatimentos na mesma transação da criação do pedido. (~2664 tok)
+- `pacotes-cliente.ts` — Exports projetarPacoteCliente, listarPacotesDoCliente, extratoDoPacote, venderPacote + 2 more (~2282 tok)
+- `pacotes-modelos.ts` — Exports exigirGestaoDeModelosPacote, exigirOperacaoDePacote, listarModelosPacote, obterModeloPacote  (~2317 tok)
+- `pacotes.ts` (~151 tok)
+- `pagamentos-de-pedido.ts` — Exports aplicarRegistroDePagamento, aplicarEstornoDePagamento, registrarPagamento, estornarPagamento (~2179 tok)
+- `pedidos.ts` — Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse (~6657 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaNutricional, listarPendenciasNutricionais, listarPendenciasDeHoje (~743 tok)
 - `privacidade-do-cliente.ts` — Exports anonimizarCliente (~1000 tok)
 - `producao.ts` — Produção planejada e necessidades de insumos (RF-502/503, ADR 0014). Lê só pelo client do tenant, (~4033 tok)
@@ -1474,7 +1523,7 @@
 
 ## lib/tenant/
 
-- `regras-de-tenant.ts` — Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta (~1361 tok)
+- `regras-de-tenant.ts` — Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta (~1398 tok)
 
 ## lib/ui/
 
@@ -1482,7 +1531,7 @@
 
 ## prisma/
 
-- `schema.prisma` — Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. (~16079 tok)
+- `schema.prisma` — Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. (~17532 tok)
 - `seed.ts` — Planos (seção 13). Idempotente: pode ser executado várias vezes. (~310 tok)
 
 ## prisma/migrations/20261202220000_alimento_referencia_unico/
@@ -1504,6 +1553,14 @@
 ## prisma/migrations/20261206210000_produto_cliente/
 
 - `migration.sql` — RF-203 revisão / #167: produto personalizado com cliente opcional. (~352 tok)
+
+## prisma/migrations/20261207140000_pacotes_prepagos/
+
+- `migration.sql` — CreateEnum (~2009 tok)
+
+## prisma/migrations/20261207150000_pacote_elegivel_todos/
+
+- `migration.sql` — AlterTable (~52 tok)
 
 ## prisma/seed-demo/
 

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T13:15:39.173Z",
-    "fileCount": 749,
+    "lastScanned": "2026-12-07T15:59:15.077Z",
+    "fileCount": 773,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "4b307b61105a30074d2083928a95860606984f76e46421c7361af2436271c743",
-    "storeUpdatedAt": "2026-12-07T13:15:39.186Z",
-    "rootHash": "3c5af8503c1907d0"
+    "renderedHash": "895440999d69d9520a82eb9146e450d94bda1d26f0120bbe60e622738bd71961",
+    "storeUpdatedAt": "2026-12-07T15:59:15.092Z",
+    "rootHash": "d805e42aee45f293"
   },
   "files": {
     "AGENTS.md": {
@@ -32,11 +32,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 52610,
-      "hash": "c9cd72c07d722eee",
-      "size": 215169,
-      "mtimeMs": 1796649334195.75,
-      "updatedAt": "2026-12-07T13:15:34.263Z",
+      "tokens": 53115,
+      "hash": "d1f05661e03079b6",
+      "size": 217231,
+      "mtimeMs": 1796652988651.3696,
+      "updatedAt": "2026-12-07T14:16:28.732Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -389,20 +389,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 1991,
-      "hash": "c05d2415a20af408",
-      "size": 8082,
-      "mtimeMs": 1796581291416.4192,
-      "updatedAt": "2026-12-06T18:21:31.470Z",
+      "tokens": 2138,
+      "hash": "ddd0bcde3f106cc2",
+      "size": 8674,
+      "mtimeMs": 1796653217526.0132,
+      "updatedAt": "2026-12-07T14:20:18.112Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 10697,
-      "hash": "a25402754c86deda",
-      "size": 43197,
-      "mtimeMs": 1796649336035.7932,
-      "updatedAt": "2026-12-07T13:15:36.097Z",
+      "tokens": 10781,
+      "hash": "f548927f96242fba",
+      "size": 43530,
+      "mtimeMs": 1796653220353.5852,
+      "updatedAt": "2026-12-07T14:20:20.535Z",
       "source": "hook"
     },
     "README.md": {
@@ -1756,96 +1756,96 @@
     },
     "lib/services/hoje.ts": {
       "description": "Painel \"Hoje\" (RF-501): o que produzir, comprar, entregar e receber numa data do fuso do negócio.",
-      "tokens": 3137,
-      "hash": "775e717c30980ade",
-      "size": 11847,
-      "mtimeMs": 1796549254243.969,
-      "updatedAt": "2026-12-06T10:39:14.601Z",
-      "source": "md-import",
+      "tokens": 3498,
+      "hash": "beb576b6d03d5e37",
+      "size": 12266,
+      "mtimeMs": 1796653229107.0532,
+      "updatedAt": "2026-12-07T14:20:29.225Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "PedidoDoDia",
           "kind": "section",
-          "startLine": 42,
-          "endLine": 52,
+          "startLine": 43,
+          "endLine": 53,
           "tokens": 64
         },
         {
           "name": "PedidoQueExigeAcao",
           "kind": "section",
-          "startLine": 53,
-          "endLine": 60,
+          "startLine": 54,
+          "endLine": 61,
           "tokens": 39
         },
         {
           "name": "PainelDeProducao",
           "kind": "section",
-          "startLine": 61,
-          "endLine": 77,
-          "tokens": 163
+          "startLine": 62,
+          "endLine": 80,
+          "tokens": 191
         },
         {
           "name": "PainelFinanceiro",
           "kind": "section",
-          "startLine": 78,
-          "endLine": 86,
+          "startLine": 81,
+          "endLine": 89,
           "tokens": 48
         },
         {
           "name": "PainelDeHoje",
           "kind": "section",
-          "startLine": 87,
-          "endLine": 103,
+          "startLine": 90,
+          "endLine": 106,
           "tokens": 177
         },
         {
           "name": "janelaDoPedido",
           "kind": "fn",
-          "startLine": 104,
-          "endLine": 108,
+          "startLine": 107,
+          "endLine": 111,
           "tokens": 48
         },
         {
           "name": "painelDeProducaoDe",
           "kind": "fn",
-          "startLine": 109,
-          "endLine": 129,
-          "tokens": 272
+          "startLine": 112,
+          "endLine": 137,
+          "tokens": 322
         },
         {
           "name": "montarProducao",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 134,
+          "startLine": 138,
+          "endLine": 142,
           "tokens": 110
         },
         {
           "name": "montarPrevisaoProducao",
           "kind": "fn",
-          "startLine": 135,
-          "endLine": 162,
+          "startLine": 143,
+          "endLine": 170,
           "tokens": 411
         },
         {
           "name": "totalizarFinanceiro",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 189,
+          "startLine": 171,
+          "endLine": 197,
           "tokens": 224
         },
         {
           "name": "sobreOPedido",
           "kind": "fn",
-          "startLine": 190,
-          "endLine": 194,
+          "startLine": 198,
+          "endLine": 202,
           "tokens": 66
         },
         {
           "name": "obterPainelDeHoje",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 308,
-          "tokens": 1238
+          "startLine": 203,
+          "endLine": 318,
+          "tokens": 1261
         }
       ]
     },
@@ -2535,12 +2535,12 @@
     },
     "components/shell/navegacao.ts": {
       "description": "Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar ",
-      "tokens": 1338,
-      "hash": "cd86c566f301e851",
-      "size": 4717,
-      "mtimeMs": 1796581843294.04,
-      "updatedAt": "2026-12-06T23:11:35.113Z",
-      "source": "scan",
+      "tokens": 1388,
+      "hash": "2faa045350ab7be1",
+      "size": 4892,
+      "mtimeMs": 1796653204555.6377,
+      "updatedAt": "2026-12-07T14:20:04.729Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "ItemDeNavegacao",
@@ -2553,18 +2553,17 @@
           "name": "SecaoDeNavegacao",
           "kind": "section",
           "startLine": 39,
-          "endLine": 84,
-          "tokens": 540
+          "endLine": 85,
+          "tokens": 559
         },
         {
           "name": "navegacaoDoTenant",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 117,
-          "tokens": 462
+          "startLine": 86,
+          "endLine": 119,
+          "tokens": 488
         }
-      ],
-      "importance": 0.5525
+      ]
     },
     "components/shell/preferencia-do-menu.ts": {
       "description": "Dinâmico: só chamar dentro de <Suspense>, junto da leitura da sessão.",
@@ -3727,11 +3726,11 @@
     },
     "lib/schemas/pedido.ts": {
       "description": "Zod schemas: endereco, desconto, base, esquemaStatusPedido + 7 more",
-      "tokens": 1227,
-      "hash": "3517dd134ba11836",
-      "size": 4300,
-      "mtimeMs": 1796392775684.9487,
-      "updatedAt": "2026-12-04T13:59:35.742Z",
+      "tokens": 1265,
+      "hash": "592e5a75cb9be709",
+      "size": 4433,
+      "mtimeMs": 1796653105637.6943,
+      "updatedAt": "2026-12-07T14:18:25.918Z",
       "source": "hook"
     },
     "components/pedidos/pedido-linha.ts": {
@@ -7421,30 +7420,28 @@
     },
     "app/(app)/clientes/[id]/page.tsx": {
       "description": "metadata",
-      "tokens": 517,
-      "hash": "e3852252d0ffb1b1",
-      "size": 1808,
-      "mtimeMs": 1796224315487.4094,
-      "updatedAt": "2026-12-06T23:11:35.041Z",
-      "source": "scan",
+      "tokens": 709,
+      "hash": "2e5d929c59cf231b",
+      "size": 2479,
+      "mtimeMs": 1796653210080.8167,
+      "updatedAt": "2026-12-07T14:20:10.279Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "PaginaDetalheCliente",
           "kind": "fn",
-          "startLine": 16,
-          "endLine": 26,
+          "startLine": 17,
+          "endLine": 28,
           "tokens": 60
         },
         {
           "name": "Conteudo",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 53,
-          "tokens": 252
+          "startLine": 29,
+          "endLine": 71,
+          "tokens": 414
         }
-      ],
-      "symbolSource": "ts",
-      "importance": 0.1209
+      ]
     },
     "app/(app)/clientes/loading.tsx": {
       "description": "CarregandoClientes",
@@ -9574,42 +9571,36 @@
       "skeleton": "interface CardapioLinha extends Record<string, unknown> {\nfunction formatarPeriodo(inicio: ISODateString, fim: ISODateString, hoje: ISODateString) {\nexport function ListaDeCardapios({"
     },
     "components/clientes/detalhe-do-cliente.tsx": {
-      "description": "formatarDataHora — uses useRouter, useState",
-      "tokens": 3200,
-      "hash": "a69dc05b59dd74fc",
-      "size": 11235,
-      "mtimeMs": 1796413279013.1028,
-      "updatedAt": "2026-12-06T23:11:35.083Z",
-      "source": "scan",
+      "description": "formatarDataHora",
+      "tokens": 3409,
+      "hash": "22d1ae0b5686099c",
+      "size": 11966,
+      "mtimeMs": 1796653212879.4587,
+      "updatedAt": "2026-12-07T14:20:13.119Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "ClienteDetalheDados",
           "kind": "section",
-          "startLine": 27,
-          "endLine": 59,
-          "tokens": 214
+          "startLine": 29,
+          "endLine": 62,
+          "tokens": 215
         },
         {
           "name": "formatarDataHora",
           "kind": "fn",
-          "startLine": 61,
-          "endLine": 62,
+          "startLine": 63,
+          "endLine": 65,
           "tokens": 42
         },
         {
           "name": "DetalheDoCliente",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 292,
-          "tokens": 2584
+          "startLine": 66,
+          "endLine": 317,
+          "tokens": 2767
         }
-      ],
-      "symbolSource": "ts",
-      "imports": [
-        "components/clientes/historico-de-pedidos.tsx"
-      ],
-      "importance": 0.1209,
-      "skeleton": "export interface ClienteDetalheDados {\nconst formatarDataHora = (d: Date | string) =>\nexport function DetalheDoCliente({"
+      ]
     },
     "components/clientes/editor-de-enderecos.tsx": {
       "description": "OPCOES_UF",
@@ -11192,51 +11183,42 @@
     },
     "components/pedidos/formulario-pedido.tsx": {
       "description": "Pedido manual do painel (RF-401), no layout desktop do ADR 0038:",
-      "tokens": 3218,
-      "hash": "2b2a28f331503312",
-      "size": 11283,
-      "mtimeMs": 1796597997257.2078,
-      "updatedAt": "2026-12-06T23:11:35.103Z",
-      "source": "scan",
+      "tokens": 4106,
+      "hash": "c50b19cfee3b7065",
+      "size": 14394,
+      "mtimeMs": 1796659082463.529,
+      "updatedAt": "2026-12-07T15:58:02.519Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "InicialPedido",
           "kind": "section",
-          "startLine": 26,
-          "endLine": 27,
+          "startLine": 29,
+          "endLine": 30,
           "tokens": 112
         },
         {
           "name": "hojeLocal",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 29,
+          "startLine": 31,
+          "endLine": 32,
           "tokens": 47
         },
         {
           "name": "enderecoInicial",
           "kind": "fn",
-          "startLine": 30,
-          "endLine": 44,
+          "startLine": 33,
+          "endLine": 47,
           "tokens": 168
         },
         {
           "name": "FormularioPedido",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 224,
-          "tokens": 2500
+          "startLine": 48,
+          "endLine": 309,
+          "tokens": 3350
         }
-      ],
-      "imports": [
-        "components/pedidos/cliente-do-pedido.tsx",
-        "components/pedidos/entrega-do-pedido.tsx",
-        "components/pedidos/itens-do-pedido.tsx",
-        "components/pedidos/resumo-do-pedido.tsx",
-        "components/pedidos/totais-do-pedido.ts",
-        "components/pedidos/validacao-pedido.ts"
-      ],
-      "importance": 0.1209
+      ]
     },
     "components/pedidos/itens-do-pedido.tsx": {
       "description": "Passo 2 do pedido: produtos e quantidades. A lista de itens rola na própria região.",
@@ -11408,43 +11390,42 @@
     },
     "components/pedidos/totais-do-pedido.ts": {
       "description": "null = genérico; preenchido = personalizado (#167).",
-      "tokens": 727,
-      "hash": "b2bc18edf258af83",
-      "size": 2554,
-      "mtimeMs": 1796597956154.97,
-      "updatedAt": "2026-12-06T23:11:35.105Z",
-      "source": "scan",
+      "tokens": 750,
+      "hash": "cb04acaf6ed82d30",
+      "size": 2634,
+      "mtimeMs": 1796653254727.2063,
+      "updatedAt": "2026-12-07T14:20:54.785Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "ProdutoDoPedido",
           "kind": "section",
           "startLine": 3,
-          "endLine": 12,
-          "tokens": 89
+          "endLine": 14,
+          "tokens": 112
         },
         {
           "name": "ItemDoPedido",
           "kind": "section",
-          "startLine": 13,
-          "endLine": 19,
+          "startLine": 15,
+          "endLine": 21,
           "tokens": 43
         },
         {
           "name": "TotaisDoPedido",
           "kind": "section",
-          "startLine": 20,
-          "endLine": 34,
+          "startLine": 22,
+          "endLine": 36,
           "tokens": 129
         },
         {
           "name": "calcularTotaisDoPedido",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 64,
+          "startLine": 37,
+          "endLine": 66,
           "tokens": 432
         }
-      ],
-      "importance": 0.4755
+      ]
     },
     "components/pedidos/validacao-pedido.test.ts": {
       "description": "Declares base",
@@ -13117,11 +13098,11 @@
     },
     "prisma/schema.prisma": {
       "description": "Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design.",
-      "tokens": 16079,
-      "hash": "dcfb8e5bfc89cbf5",
-      "size": 60399,
-      "mtimeMs": 1796647968633.63,
-      "updatedAt": "2026-12-07T12:52:48.698Z",
+      "tokens": 17532,
+      "hash": "9d7da4d176ff0b94",
+      "size": 65854,
+      "mtimeMs": 1796654299662.784,
+      "updatedAt": "2026-12-07T14:38:19.734Z",
       "source": "hook"
     },
     "prisma/migrations/20261206070000_marcacao_producao_leve/migration.sql": {
@@ -13135,39 +13116,39 @@
     },
     "lib/tenant/regras-de-tenant.ts": {
       "description": "Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta",
-      "tokens": 1361,
-      "hash": "1f790eb87c67e3c5",
-      "size": 4799,
-      "mtimeMs": 1796580943444.6726,
-      "updatedAt": "2026-12-06T18:15:43.510Z",
+      "tokens": 1398,
+      "hash": "acfc667c5ea496a5",
+      "size": 4928,
+      "mtimeMs": 1796653046629.209,
+      "updatedAt": "2026-12-07T14:17:26.745Z",
       "source": "hook",
       "symbols": [
         {
           "name": "exigirSemDivergencia",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 110,
+          "startLine": 111,
+          "endLine": 116,
           "tokens": 72
         },
         {
           "name": "comTenantNoWhere",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 117,
+          "startLine": 117,
+          "endLine": 123,
           "tokens": 108
         },
         {
           "name": "comTenantNaLinha",
           "kind": "fn",
-          "startLine": 118,
-          "endLine": 127,
+          "startLine": 124,
+          "endLine": 133,
           "tokens": 109
         },
         {
           "name": "aplicarTenant",
           "kind": "fn",
-          "startLine": 128,
-          "endLine": 161,
+          "startLine": 134,
+          "endLine": 167,
           "tokens": 418
         }
       ]
@@ -13506,9 +13487,56 @@
     },
     "lib/services/pagamentos-de-pedido.ts": {
       "description": "Exports aplicarRegistroDePagamento, aplicarEstornoDePagamento, registrarPagamento, estornarPagamento",
-      "tokens": 2066,
-      "updatedAt": "2026-12-06T10:39:14.601Z",
-      "source": "md-import"
+      "tokens": 2179,
+      "hash": "0b7149451fe2f8be",
+      "size": 7633,
+      "mtimeMs": 1796653064805.5588,
+      "updatedAt": "2026-12-07T14:17:44.986Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "recalcularStatus",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 19,
+          "tokens": 164
+        },
+        {
+          "name": "aplicarRegistroDePagamento",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 67,
+          "tokens": 471
+        },
+        {
+          "name": "aplicarEstornoDePagamento",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 98,
+          "tokens": 313
+        },
+        {
+          "name": "registrarPagamento",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 118,
+          "tokens": 241
+        },
+        {
+          "name": "estornarPagamento",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 137,
+          "tokens": 221
+        },
+        {
+          "name": "aplicarDesconto",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 185,
+          "tokens": 619
+        }
+      ]
     },
     "lib/services/assistente/acoes-nucleo.ts": {
       "description": "Mesmos papéis de `POST /api/v1/pedidos/[id]/status`.",
@@ -14327,103 +14355,103 @@
     },
     "lib/services/pedidos.ts": {
       "description": "Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse",
-      "tokens": 6122,
-      "hash": "b5f369f81aa69e15",
-      "size": 21442,
-      "mtimeMs": 1796593720416.2756,
-      "updatedAt": "2026-12-06T21:48:40.816Z",
+      "tokens": 6657,
+      "hash": "ff3cf2e83ed60d6f",
+      "size": 23315,
+      "mtimeMs": 1796653526029.2654,
+      "updatedAt": "2026-12-07T14:25:26.108Z",
       "source": "hook",
       "symbols": [
         {
           "name": "validarData",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 26,
+          "startLine": 30,
+          "endLine": 32,
           "tokens": 53
         },
         {
           "name": "formatar",
           "kind": "fn",
-          "startLine": 27,
-          "endLine": 27,
+          "startLine": 33,
+          "endLine": 33,
           "tokens": 18
         },
         {
           "name": "validarAprovacao",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 42,
+          "startLine": 34,
+          "endLine": 48,
           "tokens": 214
         },
         {
           "name": "garantirProdutosDoCliente",
           "kind": "fn",
-          "startLine": 43,
-          "endLine": 52,
+          "startLine": 49,
+          "endLine": 58,
           "tokens": 98
         },
         {
           "name": "dadosFinanceiros",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 81,
+          "startLine": 59,
+          "endLine": 87,
           "tokens": 422
         },
         {
           "name": "criarPedidoNaTransacao",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 107,
-          "tokens": 1124
+          "startLine": 88,
+          "endLine": 167,
+          "tokens": 1491
         },
         {
           "name": "criarPedido",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 124,
-          "tokens": 433
+          "startLine": 168,
+          "endLine": 192,
+          "tokens": 456
         },
         {
           "name": "travarCapacidade",
           "kind": "fn",
-          "startLine": 125,
-          "endLine": 130,
+          "startLine": 193,
+          "endLine": 198,
           "tokens": 97
         },
         {
           "name": "obterPedido",
           "kind": "fn",
-          "startLine": 131,
-          "endLine": 147,
+          "startLine": 199,
+          "endLine": 215,
           "tokens": 558
         },
         {
           "name": "listarPedidos",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 157,
+          "startLine": 216,
+          "endLine": 225,
           "tokens": 540
         },
         {
           "name": "atualizarPedido",
           "kind": "fn",
-          "startLine": 158,
-          "endLine": 198,
+          "startLine": 226,
+          "endLine": 266,
           "tokens": 1252
         },
         {
           "name": "duplicarPedido",
           "kind": "fn",
-          "startLine": 199,
-          "endLine": 208,
+          "startLine": 267,
+          "endLine": 276,
           "tokens": 384
         },
         {
           "name": "cancelarPedido",
           "kind": "fn",
-          "startLine": 209,
-          "endLine": 222,
-          "tokens": 389
+          "startLine": 277,
+          "endLine": 301,
+          "tokens": 478
         }
       ]
     },
@@ -14449,11 +14477,11 @@
     },
     "lib/services/financeiro.ts": {
       "description": "RF-906: fechamento do período sem dupla contagem (custo direto + indiretos reais).",
-      "tokens": 1569,
-      "hash": "63465833a53038a6",
-      "size": 5490,
-      "mtimeMs": 1796581191337.9243,
-      "updatedAt": "2026-12-06T18:19:51.428Z",
+      "tokens": 1742,
+      "hash": "a3bd55fdf6a50181",
+      "size": 6097,
+      "mtimeMs": 1796653508231.13,
+      "updatedAt": "2026-12-07T14:25:08.311Z",
       "source": "hook",
       "symbols": [
         {
@@ -14467,28 +14495,28 @@
           "name": "obterResumoFinanceiro",
           "kind": "fn",
           "startLine": 16,
-          "endLine": 23,
-          "tokens": 110
+          "endLine": 38,
+          "tokens": 275
         },
         {
           "name": "obterPainelFinanceiro",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 46,
-          "tokens": 373
+          "startLine": 39,
+          "endLine": 62,
+          "tokens": 381
         },
         {
           "name": "obterMargensFinanceiras",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 51,
+          "startLine": 63,
+          "endLine": 67,
           "tokens": 72
         },
         {
           "name": "obterFechamentoFinanceiro",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 115,
+          "startLine": 68,
+          "endLine": 131,
           "tokens": 798
         }
       ]
@@ -15719,6 +15747,576 @@
           "startLine": 110,
           "endLine": 125,
           "tokens": 127
+        }
+      ]
+    },
+    "docs/decisoes/0081-pacotes-prepagos.md": {
+      "description": "0081 — Pacotes pré-pagos com saldo de unidades",
+      "tokens": 500,
+      "hash": "0cbc6863cf57fb40",
+      "size": 2040,
+      "mtimeMs": 1796652980194.0144,
+      "updatedAt": "2026-12-07T14:16:20.273Z",
+      "source": "hook"
+    },
+    "lib/domain/pacote.ts": {
+      "description": "Marcador de snapshot / UI para “todas” as opções elegíveis.",
+      "tokens": 1435,
+      "hash": "ae3ec93cacb31760",
+      "size": 5038,
+      "mtimeMs": 1796659073546.2026,
+      "updatedAt": "2026-12-07T15:57:53.603Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "saldoUnidades",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 27,
+          "tokens": 89
+        },
+        {
+          "name": "valorUnitarioBaseCentavos",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 36,
+          "tokens": 112
+        },
+        {
+          "name": "valorApropriadoDoConsumo",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 58,
+          "tokens": 226
+        },
+        {
+          "name": "produtoElegivelNoPacote",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 69,
+          "tokens": 144
+        },
+        {
+          "name": "pacoteVencido",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 73,
+          "tokens": 40
+        },
+        {
+          "name": "statusDerivadoDoPacote",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 85,
+          "tokens": 104
+        },
+        {
+          "name": "podeAbaterPacote",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 89,
+          "tokens": 38
+        },
+        {
+          "name": "calcularVencimento",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 97,
+          "tokens": 78
+        },
+        {
+          "name": "alertaVencimentoEm",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 103,
+          "tokens": 68
+        },
+        {
+          "name": "alertaSaldoBaixo",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 108,
+          "tokens": 58
+        },
+        {
+          "name": "unidadesAAbater",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 116,
+          "tokens": 93
+        },
+        {
+          "name": "totalItemComAbatimento",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 132,
+          "tokens": 163
+        },
+        {
+          "name": "somaValoresApropriados",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 136,
+          "tokens": 47
+        }
+      ]
+    },
+    "lib/domain/pacote.test.ts": {
+      "description": "Declares elegiveis",
+      "tokens": 1173,
+      "hash": "c1c8d500a5bec006",
+      "size": 4117,
+      "mtimeMs": 1796654345283.3386,
+      "updatedAt": "2026-12-07T14:39:05.341Z",
+      "source": "hook"
+    },
+    "lib/domain/pagamento.ts": {
+      "description": "Exports statusPagamentoDoPedido, saldoDoPedido",
+      "tokens": 292,
+      "hash": "2b276418ec16d21a",
+      "size": 1020,
+      "mtimeMs": 1796653010458.0044,
+      "updatedAt": "2026-12-07T14:16:50.769Z",
+      "source": "hook"
+    },
+    "lib/domain/permissoes.ts": {
+      "description": "Quem cadastra e altera insumos, receitas e produtos (seção 8.4). Cozinha só vê.",
+      "tokens": 649,
+      "hash": "d839327c113d6ad2",
+      "size": 2295,
+      "mtimeMs": 1796653011722.623,
+      "updatedAt": "2026-12-07T14:16:53.679Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "podeVerCusto",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 10,
+          "tokens": 33
+        },
+        {
+          "name": "podeEditarCatalogo",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 20,
+          "tokens": 116
+        },
+        {
+          "name": "podeAcessarProducao",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 27,
+          "tokens": 88
+        },
+        {
+          "name": "podeAcessarClientes",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 53
+        },
+        {
+          "name": "podeGerenciarModelosDePacote",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 39,
+          "tokens": 82
+        },
+        {
+          "name": "podeOperarPacotes",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 46,
+          "tokens": 92
+        },
+        {
+          "name": "podeAcessarEntregas",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 54
+        },
+        {
+          "name": "podeAcessarEstoque",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 56,
+          "tokens": 37
+        }
+      ]
+    },
+    "prisma/migrations/20261207140000_pacotes_prepagos/migration.sql": {
+      "description": "CreateEnum",
+      "tokens": 2009,
+      "hash": "0e853fdab6b881e4",
+      "size": 7531,
+      "mtimeMs": 1796653054722.8418,
+      "updatedAt": "2026-12-07T14:17:34.794Z",
+      "source": "hook"
+    },
+    "lib/schemas/pacote.ts": {
+      "description": "Zod schemas: metodo, esquemaFiltrosModelosPacote, esquemaVenderPacote, esquemaAbatimentoItem + 1 mor",
+      "tokens": 611,
+      "hash": "5fe10dfa9cd319fb",
+      "size": 2137,
+      "mtimeMs": 1796659074521.8843,
+      "updatedAt": "2026-12-07T15:57:54.577Z",
+      "source": "hook"
+    },
+    "lib/services/pacotes.ts": {
+      "description": "",
+      "tokens": 151,
+      "hash": "f0f401f8d28f68dd",
+      "size": 526,
+      "mtimeMs": 1796659071843.8696,
+      "updatedAt": "2026-12-07T15:57:51.907Z",
+      "source": "hook"
+    },
+    "app/api/v1/pacotes/modelos/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 302,
+      "hash": "c88046dbcc06521b",
+      "size": 1057,
+      "mtimeMs": 1796653135048.4697,
+      "updatedAt": "2026-12-07T14:18:55.215Z",
+      "source": "hook"
+    },
+    "app/api/v1/pacotes/modelos/[id]/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 340,
+      "hash": "c040f870c9c7078c",
+      "size": 1188,
+      "mtimeMs": 1796653135928.9624,
+      "updatedAt": "2026-12-07T14:18:56.083Z",
+      "source": "hook"
+    },
+    "app/api/v1/clientes/[id]/pacotes/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 426,
+      "hash": "dc9498a4ee4774af",
+      "size": 1489,
+      "mtimeMs": 1796653137148.0723,
+      "updatedAt": "2026-12-07T14:18:57.299Z",
+      "source": "hook"
+    },
+    "app/api/v1/clientes/[id]/pacotes/[pacoteId]/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 254,
+      "hash": "5353f3707d96cecf",
+      "size": 888,
+      "mtimeMs": 1796653137890.8184,
+      "updatedAt": "2026-12-07T14:18:58.149Z",
+      "source": "hook"
+    },
+    "app/api/v1/pacotes/alertas/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 187,
+      "hash": "fc2d8327a895962a",
+      "size": 653,
+      "mtimeMs": 1796653138670.2742,
+      "updatedAt": "2026-12-07T14:18:58.836Z",
+      "source": "hook"
+    },
+    "components/pacotes/lista-de-modelos-pacote.tsx": {
+      "description": "ListaDeModelosPacote — renders table",
+      "tokens": 1609,
+      "hash": "b3dd166fee5d6c10",
+      "size": 5649,
+      "mtimeMs": 1796653514166.6084,
+      "updatedAt": "2026-12-07T14:25:14.225Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ListaDeModelosPacote",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 154,
+          "tokens": 1273
+        }
+      ]
+    },
+    "components/pacotes/formulario-modelo-pacote.tsx": {
+      "description": "Selecionar “Todas” limpa o resto; escolher um item específico remove “Todas”.",
+      "tokens": 2331,
+      "hash": "e61905b8d0712d18",
+      "size": 8181,
+      "mtimeMs": 1796654342140.066,
+      "updatedAt": "2026-12-07T14:39:02.261Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "reaisParaCentavos",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 41,
+          "tokens": 65
+        },
+        {
+          "name": "centavosParaReais",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 46,
+          "tokens": 57
+        },
+        {
+          "name": "aoMudarComTodas",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 54,
+          "tokens": 102
+        },
+        {
+          "name": "FormularioModeloPacote",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 230,
+          "tokens": 1767
+        }
+      ]
+    },
+    "app/(app)/pacotes/page.tsx": {
+      "description": "metadata",
+      "tokens": 399,
+      "hash": "982ab5658cd0c0bf",
+      "size": 1396,
+      "mtimeMs": 1796653190093.2222,
+      "updatedAt": "2026-12-07T14:19:50.555Z",
+      "source": "hook"
+    },
+    "app/(app)/pacotes/novo/page.tsx": {
+      "description": "metadata — renders form",
+      "tokens": 358,
+      "hash": "3d3e10144f2f5aa8",
+      "size": 1250,
+      "mtimeMs": 1796654584936.9072,
+      "updatedAt": "2026-12-07T14:43:04.994Z",
+      "source": "hook"
+    },
+    "app/(app)/pacotes/[id]/editar/page.tsx": {
+      "description": "metadata — renders form",
+      "tokens": 579,
+      "hash": "4ac0c68d91be1add",
+      "size": 2025,
+      "mtimeMs": 1796654588768.2898,
+      "updatedAt": "2026-12-07T14:43:08.887Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PaginaEditarPacote",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 21,
+          "tokens": 58
+        },
+        {
+          "name": "Conteudo",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 56,
+          "tokens": 352
+        }
+      ]
+    },
+    "components/pacotes/painel-pacotes-do-cliente.tsx": {
+      "description": "METODOS",
+      "tokens": 1294,
+      "hash": "dea8043cde5ed3bf",
+      "size": 4537,
+      "mtimeMs": 1796659155017.956,
+      "updatedAt": "2026-12-07T15:59:15.076Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PainelPacotesDoCliente",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 135,
+          "tokens": 939
+        }
+      ]
+    },
+    "lib/domain/pagamento.test.ts": {
+      "description": "Declares p",
+      "tokens": 276,
+      "hash": "f6cef4234b50dae2",
+      "size": 964,
+      "mtimeMs": 1796653216129.895,
+      "updatedAt": "2026-12-07T14:20:16.267Z",
+      "source": "hook"
+    },
+    "prisma/migrations/20261207150000_pacote_elegivel_todos/migration.sql": {
+      "description": "AlterTable",
+      "tokens": 52,
+      "hash": "3d72a74ed51eb2d5",
+      "size": 192,
+      "mtimeMs": 1796654299961.559,
+      "updatedAt": "2026-12-07T14:38:20.023Z",
+      "source": "hook"
+    },
+    "lib/services/pacotes-modelos.ts": {
+      "description": "Exports exigirGestaoDeModelosPacote, exigirOperacaoDePacote, listarModelosPacote, obterModeloPacote ",
+      "tokens": 2317,
+      "hash": "baaed70cecafe35d",
+      "size": 8115,
+      "mtimeMs": 1796659025078.4514,
+      "updatedAt": "2026-12-07T15:57:05.138Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "exigirGestaoDeModelosPacote",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 13,
+          "tokens": 38
+        },
+        {
+          "name": "exigirOperacaoDePacote",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 22,
+          "tokens": 98
+        },
+        {
+          "name": "projetarModelo",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 55,
+          "tokens": 324
+        },
+        {
+          "name": "validarElegiveis",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 77,
+          "tokens": 233
+        },
+        {
+          "name": "sincronizarElegiveisDoModelo",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 97,
+          "tokens": 228
+        },
+        {
+          "name": "listarModelosPacote",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 120,
+          "tokens": 246
+        },
+        {
+          "name": "obterModeloPacote",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 126,
+          "tokens": 75
+        },
+        {
+          "name": "criarModeloPacote",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 156,
+          "tokens": 334
+        },
+        {
+          "name": "atualizarModeloPacote",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 189,
+          "tokens": 365
+        },
+        {
+          "name": "desativarModeloPacote",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 211,
+          "tokens": 211
+        }
+      ]
+    },
+    "lib/services/pacotes-cliente.ts": {
+      "description": "Exports projetarPacoteCliente, listarPacotesDoCliente, extratoDoPacote, venderPacote + 2 more",
+      "tokens": 2282,
+      "hash": "054910d25d6c16fa",
+      "size": 7986,
+      "mtimeMs": 1796659045861.793,
+      "updatedAt": "2026-12-07T15:57:25.924Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "projetarPacoteCliente",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 64,
+          "tokens": 429
+        },
+        {
+          "name": "listarPacotesDoCliente",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 98,
+          "tokens": 364
+        },
+        {
+          "name": "extratoDoPacote",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 135,
+          "tokens": 338
+        },
+        {
+          "name": "venderPacote",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 203,
+          "tokens": 668
+        },
+        {
+          "name": "listarAlertasDePacotes",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 222,
+          "tokens": 191
+        },
+        {
+          "name": "pacotesAtivosParaPedido",
+          "kind": "fn",
+          "startLine": 223,
+          "endLine": 230,
+          "tokens": 87
+        }
+      ]
+    },
+    "lib/services/pacotes-abatimento.ts": {
+      "description": "Aplica abatimentos na mesma transação da criação do pedido.",
+      "tokens": 2664,
+      "hash": "a3728d99b9c5e34c",
+      "size": 9333,
+      "mtimeMs": 1796659070345.0308,
+      "updatedAt": "2026-12-07T15:57:50.403Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "planejarAbatimentosNaTransacao",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 145,
+          "tokens": 1350
+        },
+        {
+          "name": "gravarConsumosDoPedido",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 202,
+          "tokens": 580
+        },
+        {
+          "name": "estornarConsumosDoPedido",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 248,
+          "tokens": 427
         }
       ]
     }

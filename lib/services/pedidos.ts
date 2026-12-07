@@ -6,12 +6,18 @@ import type { Prisma } from "@/lib/generated/prisma/client"
 import type { CanalPedido, PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import { podeCancelar, podeEditarItens, podeTransicionar } from "@/lib/domain/status-pedido"
 import { custoDoPedido, descontoEmCentavos, descontoExigeAprovacao, margemDoPedido, subtotalDoPedido, taxasDePagamento, totalDoPedido } from "@/lib/domain/pedido"
+import { statusPagamentoDoPedido } from "@/lib/domain/pagamento"
 import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import { produtoDisponivelParaCliente } from "@/lib/domain/produto"
 import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import type { DadosAtualizarPedido, DadosCriarPedido, FiltrosDePedidos } from "@/lib/schemas/pedido"
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { proximoNumero } from "@/lib/services/contador-sequencial"
+import {
+  estornarConsumosDoPedido,
+  gravarConsumosDoPedido,
+  planejarAbatimentosNaTransacao,
+} from "@/lib/services/pacotes"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 export { transicionarStatus } from "./status-do-pedido"
@@ -79,22 +85,76 @@ const selectCustoProduto = {
   id: true, nome: true, clienteId: true, precoVendaCentavos: true, custoTotalCentavos: true, custoDiretoCentavos: true, custoIndiretoCentavos: true,
 } as const
 
-export async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: string, ator: AtorDoPedido, dados: DadosCriarPedido | DadosAtualizarPedido, extras: { clienteId: string; confirmar: boolean; motivoDesconto?: string }, opcoes: OpcaoPreco = {}) {
+export async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenantId: string, ator: AtorDoPedido, dados: DadosCriarPedido | DadosAtualizarPedido, extras: { clienteId: string; confirmar: boolean; motivoDesconto?: string; timezone?: string }, opcoes: OpcaoPreco = {}) {
   const numero = await proximoNumero(tenantId, "pedido", tx)
   const produtos = await tx.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: selectCustoProduto })
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
   garantirProdutosDoCliente(produtos, extras.clienteId)
   const financeiros = dadosFinanceiros(dados, produtos)
-  const snapshot = financeiros.linhas.map((i) => ({ ...i, precoUnitarioCentavos: opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos, totalCentavos: Math.round(i.quantidade * (opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos)) }))
-  const subtotal = subtotalDoPedido(snapshot), desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : 0
+  const snapshot = financeiros.linhas.map((i, indice) => ({
+    ...i,
+    indice,
+    precoUnitarioCentavos: opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos,
+    totalCentavos: Math.round(i.quantidade * (opcoes.precos?.[i.produtoId] ?? i.precoUnitarioCentavos)),
+  }))
+  const timezone = extras.timezone ?? "America/Sao_Paulo"
+  const planoPacote = await planejarAbatimentosNaTransacao(
+    tx as unknown as Parameters<typeof planejarAbatimentosNaTransacao>[0],
+    tenantId,
+    extras.clienteId,
+    timezone,
+    snapshot,
+    dados.abatimentosPacote ?? [],
+  )
+  const subtotal = snapshot.reduce((s, l) => s + l.totalCentavos, 0)
+  const desconto = dados.desconto ? descontoEmCentavos(dados.desconto, subtotal) : 0
   const total = totalDoPedido(subtotal, desconto, dados.taxaEntregaCentavos), custo = custoDoPedido(snapshot)
   const custoDireto = snapshot.reduce((s, l) => s + l.quantidade * l.custoDiretoUnitarioCentavos, 0)
   const custoIndireto = snapshot.reduce((s, l) => s + l.quantidade * l.custoIndiretoUnitarioCentavos, 0)
   const sinalPercentual = opcoes.sinalPercentual ?? 0
   const sinalCentavos = calcularSinal(total, sinalPercentual)
-  const pedido = await tx.pedido.create({ data: { tenantId, numero, sinalPercentual, sinalCentavos, clienteId: extras.clienteId, assinaturaId: opcoes.assinaturaId, cardapioId: opcoes.cardapioId, canal: opcoes.canal ?? "MANUAL", tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: extras.motivoDesconto, taxaEntregaCentavos: dados.taxaEntregaCentavos, totalCentavos: total, statusPagamento: total === 0 ? "PAGO" : "PENDENTE", custoDiretoCentavos: custoDireto, custoIndiretoCentavos: custoIndireto, custoTotalCentavos: custo, observacoes: dados.observacoes, criadoPorId: ator.userId, publicToken: randomBytes(24).toString("base64url"), chaveIdempotencia: opcoes.chaveIdempotencia, hashIdempotencia: opcoes.hashIdempotencia }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, subtotalCentavos: true, descontoCentavos: true, publicToken: true, totalCentavos: true } })
-  await tx.pedidoItem.createMany({ data: snapshot.map((i) => ({ tenantId, pedidoId: pedido.id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoDiretoUnitarioCentavos: i.custoDiretoUnitarioCentavos, custoIndiretoUnitarioCentavos: i.custoIndiretoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.totalCentavos, observacao: i.observacao })) })
+  const statusPagamento = statusPagamentoDoPedido(total, [], planoPacote.pagoComPacoteCentavos)
+  const pedido = await tx.pedido.create({ data: { tenantId, numero, sinalPercentual, sinalCentavos, clienteId: extras.clienteId, assinaturaId: opcoes.assinaturaId, cardapioId: opcoes.cardapioId, canal: opcoes.canal ?? "MANUAL", tipoEntrega: dados.tipoEntrega, dataEntrega: paraDataDoBanco(dados.dataEntrega as ISODateString), janelaInicio: dados.janelaInicio, janelaFim: dados.janelaFim, enderecoEntrega: dados.enderecoEntrega ?? undefined, subtotalCentavos: subtotal, descontoCentavos: desconto, descontoMotivo: extras.motivoDesconto, taxaEntregaCentavos: dados.taxaEntregaCentavos, totalCentavos: total, pagoComPacoteCentavos: planoPacote.pagoComPacoteCentavos, statusPagamento, custoDiretoCentavos: custoDireto, custoIndiretoCentavos: custoIndireto, custoTotalCentavos: custo, observacoes: dados.observacoes, criadoPorId: ator.userId, publicToken: randomBytes(24).toString("base64url"), chaveIdempotencia: opcoes.chaveIdempotencia, hashIdempotencia: opcoes.hashIdempotencia }, select: { sinalPercentual: true, sinalCentavos: true, id: true, numero: true, subtotalCentavos: true, descontoCentavos: true, publicToken: true, totalCentavos: true, pagoComPacoteCentavos: true } })
+  const itensCriados: { id: string; indice: number }[] = []
+  for (const i of snapshot) {
+    const item = await tx.pedidoItem.create({
+      data: {
+        tenantId,
+        pedidoId: pedido.id,
+        produtoId: i.produtoId,
+        nomeSnapshot: i.nomeSnapshot,
+        quantidade: i.quantidade,
+        precoUnitarioCentavos: i.precoUnitarioCentavos,
+        custoDiretoUnitarioCentavos: i.custoDiretoUnitarioCentavos,
+        custoIndiretoUnitarioCentavos: i.custoIndiretoUnitarioCentavos,
+        custoUnitarioCentavos: i.custoUnitarioCentavos,
+        totalCentavos: i.totalCentavos,
+        observacao: i.observacao,
+      },
+      select: { id: true },
+    })
+    itensCriados.push({ id: item.id, indice: i.indice })
+  }
+  await gravarConsumosDoPedido(
+    tx as unknown as Parameters<typeof gravarConsumosDoPedido>[0],
+    tenantId,
+    pedido.id,
+    itensCriados,
+    planoPacote,
+    timezone,
+  )
   await tx.pedidoEvento.create({ data: { tenantId, pedidoId: pedido.id, tipo: "STATUS", statusNovo: "PENDENTE", descricao: "Pedido criado", userId: ator.userId } })
+  if (planoPacote.pagoComPacoteCentavos > 0) {
+    await tx.pedidoEvento.create({
+      data: {
+        tenantId,
+        pedidoId: pedido.id,
+        tipo: "PAGAMENTO",
+        descricao: `Pago com pacote: ${planoPacote.pagoComPacoteCentavos} centavos`,
+        userId: ator.userId,
+      },
+    })
+  }
   if (desconto > 0) await validarAprovacao(tenantId, ator.papel, desconto, subtotal)
   if (extras.confirmar) {
     const permissao = podeTransicionar("PENDENTE", "CONFIRMADO", dados.tipoEntrega, ator.papel)
@@ -106,7 +166,8 @@ export async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenan
 }
 
 export async function criarPedido(tenantId: string, ator: AtorDoPedido, dados: DadosCriarPedido, opcoes: OpcaoPreco = {}) {
-  validarData(dados.dataEntrega, (await prismaDoTenant(tenantId).tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } })).timezone)
+  const timezone = (await prismaDoTenant(tenantId).tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } })).timezone
+  validarData(dados.dataEntrega, timezone)
   const pedido = await prismaDoTenant(tenantId).$transaction(async (transacao) => {
     await travarCriacaoNoPlano(transacao, tenantId)
     await exigirCriacaoNoPlano(transacao, tenantId, "pedidos")
@@ -115,7 +176,14 @@ export async function criarPedido(tenantId: string, ator: AtorDoPedido, dados: D
     const clientes = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM clientes WHERE "tenantId" = ${tenantId} AND id = ${dados.clienteId} AND ativo FOR UPDATE`
     const cliente = clientes[0]
     if (!cliente) throw naoEncontrado("Cliente")
-    return criarPedidoNaTransacao(tx, tenantId, ator, dados, { clienteId: dados.clienteId, confirmar: dados.confirmarAoCriar, motivoDesconto: dados.descontoMotivo }, opcoes)
+    return criarPedidoNaTransacao(
+      tx,
+      tenantId,
+      ator,
+      dados,
+      { clienteId: dados.clienteId, confirmar: dados.confirmarAoCriar, motivoDesconto: dados.descontoMotivo, timezone },
+      opcoes,
+    )
   })
   await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: pedido.id, acao: "CRIAR", depois: { eventoProduto: "pedido_criado", canal: opcoes.canal ?? "MANUAL" } })
   if (dados.desconto) await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: pedido.id, acao: "DESCONTO", depois: { descontoCentavos: pedido.descontoCentavos, motivo: dados.descontoMotivo } })
@@ -207,7 +275,11 @@ export async function duplicarPedido(tenantId: string, ator: AtorDoPedido, id: s
 }
 
 export async function cancelarPedido(tenantId: string, ator: AtorDoPedido, id: string, motivo: string) {
-  const db = prismaDoTenant(tenantId), pedido = await db.pedido.findFirst({ where: { id }, select: { status: true, dataEntrega: true, itens: { select: { produtoId: true } } } })
+  const db = prismaDoTenant(tenantId)
+  const [pedido, tenant] = await Promise.all([
+    db.pedido.findFirst({ where: { id }, select: { status: true, dataEntrega: true, itens: { select: { produtoId: true } } } }),
+    db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } }),
+  ])
   if (!pedido) throw naoEncontrado("Pedido")
   if (!podeCancelar(pedido.status)) throw new ErroDeNegocio(409, "CANCELAMENTO_NAO_PERMITIDO", "Este pedido não pode mais ser cancelado.")
   await db.$transaction(async (tx) => {
@@ -215,6 +287,13 @@ export async function cancelarPedido(tenantId: string, ator: AtorDoPedido, id: s
     const res = await tx.pedido.updateMany({ where: { id, status: pedido.status }, data: { status: "CANCELADO", canceladoMotivo: motivo, canceladoEm: new Date() } })
     if (!res.count) throw new ErroDeNegocio(409, "STATUS_DESATUALIZADO", "O status mudou em outra sessão. Atualize o pedido.")
     await movimentarProdutosDoPedido(tx, tenantId, ator.userId, id, true)
+    await estornarConsumosDoPedido(
+      tx as unknown as Parameters<typeof estornarConsumosDoPedido>[0],
+      tenantId,
+      id,
+      ator.userId,
+      tenant.timezone,
+    )
     await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "STATUS", statusAnterior: pedido.status, statusNovo: "CANCELADO", descricao: motivo, userId: ator.userId } })
   })
   await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "CANCELAR", depois: { motivo } })

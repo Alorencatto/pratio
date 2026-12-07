@@ -1,13 +1,16 @@
 # Session Status
 
 **Updated:** 2026-12-07
-**Focus:** Issue #140 — motivo e parcelas das compras (RF-501/503/504/801).
+**Focus:** Issue #172 — RF-415 pacotes pré-pagos.
 
 ## Done
-- Planejamento ao vivo de Hoje e Produção mostra motivo e custo de produção e reposição; embalagem compartilhada é atribuída primeiro à produção (ADR 0080).
-- Produção apresenta compras em uma lista única recolhível, agrupada por categoria, para desktop e celular.
-- Testes unitários de domínio e projeção cobrem reposição sem demanda e restrição de custos; rastreabilidade atualizada.
+- RF-415 registrado (seção 5/10.14/D100), ADR 0081 e rastreabilidade.
+- Schema + migração `20261207140000_pacotes_prepagos` (ModeloPacote, PacoteCliente, PagamentoPacote, ConsumoPacote, `pagoComPacoteCentavos`).
+- Domínio `lib/domain/pacote.ts` + testes; serviços/APIs; abatimento no pedido e estorno no cancelamento; recebido antecipado no resumo financeiro.
+- UI: `/pacotes` CRUD de modelos, venda na ficha do cliente, abatimento no formulário de pedido (criação).
 
 ## Next
-- Revisar e integrar as alterações da issue #140. Snapshots de listas não armazenam o motivo.
-- RF-506/#171 permanece pausada; definição de produto pendente.
+- Alertas de pacote em Hoje (`listarAlertasDePacotes` já existe; falta plugar em `PrecisaDeVoce`).
+- Extrato detalhado na UI do cliente; testes de integração/isolamento dos endpoints novos.
+- Abatimento na edição do pedido e na recorrência (D5, fora desta fatia).
+- Confirmar com Augusto se pacotes ficam no núcleo ou viram diferencial de plano.

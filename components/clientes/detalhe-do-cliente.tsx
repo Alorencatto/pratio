@@ -22,6 +22,8 @@ import { ROTULO_ORIGEM_CLIENTE } from "@/lib/domain/rotulos"
 import type { OrigemCliente } from "@/lib/generated/prisma/enums"
 import { atualizar, consultar, excluir } from "@/lib/http/cliente"
 
+import { PainelPacotesDoCliente } from "@/components/pacotes/painel-pacotes-do-cliente"
+
 import { HistoricoDePedidosCliente, type PedidoHistoricoItem } from "./historico-de-pedidos"
 
 export interface ClienteDetalheDados {
@@ -67,12 +69,26 @@ export function DetalheDoCliente({
   proximoCursorInicial,
   hoje,
   podeAnonimizar = false,
+  pacotesIniciais,
+  modelosPacote,
 }: {
   clienteInicial: ClienteDetalheDados
   pedidosIniciais: PedidoHistoricoItem[]
   proximoCursorInicial: string | null
   hoje: ISODateString
   podeAnonimizar?: boolean
+  pacotesIniciais?: {
+    id: string
+    nome: string
+    saldoUnidades: number
+    quantidadeUnidades: number
+    precoCentavos: number
+    status: string
+    venceEm: string | null
+    alertaVencimento: boolean
+    alertaSaldoBaixo: boolean
+  }[]
+  modelosPacote?: { id: string; nome: string; precoCentavos: number; quantidadeUnidades: number }[]
 }) {
   const router = useRouter()
   const [confirmandoAnonimizacao, setConfirmandoAnonimizacao] = useState(false)
@@ -275,6 +291,14 @@ export function DetalheDoCliente({
                 )}
               </VStack>
             </Card>
+
+            {pacotesIniciais && modelosPacote ? (
+              <PainelPacotesDoCliente
+                clienteId={cliente.id}
+                pacotesIniciais={pacotesIniciais}
+                modelos={modelosPacote}
+              />
+            ) : null}
 
             <HistoricoDePedidosCliente
               resumo={cliente.resumoPedidos}

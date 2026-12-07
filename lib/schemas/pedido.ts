@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { ehDataValida } from "@/lib/domain/datas"
+import { esquemaAbatimentoItem } from "@/lib/schemas/pacote"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 
 const endereco = z.object({ logradouro: z.string().trim().min(2), numero: z.string().trim().max(20).optional(), complemento: z.string().trim().max(80).optional(), bairro: z.string().trim().min(2), cidade: z.string().trim().min(2), uf: z.string().trim().length(2).transform((v) => v.toUpperCase()), cep: z.string().trim().max(9).optional(), referencia: z.string().trim().max(120).optional() })
@@ -9,6 +10,7 @@ const camposPedido = {
   tipoEntrega: z.enum(["RETIRADA", "ENTREGA"]), dataEntrega: z.string().refine(ehDataValida, "Informe uma data válida."),
   janelaInicio: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(), janelaFim: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
   enderecoEntrega: endereco.nullable().optional(), taxaEntregaCentavos: z.number().int().min(0), desconto: desconto.optional(), descontoMotivo: z.string().trim().min(3).max(200).optional(), observacoes: z.string().trim().max(500).optional(),
+  abatimentosPacote: z.array(esquemaAbatimentoItem).max(60).optional(),
 }
 const base = z.object(camposPedido).superRefine((d, ctx) => {
   if (d.tipoEntrega === "ENTREGA" && !d.enderecoEntrega) ctx.addIssue({ code: "custom", path: ["enderecoEntrega"], message: "Informe o endereço de entrega." })

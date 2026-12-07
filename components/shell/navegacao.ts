@@ -1,4 +1,4 @@
-import { podeAcessarClientes, podeAcessarEstoque, podeAcessarEntregas, podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
+import { podeAcessarClientes, podeAcessarEstoque, podeAcessarEntregas, podeAcessarProducao, podeOperarPacotes, podeVerCusto } from "@/lib/domain/permissoes"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
 
 /** Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar na carga. */
@@ -71,6 +71,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
       { label: "Financeiro", href: "/financeiro", icone: "financeiro" },
       { label: "Custos indiretos", href: "/financeiro/custos-indiretos", icone: "custosIndiretos" },
       { label: "Clientes", href: "/clientes", icone: "clientes" },
+      { label: "Pacotes", href: "/pacotes", icone: "produtos" },
       { label: "Configuração inicial", href: "/onboarding", icone: "onboarding" },
       { label: "Configurações", href: "/configuracoes", icone: "configuracoes" },
       { label: "Equipe", href: "/equipe", icone: "equipe" },
@@ -106,6 +107,7 @@ export function navegacaoDoTenant({
         !(item.href === "/producao" && papel !== undefined && !podeAcessarProducao(papel)) &&
         !(item.href === "/entregas" && papel !== undefined && !podeAcessarEntregas(papel)) &&
         !(item.href === "/clientes" && papel !== undefined && !podeAcessarClientes(papel)) &&
+        !(item.href === "/pacotes" && papel !== undefined && !podeOperarPacotes(papel)) &&
         !((item.href === "/equipe" || item.href === "/onboarding") && papel !== undefined && papel !== "DONO"),
     ),
   })).filter((secao) => secao.itens.length > 0)

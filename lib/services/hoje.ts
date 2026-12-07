@@ -217,6 +217,7 @@ export async function obterPainelDeHoje(tenantId: string, papel: PapelMembro, da
         janelaInicio: true,
         janelaFim: true,
         totalCentavos: true,
+        pagoComPacoteCentavos: true,
         dataEntrega: true,
         cliente: { select: { nome: true } },
         pagamentos: { where: { status: "CONFIRMADO" }, select: { valorCentavos: true } },
@@ -244,7 +245,8 @@ export async function obterPainelDeHoje(tenantId: string, papel: PapelMembro, da
       exigemAcao.push({ ...sobreOPedido(p), motivo: "Entrega atrasada", dataEntrega: daDataDoBanco(p.dataEntrega) })
     if (verFinanceiro) {
       for (const p of doDia.filter((x) => x.status === "ENTREGUE")) {
-        const pago = p.pagamentos.reduce((soma, x) => soma + x.valorCentavos, 0)
+        const pago =
+          p.pagamentos.reduce((soma, x) => soma + x.valorCentavos, 0) + (p.pagoComPacoteCentavos ?? 0)
         if (pago < p.totalCentavos)
           exigemAcao.push({ ...sobreOPedido(p), motivo: "Entregue sem pagamento completo", dataEntrega: daDataDoBanco(p.dataEntrega) })
       }

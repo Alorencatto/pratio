@@ -18,6 +18,7 @@ import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
 import { produtoDisponivelParaCliente } from "@/lib/domain/produto"
 import { atualizar, consultar, postar } from "@/lib/http/cliente"
 
+import { BannerSituacaoDoDia, DialogoAvisosDaAgenda, useAvisosDaAgenda } from "./avisos-da-agenda"
 import { ClienteDoPedido, type ClienteDoPedido as Cliente, type EnderecoSalvo } from "./cliente-do-pedido"
 import { EntregaDoPedido, type EnderecoDoPedido } from "./entrega-do-pedido"
 import { ItensDoPedido } from "./itens-do-pedido"
@@ -41,10 +42,6 @@ function enderecoInicial(inicial: InicialPedido | undefined, padrao: EnderecoSal
   }
 }
 
-/**
- * Pedido manual do painel (RF-401), no layout desktop do ADR 0038:
- * 1 cliente, forma e data; 2 produtos; 3 valores ao lado com Criar/Salvar; 4 entrega e observações abaixo.
- */
 export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial, id, dataPadrao, dataMinima }: { produtos: ProdutoDoPedido[]; taxaPadrao: number; inicial?: InicialPedido; clienteInicial?: Cliente; id?: string; dataPadrao?: string; dataMinima?: string }) {
   const router = useRouter()
   const clienteBase = inicial?.cliente ?? clienteInicial ?? null
@@ -75,6 +72,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   }[]>([])
   const [usarPacote, setUsarPacote] = useState(false)
   const [pacoteId, setPacoteId] = useState<string | null>(null)
+  const agenda = useAvisosDaAgenda(dataEntrega, id)
 
   const produtosDisponiveis = produtos.filter((p) =>
     cliente ? produtoDisponivelParaCliente(p.clienteId, cliente.id) : (p.clienteId === null || p.clienteId === undefined),
@@ -146,11 +144,19 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
     }
   }
 
-  async function salvar() {
+  async function salvar(aceitarAvisos = false) {
     const locais = validarPedido({ temCliente: Boolean(cliente), quantidadeDeItens: itens.length, tipoEntrega, dataEntrega, janelaInicio: janela.inicio, janelaFim: janela.fim, endereco, tipoDesconto, valorDesconto, descontoMotivo, observacoes })
     setGeral("")
     setErros(locais)
     if (locais.length || !cliente) return
+    if (!aceitarAvisos) {
+      try {
+        if (!(await agenda.conferir(itens.map((item) => ({ produtoId: item.produtoId, quantidade: item.quantidade }))))) return
+      } catch (falha) {
+        setGeral(falha instanceof Error ? falha.message : "Não foi possível conferir a agenda.")
+        return
+      }
+    }
     setSalvando(true)
     const entrega = tipoEntrega === "ENTREGA"
     const abatimentosPacote =
@@ -183,6 +189,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
       ...(entrega ? { enderecoEntrega: { logradouro: endereco.logradouro, numero: endereco.numero || undefined, bairro: endereco.bairro, cidade: endereco.cidade, uf: endereco.uf } } : {}),
       ...(valorDesconto > 0 ? { desconto: tipoDesconto === "VALOR" ? { tipo: "VALOR", centavos: valorDesconto } : { tipo: "PERCENTUAL", percent: valorDesconto }, descontoMotivo } : {}),
       observacoes,
+      aceitarAvisos: true,
       ...(abatimentosPacote?.length ? { abatimentosPacote } : {}),
     }
     try {
@@ -207,6 +214,16 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   )
 
   return (
+    <>
+    <DialogoAvisosDaAgenda
+      aberto={agenda.confirmando}
+      avisos={agenda.avisos}
+      aoFechar={() => agenda.setConfirmando(false)}
+      aoConfirmar={() => {
+        agenda.setConfirmando(false)
+        void salvar(true)
+      }}
+    />
     <PainelDeFormulario
       titulo={id ? "Editar pedido" : "Novo pedido"}
       acoes={id ? undefined : acoes}
@@ -220,28 +237,9 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
           {avisoRepeticao && <Banner status="info" title={avisoRepeticao} collapsible={false} />}
           {!id && pacotes.length > 0 ? (
             <VStack gap={2}>
-              <Switch
-                label="Abater do pacote"
-                value={usarPacote}
-                onChange={setUsarPacote}
-                description="Itens elegíveis usam o saldo do pacote e entram como pagos."
-              />
-              {usarPacote ? (
-                <Selector
-                  label="Pacote"
-                  value={pacoteId ?? ""}
-                  onChange={(v) => setPacoteId(v || null)}
-                  options={pacotes.map((p) => ({
-                    value: p.id,
-                    label: `${p.nome} · saldo ${p.saldoUnidades}`,
-                  }))}
-                />
-              ) : null}
-              {usarPacote && pacoteSelecionado ? (
-                <Text color="secondary" size="sm">
-                  Saldo disponível: {pacoteSelecionado.saldoUnidades} unidade(s).
-                </Text>
-              ) : null}
+              <Switch label="Abater do pacote" value={usarPacote} onChange={setUsarPacote} description="Itens elegíveis usam o saldo do pacote e entram como pagos." />
+              {usarPacote ? <Selector label="Pacote" value={pacoteId ?? ""} onChange={(v) => setPacoteId(v || null)} options={pacotes.map((p) => ({ value: p.id, label: `${p.nome} · saldo ${p.saldoUnidades}` }))} /> : null}
+              {usarPacote && pacoteSelecionado ? <Text color="secondary" size="sm">Saldo disponível: {pacoteSelecionado.saldoUnidades} unidade(s).</Text> : null}
             </VStack>
           ) : null}
           <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-3">
@@ -260,6 +258,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
               presentation="adaptive-bottom-sheet"
               status={statusDoCampo(erros, "dataEntrega")}
             />
+            <BannerSituacaoDoDia texto={agenda.situacao} />
           </section>
         </>
       }
@@ -267,42 +266,18 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
       trabalho={<ItensDoPedido produtos={produtosDisponiveis} itens={itens} onChange={setItens} erros={erros} />}
       rotuloDoResumo="Valores do pedido"
       resumo={
-        <ResumoDoPedido
-          totais={totais}
-          tipoEntrega={tipoEntrega}
-          taxa={taxa}
-          onTaxa={setTaxa}
-          tipoDesconto={tipoDesconto}
-          onTipoDesconto={setTipoDesconto}
-          valorDesconto={valorDesconto}
-          onValorDesconto={setValorDesconto}
-          descontoMotivo={descontoMotivo}
-          onDescontoMotivo={setDescontoMotivo}
-          confirmar={id ? undefined : { valor: confirmar, onChange: setConfirmar }}
-          erros={erros}
-          acoes={id ? acoes : undefined}
-        />
+        <ResumoDoPedido totais={totais} tipoEntrega={tipoEntrega} taxa={taxa} onTaxa={setTaxa} tipoDesconto={tipoDesconto} onTipoDesconto={setTipoDesconto} valorDesconto={valorDesconto} onValorDesconto={setValorDesconto} descontoMotivo={descontoMotivo} onDescontoMotivo={setDescontoMotivo} confirmar={id ? undefined : { valor: confirmar, onChange: setConfirmar }} erros={erros} acoes={id ? acoes : undefined} />
       }
       rotuloDoCliente={id ? "Entrega e observações" : "Mais opções"}
       cliente={
         <>
-          <EntregaDoPedido
-            tipoEntrega={tipoEntrega}
-            janelaInicio={janela.inicio}
-            janelaFim={janela.fim}
-            onJanela={(inicio, fim) => setJanela({ inicio, fim })}
-            endereco={endereco}
-            onEndereco={setEndereco}
-            enderecosSalvos={enderecosSalvos}
-            observacoes={observacoes}
-            onObservacoes={setObservacoes}
-            erros={erros}
-          />
+          <EntregaDoPedido tipoEntrega={tipoEntrega} janelaInicio={janela.inicio} janelaFim={janela.fim} onJanela={(inicio, fim) => setJanela({ inicio, fim })} endereco={endereco} onEndereco={setEndereco} enderecosSalvos={enderecosSalvos} observacoes={observacoes} onObservacoes={setObservacoes} erros={erros} />
           {!id ? (
-            <Banner status="info" title="Pedido manual" description="Prazo, pedido mínimo, retirada, entrega e capacidade diária não bloqueiam este cadastro. Confirme a disponibilidade antes de aceitar." collapsible={false} />
+            <Banner status="info" title="Pedido manual" description="O pedido manual não é bloqueado por prazo, dia fechado ou capacidade. Se houver aviso, você confirma antes de salvar e o aceite fica registrado no pedido." collapsible={false} />
           ) : null}
         </>
       }
     />
+    </>
   )
 }

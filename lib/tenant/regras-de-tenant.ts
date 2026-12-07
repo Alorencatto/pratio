@@ -65,6 +65,7 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "TenantModulo",
   "VinculoCanal",
   "ZonaEntrega",
+  "BloqueioAgenda",
 ])
 
 /** Dados de referência globais (sem dono): leitura liberada, escrita proibida pelo client do tenant. */

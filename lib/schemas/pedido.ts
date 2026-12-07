@@ -11,6 +11,7 @@ const camposPedido = {
   janelaInicio: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(), janelaFim: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
   enderecoEntrega: endereco.nullable().optional(), taxaEntregaCentavos: z.number().int().min(0), desconto: desconto.optional(), descontoMotivo: z.string().trim().min(3).max(200).optional(), observacoes: z.string().trim().max(500).optional(),
   abatimentosPacote: z.array(esquemaAbatimentoItem).max(60).optional(),
+  aceitarAvisos: z.boolean().optional(),
 }
 const base = z.object(camposPedido).superRefine((d, ctx) => {
   if (d.tipoEntrega === "ENTREGA" && !d.enderecoEntrega) ctx.addIssue({ code: "custom", path: ["enderecoEntrega"], message: "Informe o endereço de entrega." })

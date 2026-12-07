@@ -16,7 +16,7 @@ Guia para quem opera o Pratio e para quem precisa revisar uma entrega. O [plano 
 | [M1 · Insumos](#m1--insumos) | Cadastro, preço rápido, histórico, CSV, fornecedores, medidas e importação por foto disponíveis. |
 | [M2 · Receitas e produtos](#m2--receitas-e-produtos) | Ficha técnica, precificação, custos indiretos, nutrição, alergênicos, fichas e etiquetas disponíveis. |
 | [M3 · Cardápio e vitrine](#m3--cardápio-e-vitrine) | Publicação, checkout, acompanhamento e Pix estático disponíveis. |
-| [M4 · Pedidos](#m4--pedidos) | Operação, sinal/saldo e recorrências disponíveis. Aviso de novo pedido aguarda homologação. |
+| [M4 · Pedidos](#m4--pedidos) | Operação, sinal/saldo, recorrências e agenda mensal disponíveis. Aviso de novo pedido aguarda homologação. |
 | [M5 · Produção e compras planejadas](#m5--produção-e-compras-planejadas) | Painel Hoje, necessidade de produção, lista versionada e ordem diária disponíveis. |
 | [M6 · Entregas](#m6--entregas) | Taxa fixa e agenda disponíveis. Zonas e rotas planejadas. |
 | [M7 · Clientes](#m7--clientes) | Cadastro, endereços, histórico, consentimento e anonimização disponíveis. |
@@ -111,7 +111,9 @@ Pix dinâmico com confirmação automática, cupons e domínio próprio seguem o
 
 **Sinal e saldo — RF-413.** Defina o sinal padrão em **Configurações → Pagamento**. No cardápio de encomenda, vazio herda o padrão e 0% dispensa sinal. O pedido nasce pendente e guarda o sinal combinado. Pagamentos confirmados abatem primeiro o sinal. O Pix cobra o restante dessa etapa e, depois, o saldo. Estornos voltam a compor o valor devido. [PR #66](https://github.com/Alorencatto/pratio/pull/66) · [ADR 0021](decisoes/0021-sinal-e-saldo.md)
 
-**Recorrências de pedidos — RF-411.** Ative Assinaturas em Configurações e abra **Recorrências** para escolher cliente, produtos, quantidades, período e modalidade. A rotina diária gera pedidos pendentes com preço vigente. A tela permite pausar, retomar, pular a próxima data, encerrar e consultar avisos de indisponibilidade. A cobrança segue o fluxo normal do pedido.
+**Recorrências de pedidos — RF-411.** Ative Assinaturas em Configurações e abra **Recorrências** para escolher cliente, produtos, quantidades, período e modalidade. A rotina diária gera pedidos pendentes com preço vigente. A tela permite pausar, retomar, pular a próxima data, encerrar e consultar avisos de indisponibilidade. A cobrança segue o fluxo normal do pedido. Dia fechado, bloqueado ou acima do teto do dia não gera pedido; o motivo aparece no histórico.
+
+**Agenda de encomendas — RF-416.** Em **Agenda**, veja o mês com pedidos e unidades de cada dia e a situação (livre, quase cheio, lotado, bloqueado ou fechado). No celular a visão vira lista por semana. Em **Configurações → Funcionamento**, Dono e Gerente marcam os dias da semana, os tetos opcionais e os bloqueios (férias, feriados). No pedido manual, a data mostra a situação do dia; se houver aviso, o salvamento pede confirmação e registra o aceite. Cozinha vê a agenda sem valores. Entregador não acessa.
 
 ## M5 · Produção e compras planejadas
 

@@ -54,7 +54,7 @@ describe("pedidos RF-401/402/409", () => {
     await transicionarStatus(tenant.id, ator, p.id, "EM_PRODUCAO")
     await transicionarStatus(tenant.id, ator, p.id, "PRONTO")
     await transicionarStatus(tenant.id, ator, p.id, "ENTREGUE")
-    expect((await obterPedido(tenant.id, p.id, "DONO"))?.eventos.map((e) => e.statusNovo)).toEqual(["PENDENTE", "CONFIRMADO", "EM_PRODUCAO", "PRONTO", "ENTREGUE"])
+    expect((await obterPedido(tenant.id, p.id, "DONO"))?.eventos.filter((e) => e.tipo === "STATUS").map((e) => e.statusNovo)).toEqual(["PENDENTE", "CONFIRMADO", "EM_PRODUCAO", "PRONTO", "ENTREGUE"])
     const pag1 = await registrarPagamento(tenant.id, ator, p.id, { metodo: "PIX", valorCentavos: 1000 })
     expect(pag1.statusPagamento).toBe("PARCIAL")
     const pag2 = await registrarPagamento(tenant.id, ator, p.id, { metodo: "DINHEIRO", valorCentavos: 1000 })

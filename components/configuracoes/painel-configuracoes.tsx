@@ -10,6 +10,7 @@ import { SecaoPrecosMargem, type ConfigFinanceiraUI } from "./secao-precos-marge
 import { CustosIndiretos } from "./custos-indiretos"
 import { SecaoUsoAssistente } from "./secao-uso-assistente"
 import { SecaoAssistente } from "./secao-assistente"
+import { SecaoFuncionamento } from "./secao-funcionamento"
 
 type VinculoInicial = {
   id: string
@@ -28,6 +29,7 @@ interface Props {
   /** Só o Dono edita negócio, preços e custos; os demais veem só o Assistente. */
   podeEditarNegocio: boolean
   podeVerUsoAssistente: boolean
+  funcionamentoInicial: { diasFuncionamento: number[]; capacidadePedidosDia: number | null; capacidadeUnidadesDia: number | null; bloqueios: { id: string; inicio: string; fim: string; motivo: string }[] } | null
 }
 
 export function PainelConfiguracoes({
@@ -36,8 +38,9 @@ export function PainelConfiguracoes({
   vinculosInicial,
   podeEditarNegocio,
   podeVerUsoAssistente,
+  funcionamentoInicial,
 }: Props) {
-  const [abaAtiva, setAbaAtiva] = useState(podeEditarNegocio ? "negocio" : "assistente")
+  const [abaAtiva, setAbaAtiva] = useState(podeEditarNegocio ? "negocio" : funcionamentoInicial ? "funcionamento" : "assistente")
 
   return (
     <Layout
@@ -54,6 +57,7 @@ export function PainelConfiguracoes({
               {podeEditarNegocio ? <Tab value="negocio" label="Negócio" /> : null}
               {podeEditarNegocio ? <Tab value="precos" label="Preços e margem" /> : null}
               {podeEditarNegocio ? <Tab value="custos" label="Custos indiretos" /> : null}
+              {funcionamentoInicial ? <Tab value="funcionamento" label="Funcionamento" /> : null}
               <Tab value="assistente" label="Assistente" />
             </TabList>
 
@@ -70,6 +74,8 @@ export function PainelConfiguracoes({
             ) : null}
 
             {abaAtiva === "custos" && podeEditarNegocio ? <CustosIndiretos /> : null}
+
+            {abaAtiva === "funcionamento" && funcionamentoInicial ? <SecaoFuncionamento inicial={funcionamentoInicial} /> : null}
 
             {abaAtiva === "assistente" ? (
               <VStack gap={5}>

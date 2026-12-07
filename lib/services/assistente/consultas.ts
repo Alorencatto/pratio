@@ -15,7 +15,10 @@ import { registrarAuditoria } from "@/lib/services/auditoria"
 import { listarEstoqueDeInsumos } from "@/lib/services/estoque-insumos"
 import { listarEntregasDoDia } from "@/lib/services/entregas"
 import { obterMargensFinanceiras } from "@/lib/services/financeiro"
+import { obterDiaDaAgenda } from "@/lib/services/agenda"
 import { obterPainelDeHoje } from "@/lib/services/hoje"
+import { podeAcessarAgenda } from "@/lib/domain/permissoes"
+import { rotuloDaSituacao } from "@/lib/domain/agenda"
 import { listarPedidos, obterPedido } from "@/lib/services/pedidos"
 import { obterProducaoDoPeriodo } from "@/lib/services/producao"
 import { listarVinculosComResumo } from "@/lib/services/plataforma/assistente-vinculos"
@@ -51,8 +54,11 @@ async function auditarLeitura(
 export async function consultaHoje(ctx: ContextoAssistente, dataInformada?: ISODateString) {
   const data = dataInformada ?? hojeNoFuso(ctx.timezone)
   const dados = await obterPainelDeHoje(ctx.tenantId, ctx.papel, data)
+  const agenda = podeAcessarAgenda(ctx.papel) ? await obterDiaDaAgenda(ctx.tenantId, ctx.papel, data) : null
   await auditarLeitura(ctx, "hoje", { data })
-  return { dados, texto: textoDoPainelDeHoje(dados, ctx.nomeUsuario) }
+  const texto = textoDoPainelDeHoje(dados, ctx.nomeUsuario)
+  const situacao = agenda ? ` Agenda: ${rotuloDaSituacao(agenda.situacao, agenda.motivoBloqueio)}, ${agenda.pedidos} pedido${agenda.pedidos === 1 ? "" : "s"} e ${agenda.unidades} unidade${agenda.unidades === 1 ? "" : "s"}.` : ""
+  return { dados: { ...dados, agenda }, texto: `${texto}${situacao}` }
 }
 
 export async function consultaPedidos(

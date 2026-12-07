@@ -43,6 +43,7 @@ budget_tokens: 2000
 - [2026-11-30] E2E: `isVisible()` não espera (corrida); use `expect(...).toBeVisible()` ou `click()`. Toast de uma gravação anterior pode continuar na tela: espere a resposta da API (`waitForResponse`).
 - [2026-11-30] `Stepper` mostra os rótulos dos passos o tempo todo; não use o rótulo como prova de que o passo mudou.
 - [2026-11-30] `StatusDot` usa `variant`, não `status`. Confira props com `pnpm astryx component <Nome> --props`.
+- [2026-12-07] `NumberInput` só chama `onChange` no blur ou Enter. Um botão Salvar clicado em seguida pode ler o estado anterior; grave o valor num ref no `onChange` e use o ref no submit. `StatusDot.label` é só `aria-label`; a legenda visível precisa de `Text` ao lado.
 
 - [2026-11-30] Kanban sem StyleX: o template `kanban-board` do Astryx usa `xstyle`/`stylex.create`, inviável aqui (sem compilador). Use `Card`/`HStack isScrollable`/`StackItem` e arrasto por `pointer` events; colunas só têm área de soltura se tiverem a mesma altura (`crossAlignSelf="stretch"` + `Card height="100%"`).
 - [2026-11-30] Disco cheio derruba o Postgres do Docker (I/O error) e quebra E2E (`webServer` expira). Cheque `df -h` antes de culpar o código.

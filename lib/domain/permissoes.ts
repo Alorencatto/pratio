@@ -48,6 +48,24 @@ export function podeAcessarEntregas(papel: PapelMembro): boolean {
   return PAPEIS_DE_ENTREGAS.includes(papel)
 }
 
+/** Agenda mensal (RF-416): Entregador não acessa. */
+export const PAPEIS_DA_AGENDA: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE", "COZINHA"]
+
+export function podeAcessarAgenda(papel: PapelMembro): boolean {
+  return PAPEIS_DA_AGENDA.includes(papel)
+}
+
+/** Faturamento previsto da agenda segue quem opera pedidos (Cozinha não vê valores). */
+export function podeVerValoresDaAgenda(papel: PapelMembro): boolean {
+  return papel === "DONO" || papel === "GERENTE" || papel === "ATENDENTE"
+}
+
+export const PAPEIS_QUE_EDITAM_AGENDA: readonly PapelMembro[] = ["DONO", "GERENTE"]
+
+export function podeEditarAgenda(papel: PapelMembro): boolean {
+  return PAPEIS_QUE_EDITAM_AGENDA.includes(papel)
+}
+
 export const PAPEIS_DE_ESTOQUE = ["DONO", "GERENTE", "COZINHA"] as const
 
 export function podeAcessarEstoque(papel: PapelMembro) {

@@ -7,7 +7,8 @@ const { banco, criarPedido, exigirPlano } = vi.hoisted(() => ({
     assinaturaCliente: { findFirst: vi.fn(), update: vi.fn() },
     tenant: { findUniqueOrThrow: vi.fn() },
     auditLog: { create: vi.fn(), findFirst: vi.fn() },
-    pedido: { findFirst: vi.fn() },
+    pedido: { findFirst: vi.fn(), count: vi.fn() },
+    bloqueioAgenda: { findMany: vi.fn() },
     assinaturaClienteItem: { findMany: vi.fn() },
     produto: { findMany: vi.fn() },
     pedidoItem: { aggregate: vi.fn() },
@@ -29,7 +30,7 @@ beforeEach(() => {
   banco.assinaturaCliente.findFirst.mockResolvedValue({
     ativa: true, clienteId: "cliente", tipoEntrega: "RETIRADA", proximaGeracaoEm: new Date("2026-12-05T00:00:00Z"),
   })
-  banco.tenant.findUniqueOrThrow.mockResolvedValue({ timezone: "America/Sao_Paulo", horarioCorte: null, antecedenciaMinimaHoras: 12 })
+  banco.tenant.findUniqueOrThrow.mockResolvedValue({ timezone: "America/Sao_Paulo", horarioCorte: null, antecedenciaMinimaHoras: 12, diasFuncionamento: [0, 1, 2, 3, 4, 5, 6], capacidadePedidosDia: null, capacidadeUnidadesDia: null })
   banco.$queryRaw.mockResolvedValue([{ id: "cliente" }])
   banco.assinaturaClienteItem.findMany.mockResolvedValue([{ produtoId: "ativo", quantidade: 2 }, { produtoId: "lotado", quantidade: 1 }])
   banco.produto.findMany.mockResolvedValue([
@@ -37,6 +38,8 @@ beforeEach(() => {
     { id: "lotado", nome: "Sopa", ativo: true, capacidadeDiaria: 2 },
   ])
   banco.pedidoItem.aggregate.mockResolvedValue({ _sum: { quantidade: 2 } })
+  banco.pedido.count.mockResolvedValue(0)
+  banco.bloqueioAgenda.findMany.mockResolvedValue([])
   criarPedido.mockResolvedValue({ id: "pedido" })
 })
 
@@ -59,6 +62,15 @@ it("preserva a próxima data quando o plano bloqueia a criação", async () => {
   expect(await gerarRecorrencia("tenant", "regra", agora)).toBe(false)
   expect(banco.assinaturaCliente.update).not.toHaveBeenCalled()
   expect(banco.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ acao: "BLOQUEADO" }) })
+})
+
+it("não gera pedido em dia bloqueado e registra o motivo", async () => {
+  banco.bloqueioAgenda.findMany.mockResolvedValue([{ inicio: new Date("2026-12-05T00:00:00Z"), fim: new Date("2026-12-05T00:00:00Z"), motivo: "Férias" }])
+  expect(await gerarRecorrencia("tenant", "regra", agora)).toBe(false)
+  expect(criarPedido).not.toHaveBeenCalled()
+  expect(banco.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({
+    acao: "NAO_GERADO", depois: expect.objectContaining({ data: "2026-12-05", motivo: "Dia bloqueado: Férias." }),
+  }) })
 })
 
 it("registra a ocorrência sem criar pedido se nenhum item estiver disponível", async () => {

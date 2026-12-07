@@ -3,6 +3,7 @@ import {
   BookOpen,
   Building2,
   CalendarCheck,
+  CalendarDays,
   ChefHat,
   ClipboardList,
   CookingPot,
@@ -23,6 +24,7 @@ import type { NomeDoIconeDeNavegacao } from "./navegacao"
 export const ICONES_DE_NAVEGACAO: Record<NomeDoIconeDeNavegacao, LucideIcon> = {
   hoje: CalendarCheck,
   pedidos: ClipboardList,
+  agenda: CalendarDays,
   producao: CookingPot,
   entregas: Truck,
   cardapios: BookOpen,

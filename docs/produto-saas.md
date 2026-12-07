@@ -194,7 +194,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-301 | Cardápio por dia, semana ou encomenda aberta: itens, preço específico, limite por item e por dia, horário de corte | MVP |
 | RF-302 | Publicar e despublicar; link público `/{slug}`; QR code; botão compartilhar no WhatsApp | MVP |
 | RF-303 | Vitrine pública mobile: lista de produtos, carrinho, checkout sem login (nome, telefone, retirada ou entrega, data) | MVP |
-| RF-304 | Controle de capacidade: item esgotado e limite diário respeitados no checkout | MVP |
+| RF-304 | Controle de capacidade: item esgotado e limite diário respeitados no checkout. Com a vitrine removida (ADR 0059), a conferência de capacidade do painel passa ao RF-416 | MVP |
 | RF-305 | Pagamento manual no MVP (chave Pix exibida e produtor confirma) | MVP |
 | RF-306 | Pagamento Pix com QR dinâmico e confirmação automática por webhook do gateway | F2 |
 | RF-307 | Acompanhamento do pedido pelo cliente via link com token (status e dados do pedido) | MVP |
@@ -222,6 +222,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-413 | Sinal e saldo para encomendas, com percentual padrão e ajuste por cardápio, snapshot no pedido e Pix do valor da etapa | MVP |
 | RF-414 | Aviso de novo pedido da vitrine por e-mail e contador no painel, com atualização periódica | MVP |
 | RF-415 | Pacotes pré-pagos: modelos com elegibilidade, venda com pagamento, saldo de unidades por cliente, abatimento no pedido manual, estorno no cancelamento, alertas de vencimento/saldo baixo e receita reconhecida no consumo | F2 |
+| RF-416 | Agenda mensal de encomendas, dias de funcionamento, bloqueios de datas e capacidade do dia (pedidos e/ou unidades), com aviso no pedido manual e pulo na recorrência | F2 |
 
 ### 5.6 M5 — Produção e compras
 
@@ -664,6 +665,8 @@ CREATE POLICY tenant_isolation ON pedidos
 | Estoque | ✅ | ✅ | ✅ | ⬜ | ⬜ |
 | Financeiro | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 | Clientes | ✅ | ✅ | ⬜ | ✅ | ⬜ (só endereço do pedido) |
+| Agenda (ver situação do dia; Cozinha sem valores) | ✅ | ✅ | ✅ | ✅ | ⬜ |
+| Dias de funcionamento, capacidade e bloqueios | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 
 No MVP só existe o papel **Dono**; os demais entram com RF-008.
 
@@ -997,6 +1000,9 @@ model Tenant {
   pedidoMinimoCentavos      Int          @default(0)
   antecedenciaMinimaHoras   Int          @default(12)
   horarioCorte              String? // "18:00" (horário local)
+  diasFuncionamento         Int[]        @default([0, 1, 2, 3, 4, 5, 6]) // 0 = domingo
+  capacidadePedidosDia      Int?
+  capacidadeUnidadesDia     Int?
   createdAt                 DateTime     @default(now())
   updatedAt                 DateTime     @updatedAt
 
@@ -2337,6 +2343,7 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 - Cada ocorrência gera no máximo um pedido `PENDENTE`, com `canal = ASSINATURA`, cliente, data, entrega/retirada, endereço e janela definidos na assinatura. O pedido segue o fluxo usual de confirmação, produção, entrega, pagamento e cancelamento.
 - A geração usa preços vigentes e snapshots comuns do pedido. Alterações posteriores na assinatura, no endereço ou no produto não alteram pedidos já gerados.
 - Se um produto estiver inativo ou indisponível na data, ele é omitido e o produtor recebe um aviso. Se nenhum item puder ser incluído, não se cria pedido vazio; a ocorrência fica registrada como não gerada e o produtor é avisado.
+- A geração não cria pedido em dia fechado ou bloqueado, nem quando o teto de pedidos ou de unidades do dia seria ultrapassado (RF-416). O motivo entra no histórico da recorrência.
 - Pular uma ocorrência é uma ação do produtor e não altera a frequência das seguintes. Pausar bloqueia novas gerações; retomar agenda a próxima data futura. Cliente poderá controlar a assinatura em fase posterior.
 - Cancelar ou encerrar a assinatura impede novas ocorrências e preserva pedidos já gerados. A data final vencida encerra a assinatura.
 - Cada pedido gerado conta nos limites do plano (RF-007). Se o limite impedir a criação, a ocorrência fica pendente de reprocessamento, com aviso ao produtor; se o prazo operacional passar antes da regularização, a ocorrência é pulada e avisada.
@@ -2361,6 +2368,20 @@ Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-as
 - Alertas em Hoje: pacotes que vencem em até 7 dias ou com saldo ≤ 2.
 - Papéis: Dono/Gerente gerenciam modelos; Dono/Gerente/Atendente vendem e abatem; Cozinha/Entregador sem acesso às rotas nem aos valores.
 - Detalhes em [ADR 0081](decisoes/0081-pacotes-prepagos.md).
+
+### 10.15 Agenda de encomendas (RF-416)
+
+- `Tenant.diasFuncionamento` guarda os dias da semana (0 = domingo … 6 = sábado). O padrão é a semana inteira. Dia fora dessa lista é **fechado**.
+- `BloqueioAgenda` cobre um intervalo civil inclusivo (`inicio` e `fim` em `@db.Date`) com motivo. Intervalos do mesmo tenant não se sobrepõem; a validação roda no serviço. Dia dentro de um bloqueio é **bloqueado**, mesmo que o dia da semana esteja aberto.
+- Capacidade total do dia é opcional e independente: `capacidadePedidosDia` (encomendas não canceladas) e `capacidadeUnidadesDia` (soma das quantidades dos itens). Campo vazio significa “sem teto”. Capacidade por categoria fica fora desta entrega.
+- Sobrescrita pontual de capacidade (`CapacidadeDia`) fica para issue filha.
+- Situação do dia, nesta ordem: `BLOQUEADO`, `FECHADO`, `LOTADO` (pedidos ou unidades no teto, ou algum produto com `capacidadeDiaria` esgotada), `QUASE_CHEIO` (ocupação ≥ 80% de um teto configurado), `LIVRE`.
+- Contagem do calendário ignora pedidos `CANCELADO`. Unidades somam `PedidoItem.quantidade`.
+- Pedido manual e edição **avisam** quando a data está fechada ou bloqueada, quando o teto do dia ou a `capacidadeDiaria` de um produto seriam ultrapassados, ou quando o prazo (`prazoLimite`) já passou. O salvamento só segue com `aceitarAvisos: true` e grava `PedidoEvento` do tipo `CAPACIDADE` descrevendo o aceite.
+- Recorrência **não gera** em dia fechado ou bloqueado e **não gera** quando o pedido ultrapassaria o teto de pedidos ou de unidades. O motivo fica no histórico (`NAO_GERADO`) visível no painel de recorrências. Capacidade diária do produto continua omitindo só o item, como no RF-411.
+- Dono, Gerente e Atendente operam a agenda; Cozinha vê a agenda sem faturamento; Entregador não acessa. Só Dono e Gerente alteram funcionamento e bloqueios.
+- O assistente inclui a situação do dia em `consultaHoje`, sem escrita.
+- Detalhes em [ADR 0082](decisoes/0082-agenda-aviso-capacidade.md).
 
 ---
 
@@ -2391,7 +2412,8 @@ Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-as
 | Categorias | `GET/POST /v1/categorias?tipo=INSUMO|PRODUTO` (`tipo` padrão `INSUMO`) |
 | Cardápios | `GET/POST /v1/cardapios` · `GET/PUT/DELETE /v1/cardapios/:id` · `POST /v1/cardapios/:id/publicar` · `POST /v1/cardapios/:id/despublicar` · `POST /v1/cardapios/:id/copiar` |
 | Clientes | `GET/POST /v1/clientes` · `GET/PUT /v1/clientes/:id` · `GET /v1/clientes/:id/pedidos` · `PUT /v1/clientes/:id/perfil-nutricional` |
-| Pedidos | `GET/POST /v1/pedidos` (`GET` aceita `clienteId`) · `GET/PUT /v1/pedidos/:id` · `POST /v1/pedidos/:id/status` · `POST /v1/pedidos/:id/pagamentos` · `POST /v1/pedidos/:id/pagamentos/:pagamentoId/estornar` · `POST /v1/pedidos/:id/cancelar` · `POST /v1/pedidos/:id/desconto` · `GET /v1/pedidos/:id/recibo` · `POST /v1/pedidos/:id/duplicar` · `GET /v1/pedidos/:id/mensagem` · `POST /v1/pedidos/:id/notificacoes` |
+| Pedidos | `GET/POST /v1/pedidos` (`GET` aceita `clienteId`; `POST`/`PUT` aceitam `aceitarAvisos`) · `GET/PUT /v1/pedidos/:id` · `POST /v1/pedidos/:id/status` · `POST /v1/pedidos/:id/pagamentos` · `POST /v1/pedidos/:id/pagamentos/:pagamentoId/estornar` · `POST /v1/pedidos/:id/cancelar` · `POST /v1/pedidos/:id/desconto` · `GET /v1/pedidos/:id/recibo` · `POST /v1/pedidos/:id/duplicar` · `GET /v1/pedidos/:id/mensagem` · `POST /v1/pedidos/:id/notificacoes` |
+| Agenda | `GET /v1/agenda?mes=YYYY-MM` (opcional `categoriaId`, `produtoId`) · `GET /v1/agenda/dia?data=` · `POST /v1/agenda/conferir` · `GET/PUT /v1/agenda/funcionamento` · `GET/POST /v1/agenda/bloqueios` · `DELETE /v1/agenda/bloqueios/:id` |
 | Hoje | `GET /v1/hoje?data=YYYY-MM-DD` |
 | Produção | `GET /v1/producao?de=&ate=` · `GET /v1/producao/necessidades?de=&ate=` · `POST /v1/producao/ordens` · `GET /v1/producao/ordens?data=` · `PATCH /v1/producao/ordens/:id/itens` |
 | Compras | `POST /v1/listas-compras` (gera) · `GET/PUT /v1/listas-compras/:id` |
@@ -2403,6 +2425,8 @@ Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-as
 | Equipe (F2) | `GET /v1/equipe` · `POST /v1/equipe/convites` · `PATCH /v1/equipe/:id` |
 | Assinatura SaaS | `GET /v1/assinatura` · `POST /v1/assinatura/trocar-plano` · `POST /v1/assinatura/cancelar` |
 | Arquivos | `POST /v1/uploads` (URL assinada) |
+
+A conferência da agenda devolve avisos sem gravar. `POST`/`PUT` de pedido com aviso e sem `aceitarAvisos: true` responde `422` com `code: AVISOS_DA_AGENDA` e a lista de avisos. Com aceite, o pedido é gravado e o evento `CAPACIDADE` registra a confirmação.
 
 ### 11.3 Vitrine pública
 
@@ -2834,6 +2858,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D98 | Margem vs markup (#157, #164) | Markup · margem sobre o preço · modo por negócio | **Mantém margem sobre o preço** com teto dinâmico e texto explicativo; markup/modo por negócio só se produtores confirmarem ([ADR 0077](decisoes/0077-margem-sobre-o-preco.md)). |
 | D99 | Produto personalizado (#167) | Sem vínculo · cliente opcional + unicidade por escopo | **Cliente opcional no produto**; nome único por escopo (genérico vs mesmo cliente); filtro e coluna na lista; personalizado só no pedido do cliente e fora do cardápio; anonimização desvincula ([ADR 0078](decisoes/0078-produto-personalizado-por-cliente.md)). |
 | D100 | Pacotes pré-pagos (RF-415, #172) | Crédito em reais · unidades elegíveis; receita na venda · no consumo; módulo pago · núcleo | **Saldo em unidades elegíveis; receita no consumo; recebido antecipado na venda; recurso do núcleo nesta fatia; recorrência automática fora de escopo** ([ADR 0081](decisoes/0081-pacotes-prepagos.md)). |
+| D101 | Agenda de encomendas (RF-416, #173) | Capacidade em pedidos, unidades ou as duas; aviso · bloqueio ao exceder; dia bloqueado com aviso · bloqueio total; dias da semana + bloqueios · só bloqueios; `CapacidadeDia` agora · depois | **Pedidos e unidades opcionais; aviso com confirmação no pedido manual e evento `CAPACIDADE`; dia bloqueado avisa e a recorrência pula; dias da semana fixos + bloqueios pontuais; sobrescrita pontual de capacidade fica para issue filha** ([ADR 0082](decisoes/0082-agenda-aviso-capacidade.md)). |
 | D100 | Etiqueta marca, prazo e porções (#160, #162, #163) | Térmica padrão · marca opcional | **Marca como padrão com logo**; Fab/Val em destaque; porções = peso ÷ porção (RF-1006); P&B e prévia no painel ([ADR 0079](decisoes/0079-etiqueta-marca-e-prazo.md); atualiza ADR 0051). |
 
 ---

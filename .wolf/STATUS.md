@@ -1,16 +1,16 @@
 # Session Status
 
 **Updated:** 2026-12-07
-**Focus:** Issue #172 — RF-415 pacotes pré-pagos.
+**Focus:** Issue #173 — RF-416 agenda mensal de encomendas.
 
 ## Done
-- RF-415 registrado (seção 5/10.14/D100), ADR 0081 e rastreabilidade.
-- Schema + migração `20261207140000_pacotes_prepagos` (ModeloPacote, PacoteCliente, PagamentoPacote, ConsumoPacote, `pagoComPacoteCentavos`).
-- Domínio `lib/domain/pacote.ts` + testes; serviços/APIs; abatimento no pedido e estorno no cancelamento; recebido antecipado no resumo financeiro.
-- UI: `/pacotes` CRUD de modelos, venda na ficha do cliente, abatimento no formulário de pedido (criação).
+- RF-416, D101 e ADR 0082 registrados; rastreabilidade e manual atualizados.
+- Schema: `Tenant.diasFuncionamento`, capacidades opcionais, `BloqueioAgenda`, evento `CAPACIDADE`.
+- Domínio, APIs, avisos no pedido manual, pulo na recorrência e leitura no assistente.
+- UI: `/agenda`, Configurações › Funcionamento, situação e confirmação no formulário de pedido.
+- Verificação local: mês, dia, filtro, funcionamento, bloqueio, lotado, aviso no pedido e lista semanal em 390 px.
 
 ## Next
-- Alertas de pacote em Hoje (`listarAlertasDePacotes` já existe; falta plugar em `PrecisaDeVoce`).
-- Extrato detalhado na UI do cliente; testes de integração/isolamento dos endpoints novos.
-- Abatimento na edição do pedido e na recorrência (D5, fora desta fatia).
-- Confirmar com Augusto se pacotes ficam no núcleo ou viram diferencial de plano.
+- Revisão humana e PR da #173. Commit só sob pedido.
+- `CapacidadeDia` ficou para issue filha.
+- E2E da Agenda não rodou nesta sessão.

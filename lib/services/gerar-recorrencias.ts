@@ -1,5 +1,6 @@
+import { motivoParaNaoGerar } from "@/lib/domain/agenda"
 import { prazoLimite } from "@/lib/domain/cardapio"
-import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, somarDias } from "@/lib/domain/datas"
+import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, somarDias, type ISODateString } from "@/lib/domain/datas"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { ErroDeNegocio } from "@/lib/http/erros"
 import { criarPedidoNaTransacao, travarCapacidade } from "@/lib/services/pedidos"
@@ -82,6 +83,26 @@ export async function gerarRecorrencia(tenantId: string, id: string, agora: Date
       }))._sum.quantidade ?? 0
       if (!produto.ativo || (capacidade !== null && reserva + item.quantidade > capacidade)) omitidos.push(produto.nome)
       else disponiveis.push({ produtoId: item.produtoId, quantidade: item.quantidade })
+    }
+    const unidades = disponiveis.reduce((soma, item) => soma + item.quantidade, 0)
+    const bloqueios = await db.bloqueioAgenda.findMany()
+    const pedidosDoDia = await db.pedido.count({ where: { dataEntrega: paraDataDoBanco(data), status: { not: "CANCELADO" } } })
+    const unidadesDoDia = (await db.pedidoItem.aggregate({
+      where: { pedido: { dataEntrega: paraDataDoBanco(data), status: { not: "CANCELADO" } } },
+      _sum: { quantidade: true },
+    }))._sum.quantidade ?? 0
+    const motivoAgenda = disponiveis.length ? motivoParaNaoGerar(data as ISODateString, { pedidos: pedidosDoDia, unidades: unidadesDoDia, produtos: [] }, unidades, {
+      timezone: tenant.timezone,
+      horarioCorte: tenant.horarioCorte,
+      antecedenciaMinimaHoras: tenant.antecedenciaMinimaHoras,
+      diasFuncionamento: tenant.diasFuncionamento?.length ? tenant.diasFuncionamento : [0, 1, 2, 3, 4, 5, 6],
+      capacidadePedidosDia: tenant.capacidadePedidosDia ?? null,
+      capacidadeUnidadesDia: tenant.capacidadeUnidadesDia ?? null,
+    }, bloqueios.map((bloqueio) => ({ inicio: daDataDoBanco(bloqueio.inicio), fim: daDataDoBanco(bloqueio.fim), motivo: bloqueio.motivo }))) : null
+    if (motivoAgenda) {
+      await registrar("NAO_GERADO", { data, motivo: motivoAgenda, omitidos })
+      await avancar(data)
+      return false
     }
     const pedido = disponiveis.length ? await criarPedidoNaTransacao(tx, tenantId, { userId: null, papel: "ATENDENTE" }, {
       clienteId: regra.clienteId, itens: disponiveis, confirmarAoCriar: false, dataEntrega: data,

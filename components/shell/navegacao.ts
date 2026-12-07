@@ -1,4 +1,4 @@
-import { podeAcessarClientes, podeAcessarEstoque, podeAcessarEntregas, podeAcessarProducao, podeOperarPacotes, podeVerCusto } from "@/lib/domain/permissoes"
+import { podeAcessarAgenda, podeAcessarClientes, podeAcessarEstoque, podeAcessarEntregas, podeAcessarProducao, podeOperarPacotes, podeVerCusto } from "@/lib/domain/permissoes"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
 
 /** Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar na carga. */
@@ -10,6 +10,7 @@ export const COOKIE_BANNER_EMAIL_DISPENSADO = "pratio_banner_email_dispensado"
 export type NomeDoIconeDeNavegacao =
   | "hoje"
   | "pedidos"
+  | "agenda"
   | "producao"
   | "entregas"
   | "cardapios"
@@ -48,6 +49,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
     itens: [
       { label: "Hoje", href: "/hoje", icone: "hoje" },
       { label: "Pedidos", href: "/pedidos", icone: "pedidos" },
+      { label: "Agenda", href: "/agenda", icone: "agenda" },
       { label: "Produção", href: "/producao", icone: "producao" },
       { label: "Recorrências", href: "/recorrencias", icone: "pedidos" },
       { label: "Entregas", href: "/entregas", icone: "entregas" },
@@ -108,6 +110,7 @@ export function navegacaoDoTenant({
         !(item.href === "/entregas" && papel !== undefined && !podeAcessarEntregas(papel)) &&
         !(item.href === "/clientes" && papel !== undefined && !podeAcessarClientes(papel)) &&
         !(item.href === "/pacotes" && papel !== undefined && !podeOperarPacotes(papel)) &&
+        !(item.href === "/agenda" && papel !== undefined && !podeAcessarAgenda(papel)) &&
         !((item.href === "/equipe" || item.href === "/onboarding") && papel !== undefined && papel !== "DONO"),
     ),
   })).filter((secao) => secao.itens.length > 0)

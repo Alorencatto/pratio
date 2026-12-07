@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { podeAcessarProducao, podeEditarCatalogo, podeVerCusto } from "./permissoes"
+import { podeAcessarAgenda, podeAcessarProducao, podeEditarAgenda, podeEditarCatalogo, podeVerCusto, podeVerValoresDaAgenda } from "./permissoes"
 
 describe("permissões de produção e compras (D50, ADR 0014)", () => {
   it("Dono, Gerente e Cozinha acessam; Atendente e Entregador não", () => {
@@ -11,6 +11,16 @@ describe("permissões de produção e compras (D50, ADR 0014)", () => {
   it("só Dono e Gerente veem custo na produção; Cozinha não", () => {
     expect(podeVerCusto("COZINHA")).toBe(false)
     expect(podeVerCusto("DONO")).toBe(true)
+  })
+})
+
+describe("permissões da agenda (RF-416)", () => {
+  it("Cozinha vê a agenda sem valores; Entregador não acessa", () => {
+    expect(podeAcessarAgenda("COZINHA")).toBe(true)
+    expect(podeVerValoresDaAgenda("COZINHA")).toBe(false)
+    expect(podeAcessarAgenda("ENTREGADOR")).toBe(false)
+    expect(podeEditarAgenda("GERENTE")).toBe(true)
+    expect(podeEditarAgenda("ATENDENTE")).toBe(false)
   })
 })
 

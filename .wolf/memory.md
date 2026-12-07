@@ -1471,3 +1471,4 @@ description: chronological action log per session, consolidated weekly
 <!-- session:NTU1MzBkODAtMDRkZC00ZTRiLThlODEtM2Y5MDM3ZmY5ZDc0 -->
 | 2026-12-07T15:58:17.666Z | Lint pre-commit: Suspense-safe effect, eqeqeq, split pacotes service | components/pedidos/formulario-pedido.tsx,lib/domain/pacote.ts,lib/schemas/pacote.ts,lib/services/pacotes.ts,lib/services/pacotes-modelos.ts,lib/services/pacotes-cliente.ts,lib/services/pacotes-abatimento.ts | eslint/typecheck/pacote.test ok |
 | 12:59 | Created components/pacotes/painel-pacotes-do-cliente.tsx | — | ~1294 |
+| 15:14 | RF-416 agenda verificada no navegador; celulas compactas e capacidade no ref | components/agenda, components/configuracoes/secao-funcionamento.tsx | ok |

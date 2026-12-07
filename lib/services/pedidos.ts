@@ -18,6 +18,7 @@ import {
   gravarConsumosDoPedido,
   planejarAbatimentosNaTransacao,
 } from "@/lib/services/pacotes"
+import { exigirAvisosAceitos } from "@/lib/services/agenda"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 export { transicionarStatus } from "./status-do-pedido"
@@ -168,6 +169,9 @@ export async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenan
 export async function criarPedido(tenantId: string, ator: AtorDoPedido, dados: DadosCriarPedido, opcoes: OpcaoPreco = {}) {
   const timezone = (await prismaDoTenant(tenantId).tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } })).timezone
   validarData(dados.dataEntrega, timezone)
+  const avisos = opcoes.canal === "ASSINATURA"
+    ? []
+    : await exigirAvisosAceitos(tenantId, { data: dados.dataEntrega, itens: dados.itens.map((item) => ({ produtoId: item.produtoId, quantidade: item.quantidade })) }, dados.aceitarAvisos !== false)
   const pedido = await prismaDoTenant(tenantId).$transaction(async (transacao) => {
     await travarCriacaoNoPlano(transacao, tenantId)
     await exigirCriacaoNoPlano(transacao, tenantId, "pedidos")
@@ -185,6 +189,11 @@ export async function criarPedido(tenantId: string, ator: AtorDoPedido, dados: D
       opcoes,
     )
   })
+  if (avisos.length) {
+    await prismaDoTenant(tenantId).pedidoEvento.create({
+      data: { tenantId, pedidoId: pedido.id, tipo: "CAPACIDADE", descricao: `Aceito com avisos da agenda: ${avisos.map((aviso) => aviso.mensagem).join(" ")}`, userId: ator.userId },
+    })
+  }
   await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: pedido.id, acao: "CRIAR", depois: { eventoProduto: "pedido_criado", canal: opcoes.canal ?? "MANUAL" } })
   if (dados.desconto) await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: pedido.id, acao: "DESCONTO", depois: { descontoCentavos: pedido.descontoCentavos, motivo: dados.descontoMotivo } })
   return pedido
@@ -229,6 +238,7 @@ export async function atualizarPedido(tenantId: string, ator: AtorDoPedido, id: 
   if (!podeEditarItens(atual.status)) throw new ErroDeNegocio(409, "PEDIDO_NAO_EDITAVEL", "O pedido só pode ser editado antes de entrar em produção.")
   const timezone = await db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } })
   validarData(dados.dataEntrega, timezone.timezone)
+  const avisos = await exigirAvisosAceitos(tenantId, { data: dados.dataEntrega, pedidoId: id, itens: dados.itens.map((item) => ({ produtoId: item.produtoId, quantidade: item.quantidade })) }, dados.aceitarAvisos !== false)
   const produtos = await db.produto.findMany({ where: { id: { in: dados.itens.map((i) => i.produtoId) }, ativo: true }, select: selectCustoProduto })
   if (produtos.length !== new Set(dados.itens.map((i) => i.produtoId)).size) throw new ErroDeNegocio(422, "PRODUTO_INATIVO", "Um ou mais produtos não existem ou estão inativos.")
   garantirProdutosDoCliente(produtos, atual.clienteId)
@@ -259,6 +269,9 @@ export async function atualizarPedido(tenantId: string, ator: AtorDoPedido, id: 
     await tx.pedidoItem.deleteMany({ where: { pedidoId: id } })
     await tx.pedidoItem.createMany({ data: linhas.map((i) => ({ tenantId, pedidoId: id, produtoId: i.produtoId, nomeSnapshot: i.nomeSnapshot, quantidade: i.quantidade, precoUnitarioCentavos: i.precoUnitarioCentavos, custoDiretoUnitarioCentavos: i.custoDiretoUnitarioCentavos, custoIndiretoUnitarioCentavos: i.custoIndiretoUnitarioCentavos, custoUnitarioCentavos: i.custoUnitarioCentavos, totalCentavos: i.quantidade * i.precoUnitarioCentavos, observacao: i.observacao })) })
     await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "EDICAO", descricao: "Pedido editado", userId: ator.userId } })
+    if (avisos.length) {
+      await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "CAPACIDADE", descricao: `Aceito com avisos da agenda: ${avisos.map((aviso) => aviso.mensagem).join(" ")}`, userId: ator.userId } })
+    }
   })
   await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "ATUALIZAR" })
   if (desconto !== atual.descontoCentavos) await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "DESCONTO", antes: { descontoCentavos: atual.descontoCentavos }, depois: { descontoCentavos: desconto, motivo: dados.descontoMotivo ?? atual.descontoMotivo } })
@@ -271,7 +284,7 @@ export async function duplicarPedido(tenantId: string, ator: AtorDoPedido, id: s
   const ativos = await prismaDoTenant(tenantId).produto.findMany({ where: { id: { in: origem.itens.map((i) => i.produtoId) }, ativo: true }, select: { id: true } })
   const itens = origem.itens.filter((i) => ativos.some((a) => a.id === i.produtoId))
   if (!itens.length) throw new ErroDeNegocio(422, "SEM_PRODUTOS_ATIVOS", "Nenhum produto do pedido original está ativo.")
-  return criarPedido(tenantId, ator, { clienteId: origem.clienteId, itens: itens.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade, observacao: i.observacao ?? undefined })), tipoEntrega: origem.tipoEntrega, dataEntrega, janelaInicio: origem.janelaInicio ?? undefined, janelaFim: origem.janelaFim ?? undefined, enderecoEntrega: origem.enderecoEntrega as DadosCriarPedido["enderecoEntrega"], taxaEntregaCentavos: origem.taxaEntregaCentavos, observacoes: origem.observacoes ?? undefined, confirmarAoCriar: false })
+  return criarPedido(tenantId, ator, { clienteId: origem.clienteId, itens: itens.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade, observacao: i.observacao ?? undefined })), tipoEntrega: origem.tipoEntrega, dataEntrega, janelaInicio: origem.janelaInicio ?? undefined, janelaFim: origem.janelaFim ?? undefined, enderecoEntrega: origem.enderecoEntrega as DadosCriarPedido["enderecoEntrega"], taxaEntregaCentavos: origem.taxaEntregaCentavos, observacoes: origem.observacoes ?? undefined, confirmarAoCriar: false, aceitarAvisos: true })
 }
 
 export async function cancelarPedido(tenantId: string, ator: AtorDoPedido, id: string, motivo: string) {

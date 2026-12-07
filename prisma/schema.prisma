@@ -285,6 +285,7 @@ enum TipoEventoPedido {
   NOTA
   NOTIFICACAO
   EDICAO
+  CAPACIDADE
 }
 
 enum StatusAssinaturaSaas {
@@ -329,6 +330,9 @@ model Tenant {
   pedidoMinimoCentavos      Int          @default(0)
   antecedenciaMinimaHoras   Int          @default(12)
   horarioCorte              String? // "18:00" (horário local)
+  diasFuncionamento         Int[]        @default([0, 1, 2, 3, 4, 5, 6])
+  capacidadePedidosDia      Int?
+  capacidadeUnidadesDia     Int?
   createdAt                 DateTime     @default(now())
   updatedAt                 DateTime     @updatedAt
 
@@ -390,8 +394,24 @@ model Tenant {
   pacotesCliente         PacoteCliente[]
   pagamentosPacote       PagamentoPacote[]
   consumosPacote         ConsumoPacote[]
+  bloqueiosAgenda        BloqueioAgenda[]
 
   @@map("tenants")
+}
+
+model BloqueioAgenda {
+  id          String   @id @default(cuid())
+  tenantId    String
+  inicio      DateTime @db.Date
+  fim         DateTime @db.Date
+  motivo      String
+  criadoPorId String?
+  createdAt   DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, inicio, fim])
+  @@map("bloqueios_agenda")
 }
 
 model TenantModulo {

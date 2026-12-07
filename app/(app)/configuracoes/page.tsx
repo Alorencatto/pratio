@@ -7,6 +7,8 @@ import { formatarTelefoneBR } from "@/lib/domain/telefone"
 import { PainelConfiguracoes } from "@/components/configuracoes/painel-configuracoes"
 import { obterConfigFinanceira } from "@/lib/services/config-financeira"
 import { obterConfiguracaoDoNegocio } from "@/lib/services/configuracao-do-negocio"
+import { obterFuncionamento } from "@/lib/services/agenda"
+import { podeEditarAgenda } from "@/lib/domain/permissoes"
 import { listarVinculosDoTenant } from "@/lib/services/plataforma/assistente-vinculos"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
@@ -24,10 +26,12 @@ export default function PaginaDeConfiguracoes() {
 async function ConteudoDasConfiguracoes() {
   const contexto = await exigirContextoDoTenantNaPagina()
   const podeEditarNegocio = contexto.papel === "DONO"
-  const [negocio, financeiro, vinculos] = await Promise.all([
+  const podeFuncionamento = podeEditarAgenda(contexto.papel)
+  const [negocio, financeiro, vinculos, funcionamento] = await Promise.all([
     obterConfiguracaoDoNegocio(contexto.tenantId),
     obterConfigFinanceira(contexto.tenantId),
     listarVinculosDoTenant(contexto.tenantId),
+    podeFuncionamento ? obterFuncionamento(contexto.tenantId) : Promise.resolve(null),
   ])
   if (!negocio) notFound()
   const { nome, slug, tipoOperacao, onboardingConcluido } = negocio
@@ -59,6 +63,7 @@ async function ConteudoDasConfiguracoes() {
       vinculosInicial={vinculos.itens}
       podeEditarNegocio={podeEditarNegocio}
       podeVerUsoAssistente={podeEditarNegocio || contexto.papel === "GERENTE"}
+      funcionamentoInicial={funcionamento}
     />
   )
 }

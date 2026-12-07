@@ -182,6 +182,13 @@ enum FrequenciaAssinatura {
   MENSAL
 }
 
+enum StatusPacoteCliente {
+  ATIVO
+  ESGOTADO
+  VENCIDO
+  CANCELADO
+}
+
 enum StatusOrdemProducao {
   ABERTA
   EM_ANDAMENTO
@@ -377,6 +384,12 @@ model Tenant {
   eventosProduto         EventoProduto[]
   codigosVinculo         CodigoVinculo[]
   vinculosCanal          VinculoCanal[]
+  modelosPacote          ModeloPacote[]
+  modelosPacoteProduto   ModeloPacoteProduto[]
+  modelosPacoteCategoria ModeloPacoteCategoria[]
+  pacotesCliente         PacoteCliente[]
+  pagamentosPacote       PagamentoPacote[]
+  consumosPacote         ConsumoPacote[]
 
   @@map("tenants")
 }
@@ -639,8 +652,9 @@ model Categoria {
   nome     String
   ordem    Int           @default(0)
 
-  insumos  Insumo[]
-  produtos Produto[]
+  insumos              Insumo[]
+  produtos             Produto[]
+  modelosPacote        ModeloPacoteCategoria[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -931,6 +945,7 @@ model Produto {
   movimentacoes      MovimentacaoEstoque[]
   calculoNutricional CalculoNutricional?
   alergenicosDetalhados ProdutoAlergenico[]
+  modelosPacote      ModeloPacoteProduto[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -1105,6 +1120,7 @@ model Cliente {
   pedidos     Pedido[]
   assinaturas AssinaturaCliente[]
   produtos    Produto[]
+  pacotes     PacoteCliente[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -1191,6 +1207,7 @@ model Pedido {
   descontoMotivo      String?
   taxaEntregaCentavos Int                   @default(0)
   totalCentavos         Int
+  pagoComPacoteCentavos Int                   @default(0)
   custoDiretoCentavos   Int                   @default(0)
   custoIndiretoCentavos Int                   @default(0)
   custoTotalCentavos    Int                   @default(0) // snapshot = direto + indireto
@@ -1212,6 +1229,7 @@ model Pedido {
   eventos     PedidoEvento[]
   pagamentos  Pagamento[]
   entrega     Entrega?
+  consumosPacote ConsumoPacote[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -1239,9 +1257,11 @@ model PedidoItem {
 
   pedido  Pedido  @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   produto Produto @relation(fields: [produtoId], references: [id])
+  consumosPacote ConsumoPacote[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
+  @@unique([id, tenantId])
   @@index([tenantId, pedidoId])
   @@index([tenantId, produtoId])
   @@map("pedido_itens")
@@ -1384,6 +1404,136 @@ model AssinaturaClienteItem {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@map("assinatura_cliente_itens")
+}
+
+// ============================================================
+// PACOTES PRÉ-PAGOS (RF-415)
+// ============================================================
+
+model ModeloPacote {
+  id                 String   @id @default(cuid())
+  tenantId           String
+  nome               String
+  quantidadeUnidades Int
+  precoCentavos      Int
+  validadeDias       Int?
+  /** Quando true, qualquer produto é elegível (ignora a lista de produtos). */
+  todosProdutos      Boolean  @default(false)
+  /** Quando true, qualquer categoria de produto é elegível (ignora a lista de categorias). */
+  todasCategorias    Boolean  @default(false)
+  ativo              Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  produtos   ModeloPacoteProduto[]
+  categorias ModeloPacoteCategoria[]
+  pacotes    PacoteCliente[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([id, tenantId])
+  @@index([tenantId, ativo])
+  @@map("modelos_pacote")
+}
+
+model ModeloPacoteProduto {
+  id             String @id @default(cuid())
+  tenantId       String
+  modeloPacoteId String
+  produtoId      String
+
+  modelo  ModeloPacote @relation(fields: [modeloPacoteId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  produto Produto      @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+  tenant  Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([modeloPacoteId, produtoId])
+  @@index([tenantId, modeloPacoteId])
+  @@map("modelos_pacote_produtos")
+}
+
+model ModeloPacoteCategoria {
+  id             String @id @default(cuid())
+  tenantId       String
+  modeloPacoteId String
+  categoriaId    String
+
+  modelo    ModeloPacote @relation(fields: [modeloPacoteId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  categoria Categoria    @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([modeloPacoteId, categoriaId])
+  @@index([tenantId, modeloPacoteId])
+  @@map("modelos_pacote_categorias")
+}
+
+model PacoteCliente {
+  id                      String              @id @default(cuid())
+  tenantId                String
+  clienteId               String
+  modeloPacoteId          String?
+  nomeSnapshot            String
+  quantidadeUnidades      Int
+  precoCentavos           Int
+  produtoIdsElegiveis     String[]            @default([])
+  categoriaIdsElegiveis   String[]            @default([])
+  compradoEm              DateTime            @db.Date
+  venceEm                 DateTime?           @db.Date
+  status                  StatusPacoteCliente @default(ATIVO)
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+
+  cliente  Cliente           @relation(fields: [clienteId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  modelo   ModeloPacote?     @relation(fields: [modeloPacoteId, tenantId], references: [id, tenantId], onDelete: SetNull)
+  pagamentos PagamentoPacote[]
+  consumos   ConsumoPacote[]
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([id, tenantId])
+  @@index([tenantId, clienteId, status])
+  @@index([tenantId, venceEm])
+  @@map("pacotes_cliente")
+}
+
+model PagamentoPacote {
+  id              String          @id @default(cuid())
+  tenantId        String
+  pacoteClienteId String
+  metodo          MetodoPagamento
+  valorCentavos   Int
+  status          StatusPagamento @default(CONFIRMADO)
+  pagoEm          DateTime        @default(now())
+  registradoPorId String?
+  estornadoEm     DateTime?
+  createdAt       DateTime        @default(now())
+
+  pacote PacoteCliente @relation(fields: [pacoteClienteId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  tenant Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, pacoteClienteId])
+  @@index([tenantId, pagoEm])
+  @@map("pagamentos_pacote")
+}
+
+model ConsumoPacote {
+  id                      String    @id @default(cuid())
+  tenantId                String
+  pacoteClienteId         String
+  pedidoId                String
+  pedidoItemId            String
+  unidades                Int
+  valorApropriadoCentavos Int
+  estornadoEm             DateTime?
+  createdAt               DateTime  @default(now())
+
+  pacote     PacoteCliente @relation(fields: [pacoteClienteId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  pedido     Pedido        @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  pedidoItem PedidoItem    @relation(fields: [pedidoItemId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  tenant     Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, pacoteClienteId])
+  @@index([tenantId, pedidoId])
+  @@map("consumos_pacote")
 }
 
 // ============================================================

@@ -7,6 +7,8 @@ export interface ProdutoDoPedido {
   ativo: boolean
   /** null = genérico; preenchido = personalizado (#167). */
   clienteId?: string | null
+  categoriaId?: string | null
+  categoria?: { id: string; nome: string } | null
   /** Custo unitário; null quando o papel não vê custo (podeVerCusto). */
   custoTotalCentavos?: number | null
 }

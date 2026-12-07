@@ -8,8 +8,11 @@ type AtorPedido = { userId: string; papel: PapelMembro }
 type DadosPagamento = { metodo: "PIX" | "DINHEIRO" | "CARTAO" | "TRANSFERENCIA" | "OUTRO"; valorCentavos: number; pagoEm?: string }
 
 async function recalcularStatus(tx: TransacaoDoTenant, tenantId: string, pedidoId: string, total: number) {
-  const pagamentos = await tx.pagamento.findMany({ where: { pedidoId }, select: { valorCentavos: true, status: true } })
-  const statusPagamento = statusPagamentoDoPedido(total, pagamentos)
+  const [pagamentos, pedido] = await Promise.all([
+    tx.pagamento.findMany({ where: { pedidoId }, select: { valorCentavos: true, status: true } }),
+    tx.pedido.findFirst({ where: { id: pedidoId }, select: { pagoComPacoteCentavos: true } }),
+  ])
+  const statusPagamento = statusPagamentoDoPedido(total, pagamentos, pedido?.pagoComPacoteCentavos ?? 0)
   await tx.pedido.update({ where: { id: pedidoId }, data: { statusPagamento } })
   return statusPagamento
 }
@@ -25,8 +28,16 @@ export async function aplicarRegistroDePagamento(
   if (pedido.status === "CANCELADO") {
     throw new ErroDeNegocio(409, "PEDIDO_CANCELADO", "Não é possível registrar pagamento em pedido cancelado.")
   }
-  const confirmados = await tx.pagamento.findMany({ where: { pedidoId, status: "CONFIRMADO" }, select: { valorCentavos: true } })
-  const saldo = Math.max(0, pedido.totalCentavos - confirmados.reduce((s, p) => s + p.valorCentavos, 0))
+  const [confirmados, pedidoAtual] = await Promise.all([
+    tx.pagamento.findMany({ where: { pedidoId, status: "CONFIRMADO" }, select: { valorCentavos: true } }),
+    tx.pedido.findFirstOrThrow({ where: { id: pedidoId }, select: { totalCentavos: true, pagoComPacoteCentavos: true } }),
+  ])
+  const saldo = Math.max(
+    0,
+    pedidoAtual.totalCentavos
+      - confirmados.reduce((s, p) => s + p.valorCentavos, 0)
+      - pedidoAtual.pagoComPacoteCentavos,
+  )
   if (dados.valorCentavos > saldo) {
     throw new ErroDeNegocio(422, "VALOR_ACIMA_DO_SALDO", "O valor do pagamento é maior que o saldo do pedido.")
   }

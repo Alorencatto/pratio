@@ -1361,3 +1361,113 @@ description: chronological action log per session, consolidated weekly
 | 10:15 | Created docs/rastreabilidade.md | — | ~11411 |
 | 10:15 | Created components/pedidos/acao-imprimir-etiqueta.tsx | — | ~317 |
 | 10:15 | Created components/pedidos/acao-etiquetas-do-dia.tsx | — | ~386 |
+
+## Session: 2026-12-07 10:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:31 | Session end: 21 writes across 20 files (migration.sql, seletor-de-cliente.tsx, 0078-produto-personalizado-por-cliente.md, produto-cliente.test.ts, porcoes-do-rotulo.ts) | 103 reads | ~210947 tok |
+| 11:16 | Created docs/decisoes/0081-pacotes-prepagos.md | — | ~533 |
+| 11:16 | Created docs/produto-saas.md | — | ~56187 |
+| 11:16 | Created docs/produto-saas.md | — | ~56566 |
+| 11:16 | Created docs/produto-saas.md | — | ~56656 |
+| 11:16 | Created lib/domain/pacote.ts | — | ~1353 |
+| 11:16 | Created lib/domain/pacote.test.ts | — | ~1046 |
+| 11:16 | Created lib/domain/pagamento.ts | — | ~292 |
+| 11:16 | Created lib/domain/permissoes.ts | — | ~649 |
+| 11:17 | Created prisma/schema.prisma | — | ~16060 |
+| 11:17 | Created prisma/schema.prisma | — | ~16130 |
+| 11:17 | Created prisma/schema.prisma | — | ~16148 |
+| 11:17 | Created prisma/schema.prisma | — | ~16160 |
+| 11:17 | Created prisma/schema.prisma | — | ~16168 |
+| 11:17 | Created prisma/schema.prisma | — | ~16192 |
+| 11:17 | Created prisma/schema.prisma | — | ~16208 |
+| 11:17 | Created prisma/schema.prisma | — | ~17461 |
+| 11:17 | Created lib/tenant/regras-de-tenant.ts | — | ~1398 |
+| 11:17 | Created prisma/migrations/20261207140000_pacotes_prepagos/migration.sql | — | ~2009 |
+| 11:17 | Created lib/schemas/pacote.ts | — | ~590 |
+| 11:17 | Created lib/services/pagamentos-de-pedido.ts | — | ~2114 |
+| 11:17 | Created lib/services/pagamentos-de-pedido.ts | — | ~2179 |
+| 11:18 | Created lib/services/pacotes.ts | — | ~6579 |
+| 11:18 | Created lib/services/pacotes.ts | — | ~6594 |
+| 11:18 | Created lib/schemas/pacote.ts | — | ~569 |
+| 11:18 | Created lib/schemas/pedido.ts | — | ~1265 |
+| 11:18 | Created lib/services/pedidos.ts | — | ~6177 |
+| 11:18 | Created lib/services/pedidos.ts | — | ~6500 |
+| 11:18 | Created lib/services/pedidos.ts | — | ~6523 |
+| 11:18 | Created lib/services/pedidos.ts | — | ~6584 |
+| 11:18 | Created lib/services/pacotes.ts | — | ~6597 |
+| 11:18 | Created lib/services/pacotes.ts | — | ~6598 |
+| 11:18 | Created app/api/v1/pacotes/modelos/route.ts | — | ~302 |
+| 11:18 | Created app/api/v1/pacotes/modelos/[id]/route.ts | — | ~340 |
+| 11:18 | Created app/api/v1/clientes/[id]/pacotes/route.ts | — | ~426 |
+| 11:18 | Created app/api/v1/clientes/[id]/pacotes/[pacoteId]/route.ts | — | ~254 |
+| 11:18 | Created app/api/v1/pacotes/alertas/route.ts | — | ~187 |
+| 11:19 | Created lib/services/financeiro.ts | — | ~1734 |
+| 11:19 | Created components/pacotes/lista-de-modelos-pacote.tsx | — | ~1550 |
+| 11:19 | Created components/pacotes/formulario-modelo-pacote.tsx | — | ~1662 |
+| 11:19 | Created components/pacotes/formulario-modelo-pacote.tsx | — | ~1832 |
+| 11:19 | Created components/pacotes/lista-de-modelos-pacote.tsx | — | ~1540 |
+| 11:19 | Created app/(app)/pacotes/page.tsx | — | ~399 |
+| 11:19 | Created app/(app)/pacotes/novo/page.tsx | — | ~298 |
+| 11:19 | Created app/(app)/pacotes/[id]/editar/page.tsx | — | ~475 |
+| 11:20 | Created components/pacotes/painel-pacotes-do-cliente.tsx | — | ~1334 |
+| 11:20 | Created components/shell/navegacao.ts | — | ~1343 |
+| 11:20 | Created components/shell/navegacao.ts | — | ~1362 |
+| 11:20 | Created components/shell/navegacao.ts | — | ~1388 |
+| 11:20 | Created components/pacotes/formulario-modelo-pacote.tsx | — | ~1837 |
+| 11:20 | Created app/(app)/clientes/[id]/page.tsx | — | ~547 |
+| 11:20 | Created app/(app)/clientes/[id]/page.tsx | — | ~709 |
+| 11:20 | Created components/clientes/detalhe-do-cliente.tsx | — | ~3226 |
+| 11:20 | Created components/clientes/detalhe-do-cliente.tsx | — | ~3336 |
+| 11:20 | Created lib/services/hoje.ts | — | ~3487 |
+| 11:20 | Created components/clientes/detalhe-do-cliente.tsx | — | ~3409 |
+| 11:20 | Created lib/domain/pagamento.test.ts | — | ~276 |
+| 11:20 | Created docs/decisoes/README.md | — | ~2281 |
+| 11:20 | Created docs/rastreabilidade.md | — | ~11499 |
+| 11:20 | Created lib/services/hoje.ts | — | ~3498 |
+| 11:20 | Created components/pedidos/totais-do-pedido.ts | — | ~750 |
+| 11:20 | Created components/pedidos/formulario-pedido.tsx | — | ~3256 |
+| 11:20 | Created components/pedidos/formulario-pedido.tsx | — | ~3581 |
+| 11:21 | Created components/pedidos/formulario-pedido.tsx | — | ~3832 |
+| 11:21 | Created components/pedidos/formulario-pedido.tsx | — | ~4109 |
+| 11:25 | Created lib/services/financeiro.ts | — | ~1742 |
+| 11:25 | Created lib/services/pacotes.ts | — | ~6592 |
+| 11:25 | Created lib/services/pacotes.ts | — | ~6665 |
+| 11:25 | Created lib/services/pedidos.ts | — | ~6604 |
+| 11:25 | Created lib/services/pedidos.ts | — | ~6629 |
+| 11:25 | Created components/pacotes/lista-de-modelos-pacote.tsx | — | ~1609 |
+| 11:25 | Created components/pacotes/formulario-modelo-pacote.tsx | — | ~1915 |
+| 11:25 | Created components/pacotes/painel-pacotes-do-cliente.tsx | — | ~1296 |
+| 11:25 | Created components/pedidos/formulario-pedido.tsx | — | ~4116 |
+| 11:25 | Created lib/services/pedidos.ts | — | ~6657 |
+| 11:25 | Created lib/services/pacotes.ts | — | ~6694 |
+<!-- session:NTU1MzBkODAtMDRkZC00ZTRiLThlODEtM2Y5MDM3ZmY5ZDc0 -->
+| 2026-12-07T14:38:06.270Z | RF-415 pacotes pré-pagos: schema, domínio, APIs, CRUD /pacotes, venda no cliente, abatimento no pedido | lib/domain/pacote.ts,lib/services/pacotes.ts,components/pacotes/,app/(app)/pacotes/,docs/decisoes/0081-pacotes-prepagos.md | typecheck e testes de domínio ok; create aninhado com tenantId ainda quebrava |
+| 11:38 | Created prisma/schema.prisma | — | ~17532 |
+| 11:38 | Created prisma/migrations/20261207150000_pacote_elegivel_todos/migration.sql | — | ~52 |
+| 11:38 | Created lib/domain/pacote.ts | — | ~1400 |
+| 11:38 | Created lib/domain/pacote.ts | — | ~1426 |
+| 11:38 | Created lib/schemas/pacote.ts | — | ~625 |
+| 11:38 | Created lib/services/pacotes.ts | — | ~6700 |
+| 11:38 | Created lib/services/pacotes.ts | — | ~7015 |
+| 11:38 | Created lib/services/pacotes.ts | — | ~7033 |
+| 11:38 | Created lib/services/pacotes.ts | — | ~7058 |
+| 11:39 | Created components/pacotes/formulario-modelo-pacote.tsx | — | ~2331 |
+| 11:39 | Created app/(app)/pacotes/[id]/editar/page.tsx | — | ~502 |
+| 11:39 | Created lib/domain/pacote.test.ts | — | ~1173 |
+| 11:43 | Created app/(app)/pacotes/novo/page.tsx | — | ~358 |
+| 11:43 | Created app/(app)/pacotes/[id]/editar/page.tsx | — | ~579 |
+<!-- session:NTU1MzBkODAtMDRkZC00ZTRiLThlODEtM2Y5MDM3ZmY5ZDc0 -->
+| 2026-12-07T14:43:13.546Z | Suspense em pacotes/novo e pacotes/[id]/editar para Cache Components | app/(app)/pacotes/novo/page.tsx,app/(app)/pacotes/[id]/editar/page.tsx | Corrigido blocking-prerender-dynamic |
+| 12:57 | Created lib/services/pacotes-modelos.ts | — | ~2317 |
+| 12:57 | Created lib/services/pacotes-cliente.ts | — | ~2282 |
+| 12:57 | Created lib/services/pacotes-abatimento.ts | — | ~2664 |
+| 12:57 | Created lib/services/pacotes.ts | — | ~151 |
+| 12:57 | Created lib/domain/pacote.ts | — | ~1426 |
+| 12:57 | Created lib/domain/pacote.ts | — | ~1435 |
+| 12:57 | Created lib/schemas/pacote.ts | — | ~611 |
+| 12:58 | Created components/pedidos/formulario-pedido.tsx | — | ~4106 |
+<!-- session:NTU1MzBkODAtMDRkZC00ZTRiLThlODEtM2Y5MDM3ZmY5ZDc0 -->
+| 2026-12-07T15:58:17.666Z | Lint pre-commit: Suspense-safe effect, eqeqeq, split pacotes service | components/pedidos/formulario-pedido.tsx,lib/domain/pacote.ts,lib/schemas/pacote.ts,lib/services/pacotes.ts,lib/services/pacotes-modelos.ts,lib/services/pacotes-cliente.ts,lib/services/pacotes-abatimento.ts | eslint/typecheck/pacote.test ok |
+| 12:59 | Created components/pacotes/painel-pacotes-do-cliente.tsx | — | ~1294 |

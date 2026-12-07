@@ -221,6 +221,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-412 | Reabrir/duplicar pedido ("repetir último pedido") | MVP |
 | RF-413 | Sinal e saldo para encomendas, com percentual padrão e ajuste por cardápio, snapshot no pedido e Pix do valor da etapa | MVP |
 | RF-414 | Aviso de novo pedido da vitrine por e-mail e contador no painel, com atualização periódica | MVP |
+| RF-415 | Pacotes pré-pagos: modelos com elegibilidade, venda com pagamento, saldo de unidades por cliente, abatimento no pedido manual, estorno no cancelamento, alertas de vencimento/saldo baixo e receita reconhecida no consumo | F2 |
 
 ### 5.6 M5 — Produção e compras
 
@@ -2349,6 +2350,18 @@ Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-as
 - Ao atingir 80%, aviso; ao atingir 100%, bloqueio **somente de criação** (nunca de leitura nem do acompanhamento de pedidos existentes).
 - Tenant suspenso: leitura e exportação liberadas, criação bloqueada, vitrine pública mostra aviso de indisponibilidade.
 
+### 10.14 Pacotes pré-pagos (RF-415)
+
+- `ModeloPacote` define nome, quantidade de unidades, preço em centavos, validade opcional em dias e elegibilidade (produtos e/ou categorias). Soft delete por `ativo = false`.
+- Venda cria `PacoteCliente` com snapshot (quantidade, preço, elegíveis, `venceEm` no fuso do tenant) e `PagamentoPacote` confirmado. O valor pago é **recebido antecipado**, não receita do período.
+- Saldo = unidades do pacote − Σ consumos não estornados. Status derivado: `ATIVO`, `ESGOTADO`, `VENCIDO` ou `CANCELADO`.
+- No pedido manual, itens elegíveis podem abater unidades. O valor unitário apropriado usa divisão inteira; o **último** consumo do pacote absorve o resto dos centavos para a soma fechar o preço. Unidades abatidas entram em `Pedido.pagoComPacoteCentavos` e no total do pedido pelo valor apropriado; o restante do item segue cobrado normalmente.
+- Item não elegível ou pacote de outro cliente/tenant/vencido: a API recusa com 422. Saldo insuficiente abate o que houver.
+- Cancelar o pedido estorna `ConsumoPacote` e devolve unidades (auditado). Não há estorno automático do `PagamentoPacote` no cancelamento do pedido.
+- Alertas em Hoje: pacotes que vencem em até 7 dias ou com saldo ≤ 2.
+- Papéis: Dono/Gerente gerenciam modelos; Dono/Gerente/Atendente vendem e abatem; Cozinha/Entregador sem acesso às rotas nem aos valores.
+- Detalhes em [ADR 0081](decisoes/0081-pacotes-prepagos.md).
+
 ---
 
 ## 11. API
@@ -2820,6 +2833,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D97 | Quando invalidar alergênicos (#159) | Qualquer mudança de quantidade · só conjunto de itens | **Quantidade/unidade/ordem não invalidam; troca de itens do produto ou da receita usada sim** ([ADR 0076](decisoes/0076-revisao-de-alergenicos-quando-invalidar.md)). R2–R4/R6 depois da #161. |
 | D98 | Margem vs markup (#157, #164) | Markup · margem sobre o preço · modo por negócio | **Mantém margem sobre o preço** com teto dinâmico e texto explicativo; markup/modo por negócio só se produtores confirmarem ([ADR 0077](decisoes/0077-margem-sobre-o-preco.md)). |
 | D99 | Produto personalizado (#167) | Sem vínculo · cliente opcional + unicidade por escopo | **Cliente opcional no produto**; nome único por escopo (genérico vs mesmo cliente); filtro e coluna na lista; personalizado só no pedido do cliente e fora do cardápio; anonimização desvincula ([ADR 0078](decisoes/0078-produto-personalizado-por-cliente.md)). |
+| D100 | Pacotes pré-pagos (RF-415, #172) | Crédito em reais · unidades elegíveis; receita na venda · no consumo; módulo pago · núcleo | **Saldo em unidades elegíveis; receita no consumo; recebido antecipado na venda; recurso do núcleo nesta fatia; recorrência automática fora de escopo** ([ADR 0081](decisoes/0081-pacotes-prepagos.md)). |
 | D100 | Etiqueta marca, prazo e porções (#160, #162, #163) | Térmica padrão · marca opcional | **Marca como padrão com logo**; Fab/Val em destaque; porções = peso ÷ porção (RF-1006); P&B e prévia no painel ([ADR 0079](decisoes/0079-etiqueta-marca-e-prazo.md); atualiza ADR 0051). |
 
 ---

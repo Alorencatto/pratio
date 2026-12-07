@@ -29,6 +29,18 @@ export function podeAcessarClientes(papel: PapelMembro): boolean {
   return PAPEIS_DE_CLIENTES.includes(papel)
 }
 
+/** Modelos de pacote (CRUD): só quem edita catálogo/configuração. */
+export function podeGerenciarModelosDePacote(papel: PapelMembro): boolean {
+  return PAPEIS_QUE_EDITAM_CATALOGO.includes(papel)
+}
+
+/** Venda, extrato e abatimento de pacote no pedido (RF-415). */
+export const PAPEIS_DE_PACOTES: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
+
+export function podeOperarPacotes(papel: PapelMembro): boolean {
+  return PAPEIS_DE_PACOTES.includes(papel)
+}
+
 /** Agenda de entregas do dia (RF-603): Cozinha não acessa; Entregador vê apenas entregas elegíveis. */
 export const PAPEIS_DE_ENTREGAS: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE", "ENTREGADOR"]
 

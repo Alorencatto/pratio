@@ -4,10 +4,13 @@ import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { DateInput } from "@astryxdesign/core/DateInput"
 import { Selector } from "@astryxdesign/core/Selector"
-import { Heading } from "@astryxdesign/core/Text"
+import { Switch } from "@astryxdesign/core/Switch"
+import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+
+import { produtoElegivelNoPacote } from "@/lib/domain/pacote"
 
 import { errosDaApi, idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
@@ -63,15 +66,50 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   const [erros, setErros] = useState<ErroDeCampo[]>([])
   const [geral, setGeral] = useState("")
   const [salvando, setSalvando] = useState(false)
+  const [pacotes, setPacotes] = useState<{
+    id: string
+    nome: string
+    saldoUnidades: number
+    produtoIdsElegiveis: string[]
+    categoriaIdsElegiveis: string[]
+  }[]>([])
+  const [usarPacote, setUsarPacote] = useState(false)
+  const [pacoteId, setPacoteId] = useState<string | null>(null)
 
   const produtosDisponiveis = produtos.filter((p) =>
     cliente ? produtoDisponivelParaCliente(p.clienteId, cliente.id) : (p.clienteId === null || p.clienteId === undefined),
   )
   const totais = calcularTotaisDoPedido({ itens, produtos: produtosDisponiveis, tipoDesconto, valorDesconto, tipoEntrega, taxaEntrega: taxa })
+  const pacoteSelecionado = pacotes.find((p) => p.id === pacoteId) ?? null
+
+  useEffect(() => {
+    if (!cliente || id) return
+    let cancelado = false
+    void consultar<{ itens: typeof pacotes }>(`/api/v1/clientes/${encodeURIComponent(cliente.id)}/pacotes?status=ATIVO&limite=50`)
+      .then((res) => {
+        if (cancelado) return
+        const ativos = res.itens.filter((p) => p.saldoUnidades > 0)
+        setPacotes(ativos)
+        setPacoteId(ativos[0]?.id ?? null)
+        if (!ativos.length) setUsarPacote(false)
+      })
+      .catch(() => {
+        if (cancelado) return
+        setPacotes([])
+        setUsarPacote(false)
+        setPacoteId(null)
+      })
+    return () => {
+      cancelado = true
+    }
+  }, [cliente, id])
 
   function selecionarCliente(c: Cliente | null, enderecos: EnderecoSalvo[]) {
     setCliente(c)
     setEnderecosSalvos(enderecos)
+    setPacotes([])
+    setUsarPacote(false)
+    setPacoteId(null)
     const p = enderecos.find((e) => e.padrao) ?? enderecos[0]
     if (p) setEndereco({ logradouro: p.logradouro, numero: p.numero ?? "", bairro: p.bairro, cidade: p.cidade, uf: p.uf })
     // Remove personalizados de outro cliente ao trocar o pedido.
@@ -115,6 +153,26 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
     if (locais.length || !cliente) return
     setSalvando(true)
     const entrega = tipoEntrega === "ENTREGA"
+    const abatimentosPacote =
+      !id && usarPacote && pacoteSelecionado
+        ? itens
+            .filter((item) => {
+              const produto = produtosDisponiveis.find((p) => p.id === item.produtoId)
+              if (!produto) return false
+              return produtoElegivelNoPacote(
+                { id: produto.id, categoriaId: produto.categoria?.id ?? produto.categoriaId ?? null },
+                {
+                  produtoIds: pacoteSelecionado.produtoIdsElegiveis,
+                  categoriaIds: pacoteSelecionado.categoriaIdsElegiveis,
+                },
+              )
+            })
+            .map((item) => ({
+              produtoId: item.produtoId,
+              pacoteClienteId: pacoteSelecionado.id,
+              unidades: item.quantidade,
+            }))
+        : undefined
     const corpo = {
       itens,
       tipoEntrega,
@@ -125,6 +183,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
       ...(entrega ? { enderecoEntrega: { logradouro: endereco.logradouro, numero: endereco.numero || undefined, bairro: endereco.bairro, cidade: endereco.cidade, uf: endereco.uf } } : {}),
       ...(valorDesconto > 0 ? { desconto: tipoDesconto === "VALOR" ? { tipo: "VALOR", centavos: valorDesconto } : { tipo: "PERCENTUAL", percent: valorDesconto }, descontoMotivo } : {}),
       observacoes,
+      ...(abatimentosPacote?.length ? { abatimentosPacote } : {}),
     }
     try {
       if (id) await atualizar(`/api/v1/pedidos/${id}`, corpo)
@@ -159,6 +218,32 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
           <ClienteDoPedido cliente={cliente} fixo={Boolean(id) || repetindo} onSelecionar={selecionarCliente} erros={erros} />
           {!id && cliente && <Button label="Repetir último pedido" variant="secondary" isLoading={repetindo} onClick={() => void repetir(cliente.id)} />}
           {avisoRepeticao && <Banner status="info" title={avisoRepeticao} collapsible={false} />}
+          {!id && pacotes.length > 0 ? (
+            <VStack gap={2}>
+              <Switch
+                label="Abater do pacote"
+                value={usarPacote}
+                onChange={setUsarPacote}
+                description="Itens elegíveis usam o saldo do pacote e entram como pagos."
+              />
+              {usarPacote ? (
+                <Selector
+                  label="Pacote"
+                  value={pacoteId ?? ""}
+                  onChange={(v) => setPacoteId(v || null)}
+                  options={pacotes.map((p) => ({
+                    value: p.id,
+                    label: `${p.nome} · saldo ${p.saldoUnidades}`,
+                  }))}
+                />
+              ) : null}
+              {usarPacote && pacoteSelecionado ? (
+                <Text color="secondary" size="sm">
+                  Saldo disponível: {pacoteSelecionado.saldoUnidades} unidade(s).
+                </Text>
+              ) : null}
+            </VStack>
+          ) : null}
           <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-3">
             <Selector
               label="Forma"

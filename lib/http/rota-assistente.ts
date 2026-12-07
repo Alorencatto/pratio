@@ -12,14 +12,23 @@ import { rota, type ContextoDaRota } from "@/lib/http/rota"
 type HandlerComVinculo<P extends Record<string, string>> = (ctx: ContextoDaRota<P> & { assistente: ContextoAssistente }) => Promise<Response>
 type HandlerSoSegredo = (ctx: ContextoDaRota) => Promise<Response>
 
+type OpcoesRotaAssistente = {
+  atualizarChat?: boolean
+  corpo?: "multipart"
+}
+
 /**
  * Rotas server-to-server do assistente: sem CSRF, com segredo + vínculo resolvido no Pratio.
  */
-export function rotaAssistente<P extends Record<string, string> = Record<string, string>>(handler: HandlerComVinculo<P>, opcoes: { atualizarChat?: boolean } = {}) {
+export function rotaAssistente<P extends Record<string, string> = Record<string, string>>(
+  handler: HandlerComVinculo<P>,
+  opcoes: OpcoesRotaAssistente = {},
+) {
+  const { atualizarChat, ...opcoesDaRota } = opcoes
   return rota<P>(async (ctx) => {
-    const assistente = await exigirContextoDoAssistente(ctx.request, opcoes)
+    const assistente = await exigirContextoDoAssistente(ctx.request, { atualizarChat })
     return handler({ ...ctx, assistente })
-  }, { csrf: false })
+  }, { csrf: false, ...opcoesDaRota })
 }
 
 /** POST /vinculos e GET /resumos-diarios: só o segredo (ainda sem vínculo, ou agregação cross-tenant). */

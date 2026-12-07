@@ -4,49 +4,23 @@ import {
   type UnidadeBase,
   type UnidadeDeEntrada,
 } from "@/lib/domain/conversao-unidades"
+import {
+  corresponderInsumoDaNota,
+  normalizarNomeDaNota,
+} from "@/lib/domain/correspondencia-de-insumo"
 
-/** Remove acentos e padroniza o nome para comparação. */
-export function normalizarNomeDaNota(nome: string): string {
-  return nome
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase()
-    .replace(/[^A-Z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-}
-
-function tokens(nome: string): string[] {
-  return normalizarNomeDaNota(nome).split(" ").filter((parte) => parte.length >= 2)
-}
+export { normalizarNomeDaNota }
 
 /**
- * Sugere o insumo ativo com maior sobreposição de palavras no nome.
- * Empate: o nome mais curto; depois o id estável.
+ * Sugere o insumo ativo com maior correspondência (apelido ou fuzzy de nome).
+ * Wrapper fino sobre `corresponderInsumoDaNota` (ADR 0083).
  */
 export function sugerirInsumoDaNota(
   descricao: string,
   insumos: readonly { id: string; nome: string }[],
 ): { id: string; nome: string } | null {
-  const palavras = tokens(descricao)
-  if (!palavras.length || !insumos.length) return null
-
-  let melhor: { id: string; nome: string; pontos: number } | null = null
-  for (const insumo of insumos) {
-    const doCadastro = tokens(insumo.nome)
-    if (!doCadastro.length) continue
-    const pontos = palavras.filter((palavra) => doCadastro.includes(palavra)).length
-    if (pontos === 0) continue
-    if (
-      !melhor
-      || pontos > melhor.pontos
-      || (pontos === melhor.pontos && insumo.nome.length < melhor.nome.length)
-      || (pontos === melhor.pontos && insumo.nome.length === melhor.nome.length && insumo.id < melhor.id)
-    ) {
-      melhor = { id: insumo.id, nome: insumo.nome, pontos }
-    }
-  }
-  return melhor ? { id: melhor.id, nome: melhor.nome } : null
+  const resultado = corresponderInsumoDaNota(descricao, insumos)
+  return resultado ? { id: resultado.id, nome: resultado.nome } : null
 }
 
 export function familiasCompativeis(a: UnidadeDeEntrada, b: UnidadeBase | UnidadeDeEntrada): boolean {

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, type ComponentProps } from "react"
+import { useEffect, useMemo, useState, type ComponentProps } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { DateInput } from "@astryxdesign/core/DateInput"
@@ -12,6 +12,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { AutocompleteDeReferencia } from "@/components/comuns/autocomplete-de-referencia"
 import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 import type { ISODateString } from "@/lib/domain/datas"
+import type { ResumoRascunhoCompra } from "@/lib/domain/rascunho-compra"
 import { sugerirFornecedorDaNota } from "@/lib/domain/nota-de-compra"
 import { LIMITE_FOTO_ROTULO } from "@/lib/domain/rotulo-importado"
 import { formatarReais } from "@/lib/domain/rotulos"
@@ -23,6 +24,7 @@ import { LinhaDaRevisaoDaNota } from "./linha-da-revisao-da-nota"
 import {
   centavosDaNota,
   montarLinhasDaNota,
+  montarLinhasDoRascunho,
   type LinhaRevisao,
 } from "./revisao-da-nota"
 
@@ -34,12 +36,14 @@ export function ImportacaoDeNota({
   hoje,
   fornecedores,
   insumos,
+  rascunhoId: rascunhoIdInicial,
   aoConcluir,
   aoCancelar,
 }: {
   hoje: ISODateString
   fornecedores: { id: string; nome: string }[]
   insumos: Insumo[]
+  rascunhoId?: string
   aoConcluir: (id: string) => void
   aoCancelar: () => void
 }) {
@@ -54,7 +58,47 @@ export function ImportacaoDeNota({
   const [chaveCompra, setChaveCompra] = useState<string>()
   const [confirmar, setConfirmar] = useState(false)
   const [propostaPronta, setPropostaPronta] = useState(false)
+  const [rascunhoId, setRascunhoId] = useState(rascunhoIdInicial)
   const insumosDisponiveis = useMemo(() => insumos, [insumos])
+
+  useEffect(() => {
+    if (!rascunhoIdInicial) return
+    let cancelado = false
+    async function carregar() {
+      setOcupado(true)
+      setErro("")
+      try {
+        const resposta = await fetch(`/api/v1/compras/rascunhos/${rascunhoIdInicial}`)
+        const dados = (await resposta.json()) as { rascunho?: ResumoRascunhoCompra; error?: string }
+        if (!resposta.ok || !dados.rascunho) {
+          if (!cancelado) setErro(dados.error || "Não foi possível abrir o rascunho.")
+          return
+        }
+        if (cancelado) return
+        const rascunho = dados.rascunho
+        if (rascunho.dataNota) {
+          setData(rascunho.dataNota as NonNullable<ComponentProps<typeof DateInput>["value"]>)
+        }
+        setFornecedor(rascunho.fornecedorId ?? "")
+        setObservacoes(
+          rascunho.estabelecimento
+            ? `Importado da nota: ${rascunho.estabelecimento}`
+            : "Importado pelo assistente",
+        )
+        setLinhas(montarLinhasDoRascunho(rascunho.itens, insumosDisponiveis))
+        setPropostaPronta(true)
+        setChaveCompra(crypto.randomUUID())
+        setRascunhoId(rascunho.id)
+        setAviso("Revise as sugestões do assistente antes de confirmar a compra.")
+      } catch {
+        if (!cancelado) setErro("Falha ao carregar o rascunho.")
+      } finally {
+        if (!cancelado) setOcupado(false)
+      }
+    }
+    void carregar()
+    return () => { cancelado = true }
+  }, [rascunhoIdInicial, insumosDisponiveis])
 
   function alterar(chave: string, parcial: Partial<LinhaRevisao>) {
     setLinhas((atual) => atual.map((linha) => (linha.chave === chave ? { ...linha, ...parcial } : linha)))
@@ -111,6 +155,7 @@ export function ImportacaoDeNota({
           atualizaCusto: linha.atualizaCusto,
           validade: linha.validade,
           codigoLote: linha.codigoLote,
+          descricaoNota: linha.descricao,
         }
       }
       const embalagemQuantidade = Number(linha.embalagemQuantidade.trim().replace(",", "."))
@@ -126,14 +171,22 @@ export function ImportacaoDeNota({
         embalagemPrecoCentavos: embalagemPreco,
         quantidade: linha.quantidade.trim().replace(",", "."),
         precoTotalCentavos: preco,
-        atualizaCusto: linha.atualizaCusto, validade: linha.validade, codigoLote: linha.codigoLote,
+        atualizaCusto: linha.atualizaCusto,
+        validade: linha.validade,
+        codigoLote: linha.codigoLote,
+        descricaoNota: linha.descricao,
       }
     })
     if (itens.some((item) => !item.quantidade || Number(item.quantidade) <= 0)) {
       throw new Error("Informe a quantidade na unidade base para cada item.")
     }
     const resultado = await postar<Resultado>("/api/v1/compras/por-nota", {
-      id, data, fornecedorId: fornecedor || null, observacoes, itens,
+      id,
+      data,
+      fornecedorId: fornecedor || null,
+      observacoes,
+      rascunhoId,
+      itens,
     })
     aoConcluir(resultado.compra.id)
   }

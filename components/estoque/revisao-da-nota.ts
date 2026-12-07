@@ -4,6 +4,7 @@ import {
   quantidadeNaBaseDaNota,
   sugerirInsumoDaNota,
 } from "@/lib/domain/nota-de-compra"
+import type { ItemRascunhoCompra } from "@/lib/domain/rascunho-compra"
 import type { RespostaNotaIA } from "@/lib/integrations/ia/contratos"
 
 export type InsumoDaRevisao = {
@@ -24,6 +25,7 @@ export type LinhaRevisao = DadosDoLote & {
   quantidade: string
   valor: string
   atualizaCusto: boolean
+  confianca?: "ALTA" | "MEDIA" | "BAIXA" | null
 }
 
 export const UNIDADES_DA_NOTA: { value: UnidadeDeEntrada; label: string }[] = [
@@ -88,6 +90,51 @@ export function montarLinhasDaNota(
       quantidade,
       valor: reaisDeCentavosDaNota(item.precoTotalCentavos),
       atualizaCusto: !vinculado,
+      confianca: null,
     }
   })
+}
+
+/** Monta linhas a partir de um rascunho do servidor (confiança e sugestões já calculadas). */
+export function montarLinhasDoRascunho(
+  itens: readonly ItemRascunhoCompra[],
+  insumos: InsumoDaRevisao[],
+): LinhaRevisao[] {
+  return itens
+    .filter((item) => item.status === "PENDENTE")
+    .map((item) => {
+      const vinculado = item.sugestao
+        ? insumos.find((insumo) => insumo.id === item.sugestao!.insumoId)
+        : null
+      const unidadeNota = item.unidade
+      const baseVinculada = vinculado ? (vinculado.unidadeBase as UnidadeBase) : null
+      let quantidade = ""
+      if (vinculado && baseVinculada && item.quantidade !== null && unidadeNota) {
+        quantidade = quantidadeNaBaseDaNota(item.quantidade, unidadeNota, baseVinculada) ?? ""
+      } else if (!vinculado && item.quantidade !== null && unidadeNota) {
+        const baseNota: UnidadeBase = unidadeNota === "KG" || unidadeNota === "G"
+          ? "G"
+          : unidadeNota === "L" || unidadeNota === "ML"
+            ? "ML"
+            : "UN"
+        quantidade = quantidadeNaBaseDaNota(item.quantidade, unidadeNota, baseNota) ?? ""
+      }
+      const unidadeEntrada: UnidadeDeEntrada = item.embalagemUnidade
+        ?? item.unidade
+        ?? (baseVinculada === "G" ? "G" : baseVinculada === "ML" ? "ML" : "UN")
+      return {
+        chave: item.chave,
+        descricao: item.descricao,
+        modo: vinculado ? "existente" as const : "novo" as const,
+        insumoId: vinculado?.id ?? "",
+        nomeNovo: item.descricao.slice(0, 80),
+        unidadeEntrada,
+        embalagemQuantidade: item.embalagemQuantidade !== null ? String(item.embalagemQuantidade) : "1",
+        embalagemPreco: reaisDeCentavosDaNota(item.precoTotalCentavos),
+        quantidade,
+        valor: reaisDeCentavosDaNota(item.precoTotalCentavos),
+        atualizaCusto: true,
+        confianca: item.sugestao?.confianca ?? null,
+      }
+    })
 }

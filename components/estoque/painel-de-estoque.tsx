@@ -87,7 +87,7 @@ export function PainelDeEstoque({
 
   function aoVoltarLista() {
     setItemEmEdicao(null)
-    navegar({ item: null, vista: null, compra: null, origem: null })
+    navegar({ item: null, vista: null, compra: null, origem: null, rascunho: null })
     setRevisaoLista((n) => n + 1)
   }
 
@@ -179,13 +179,14 @@ export function PainelDeEstoque({
                 hoje={compras.hoje}
                 fornecedores={compras.fornecedores}
                 insumos={compras.insumos}
+                rascunhoId={searchParams.get("rascunho") ?? undefined}
                 aoConcluir={(compra) => {
                   setRevisaoCompras((n) => n + 1)
                   setRevisaoLista((n) => n + 1)
-                  navegar({ vista: "compras", item: null, compra, origem: null })
+                  navegar({ vista: "compras", item: null, compra, origem: null, rascunho: null })
                 }}
                 aoCancelar={() => searchParams.get("origem") === "compras"
-                  ? navegar({ vista: "compras", compra: null, origem: null })
+                  ? navegar({ vista: "compras", compra: null, origem: null, rascunho: null })
                   : aoVoltarLista()}
               />
             ) : null}

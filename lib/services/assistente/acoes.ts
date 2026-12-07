@@ -4,6 +4,7 @@ import { conflito, ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import { marcarCompradosNaTransacao } from "@/lib/services/listas-compras"
 
 import {
+  type AtorAcao,
   CINCO_MINUTOS,
   type EntradaAcao,
   exigirPapelDaAcao,
@@ -13,7 +14,26 @@ import {
   transacaoDaAcao,
   validarAcessoDaAcao,
 } from "./acoes-nucleo"
+import { concluirCompraStandalone, prepararCompra } from "./acoes-compra"
 import { concluirPagamento, concluirStatus, prepararPagamento, prepararStatus } from "./acoes-pedido"
+
+type SinalCompra = {
+  __compra: true
+  acao: {
+    id: string
+    status: string
+    previa: unknown
+    resultado: unknown
+    executadaEm: Date | null
+  }
+  ator: AtorAcao
+  desfazer: boolean
+  agora: Date
+}
+
+function ehSinalCompra(valor: unknown): valor is SinalCompra {
+  return Boolean(valor && typeof valor === "object" && "__compra" in valor && (valor as SinalCompra).__compra)
+}
 
 const normalizar = (valor: string) => valor.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR")
 
@@ -33,6 +53,7 @@ export async function prepararAcao(ctx: ContextoAssistente, entrada: EntradaAcao
     if (recentes >= 20) throw new ErroDeNegocio(429, "MUITAS_TENTATIVAS", "Aguarde um minuto e tente novamente.")
     if (entrada.tipo === "PEDIDO_MUDAR_STATUS") return prepararStatus(tx, ctx, entrada, ator, chavePreparo, agora)
     if (entrada.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return prepararPagamento(tx, ctx, entrada, chavePreparo, agora)
+    if (entrada.tipo === "COMPRA_REGISTRAR") return prepararCompra(tx, ctx, entrada, ator, chavePreparo, agora)
     const hoje = paraDataDoBanco(hojeNoFuso(ctx.timezone, agora))
     const lista = await tx.listaCompras.findFirst({
       where: entrada.parametros.listaId
@@ -98,6 +119,11 @@ export async function resolverAcao(ctx: ContextoAssistente, acaoId: string, oper
     }
     if (acao.tipo === "PEDIDO_MUDAR_STATUS") return concluirStatus(tx, ctx, ator, acao, desfazer, agora)
     if (acao.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return concluirPagamento(tx, ctx, ator, acao, desfazer, agora)
+    if (acao.tipo === "COMPRA_REGISTRAR") {
+      // Compra usa transações próprias; sai da tx da ação via sinal.
+      const sinal: SinalCompra = { __compra: true, acao, ator, desfazer, agora }
+      return sinal
+    }
     const previa = acao.previa as { listaId: string; antes: { id: string; comprado: boolean }[]; depois: { id: string; comprado: boolean }[] }
     const antes = desfazer ? previa.depois : previa.antes
     const depois = desfazer ? previa.antes : previa.depois
@@ -123,6 +149,15 @@ export async function resolverAcao(ctx: ContextoAssistente, acaoId: string, oper
     })
     return resultadoLista
   })
+  if (ehSinalCompra(resultado)) {
+    return concluirCompraStandalone(
+      ctx,
+      resultado.ator,
+      resultado.acao,
+      resultado.desfazer,
+      resultado.agora,
+    )
+  }
   if (
     resultado === "PREVIA_DESATUALIZADA"
     || resultado === "PREVIA_DESATUALIZADA_PEDIDO"

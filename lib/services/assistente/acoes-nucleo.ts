@@ -15,6 +15,8 @@ export type AtorAcao = { userId: string; papel: PapelMembro }
 export const PAPEIS_DE_STATUS: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE", "COZINHA", "ENTREGADOR"]
 /** Mesmos papéis de `POST /api/v1/pedidos/[id]/pagamentos`. */
 export const PAPEIS_DE_PAGAMENTO: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
+/** Compra por foto/texto no assistente: quem vê custo (Dono/Gerente). */
+export const PAPEIS_DE_COMPRA: readonly PapelMembro[] = ["DONO", "GERENTE"]
 export const CINCO_MINUTOS = 300_000
 
 export function identidadeDaAcao(ctx: ContextoAssistente) {
@@ -52,6 +54,10 @@ export function exigirPapelDaAcao(tipo: string, papel: PapelMembro) {
     if (!PAPEIS_DE_PAGAMENTO.includes(papel)) throw semPermissao()
     return
   }
+  if (tipo === "COMPRA_REGISTRAR") {
+    if (!PAPEIS_DE_COMPRA.includes(papel)) throw semPermissao()
+    return
+  }
   throw conflito("ACAO_DESCONHECIDA", "Esta ação não é reconhecida.")
 }
 
@@ -66,6 +72,18 @@ export function mesmaIntencaoDaAcao(anterior: { tipo: string; parametros: unknow
     return parametros.numero === entrada.parametros.numero
       && parametros.metodo === entrada.parametros.metodo
       && parametros.valorCentavos === entrada.parametros.valorCentavos
+  }
+  if (entrada.tipo === "COMPRA_REGISTRAR") {
+    const parametros = anterior.parametros as {
+      rascunhoId?: string
+      fornecedorId?: string | null
+      data?: string
+      itens?: { chave: string; insumoId?: string }[]
+    }
+    return parametros.rascunhoId === entrada.parametros.rascunhoId
+      && (parametros.fornecedorId ?? null) === (entrada.parametros.fornecedorId ?? null)
+      && (parametros.data ?? null) === (entrada.parametros.data ?? null)
+      && JSON.stringify(parametros.itens ?? []) === JSON.stringify(entrada.parametros.itens ?? [])
   }
   const parametros = anterior.parametros as { listaId?: string; itens?: { insumo: string; comprado: boolean }[] }
   return parametros.listaId === entrada.parametros.listaId

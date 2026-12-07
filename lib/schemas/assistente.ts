@@ -154,9 +154,52 @@ const esquemaPrepararPagamento = z.object({
   })),
 })
 
+const esquemaPrepararCompra = z.object({
+  tipo: z.literal("COMPRA_REGISTRAR"),
+  parametros: z.object({
+    rascunhoId: z.string().trim().min(1).max(64),
+    itens: z.array(z.object({
+      chave: z.string().trim().min(1).max(64),
+      insumoId: z.string().trim().min(1).max(64).optional(),
+    })).max(50).optional(),
+    fornecedorId: z.string().trim().min(1).max(64).nullable().optional(),
+    data: data.optional(),
+  }),
+})
+
+export const esquemaItensLeituraCompra = z.object({
+  estabelecimento: z.string().trim().min(1).max(160).nullable().optional(),
+  data: data.nullable().optional(),
+  itens: z.array(z.object({
+    descricao: z.string().trim().min(1).max(160),
+    quantidade: z.number().positive().nullable(),
+    unidade: z.enum(["G", "KG", "ML", "L", "UN"]).nullable(),
+    precoTotalCentavos: z.number().int().positive().max(100_000_000).nullable().optional(),
+    precoTotal: z.number().positive().max(1_000_000).optional(),
+    embalagemQuantidade: z.number().positive().nullable().optional(),
+    embalagemUnidade: z.enum(["G", "KG", "ML", "L", "UN"]).nullable().optional(),
+  }).transform((item) => {
+    const precoTotalCentavos = item.precoTotalCentavos
+      ?? (item.precoTotal !== undefined ? Math.round(item.precoTotal * 100) : null)
+    return {
+      descricao: item.descricao,
+      quantidade: item.quantidade,
+      unidade: item.unidade,
+      precoTotalCentavos,
+      embalagemQuantidade: item.embalagemQuantidade ?? null,
+      embalagemUnidade: item.embalagemUnidade ?? null,
+    }
+  })).min(1).max(50),
+})
+
 /** `PEDIDO_ENTREGAR` permanece aceito: o fluxo publicado do n8n ainda envia esse tipo para concluir a entrega. */
 export const esquemaPrepararAcao = z.preprocess((valor) => {
   if (!valor || typeof valor !== "object" || !("tipo" in valor) || valor.tipo !== "PEDIDO_ENTREGAR") return valor
   const parametros = "parametros" in valor && valor.parametros && typeof valor.parametros === "object" ? valor.parametros : {}
   return { tipo: "PEDIDO_MUDAR_STATUS", parametros: { ...parametros, status: "ENTREGUE" } }
-}, z.discriminatedUnion("tipo", [esquemaPrepararLista, esquemaPrepararStatus, esquemaPrepararPagamento]))
+}, z.discriminatedUnion("tipo", [
+  esquemaPrepararLista,
+  esquemaPrepararStatus,
+  esquemaPrepararPagamento,
+  esquemaPrepararCompra,
+]))

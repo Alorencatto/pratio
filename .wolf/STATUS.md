@@ -5,6 +5,7 @@
 
 ## Done
 - Planejamento ao vivo de Hoje e Produção mostra motivo e custo de produção e reposição; embalagem compartilhada é atribuída primeiro à produção (ADR 0080).
+- Produção apresenta compras em uma lista única recolhível, agrupada por categoria, para desktop e celular.
 - Testes unitários de domínio e projeção cobrem reposição sem demanda e restrição de custos; rastreabilidade atualizada.
 
 ## Next

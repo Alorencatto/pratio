@@ -1,21 +1,14 @@
 # Session Status
 
-**Updated:** 2026-12-07
-**Focus:** Issue #180 — créditos mensais do assistente por plano (branch `feat/178-compra-por-foto-assistente`).
+**Updated:** 2026-12-08
+**Focus:** Fix n8n — pedidos “dessa semana” colapsavam para um dia.
 
 ## Done
-- #178 Fatia 1 (compra por foto/texto) + n8n Assistente publicado.
-- #179: listagem/desfazer no painel (D1–D3 = A); ADR 0084 + D103.
-- #180 (D1–D5):
-  - Schema: `limiteCreditosAssistenteMes`, `ConsumoCreditoAssistente`, `CreditoExtraAssistente` + migração `20261207200000_creditos_assistente`
-  - Domínio/serviço: `lib/domain/creditos-assistente.ts`, `lib/services/assistente/cota.ts` (consulta/consumo atômico + extras)
-  - Teto IA unificado R$50 (painel + bot) em `uso-e-limites.ts`
-  - APIs: `POST/GET /api/assistente/v1/cota`, `GET /api/v1/assistente/cotas`, `POST …/creditos-assistente`
-  - UI: assinatura, secao-uso-assistente, painel-do-piloto (extras)
-  - Docs: ADR 0085, D104, seção 13, rastreabilidade
-  - Testes OK: unit `creditos-assistente` + `planos` (8); integração `creditos-assistente` (5)
+- #178+#179+#180 na branch `feat/178-compra-por-foto-assistente` (commit anterior).
+- Bug n8n confirmado nas execuções 804–811: `listar_pedidos` com `data=hoje`.
+- Workflow `CtL1kA53QYGuA584` atualizado e **publicado** (`6e6ad17c…`): `de`/`ate` + prompt de períodos + fallback dia a dia.
+- API Pratio: suporte `de`/`ate` em `GET /api/assistente/v1/pedidos` (código local; commit bloqueado por pnpm/corepack quebrado no PATH).
 
 ## Next
-- Revisão humana / PR da branch (agora #178+#179+#180).
-- Commit só sob pedido.
-- Fora: pacotes pagos de crédito, templates WhatsApp, histórico de mensagens no painel.
+- Commit/push do fix da API (quando o `pnpm` local voltar) e merge/deploy para `pratio.vercel.app` usar intervalo nativo.
+- Smoke no Telegram: “pedidos dessa semana”.

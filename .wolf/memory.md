@@ -1547,3 +1547,7 @@ description: chronological action log per session, consolidated weekly
 | 15:42 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~2230 |
 | 15:42 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~2237 |
 | 15:42 | Created components/configuracoes/secao-uso-assistente.tsx | — | ~2237 |
+| 16:02 | Created components/plataforma/consumo-creditos-negocio.tsx | — | ~1400 |
+| 16:02 | Created components/plataforma/consumo-creditos-negocio.tsx | — | ~2200 |
+| 16:02 | Created components/plataforma/detalhe-do-negocio.tsx | — | ~2852 |
+| 16:21 | Created components/plataforma/consumo-creditos-negocio.tsx | — | ~2201 |

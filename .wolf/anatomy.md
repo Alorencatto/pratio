@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T18:42:57.100Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T19:21:16.202Z
 > Files: 799 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1181,8 +1181,8 @@
 
 - `acoes-da-assinatura.tsx` — PLANOS (~2521 tok)
 - `aviso-de-suporte.tsx` — AvisoDeSuporte — uses useRouter, useState (~319 tok)
-- `consumo-creditos-negocio.tsx` — ROTULO_TIPO — renders table (~1305 tok)
-- `detalhe-do-negocio.tsx` — ROTULO_STATUS (~2845 tok)
+- `consumo-creditos-negocio.tsx` — ROTULO_TIPO — renders table (~2201 tok)
+- `detalhe-do-negocio.tsx` — ROTULO_STATUS (~2852 tok)
 - `lista-de-planos.tsx` — MODULOS (~1474 tok)
 - `metricas-do-produto.tsx` — percentual (~510 tok)
 - `painel-do-piloto.tsx` — COLUNAS_PIX — renders table — uses useRouter, useState (~1973 tok)

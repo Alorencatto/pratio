@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-08T18:42:57.100Z",
+    "lastScanned": "2026-12-08T19:21:16.202Z",
     "fileCount": 799,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "73bb6180e5c8a44b33e948dc856a13d104faad484a3d7a870546f8255c6cdc69",
-    "storeUpdatedAt": "2026-12-08T18:42:57.113Z",
-    "rootHash": "9455ebc3fc642c72"
+    "renderedHash": "ec4226745cb24ce70fc531613e653b2f3370e6800f8bca47e5ca15595c8463f2",
+    "storeUpdatedAt": "2026-12-08T19:21:16.224Z",
+    "rootHash": "17862e86d7efea02"
   },
   "files": {
     "AGENTS.md": {
@@ -16570,11 +16570,11 @@
     },
     "components/plataforma/detalhe-do-negocio.tsx": {
       "description": "ROTULO_STATUS",
-      "tokens": 2845,
-      "hash": "893739b13cf2d8d2",
-      "size": 10008,
-      "mtimeMs": 1796753671600.985,
-      "updatedAt": "2026-12-08T18:14:31.722Z",
+      "tokens": 2852,
+      "hash": "5fc79379e3522931",
+      "size": 10034,
+      "mtimeMs": 1796756571615.7673,
+      "updatedAt": "2026-12-08T19:02:51.760Z",
       "source": "hook",
       "symbols": [
         {
@@ -16603,7 +16603,7 @@
           "kind": "fn",
           "startLine": 57,
           "endLine": 201,
-          "tokens": 2072
+          "tokens": 2079
         }
       ]
     },
@@ -16759,19 +16759,19 @@
     },
     "components/plataforma/consumo-creditos-negocio.tsx": {
       "description": "ROTULO_TIPO — renders table",
-      "tokens": 1305,
-      "hash": "7b39deb61086a3ba",
-      "size": 4585,
-      "mtimeMs": 1796753728028.3188,
-      "updatedAt": "2026-12-08T18:15:28.133Z",
+      "tokens": 2201,
+      "hash": "dd99663e02f85074",
+      "size": 7731,
+      "mtimeMs": 1796757676094.5244,
+      "updatedAt": "2026-12-08T19:21:16.202Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ConsumoCreditosNegocio",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 126,
-          "tokens": 764
+          "startLine": 65,
+          "endLine": 215,
+          "tokens": 1564
         }
       ]
     },

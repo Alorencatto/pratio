@@ -182,7 +182,7 @@ export function DetalheDoNegocio({ inicial, auditoriaInicial }: { inicial: Detal
         </VStack>
       </Card>
 
-      <ConsumoCreditosNegocio tenantId={identidade.id} inicial={creditos} />
+      <ConsumoCreditosNegocio tenantId={identidade.id} inicial={creditos} aoAtualizar={aoAtualizar} />
 
       {assinatura ? (
         <AcoesDaAssinatura

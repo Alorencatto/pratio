@@ -241,6 +241,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
       acoes={id ? undefined : acoes}
       usarAbas
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
+      rotuloDaIdentidade="1. Cliente"
       identidade={
         <>
           <Heading level={2}>1. Cliente e entrega</Heading>
@@ -274,13 +275,13 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
           </section>
         </>
       }
-      rotuloDoTrabalho="Produtos do pedido"
+      rotuloDoTrabalho="2. Produtos"
       trabalho={<ItensDoPedido produtos={produtosDisponiveis} itens={itens} onChange={(proximos) => { setItens(proximos); if (proximos.length > 0) setErros((atuais) => atuais.filter((e) => e.campo !== "itens")) }} erros={erros} />}
-      rotuloDoResumo="Valores do pedido"
+      rotuloDoResumo="3. Valores"
       resumo={
         <ResumoDoPedido totais={totais} tipoEntrega={tipoEntrega} taxa={taxa} onTaxa={setTaxa} tipoDesconto={tipoDesconto} onTipoDesconto={setTipoDesconto} valorDesconto={valorDesconto} onValorDesconto={setValorDesconto} descontoMotivo={descontoMotivo} onDescontoMotivo={setDescontoMotivo} confirmar={id ? undefined : { valor: confirmar, onChange: setConfirmar }} erros={erros} acoes={id ? acoes : undefined} />
       }
-      rotuloDoCliente={id ? "Entrega e observações" : "Mais opções"}
+      rotuloDoCliente={id ? "4. Entrega" : "4. Opções"}
       cliente={
         <>
           <EntregaDoPedido tipoEntrega={tipoEntrega} janelaInicio={janela.inicio} janelaFim={janela.fim} onJanela={(inicio, fim) => setJanela({ inicio, fim })} endereco={endereco} onEndereco={setEndereco} enderecosSalvos={enderecosSalvos} observacoes={observacoes} onObservacoes={setObservacoes} erros={erros} />

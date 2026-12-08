@@ -81,6 +81,7 @@ export function PainelDeFormulario({
   ]
   return (
     <Layout
+      contentWidth={1120}
       header={
         <LayoutHeader hasDivider>
           <HStack gap={3} vAlign="center" justify="between" wrap="wrap">

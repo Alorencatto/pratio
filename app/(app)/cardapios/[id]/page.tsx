@@ -2,14 +2,14 @@ import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { FormularioCardapio } from "@/components/cardapios/formulario-cardapio"
-import { Carregando } from "@/components/shell/carregando"
+import { EsqueletoDeDetalhe } from "@/components/comuns/esqueleto-de-detalhe"
 import { daDataDoBanco, hojeNoFuso } from "@/lib/domain/datas"
 import { listarProdutosParaCardapio, obterCardapio } from "@/lib/services/cardapios"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 export const metadata: Metadata = { title: "Editar cardápio" }
-export default function PaginaCardapio({ params }: PageProps<"/cardapios/[id]">) { return <Suspense fallback={<Carregando />}><Conteudo params={params} /></Suspense> }
+export default function PaginaCardapio({ params }: PageProps<"/cardapios/[id]">) { return <Suspense fallback={<EsqueletoDeDetalhe />}><Conteudo params={params} /></Suspense> }
 
 async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const contexto = await exigirContextoDoTenantNaPagina()

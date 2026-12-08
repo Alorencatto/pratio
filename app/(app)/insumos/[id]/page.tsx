@@ -1,4 +1,5 @@
 import { AjustesDoInsumo } from "@/components/insumos/ajustes-do-insumo"
+import { EsqueletoDeDetalhe } from "@/components/comuns/esqueleto-de-detalhe"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
@@ -9,7 +10,6 @@ import { listarHistoricoDeInsumo } from "@/lib/services/historico-de-insumo"
 import { Suspense } from "react"
 
 import { FormularioInsumo } from "@/components/insumos/formulario-insumo"
-import { Carregando } from "@/components/shell/carregando"
 import { podeEditarCatalogo } from "@/lib/domain/permissoes"
 import { listarCategoriasDeInsumo } from "@/lib/services/categorias-de-insumo"
 import { obterInsumo } from "@/lib/services/insumos"
@@ -22,27 +22,25 @@ export const metadata: Metadata = { title: "Editar insumo" }
 /** RF-101 e RF-103: edição. A embalagem volta na unidade base (g, ml ou un), que é o que o banco guarda. */
 export default function PaginaDeEdicaoDeInsumo({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<Carregando />}>
+    <Suspense fallback={<EsqueletoDeDetalhe />}>
       <ConteudoDaEdicaoDeInsumo params={params} />
     </Suspense>
   )
 }
 
 async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  const contexto = await exigirContextoDoTenantNaPagina()
+  const [{ id }, contexto] = await Promise.all([params, exigirContextoDoTenantNaPagina()])
   if (!podeEditarCatalogo(contexto.papel)) redirect("/insumos")
-  const [insumo, categorias] = await Promise.all([
+  const db = prismaDoTenant(contexto.tenantId)
+  const [insumo, categorias, ajustes, fornecedores, cadastroNutricional, historico] = await Promise.all([
     obterInsumo(contexto.tenantId, id, true),
     listarCategoriasDeInsumo(contexto.tenantId),
-  ])
-  if (!insumo) notFound()
-  const db = prismaDoTenant(contexto.tenantId)
-  const [ajustes, fornecedores, cadastroNutricional] = await Promise.all([
-    db.insumo.findFirstOrThrow({ where: { id }, select: { fornecedorPadraoId: true, xicaraNaBase: true, colherNaBase: true } }),
+    db.insumo.findFirst({ where: { id }, select: { fornecedorPadraoId: true, xicaraNaBase: true, colherNaBase: true } }),
     db.fornecedor.findMany({ orderBy: { nome: "asc" }, select: { id: true, nome: true, telefone: true, observacoes: true, ativo: true } }),
     contexto.modulos.includes("NUTRICAO") ? obterCadastroNutricional(contexto.tenantId, id) : Promise.resolve(null),
+    listarHistoricoDeInsumo(contexto.tenantId, id),
   ])
+  if (!insumo || !ajustes) notFound()
   return (
     <FormularioInsumo
       insumoId={insumo.id}
@@ -66,7 +64,7 @@ async function ConteudoDaEdicaoDeInsumo({ params }: { params: Promise<{ id: stri
           <AjustesDoInsumo id={id} unidadeBase={insumo.unidadeBase} fornecedoresIniciais={fornecedores} fornecedorInicial={ajustes.fornecedorPadraoId} xicaraInicial={ajustes.xicaraNaBase?.toString() ?? ""} colherInicial={ajustes.colherNaBase?.toString() ?? ""} />
         </VStack>
       }
-      conteudoHistorico={<HistoricoDePreco id={id} inicial={await listarHistoricoDeInsumo(contexto.tenantId, id)} />}
+      conteudoHistorico={<HistoricoDePreco id={id} inicial={historico} />}
     />
   )
 }

@@ -4,6 +4,7 @@ import { AppShell } from "@astryxdesign/core/AppShell"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu"
+import { HStack } from "@astryxdesign/core/HStack"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav"
 import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav"
@@ -99,6 +100,11 @@ export function ShellDoApp({
     { id: "sair", label: "Sair", onClick: sair },
   ]
 
+  const todosOsHrefs = navegacao.flatMap((secao) => secao.itens.map((item) => item.href))
+  const hrefSelecionado = todosOsHrefs
+    .filter((href) => caminho === href || caminho.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0]
+
   return (
     <VStack className="pratio-marca-autenticada" gap={0}>
       <AppShell
@@ -148,7 +154,7 @@ export function ShellDoApp({
                   href={item.href}
                   icon={ICONES_DE_NAVEGACAO[item.icone]}
                   isDisabled={item.emBreve}
-                  isSelected={caminho === item.href || caminho.startsWith(`${item.href}/`)}
+                  isSelected={item.href === hrefSelecionado}
                 />
               ))}
             </SideNavSection>
@@ -157,7 +163,11 @@ export function ShellDoApp({
       }
       >
       <VStack gap={3} className={celular ? "pratio-conteudo-com-nav" : undefined}>
-        {celular && atualizavel ? <Button label="Atualizar" variant="secondary" onClick={() => router.refresh()} /> : null}
+        {celular && atualizavel ? (
+          <HStack hAlign="end">
+            <Button label="Atualizar" variant="ghost" size="sm" onClick={() => router.refresh()} />
+          </HStack>
+        ) : null}
         {children}
       </VStack>
       <NavegacaoInferior caminho={caminho} />

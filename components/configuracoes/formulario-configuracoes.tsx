@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
+import { Selector } from "@astryxdesign/core/Selector"
 import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
@@ -11,7 +12,6 @@ import { useState } from "react"
 import { useForm, type FieldErrors } from "react-hook-form"
 
 import { BannerDeErro, mensagemGeralDoErro } from "@/components/auth/erro-do-formulario"
-import { AbasDeFormulario } from "@/components/comuns/abas-de-formulario"
 import { atualizar } from "@/lib/http/cliente"
 import type { TipoOperacao } from "@/lib/generated/prisma/enums"
 import { esquemaFormularioConfiguracao, type DadosFormularioConfiguracao } from "@/lib/schemas/negocio"
@@ -135,17 +135,16 @@ export function FormularioConfiguracoes({ inicial, podeEditar, onboardingConclui
             endContent={<Button label="Continuar" href="/onboarding" variant="secondary" size="sm" />}
           />
         )}
-        <AbasDeFormulario
-          abas={SECOES.map((secaoDaAba) => ({
-            id: secaoDaAba.id,
-            label: secaoDaAba.titulo,
-            temErro: Object.keys(errors).some((campo) => secaoDoCampo(campo) === secaoDaAba.id),
-          }))}
-          ativa={secao}
-          aoMudar={(id) => setSecao(id as Secao)}
-        >
-          {ativa ? conteudo() : null}
-        </AbasDeFormulario>
+        <Selector
+          label="Seção"
+          value={secao}
+          onChange={(id) => id && setSecao(id as Secao)}
+          options={SECOES.map((secaoDaAba) => {
+            const temErro = Object.keys(errors).some((campo) => secaoDoCampo(campo) === secaoDaAba.id)
+            return { value: secaoDaAba.id, label: temErro ? `${secaoDaAba.titulo} (com erro)` : secaoDaAba.titulo }
+          })}
+        />
+        {ativa ? conteudo() : null}
         <HStack gap={3} hAlign="end">
           <Button
             label="Salvar alterações"

@@ -15,7 +15,7 @@ import {
   type InsumoDemo,
 } from "./seed-demo/apoio"
 
-const FORNECEDOR = "Atacado Central (seed)"
+const FORNECEDOR = "Atacado Central"
 const DATA_DA_COMPRA: ISODateString = "2026-12-01"
 const ID_DA_COMPRA = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
 

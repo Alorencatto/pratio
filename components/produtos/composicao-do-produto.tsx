@@ -24,6 +24,7 @@ import {
 const ROTULO_TIPO: Record<string, string> = { INGREDIENTE: "insumo", INSUMO: "insumo", RECEITA: "receita", EMBALAGEM: "embalagem", OUTRO: "outro" }
 
 interface Props {
+  titulo?: string
   opcoesIniciais: OpcaoDeComposicao[]
   itens: ItemDeComposicao[]
   onChange: (itens: ItemDeComposicao[]) => void
@@ -38,6 +39,7 @@ interface Props {
 
 /** Passo 2: composição com busca no servidor (insumos + receitas). */
 export function ComposicaoDoProduto({
+  titulo = "2. Composição",
   opcoesIniciais,
   itens,
   onChange,
@@ -114,7 +116,7 @@ export function ComposicaoDoProduto({
 
   return (
     <>
-      <Heading level={2}>2. Composição</Heading>
+      <Heading level={2}>{titulo}</Heading>
       <section className="pratio-linha-de-campos pratio-linha-de-campos--adicionar" id={idDoCampo("itens")}>
         <Typeahead
           label="Insumo ou receita"
@@ -211,7 +213,7 @@ export function ComposicaoDoProduto({
         />
       </section>
       {rotuloContinuar && onContinuar ? (
-        <Button label={rotuloContinuar} variant="secondary" isLoading={salvandoContinuar} onClick={onContinuar} />
+        <Button label={rotuloContinuar} variant="primary" isLoading={salvandoContinuar} onClick={onContinuar} />
       ) : null}
     </>
   )

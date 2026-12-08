@@ -37,6 +37,20 @@ export function rotuloDoAvanco(status: StatusPedido): string | null {
   return ACAO_PARA_STATUS[status]
 }
 
+const ACAO_CURTA_PARA_STATUS: Record<Exclude<StatusPedido, "PENDENTE" | "CANCELADO">, string> = {
+  CONFIRMADO: "Confirmar",
+  EM_PRODUCAO: "Produzir",
+  PRONTO: "Pronto",
+  SAIU_PARA_ENTREGA: "Em rota",
+  ENTREGUE: "Entregue",
+}
+
+/** Rótulo curto para caber sem truncamento na coluna Ações da tabela de pedidos. */
+export function rotuloCurtoDoAvanco(status: StatusPedido): string | null {
+  if (status === "PENDENTE" || status === "CANCELADO") return null
+  return ACAO_CURTA_PARA_STATUS[status]
+}
+
 /** Texto do item de menu que leva o pedido a outro status: "Voltar para …" quando é um passo para trás. */
 export const rotuloDaMudanca = (de: StatusPedido, para: StatusPedido) =>
   `${ehRetrocesso(de, para) ? "Voltar" : "Mover"} para ${rotuloDoStatus(para).toLocaleLowerCase("pt-BR")}`

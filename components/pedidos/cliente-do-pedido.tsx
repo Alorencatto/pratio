@@ -7,7 +7,9 @@ import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { useMemo, useState } from "react"
 
-import { statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { errosDaApi, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { mascaraTelefoneBR } from "@/lib/domain/mascaras"
+import { normalizarTelefoneBR } from "@/lib/domain/telefone"
 import { consultar, ErroApi, postar } from "@/lib/http/cliente"
 
 export interface EnderecoSalvo { id: string; apelido: string | null; logradouro: string; numero: string | null; complemento: string | null; bairro: string; cidade: string; uf: string; cep: string | null; referencia: string | null; padrao: boolean }
@@ -25,6 +27,8 @@ interface Props {
 export function ClienteDoPedido({ cliente, fixo, onSelecionar, erros }: Props) {
   const [novoNome, setNovoNome] = useState("")
   const [novoTelefone, setNovoTelefone] = useState("")
+  const [erroNovoNome, setErroNovoNome] = useState("")
+  const [erroNovoTelefone, setErroNovoTelefone] = useState("")
   const [aviso, setAviso] = useState("")
   const [criando, setCriando] = useState(false)
 
@@ -55,12 +59,22 @@ export function ClienteDoPedido({ cliente, fixo, onSelecionar, erros }: Props) {
 
   async function cadastrar() {
     setAviso("")
-    if (novoNome.trim().length < 2) return setAviso("Informe o nome do novo cliente, com pelo menos 2 letras.")
-    if (novoTelefone.replace(/\D/g, "").length < 10) return setAviso("Informe o telefone com DDD, por exemplo (11) 98888-1234.")
+    setErroNovoNome("")
+    setErroNovoTelefone("")
+    let temErro = false
+    if (novoNome.trim().length < 2) {
+      setErroNovoNome("Informe o nome com pelo menos 2 letras.")
+      temErro = true
+    }
+    if (!normalizarTelefoneBR(novoTelefone)) {
+      setErroNovoTelefone("Informe o telefone com DDD, ex.: (11) 98888-1234.")
+      temErro = true
+    }
+    if (temErro) return
     setCriando(true)
     try {
       const c = await postar<ClienteDoPedido>("/api/v1/clientes", { nome: novoNome, telefone: novoTelefone })
-        onSelecionar(c, [])
+      onSelecionar(c, [])
       setNovoNome("")
       setNovoTelefone("")
     } catch (e) {
@@ -72,7 +86,14 @@ export function ClienteDoPedido({ cliente, fixo, onSelecionar, erros }: Props) {
           return
         }
       }
-      setAviso(e instanceof Error ? e.message : "Não foi possível cadastrar o cliente. Tente de novo.")
+      const mapeados = errosDaApi(e, () => undefined, { TELEFONE_EM_USO: "telefone" })
+      const erroNomeApi = mapeados.erros.find((item) => item.campo === "nome")?.mensagem
+      const erroTelApi = mapeados.erros.find((item) => item.campo === "telefone")?.mensagem
+      if (erroNomeApi) setErroNovoNome(erroNomeApi)
+      if (erroTelApi) setErroNovoTelefone(erroTelApi)
+      if (!erroNomeApi && !erroTelApi) {
+        setAviso(mapeados.geral || (e instanceof Error ? e.message : "Não foi possível cadastrar o cliente. Tente de novo."))
+      }
     } finally {
       setCriando(false)
     }
@@ -103,8 +124,22 @@ export function ClienteDoPedido({ cliente, fixo, onSelecionar, erros }: Props) {
         renderItem={(item) => <TypeaheadItem item={item} description={item.telefone} />}
       />
       <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-3" aria-label="Cadastrar cliente novo">
-        <TextInput label="Nome do novo cliente" autoComplete="off" value={novoNome} onChange={setNovoNome} />
-        <TextInput label="Telefone com DDD" type="tel" autoComplete="off" value={novoTelefone} onChange={setNovoTelefone} />
+        <TextInput
+          label="Nome do novo cliente"
+          autoComplete="off"
+          value={novoNome}
+          onChange={(v) => { setNovoNome(v); setErroNovoNome("") }}
+          status={erroNovoNome ? { type: "error", message: erroNovoNome } : undefined}
+        />
+        <TextInput
+          label="Telefone com DDD"
+          type="tel"
+          autoComplete="off"
+          placeholder="(11) 98888-1234"
+          value={novoTelefone}
+          onChange={(v) => { setNovoTelefone(mascaraTelefoneBR(v)); setErroNovoTelefone("") }}
+          status={erroNovoTelefone ? { type: "error", message: erroNovoTelefone } : undefined}
+        />
         <Button label="Cadastrar cliente" variant="secondary" isLoading={criando} onClick={() => void cadastrar()} />
       </section>
       {aviso ? <Text size="sm" color="secondary">{aviso}</Text> : null}

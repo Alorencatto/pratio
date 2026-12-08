@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { ehEtapaDaReceita, etapaSeguinteDaReceita, rotuloDoContinuar } from "./etapas-da-receita"
+import { ehEtapaDaReceita, etapaSeguinteDaReceita, rotuloDaEtapa, rotuloDoContinuar } from "./etapas-da-receita"
 
 describe("etapasDaReceita", () => {
   it("reconhece etapas válidas", () => {
@@ -17,8 +17,11 @@ describe("etapasDaReceita", () => {
     expect(etapaSeguinteDaReceita("cliente", true)).toBeNull()
   })
 
-  it("pula nutrição quando o módulo não está disponível", () => {
+  it("pula nutrição quando o módulo não está disponível e renumera sem pulos", () => {
     expect(etapaSeguinteDaReceita("trabalho", false)).toBe("resumo")
+    expect(rotuloDaEtapa("resumo", false)).toBe("3. Custo")
+    expect(rotuloDaEtapa("cliente", false)).toBe("4. Preparo")
+    expect(rotuloDaEtapa("resumo", true)).toBe("4. Custo")
   })
 
   it("rotula o botão de continuar pela próxima etapa", () => {

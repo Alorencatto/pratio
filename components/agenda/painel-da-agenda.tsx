@@ -13,6 +13,7 @@ import { useState } from "react"
 
 import { rotuloDaSituacao } from "@/lib/domain/agenda"
 import type { ISODateString } from "@/lib/domain/datas"
+import { formatarDataBr } from "@/lib/domain/formatacao"
 import { formatarReais, ROTULO_STATUS_PEDIDO } from "@/lib/domain/rotulos"
 import { consultar, ErroApi } from "@/lib/http/cliente"
 import type { StatusPedido } from "@/lib/generated/prisma/enums"
@@ -118,8 +119,8 @@ export function PainelDaAgenda({
             <CalendarioDaAgenda dias={dias} selecionado={selecionado} aoSelecionar={(data) => void abrir(data)} />
             {detalhe ? (
               <VStack gap={2}>
-                <Heading level={2}>{detalhe.data}</Heading>
-                <Text>{rotuloDaSituacao(detalhe.situacao, detalhe.motivoBloqueio)} · {detalhe.pedidos} pedidos · {detalhe.unidades} unidades{detalhe.faturamentoCentavos === null ? "" : ` · ${formatarReais(detalhe.faturamentoCentavos)}`}</Text>
+                <Heading level={2}>{formatarDataBr(detalhe.data)}</Heading>
+                <Text>{rotuloDaSituacao(detalhe.situacao, detalhe.motivoBloqueio)} · {detalhe.pedidos === 1 ? "1 pedido" : `${detalhe.pedidos} pedidos`} · {detalhe.unidades === 1 ? "1 unidade" : `${detalhe.unidades} unidades`}{detalhe.faturamentoCentavos === null ? "" : ` · ${formatarReais(detalhe.faturamentoCentavos)}`}</Text>
                 {detalhe.encomendas.length ? (
                   <List hasDividers>
                     {detalhe.encomendas.map((pedido) => (

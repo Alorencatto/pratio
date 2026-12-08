@@ -109,9 +109,11 @@ function SecaoColapsavel({
 export function ResumoNutricionalProduto({
   calculo,
   explicacao,
+  pendenciasDoRotulo = 0,
 }: {
   calculo: CalculoNutricionalProduto | null
   explicacao?: ExplicacaoNutricional | null
+  pendenciasDoRotulo?: number
 }) {
   if (!calculo) {
     return (
@@ -126,7 +128,10 @@ export function ResumoNutricionalProduto({
     )
   }
 
-  const estado = ESTADO[calculo.estado]
+  const estado =
+    calculo.estado === "COMPLETO" && pendenciasDoRotulo > 0
+      ? { label: `rótulo com ${pendenciasDoRotulo} ${pendenciasDoRotulo === 1 ? "pendência" : "pendências"}`, variant: "warning" as const }
+      : ESTADO[calculo.estado]
   const faltantes = explicacao?.faltantesPorInsumo ?? []
   const linhas: LinhaNutriente[] = calculo.nutrientes.map((nutriente) => ({
     chave: nutriente.chave,

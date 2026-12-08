@@ -148,7 +148,7 @@ export function FormularioCardapio({ produtos, timezone, hoje, id, inicial, publ
           <TextInput label="Horário do prazo" description="No fuso do negócio, formato HH:MM." value={corteEm.slice(11, 16)} onChange={(valor) => setCorteEm(corteEm ? `${corteEm.slice(0, 10)}T${valor}` : `${dataInicio}T${valor}`)} />
         </HStack>
         {tipo === "ENCOMENDA" ? <TextInput label="Sinal da encomenda (%)" description="Deixe vazio para usar o padrão do negócio. Use 0 para dispensar sinal." value={sinal} onChange={setSinal} /> : null}
-        <TextArea label="Mensagem no topo (opcional)" description="Nota interna sobre o cardápio." value={mensagemTopo} onChange={setMensagemTopo} maxLength={500} />
+        <TextArea label="Observação do cardápio (opcional)" description="Nota interna sobre este cardápio." value={mensagemTopo} onChange={setMensagemTopo} maxLength={500} />
       </VStack></Card> : null}
       {abaAtiva === "produtos" ? <Card><VStack gap={3}>
         <HStack gap={3} vAlign="center" wrap="wrap"><Heading level={2}>Produtos disponíveis</Heading><Button label="Adicionar produto" variant="secondary" onClick={() => setItens((atuais) => [...atuais, { produtoId: produtos[0]?.id ?? "", data: null, precoCentavos: null, limiteQuantidade: null }])} isDisabled={!produtos.length} /></HStack>

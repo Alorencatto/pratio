@@ -75,7 +75,7 @@ export function SecaoNutricionalProduto({
 
   return (
     <VStack gap={3}>
-      {id ? <ResumoNutricionalProduto calculo={calculo} explicacao={explicacao} /> : null}
+      {id ? <ResumoNutricionalProduto calculo={calculo} explicacao={explicacao} pendenciasDoRotulo={bloqueios?.bloqueios.length ?? 0} /> : null}
       {id ? <PreviaNutricional tipo="produto" id={id} itens={itens} porcoes={porcoes ?? undefined} pesoLiquidoG={peso} /> : null}
       {id && bloqueios ? (
         <PainelDoRotulo

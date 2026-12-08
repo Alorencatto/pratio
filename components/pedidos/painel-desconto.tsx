@@ -34,7 +34,12 @@ export function PainelDesconto({ pedidoId, carregando, executar }: PainelDescont
         {tipo === "VALOR" ? (
           <CampoMoeda label="Desconto" value={valor} onChange={setValor} />
         ) : (
-          <NumberInput label="Desconto (%)" min={0} max={100} value={valor} onChange={setValor} />
+          <NumberInput
+            label="Desconto (%)"
+            value={valor}
+            onChange={(v) => setValor(v ?? 0)}
+            status={valor < 0 || valor > 100 ? { type: "error", message: "Informe um percentual entre 0% e 100%." } : undefined}
+          />
         )}
         <TextInput label="Motivo" value={motivo} onChange={setMotivo} />
         <Button
@@ -42,7 +47,7 @@ export function PainelDesconto({ pedidoId, carregando, executar }: PainelDescont
           variant="secondary"
           size="lg"
           isLoading={carregando}
-          isDisabled={motivo.trim().length < 3}
+          isDisabled={motivo.trim().length < 3 || valor < 0 || (tipo === "PERCENTUAL" && valor > 100)}
           onClick={() =>
             executar(() =>
               postar(`/api/v1/pedidos/${pedidoId}/desconto`, {

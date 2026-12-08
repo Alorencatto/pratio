@@ -14,6 +14,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useState, type ReactNode } from "react"
 
 import { TabelaPaginada } from "@/components/comuns/tabela-paginada"
+import { formatarNutriente } from "@/lib/domain/formatacao"
 
 export interface CalculoNutricionalProduto {
   estado: "COMPLETO" | "INCOMPLETO" | "DESATUALIZADO"
@@ -45,7 +46,6 @@ interface LinhaNutriente extends Record<string, unknown> {
   estado: "CONHECIDO" | "TRACO" | "DESCONHECIDO"
 }
 
-const UNIDADE = { KCAL: "kcal", G: "g", MG: "mg", UG: "µg" } as const
 const ESTADO = {
   COMPLETO: { label: "completo", variant: "success" as const },
   DESATUALIZADO: { label: "desatualizado", variant: "warning" as const },
@@ -53,10 +53,10 @@ const ESTADO = {
 }
 const GRUPO_ABERTO = "Macronutrientes"
 
-function textoValor(valor: string | null, estado: LinhaNutriente["estado"], unidade: keyof typeof UNIDADE) {
+function textoValor(valor: string | null, estado: LinhaNutriente["estado"], unidade: "KCAL" | "G" | "MG" | "UG") {
   if (estado === "DESCONHECIDO" || valor === null) return "—"
   if (estado === "TRACO") return "traço"
-  return `${valor} ${UNIDADE[unidade]}`
+  return formatarNutriente(valor, unidade)
 }
 
 function rotuloDasChaves(chaves: string[], nutrientes: CalculoNutricionalProduto["nutrientes"]) {

@@ -47,6 +47,7 @@ export function ItensDaReceita({ insumos, subReceitas, itens, onChange, erros }:
   const [unidade, setUnidade] = useState<UnidadeDigitada>("G")
   const [bruta, setBruta] = useState(true)
   const [aviso, setAviso] = useState("")
+  const [avisoQuantidade, setAvisoQuantidade] = useState("")
 
   const sub = subReceitas.find((r) => `receita:${r.id}` === novoId)
   const insumo = insumos.find((i) => i.id === novoId)
@@ -60,13 +61,16 @@ export function ItensDaReceita({ insumos, subReceitas, itens, onChange, erros }:
     insumos.find((i) => i.id === item.insumoId)?.nome ?? subReceitas.find((r) => r.id === item.subReceitaId)?.nome ?? "Sub-receita"
 
   function adicionar() {
+    setAviso("")
+    setAvisoQuantidade("")
     if (!insumo && !sub) return setAviso("Escolha um insumo ou sub-receita para adicionar.")
     const caseira = unidade === "XICARA" || unidade === "COLHER"
     const fator = unidade === "XICARA" ? insumo?.xicaraNaBase : insumo?.colherNaBase
     if (caseira && !fator) return setAviso("Este insumo não tem essa medida caseira cadastrada.")
     const q = quantidade ?? 0
+    if (!(q > 0)) return setAvisoQuantidade("Informe uma quantidade maior que zero.")
     const quantidadeFinal = caseira ? converterMedidaCaseira(q, fator!) : q
-    if (!(quantidadeFinal > 0)) return setAviso(`Informe uma quantidade maior que zero de ${insumo?.nome ?? sub?.nome}.`)
+    if (!(quantidadeFinal > 0)) return setAvisoQuantidade("Informe uma quantidade maior que zero.")
     onChange([
       ...itens,
       {
@@ -81,6 +85,7 @@ export function ItensDaReceita({ insumos, subReceitas, itens, onChange, erros }:
     setNovoId("")
     setQuantidade(null)
     setAviso("")
+    setAvisoQuantidade("")
   }
 
   function alterar(indice: number, parcial: Partial<ItemDaReceita>) {
@@ -111,7 +116,17 @@ export function ItensDaReceita({ insumos, subReceitas, itens, onChange, erros }:
           ]}
           status={aviso ? { type: "error", message: aviso } : statusDoCampo(erros, "itens")}
         />
-        <NumberInput label="Quantidade" min={0.001} formatValue={formatarQuantidade} value={quantidade} onChange={setQuantidade} onEnter={adicionar} />
+        <NumberInput
+          label="Quantidade"
+          formatValue={formatarQuantidade}
+          value={quantidade}
+          onChange={(v) => {
+            setQuantidade(v)
+            setAvisoQuantidade(v !== null && v <= 0 ? "Informe uma quantidade maior que zero." : "")
+          }}
+          onEnter={adicionar}
+          status={avisoQuantidade ? { type: "error", message: avisoQuantidade } : undefined}
+        />
         <Selector label="Unidade" value={unidade} onChange={(v) => v && setUnidade(v as UnidadeDigitada)} options={opcoesDeUnidade} />
         <Button label="Adicionar" variant="secondary" onClick={adicionar} />
       </section>
@@ -158,11 +173,13 @@ export function ItensDaReceita({ insumos, subReceitas, itens, onChange, erros }:
                   id={idDoCampo(`itens.${indice}.quantidade`)}
                   label={`Quantidade de ${nome}`}
                   isLabelHidden
-                  min={0.001}
                   formatValue={formatarQuantidade}
                   value={item.quantidade}
                   onChange={(v) => alterar(indice, { quantidade: v ?? 0 })}
-                  status={statusDoCampo(erros, `itens.${indice}.quantidade`)}
+                  status={
+                    statusDoCampo(erros, `itens.${indice}.quantidade`) ??
+                    (!(item.quantidade > 0) ? { type: "error", message: "Informe uma quantidade maior que zero." } : undefined)
+                  }
                 />
                 <Selector
                   label={`Unidade de ${nome}`}

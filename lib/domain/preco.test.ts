@@ -5,11 +5,14 @@ import {
   alertaDeMargem,
   arredondarPreco,
   lucroUnitario,
+  margemAlvoMaximaPermitida,
   margemMaximaExclusiva,
   margemReal,
   precoSugerido,
+  precoSugeridoEhAlto,
   precoSugeridoOuNulo,
   somaPercentuais,
+  validarMargemAlvo,
 } from "@/lib/domain/preco"
 
 describe("preço RF-205", () => {
@@ -40,5 +43,22 @@ describe("preço RF-205", () => {
     expect(precoSugeridoOuNulo(100, 99.99, 3.5, 0, "NENHUM")).toBeNull()
     expect(precoSugeridoOuNulo(100, 40, 3.5, 0, "NENHUM")).toBeTypeOf("number")
     expect(margemReal(0, 100, 2, 3)).toBe(0)
+  })
+
+  it("valida margem alvo com teto de 80% e erro claro para >= 100%", () => {
+    expect(margemAlvoMaximaPermitida(3.5, 0)).toBe(80)
+    expect(margemAlvoMaximaPermitida(25, 0)).toBe(74.99)
+    expect(validarMargemAlvo(-5, 3.5, 0)).toBe("A margem alvo não pode ser negativa.")
+    expect(validarMargemAlvo(100, 3.5, 0)).toBe("A margem precisa ser menor que 100%.")
+    expect(validarMargemAlvo(150, 3.5, 0)).toBe("A margem precisa ser menor que 100%.")
+    expect(validarMargemAlvo(85, 3.5, 0)).toBe("A margem alvo pode ser de no máximo 80%.")
+    expect(validarMargemAlvo(80, 3.5, 0)).toBeNull()
+  })
+
+  it("sinaliza preço sugerido acima de 10x o custo", () => {
+    expect(precoSugeridoEhAlto(3890000, 389)).toBe(true)
+    expect(precoSugeridoEhAlto(3891, 389)).toBe(true)
+    expect(precoSugeridoEhAlto(3890, 389)).toBe(false)
+    expect(precoSugeridoEhAlto(1000, 0)).toBe(false)
   })
 })

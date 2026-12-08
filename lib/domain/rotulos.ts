@@ -9,6 +9,7 @@ import type {
 } from "@/lib/generated/prisma/enums"
 
 import { paraDataDoBanco, type ISODateString } from "./datas"
+import { formatarMoeda, formatarPercentualPtBr } from "./formatacao"
 
 export const ROTULO_STATUS_PEDIDO: Record<StatusPedido, string> = {
   PENDENTE: "Pendente",
@@ -110,9 +111,9 @@ export function dataAmigavel(iso: ISODateString, hoje: ISODateString): string {
 }
 
 export function formatarPercentual(percentual: number, casasDecimais = 1): string {
-  return `${new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casasDecimais, maximumFractionDigits: casasDecimais }).format(percentual)}%`
+  return formatarPercentualPtBr(percentual, casasDecimais)
 }
 
 export function formatarReais(centavos: number): string {
-  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(centavos / 100)
+  return formatarMoeda(centavos)
 }

@@ -20,6 +20,7 @@ import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
 import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
 import { SeletorDeCliente, type ClienteSelecionado } from "@/components/comuns/seletor-de-cliente"
 import { ROTULO_TIPO_PRODUTO } from "@/lib/domain/rotulos"
+import { validarMargemAlvo } from "@/lib/domain/preco"
 import type { TipoProduto } from "@/lib/generated/prisma/enums"
 import { ErroApi, excluir, postar } from "@/lib/http/cliente"
 
@@ -132,6 +133,8 @@ export function FormularioProduto({
   useEffect(() => {
     const validos = form.itens.filter((i) => i.quantidade > 0)
     if (!validos.length) return
+    if (form.margemAlvoPercent !== undefined && validarMargemAlvo(form.margemAlvoPercent, 0, 0) !== null) return
+    if (form.precoVendaCentavos !== undefined && form.precoVendaCentavos < 0) return
     const timer = setTimeout(async () => {
       try {
         setSimulacao(await postar<SimulacaoDePreco>("/api/v1/produtos/simular-preco", {
@@ -188,39 +191,20 @@ export function FormularioProduto({
       titulo="Excluir este produto?" descricao="O produto será desativado e sairá das listas ativas. Seu histórico será preservado."
       rotuloAcao="Excluir produto" carregando={excluindo} aoConfirmar={excluirProduto} />
     <PainelDeFormulario
-      titulo={id ? "Editar produto" : "Novo produto"}
-      usarAbas
-      abaAtiva={abaAtiva}
+      titulo={id ? "Editar produto" : "Novo produto"} usarAbas abaAtiva={abaAtiva}
       aoMudarAba={(etapa) => { if (ehEtapaDoProduto(etapa)) setAbaAtiva(etapa) }}
-      rotuloDaIdentidade={rotuloDaEtapaDoProduto("identidade")}
-      rotuloDoTrabalho={rotuloDaEtapaDoProduto("trabalho")}
-      rotuloDaNutricao={rotuloDaEtapaDoProduto("nutricao")}
-      rotuloDoRotulo={rotuloDaEtapaDoProduto("rotulo")}
-      rotuloDoResumo={rotuloDaEtapaDoProduto("resumo")}
-      rotuloDoCliente={rotuloDaEtapaDoProduto("cliente")}
+      rotuloDaIdentidade={rotuloDaEtapaDoProduto("identidade")} rotuloDoTrabalho={rotuloDaEtapaDoProduto("trabalho")}
+      rotuloDaNutricao={rotuloDaEtapaDoProduto("nutricao")} rotuloDoRotulo={rotuloDaEtapaDoProduto("rotulo")}
+      rotuloDoResumo={rotuloDaEtapaDoProduto("resumo")} rotuloDoCliente={rotuloDaEtapaDoProduto("cliente")}
       nutricao={temNutricaoNaJornada ? (
         <VStack gap={3}>
           <SecaoNutricionalProduto
-            id={id}
-            celular={false}
-            calculo={calculoNutricional ?? null}
-            explicacao={explicacao ?? null}
-            bloqueios={bloqueiosDoRotulo ?? null}
-            itens={form.itens}
-            porcoes={form.porcoesPorEmbalagem}
-            peso={form.pesoLiquidoG}
-            porcao={form.porcaoQuantidade}
-            unidade={form.porcaoUnidade}
-            porcoesEmbalagem={form.porcoesPorEmbalagem}
-            medida={form.medidaCaseira}
-            exibir={form.exibirNutricional}
-            set={set}
-            nomeProduto={form.nome || "Produto"}
-            logoUrl={marca?.logoUrl}
-            nomeNegocio={marca?.nomeNegocio}
-            corPrimaria={marca?.corPrimaria}
-            validadeDias={form.validadeDias}
-            timezone={marca?.timezone}
+            id={id} celular={false} calculo={calculoNutricional ?? null} explicacao={explicacao ?? null}
+            bloqueios={bloqueiosDoRotulo ?? null} itens={form.itens} porcoes={form.porcoesPorEmbalagem}
+            peso={form.pesoLiquidoG} porcao={form.porcaoQuantidade} unidade={form.porcaoUnidade}
+            porcoesEmbalagem={form.porcoesPorEmbalagem} medida={form.medidaCaseira} exibir={form.exibirNutricional}
+            set={set} nomeProduto={form.nome || "Produto"} logoUrl={marca?.logoUrl} nomeNegocio={marca?.nomeNegocio}
+            corPrimaria={marca?.corPrimaria} validadeDias={form.validadeDias} timezone={marca?.timezone}
           />
           {proxima ? <Button label={rotuloDoContinuarDoProduto(proxima)} variant="secondary" onClick={() => setAbaAtiva(proxima)} /> : null}
         </VStack>
@@ -244,7 +228,11 @@ export function FormularioProduto({
             <TextInput id={idDoCampo("rotuloUnidadeVenda")} label="Unidade vendida" description="Ex.: un, fatia, pote" value={form.rotuloUnidadeVenda} onChange={(rotuloUnidadeVenda) => set({ rotuloUnidadeVenda })} status={statusDoCampo(erros, "rotuloUnidadeVenda")} />
           </section>
           <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-3">
-            <NumberInput id={idDoCampo("validadeDias")} label="Validade (dias)" isOptional min={0} isIntegerOnly value={form.validadeDias ?? null} onChange={(validadeDias) => set({ validadeDias })} status={statusDoCampo(erros, "validadeDias")} />
+            <NumberInput
+              id={idDoCampo("validadeDias")} label="Validade (dias)" isOptional isIntegerOnly
+              value={form.validadeDias ?? null} onChange={(validadeDias) => set({ validadeDias })}
+              status={statusDoCampo(erros, "validadeDias") ?? (form.validadeDias !== null && form.validadeDias !== undefined && form.validadeDias < 0 ? { type: "error", message: "A validade não pode ser negativa." } : undefined)}
+            />
             <CheckboxInput label="Exigir validade no estoque" value={form.exigeValidade ?? false} onChange={(exigeValidade) => set({ exigeValidade })} />
             <Switch label="Produto ativo" value={form.ativo} onChange={(ativo) => set({ ativo })} />
           </section>

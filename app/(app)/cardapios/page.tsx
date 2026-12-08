@@ -4,8 +4,8 @@ import { Suspense } from "react"
 
 import { ListaDeCardapios } from "@/components/cardapios/lista-de-cardapios"
 import { EsqueletoDeLista } from "@/components/comuns/esqueleto-de-lista"
-import { daDataDoBanco, hojeNoFuso } from "@/lib/domain/datas"
-import { listarCardapios } from "@/lib/services/cardapios"
+import { hojeNoFuso } from "@/lib/domain/datas"
+import { listarCardapios, serializarLinhaCardapio } from "@/lib/services/cardapios"
 import { esquemaFiltrosCardapios } from "@/lib/schemas/cardapio"
 import { obterNegocio } from "@/lib/services/negocio"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
@@ -32,16 +32,7 @@ async function Conteudo({ searchParams }: { searchParams: Consulta }) {
     obterNegocio(contexto.tenantId),
   ])
   const hoje = hojeNoFuso(negocio?.timezone ?? "America/Sao_Paulo")
-  const linhas = pagina.itens.map((menu) => ({
-    id: menu.id,
-    titulo: menu.titulo,
-    tipo: menu.tipo,
-    dataInicio: daDataDoBanco(menu.dataInicio),
-    dataFim: daDataDoBanco(menu.dataFim),
-    publicado: menu.publicado,
-    totalItens: menu._count.itens,
-    totalPedidos: menu._count.pedidos,
-  }))
+  const linhas = pagina.itens.map(serializarLinhaCardapio)
   return (
     <ListaDeCardapios
       cardapios={linhas}

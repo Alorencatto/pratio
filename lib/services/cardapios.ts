@@ -2,6 +2,7 @@ import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
 import type { DadosSalvarCardapio, FiltrosDeCardapios } from "@/lib/schemas/cardapio"
 import { datasDoPeriodo, podePublicar } from "@/lib/domain/cardapio"
 import { daDataDoBanco, paraDataDoBanco } from "@/lib/domain/datas"
+import { formatarNutriente } from "@/lib/domain/formatacao"
 import { produtoPodeIrAoCardapio } from "@/lib/domain/produto"
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -52,6 +53,27 @@ export async function listarCardapios(tenantId: string, filtros: FiltrosDeCardap
   return { itens, proximoCursor: registros.length > filtros.limite ? itens.at(-1)?.id ?? null : null }
 }
 
+export function serializarLinhaCardapio(menu: {
+  id: string
+  titulo: string
+  tipo: string
+  dataInicio: Date
+  dataFim: Date
+  publicado: boolean
+  _count: { itens: number; pedidos: number }
+}) {
+  return {
+    id: menu.id,
+    titulo: menu.titulo,
+    tipo: menu.tipo,
+    dataInicio: daDataDoBanco(menu.dataInicio),
+    dataFim: daDataDoBanco(menu.dataFim),
+    publicado: menu.publicado,
+    totalItens: menu._count.itens,
+    totalPedidos: menu._count.pedidos,
+  }
+}
+
 export async function listarProdutosParaCardapio(tenantId: string) {
   const produtos = await prismaDoTenant(tenantId).produto.findMany({
     where: { ativo: true, clienteId: null }, orderBy: { nome: "asc" },
@@ -69,7 +91,10 @@ export async function listarProdutosParaCardapio(tenantId: string) {
     rotuloUnidadeVenda: produto.rotuloUnidadeVenda,
     nutricao: produto.calculoNutricional ? {
       estado: produto.calculoNutricional.estado,
-      resumo: produto.calculoNutricional.nutrientes.filter((item) => item.estado === "CONHECIDO" && item.valorPorPorcao).map((item) => `${item.nutriente.nome} ${item.valorPorPorcao?.toFixed(1)} ${item.unidade.toLowerCase()}`).join(" · ") || "sem macros conhecidos",
+      resumo: produto.calculoNutricional.nutrientes
+        .filter((item) => item.estado === "CONHECIDO" && item.valorPorPorcao)
+        .map((item) => `${item.nutriente.nome} ${formatarNutriente(item.valorPorPorcao!.toString(), item.unidade)}`)
+        .join(" · ") || "sem macros conhecidos",
     } : null,
   }))
 }

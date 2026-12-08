@@ -1,5 +1,6 @@
 import Decimal from "decimal.js"
 
+import { formatarNumero, formatarPeso } from "@/lib/domain/formatacao"
 import { calcularNutricao, type ComponenteNutricional } from "@/lib/domain/nutricao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -12,13 +13,12 @@ import {
 } from "@/lib/services/nutricao"
 
 function numeroPreparo(valor: { toString(): string }) {
-  return Number(valor.toString()).toLocaleString("pt-BR", { maximumFractionDigits: 2 })
+  return formatarNumero(Number(valor.toString()), { max: 2 })
 }
 
 function textoDoPreparo(item: { quantidadeBruta: { toString(): string }; quantidadePreparada: { toString(): string }; fatorCorrecao: { toString(): string }; fatorCoccao: { toString(): string }; aplicouCoccao: boolean; unidade: "G" | "ML" }) {
-  const unidade = item.unidade === "ML" ? "ml" : "g"
   const coccao = item.aplicouCoccao ? ` × ${numeroPreparo(item.fatorCoccao)} de cocção` : " · cocção não reaplicada"
-  return `${numeroPreparo(item.quantidadeBruta)} ${unidade} crus ÷ ${numeroPreparo(item.fatorCorrecao)} de correção${coccao} = ${numeroPreparo(item.quantidadePreparada)} ${unidade} preparados`
+  return `${formatarPeso(item.quantidadeBruta.toString(), item.unidade)} crus ÷ ${numeroPreparo(item.fatorCorrecao)} de correção${coccao} = ${formatarPeso(item.quantidadePreparada.toString(), item.unidade)} preparados`
 }
 
 export async function explicarNutricao(tenantId: string, tipo: "receita" | "produto", id: string) {

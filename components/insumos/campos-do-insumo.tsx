@@ -133,7 +133,6 @@ export function CamposEmbalagemInsumo({
               label="Quantidade na embalagem"
               value={field.value || null}
               onChange={field.onChange}
-              min={0}
               status={statusDe("embalagemQuantidade")}
             />
           )}
@@ -175,7 +174,6 @@ export function CamposPreparoInsumo({ control, statusDe }: CamposComuns) {
               description="1 quando não há perda. Ex.: 1,25 se é preciso comprar 25% a mais para ter o peso limpo."
               value={field.value}
               onChange={field.onChange}
-              min={1}
               status={statusDe("fatorCorrecao")}
             />
           )}
@@ -189,7 +187,6 @@ export function CamposPreparoInsumo({ control, statusDe }: CamposComuns) {
               description="1 quando o peso não muda no preparo. Ex.: 0,8 se perde 20% no cozimento."
               value={field.value}
               onChange={field.onChange}
-              min={0.01}
               status={statusDe("fatorCoccao")}
             />
           )}

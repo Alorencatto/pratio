@@ -39,4 +39,24 @@ describe("validação do produto", () => {
     expect(traduzirCampoDoProduto("nome")).toMatch(/2 a 80/)
     expect(traduzirCampoDoProduto("outro")).toBeUndefined()
   })
+
+  it("rejeita margem >= 100%, margem > 80%, preço negativo e quantidade negativa", () => {
+    const erros = validarProduto(
+      {
+        nome: "Brigadeiro",
+        rotuloUnidadeVenda: "un",
+        itens: [{ ...item, quantidade: -5 }],
+        margemAlvoPercent: 150,
+        taxaPagamentoPercent: 3.5,
+        impostoPercent: 0,
+        precoVendaCentavos: -1000,
+      },
+      nomeDoItem,
+    )
+    expect(erros).toEqual([
+      { campo: "itens.0.quantidade", mensagem: "Informe uma quantidade maior que zero para Farinha." },
+      { campo: "margemAlvoPercent", mensagem: "A margem precisa ser menor que 100%." },
+      { campo: "precoVendaCentavos", mensagem: "O preço praticado não pode ser negativo." },
+    ])
+  })
 })

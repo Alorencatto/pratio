@@ -3,33 +3,50 @@ export const ETAPAS_DO_PRODUTO = ["identidade", "trabalho", "nutricao", "rotulo"
 
 export type EtapaDoProduto = (typeof ETAPAS_DO_PRODUTO)[number]
 
-const ROTULOS: Record<EtapaDoProduto, string> = {
-  identidade: "1. Identificação",
-  trabalho: "2. Composição",
-  nutricao: "3. Nutrição",
-  rotulo: "4. Rótulo",
-  resumo: "5. Custo e preço",
-  cliente: "6. Cliente",
+export interface OpcoesEtapasDoProduto {
+  temNutricao: boolean
+  temRotulo: boolean
+}
+
+const TITULOS_SEM_NUMERO: Record<EtapaDoProduto, string> = {
+  identidade: "Identificação",
+  trabalho: "Composição",
+  nutricao: "Nutrição",
+  rotulo: "Rótulo",
+  resumo: "Custo e preço",
+  cliente: "Cliente",
 }
 
 export function ehEtapaDoProduto(valor: string | null | undefined): valor is EtapaDoProduto {
   return ETAPAS_DO_PRODUTO.includes(valor as EtapaDoProduto)
 }
 
-export function rotuloDaEtapaDoProduto(etapa: EtapaDoProduto) {
-  return ROTULOS[etapa]
+export function etapasVisiveisDoProduto(
+  opcoes: OpcoesEtapasDoProduto = { temNutricao: true, temRotulo: true },
+): EtapaDoProduto[] {
+  return ETAPAS_DO_PRODUTO.filter((etapa) => {
+    if (etapa === "nutricao") return opcoes.temNutricao
+    if (etapa === "rotulo") return opcoes.temRotulo
+    return true
+  })
+}
+
+export function rotuloDaEtapaDoProduto(
+  etapa: EtapaDoProduto,
+  opcoes: OpcoesEtapasDoProduto = { temNutricao: true, temRotulo: true },
+) {
+  const ordem = etapasVisiveisDoProduto(opcoes)
+  const indice = ordem.indexOf(etapa)
+  const numero = indice >= 0 ? indice + 1 : ETAPAS_DO_PRODUTO.indexOf(etapa) + 1
+  return `${numero}. ${TITULOS_SEM_NUMERO[etapa]}`
 }
 
 /** Próxima aba; sem nutrição ou sem id (rótulo), pula as etapas indisponíveis. */
 export function etapaSeguinteDoProduto(
   atual: EtapaDoProduto,
-  opcoes: { temNutricao: boolean; temRotulo: boolean },
+  opcoes: OpcoesEtapasDoProduto,
 ): EtapaDoProduto | null {
-  const ordem = ETAPAS_DO_PRODUTO.filter((etapa) => {
-    if (etapa === "nutricao") return opcoes.temNutricao
-    if (etapa === "rotulo") return opcoes.temRotulo
-    return true
-  })
+  const ordem = etapasVisiveisDoProduto(opcoes)
   const indice = ordem.indexOf(atual)
   if (indice < 0 || indice >= ordem.length - 1) return null
   return ordem[indice + 1] ?? null

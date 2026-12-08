@@ -13,6 +13,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useRef, useState } from "react"
 
 import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
+import { formatarDataBr } from "@/lib/domain/formatacao"
 import { atualizar, ErroApi, excluir, postar } from "@/lib/http/cliente"
 
 type DataAstryx = `${number}${number}${number}${number}-${number}${number}-${number}${number}`
@@ -48,6 +49,14 @@ export function SecaoFuncionamento({
   const [excluindo, setExcluindo] = useState<Bloqueio | null>(null)
 
   async function salvar() {
+    if (pedidosRef.current !== undefined && pedidosRef.current < 1) {
+      setErro("Informe um limite de pedidos por dia maior que zero, ou deixe vazio.")
+      return
+    }
+    if (unidadesRef.current !== undefined && unidadesRef.current < 1) {
+      setErro("Informe um limite de unidades por dia maior que zero, ou deixe vazio.")
+      return
+    }
     setSalvando(true)
     setErro("")
     try {
@@ -111,8 +120,8 @@ export function SecaoFuncionamento({
         <NumberInput
           label="Pedidos por dia"
           value={pedidos}
-          min={1}
           hasClear
+          status={pedidos !== undefined && pedidos < 1 ? { type: "error", message: "Informe um número maior que zero." } : undefined}
           onChange={(valor) => {
             pedidosRef.current = valor ?? undefined
             setPedidos(valor ?? undefined)
@@ -121,8 +130,8 @@ export function SecaoFuncionamento({
         <NumberInput
           label="Unidades por dia"
           value={unidades}
-          min={1}
           hasClear
+          status={unidades !== undefined && unidades < 1 ? { type: "error", message: "Informe um número maior que zero." } : undefined}
           onChange={(valor) => {
             unidadesRef.current = valor ?? undefined
             setUnidades(valor ?? undefined)
@@ -143,7 +152,7 @@ export function SecaoFuncionamento({
             <ListItem
               key={bloqueio.id}
               label={bloqueio.motivo}
-              description={`${bloqueio.inicio} a ${bloqueio.fim}`}
+              description={`${formatarDataBr(bloqueio.inicio)} a ${formatarDataBr(bloqueio.fim)}`}
               onClick={() => setExcluindo(bloqueio)}
             />
           ))}
@@ -153,7 +162,7 @@ export function SecaoFuncionamento({
         aberta={Boolean(excluindo)}
         aoFechar={() => setExcluindo(null)}
         titulo="Excluir bloqueio"
-        descricao={excluindo ? `O intervalo ${excluindo.inicio} a ${excluindo.fim} volta a ficar disponível.` : ""}
+        descricao={excluindo ? `O intervalo ${formatarDataBr(excluindo.inicio)} a ${formatarDataBr(excluindo.fim)} volta a ficar disponível.` : ""}
         rotuloAcao="Excluir"
         aoConfirmar={() => void confirmarExclusao()}
       />

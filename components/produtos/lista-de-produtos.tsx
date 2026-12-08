@@ -2,6 +2,7 @@
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { Grid } from "@astryxdesign/core/Grid"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
 import { Link } from "@astryxdesign/core/Link"
@@ -128,34 +129,36 @@ export function ListaDeProdutos({
       content={
         <LayoutContent role="main">
           <VStack gap={5}>
-            <HStack gap={3} wrap="wrap" vAlign="end">
-              <TextInput label="Buscar produto" isLabelHidden placeholder="Buscar pelo nome" startIcon="search" value={filtros.busca} onChange={(v) => filtros.alterar("busca", v)} />
+            <Grid columns={{ minWidth: 200 }} gap={3}>
+              <TextInput label="Buscar produto" placeholder="Nome do produto" startIcon="search" value={filtros.busca} onChange={(v) => filtros.alterar("busca", v)} />
               <Selector label="Situação" value={filtros.ativo} onChange={(v) => filtros.alterar("ativo", v ?? "true")} options={[{ value: "true", label: "Ativos" }, { value: "false", label: "Inativos" }, { value: "todos", label: "Todos" }]} />
               {podeFiltrarCliente ? (
-                <SeletorDeCliente
-                  label="Cliente"
-                  permitirSemCliente
-                  value={clienteFiltro}
-                  semCliente={semCliente}
-                  onChange={(cliente) => {
-                    setClienteFiltro(cliente)
-                    filtros.definir({
-                      clienteId: cliente?.id ?? null,
-                      clienteNome: cliente?.nome ?? null,
-                      semCliente: null,
-                    })
-                  }}
-                  onSemCliente={(ativo) => {
-                    setClienteFiltro(null)
-                    filtros.definir({
-                      clienteId: null,
-                      clienteNome: null,
-                      semCliente: ativo ? "true" : null,
-                    })
-                  }}
-                />
+                <VStack gap={1}>
+                  <SeletorDeCliente
+                    label="Cliente"
+                    permitirSemCliente
+                    value={clienteFiltro}
+                    semCliente={semCliente}
+                    onChange={(cliente) => {
+                      setClienteFiltro(cliente)
+                      filtros.definir({
+                        clienteId: cliente?.id ?? null,
+                        clienteNome: cliente?.nome ?? null,
+                        semCliente: null,
+                      })
+                    }}
+                    onSemCliente={(ativo) => {
+                      setClienteFiltro(null)
+                      filtros.definir({
+                        clienteId: null,
+                        clienteNome: null,
+                        semCliente: ativo ? "true" : null,
+                      })
+                    }}
+                  />
+                </VStack>
               ) : null}
-            </HStack>
+            </Grid>
             {paginacao.erro || erroDeAcao ? <Banner status="error" title="Não foi possível carregar os produtos" description="Verifique a conexão e tente novamente." collapsible={false} endContent={<Button label="Tentar de novo" variant="secondary" onClick={() => { setErroDeAcao(false); paginacao.recarregar() }} />} /> : null}
             {paginacao.carregando ? <Text>Atualizando lista…</Text> : null}
             {verCusto && legendaItens.length > 0 && linhas.length > 0 ? <LegendaDeStatus itens={legendaItens} titulo="Legenda de margem" /> : null}

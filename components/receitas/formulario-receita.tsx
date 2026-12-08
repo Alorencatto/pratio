@@ -86,12 +86,41 @@ export function FormularioReceita({
   const [excluindo, setExcluindo] = useState(false)
   const nomeDoItem = (item: ItemDaReceita) =>
     insumos.find((i) => i.id === item.insumoId)?.nome ?? subReceitas.find((r) => r.id === item.subReceitaId)?.nome ?? "este item"
-  const { salvandoEtapa, statusEtapa, erros, geral, setGeral, pendente, persistir } = usePersistenciaDaReceita({ id, form, nomeDoItem })
+  const { salvandoEtapa, statusEtapa, erros, geral, setErros, setGeral, pendente, persistir } = usePersistenciaDaReceita({ id, form, nomeDoItem })
 
+  const temNutricao = Boolean(id)
   const set = (v: Partial<Receita>) => setForm((f) => ({ ...f, ...v }))
   // Após salvar os itens a receita já tem id e a aba de nutrição entra na jornada.
   const proximaAposSalvarItens = etapaSeguinteDaReceita("trabalho", true)
-  const proximaDaAba = etapaSeguinteDaReceita(abaAtiva, Boolean(id))
+  const proximaDaAba = etapaSeguinteDaReceita(abaAtiva, temNutricao)
+
+  function mudarAba(etapa: EtapaDaReceita) {
+    setAbaAtiva(etapa)
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href)
+      url.searchParams.set("etapa", etapa)
+      window.history.replaceState(null, "", `${url.pathname}${url.search}`)
+    }
+  }
+
+  function continuarDaIdentificacao() {
+    const errosIdentidade: { campo: string; mensagem: string }[] = []
+    const nomeLimpo = form.nome.trim()
+    if (nomeLimpo.length < 2) errosIdentidade.push({ campo: "nome", mensagem: "Informe o nome da receita, com pelo menos 2 letras." })
+    else if (nomeLimpo.length > 80) errosIdentidade.push({ campo: "nome", mensagem: "Encurte o nome da receita para até 80 caracteres." })
+    if (form.tempoPreparoMin !== null && form.tempoPreparoMin !== undefined && form.tempoPreparoMin < 0) {
+      errosIdentidade.push({ campo: "tempoPreparoMin", mensagem: "O tempo de preparo não pode ser negativo." })
+    }
+    if (form.validadeDias !== null && form.validadeDias !== undefined && form.validadeDias < 0) {
+      errosIdentidade.push({ campo: "validadeDias", mensagem: "A validade não pode ser negativa." })
+    }
+    if (errosIdentidade.length > 0) {
+      setErros(errosIdentidade)
+      return
+    }
+    setErros([])
+    if (proximaDaAba) mudarAba(proximaDaAba)
+  }
   const podeVerCusto = insumos.some((i) => typeof i.custoPorUnidadeBaseCentavos === "number") || subReceitas.some((r) => typeof r.custoPorRendimentoCentavos === "number")
   const estimativa = form.itens.length ? estimarCustoDaReceita(form, insumos, subReceitas) : null
   const rendimentoSugerido = estimarRendimentoDosItens(form.itens, insumos, subReceitas, basePreferidaDoRendimento(form.rendimentoUnidade))
@@ -123,7 +152,7 @@ export function FormularioReceita({
     const etapa = proximaAposSalvarItens
     const salvo = await persistir({ permanecer: true, etapaSeguinte: etapa ?? undefined })
     if (!salvo || !etapa || !id) return
-    setAbaAtiva(etapa)
+    mudarAba(etapa)
   }
 
   async function excluirReceita() {
@@ -179,12 +208,12 @@ export function FormularioReceita({
       titulo={id ? "Editar receita" : "Nova receita"}
       usarAbas
       abaAtiva={abaAtiva}
-      aoMudarAba={(etapa) => { if (ehEtapaDaReceita(etapa)) setAbaAtiva(etapa) }}
-      rotuloDaIdentidade={rotuloDaEtapa("identidade")}
-      rotuloDoTrabalho={rotuloDaEtapa("trabalho")}
-      rotuloDaNutricao={rotuloDaEtapa("nutricao")}
-      rotuloDoResumo={rotuloDaEtapa("resumo")}
-      rotuloDoCliente={rotuloDaEtapa("cliente")}
+      aoMudarAba={(etapa) => { if (ehEtapaDaReceita(etapa)) mudarAba(etapa) }}
+      rotuloDaIdentidade={rotuloDaEtapa("identidade", temNutricao)}
+      rotuloDoTrabalho={rotuloDaEtapa("trabalho", temNutricao)}
+      rotuloDaNutricao={rotuloDaEtapa("nutricao", temNutricao)}
+      rotuloDoResumo={rotuloDaEtapa("resumo", temNutricao)}
+      rotuloDoCliente={rotuloDaEtapa("cliente", temNutricao)}
       nutricao={id ? (
         <SecaoNutricaoReceita
           id={id}
@@ -195,48 +224,30 @@ export function FormularioReceita({
           explicacao={explicacao}
           pendente={pendente}
           rotuloContinuar={proximaDaAba ? rotuloDoContinuar(proximaDaAba) : undefined}
-          onContinuar={proximaDaAba ? () => setAbaAtiva(proximaDaAba) : undefined}
+          onContinuar={proximaDaAba ? () => mudarAba(proximaDaAba) : undefined}
         />
       ) : undefined}
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
       identidade={
         <>
-          <Heading level={2}>{rotuloDaEtapa("identidade")}</Heading>
+          <Heading level={2}>{rotuloDaEtapa("identidade", temNutricao)}</Heading>
           <Text type="supporting">Comece pelo nome e dados básicos; depois monte os itens da receita.</Text>
           <section className="pratio-linha-de-campos pratio-linha-de-campos--nome-4">
-            <TextInput
-              id={idDoCampo("nome")}
-              label="Nome"
-              isRequired
-              autoComplete="off"
-              value={form.nome}
-              onChange={(nome) => set({ nome })}
-              status={statusDoCampo(erros, "nome")}
+            <TextInput id={idDoCampo("nome")} label="Nome" isRequired autoComplete="off" value={form.nome} onChange={(nome) => set({ nome })} status={statusDoCampo(erros, "nome")} />
+            <NumberInput
+              id={idDoCampo("tempoPreparoMin")} label="Tempo de preparo (min)" isOptional isIntegerOnly
+              value={form.tempoPreparoMin ?? null} onChange={(tempoPreparoMin) => set({ tempoPreparoMin })}
+              status={statusDoCampo(erros, "tempoPreparoMin") ?? (form.tempoPreparoMin !== null && form.tempoPreparoMin !== undefined && form.tempoPreparoMin < 0 ? { type: "error", message: "O tempo de preparo não pode ser negativo." } : undefined)}
             />
             <NumberInput
-              id={idDoCampo("tempoPreparoMin")}
-              label="Tempo de preparo (min)"
-              isOptional
-              min={0}
-              isIntegerOnly
-              value={form.tempoPreparoMin ?? null}
-              onChange={(tempoPreparoMin) => set({ tempoPreparoMin })}
-              status={statusDoCampo(erros, "tempoPreparoMin")}
-            />
-            <NumberInput
-              id={idDoCampo("validadeDias")}
-              label="Validade (dias)"
-              isOptional
-              min={0}
-              isIntegerOnly
-              value={form.validadeDias ?? null}
-              onChange={(validadeDias) => set({ validadeDias })}
-              status={statusDoCampo(erros, "validadeDias")}
+              id={idDoCampo("validadeDias")} label="Validade (dias)" isOptional isIntegerOnly
+              value={form.validadeDias ?? null} onChange={(validadeDias) => set({ validadeDias })}
+              status={statusDoCampo(erros, "validadeDias") ?? (form.validadeDias !== null && form.validadeDias !== undefined && form.validadeDias < 0 ? { type: "error", message: "A validade não pode ser negativa." } : undefined)}
             />
             <Switch label="Receita ativa" value={form.ativo} onChange={(ativo) => set({ ativo })} />
           </section>
           {proximaDaAba ? (
-            <Button label={rotuloDoContinuar(proximaDaAba)} variant="secondary" onClick={() => setAbaAtiva(proximaDaAba)} />
+            <Button label={rotuloDoContinuar(proximaDaAba)} variant="primary" onClick={continuarDaIdentificacao} />
           ) : null}
         </>
       }
@@ -266,13 +277,13 @@ export function FormularioReceita({
         <VStack gap={3}>
           <ResumoDaReceita estimativa={estimativa} quantidadeDeItens={form.itens.length} podeVerCusto={podeVerCusto} acoes={acoes} />
           {proximaDaAba ? (
-            <Button label={rotuloDoContinuar(proximaDaAba)} variant="secondary" width="100%" onClick={() => setAbaAtiva(proximaDaAba)} />
+            <Button label={rotuloDoContinuar(proximaDaAba)} variant="secondary" width="100%" onClick={() => mudarAba(proximaDaAba)} />
           ) : null}
         </VStack>
       }
       cliente={
         <>
-          <Heading level={2}>{rotuloDaEtapa("cliente")}</Heading>
+          <Heading level={2}>{rotuloDaEtapa("cliente", temNutricao)}</Heading>
           <TextArea
             id={idDoCampo("modoPreparo")}
             label="Modo de preparo"

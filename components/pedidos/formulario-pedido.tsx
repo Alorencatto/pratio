@@ -6,6 +6,7 @@ import { DateInput } from "@astryxdesign/core/DateInput"
 import { Selector } from "@astryxdesign/core/Selector"
 import { Switch } from "@astryxdesign/core/Switch"
 import { Heading, Text } from "@astryxdesign/core/Text"
+import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -44,6 +45,7 @@ function enderecoInicial(inicial: InicialPedido | undefined, padrao: EnderecoSal
 
 export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial, id, dataPadrao, dataMinima }: { produtos: ProdutoDoPedido[]; taxaPadrao: number; inicial?: InicialPedido; clienteInicial?: Cliente; id?: string; dataPadrao?: string; dataMinima?: string }) {
   const router = useRouter()
+  const showToast = useToast()
   const clienteBase = inicial?.cliente ?? clienteInicial ?? null
   const padrao = clienteBase?.enderecos?.find((e) => e.padrao) ?? clienteBase?.enderecos?.[0] ?? clienteBase?.enderecoPadrao ?? null
 
@@ -72,6 +74,7 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   }[]>([])
   const [usarPacote, setUsarPacote] = useState(false)
   const [pacoteId, setPacoteId] = useState<string | null>(null)
+  const [temPedidoAnterior, setTemPedidoAnterior] = useState(false)
   const agenda = useAvisosDaAgenda(dataEntrega, id)
 
   const produtosDisponiveis = produtos.filter((p) =>
@@ -83,20 +86,17 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
   useEffect(() => {
     if (!cliente || id) return
     let cancelado = false
-    void consultar<{ itens: typeof pacotes }>(`/api/v1/clientes/${encodeURIComponent(cliente.id)}/pacotes?status=ATIVO&limite=50`)
-      .then((res) => {
-        if (cancelado) return
-        const ativos = res.itens.filter((p) => p.saldoUnidades > 0)
-        setPacotes(ativos)
-        setPacoteId(ativos[0]?.id ?? null)
-        if (!ativos.length) setUsarPacote(false)
-      })
-      .catch(() => {
-        if (cancelado) return
-        setPacotes([])
-        setUsarPacote(false)
-        setPacoteId(null)
-      })
+    void Promise.all([
+      consultar<{ itens: typeof pacotes }>(`/api/v1/clientes/${encodeURIComponent(cliente.id)}/pacotes?status=ATIVO&limite=50`).catch(() => ({ itens: [] as typeof pacotes })),
+      consultar<{ itens?: ItemDoPedido[] } | null>(`/api/v1/clientes/${encodeURIComponent(cliente.id)}/ultimo-pedido`).catch(() => null),
+    ]).then(([resPacotes, ultimo]) => {
+      if (cancelado) return
+      const ativos = resPacotes.itens.filter((p) => p.saldoUnidades > 0)
+      setPacotes(ativos)
+      setPacoteId(ativos[0]?.id ?? null)
+      if (!ativos.length) setUsarPacote(false)
+      setTemPedidoAnterior(Boolean(ultimo?.itens?.length))
+    })
     return () => {
       cancelado = true
     }
@@ -104,10 +104,12 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
 
   function selecionarCliente(c: Cliente | null, enderecos: EnderecoSalvo[]) {
     setCliente(c)
+    if (c) setErros((atuais) => atuais.filter((e) => e.campo !== "clienteId"))
     setEnderecosSalvos(enderecos)
     setPacotes([])
     setUsarPacote(false)
     setPacoteId(null)
+    setTemPedidoAnterior(false)
     const p = enderecos.find((e) => e.padrao) ?? enderecos[0]
     if (p) setEndereco({ logradouro: p.logradouro, numero: p.numero ?? "", bairro: p.bairro, cidade: p.cidade, uf: p.uf })
     // Remove personalizados de outro cliente ao trocar o pedido.
@@ -193,9 +195,19 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
       ...(abatimentosPacote?.length ? { abatimentosPacote } : {}),
     }
     try {
-      if (id) await atualizar(`/api/v1/pedidos/${id}`, corpo)
-      else await postar("/api/v1/pedidos", { clienteId: cliente.id, ...corpo, confirmarAoCriar: confirmar })
-      router.push(id ? `/pedidos/${id}` : "/pedidos")
+      if (id) {
+        await atualizar(`/api/v1/pedidos/${id}`, corpo)
+        showToast({ body: "Pedido atualizado", uniqueID: "pedido-salvo" })
+        router.push(`/pedidos/${id}`)
+      } else {
+        const criado = await postar<{ id: string; numero?: number }>("/api/v1/pedidos", { clienteId: cliente.id, ...corpo, confirmarAoCriar: confirmar })
+        showToast({
+          body: criado.numero ? `Pedido #${criado.numero} criado` : "Pedido criado",
+          endContent: <Button label="Ver" variant="ghost" size="sm" onClick={() => router.push(`/pedidos/${criado.id}`)} />,
+          uniqueID: "pedido-salvo",
+        })
+        router.push("/pedidos")
+      }
       router.refresh()
     } catch (e) {
       const r = errosDaApi(e, traduzirCampoDoPedido)
@@ -229,11 +241,12 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
       acoes={id ? undefined : acoes}
       usarAbas
       erros={erros.length || geral ? <ResumoDeErros erros={erros} geral={geral} /> : null}
+      rotuloDaIdentidade="1. Cliente"
       identidade={
         <>
           <Heading level={2}>1. Cliente e entrega</Heading>
           <ClienteDoPedido cliente={cliente} fixo={Boolean(id) || repetindo} onSelecionar={selecionarCliente} erros={erros} />
-          {!id && cliente && <Button label="Repetir último pedido" variant="secondary" isLoading={repetindo} onClick={() => void repetir(cliente.id)} />}
+          {!id && cliente && temPedidoAnterior && <Button label="Repetir último pedido" variant="secondary" isLoading={repetindo} onClick={() => void repetir(cliente.id)} />}
           {avisoRepeticao && <Banner status="info" title={avisoRepeticao} collapsible={false} />}
           {!id && pacotes.length > 0 ? (
             <VStack gap={2}>
@@ -262,13 +275,13 @@ export function FormularioPedido({ produtos, taxaPadrao, inicial, clienteInicial
           </section>
         </>
       }
-      rotuloDoTrabalho="Produtos do pedido"
-      trabalho={<ItensDoPedido produtos={produtosDisponiveis} itens={itens} onChange={setItens} erros={erros} />}
-      rotuloDoResumo="Valores do pedido"
+      rotuloDoTrabalho="2. Produtos"
+      trabalho={<ItensDoPedido produtos={produtosDisponiveis} itens={itens} onChange={(proximos) => { setItens(proximos); if (proximos.length > 0) setErros((atuais) => atuais.filter((e) => e.campo !== "itens")) }} erros={erros} />}
+      rotuloDoResumo="3. Valores"
       resumo={
         <ResumoDoPedido totais={totais} tipoEntrega={tipoEntrega} taxa={taxa} onTaxa={setTaxa} tipoDesconto={tipoDesconto} onTipoDesconto={setTipoDesconto} valorDesconto={valorDesconto} onValorDesconto={setValorDesconto} descontoMotivo={descontoMotivo} onDescontoMotivo={setDescontoMotivo} confirmar={id ? undefined : { valor: confirmar, onChange: setConfirmar }} erros={erros} acoes={id ? acoes : undefined} />
       }
-      rotuloDoCliente={id ? "Entrega e observações" : "Mais opções"}
+      rotuloDoCliente={id ? "4. Entrega" : "4. Opções"}
       cliente={
         <>
           <EntregaDoPedido tipoEntrega={tipoEntrega} janelaInicio={janela.inicio} janelaFim={janela.fim} onJanela={(inicio, fim) => setJanela({ inicio, fim })} endereco={endereco} onEndereco={setEndereco} enderecosSalvos={enderecosSalvos} observacoes={observacoes} onObservacoes={setObservacoes} erros={erros} />

@@ -75,7 +75,10 @@ export function ListaDeModelosPacote({ inicial }: { inicial: ModeloPacoteLista[]
       key: "situacao",
       header: "Situação",
       renderCell: (m) => (
-        <StatusDot variant={m.ativo ? "success" : "neutral"} label={m.ativo ? "Ativo" : "Inativo"} />
+        <HStack gap={2} vAlign="center">
+          <StatusDot variant={m.ativo ? "success" : "neutral"} label={m.ativo ? "Ativo" : "Inativo"} />
+          <Text>{m.ativo ? "Ativo" : "Inativo"}</Text>
+        </HStack>
       ),
     },
     {
@@ -96,7 +99,7 @@ export function ListaDeModelosPacote({ inicial }: { inicial: ModeloPacoteLista[]
           <HStack gap={3} vAlign="center" hAlign="between" wrap="wrap">
             <VStack gap={1}>
               <Heading level={1}>Pacotes</Heading>
-              <Text color="secondary">Modelos pré-pagos vendidos aos clientes (RF-415).</Text>
+              <Text color="secondary">Modelos pré-pagos vendidos aos clientes.</Text>
             </VStack>
             <Button label="Novo modelo" variant="primary" href="/pacotes/novo" />
           </HStack>

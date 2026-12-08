@@ -101,7 +101,7 @@ export function SeletorDeCliente({
         label={label}
         description={description}
         isOptional={isOptional}
-        placeholder="Busque por nome ou telefone"
+        placeholder="Nome ou telefone"
         searchSource={fonte}
         hasEntriesOnFocus={permitirSemCliente}
         value={selecionado}

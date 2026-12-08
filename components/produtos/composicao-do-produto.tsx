@@ -24,6 +24,7 @@ import {
 const ROTULO_TIPO: Record<string, string> = { INGREDIENTE: "insumo", INSUMO: "insumo", RECEITA: "receita", EMBALAGEM: "embalagem", OUTRO: "outro" }
 
 interface Props {
+  titulo?: string
   opcoesIniciais: OpcaoDeComposicao[]
   itens: ItemDeComposicao[]
   onChange: (itens: ItemDeComposicao[]) => void
@@ -38,6 +39,7 @@ interface Props {
 
 /** Passo 2: composição com busca no servidor (insumos + receitas). */
 export function ComposicaoDoProduto({
+  titulo = "2. Composição",
   opcoesIniciais,
   itens,
   onChange,
@@ -53,6 +55,7 @@ export function ComposicaoDoProduto({
   const [quantidade, setQuantidade] = useState<number | null>(null)
   const [unidade, setUnidade] = useState<Unidade>("G")
   const [aviso, setAviso] = useState("")
+  const [avisoQuantidade, setAvisoQuantidade] = useState("")
   const [cache, setCache] = useState<OpcaoDeComposicao[]>(opcoesIniciais)
   const cacheRef = useRef(cache)
   useEffect(() => { cacheRef.current = cache }, [cache])
@@ -88,15 +91,21 @@ export function ComposicaoDoProduto({
   }
 
   function adicionar() {
+    setAviso("")
+    setAvisoQuantidade("")
     if (!escolhida) return setAviso("Escolha um insumo ou receita para adicionar.")
-    const item = criarItemDeComposicao(escolhida, quantidade ?? 0, unidade, itens.length)
-    if (!item) return setAviso(`Informe uma quantidade maior que zero de ${escolhida.nome}.`)
+    if (quantidade === null || !(quantidade > 0)) {
+      return setAvisoQuantidade("Informe uma quantidade maior que zero.")
+    }
+    const item = criarItemDeComposicao(escolhida, quantidade, unidade, itens.length)
+    if (!item) return setAvisoQuantidade("Informe uma quantidade maior que zero.")
     lembrar(escolhida)
     onChange([...itens, item])
     setNovoId("")
     setUnidade("G")
     setQuantidade(null)
     setAviso("")
+    setAvisoQuantidade("")
   }
 
   function alterar(indice: number, parcial: Partial<ItemDeComposicao>) {
@@ -107,7 +116,7 @@ export function ComposicaoDoProduto({
 
   return (
     <>
-      <Heading level={2}>2. Composição</Heading>
+      <Heading level={2}>{titulo}</Heading>
       <section className="pratio-linha-de-campos pratio-linha-de-campos--adicionar" id={idDoCampo("itens")}>
         <Typeahead
           label="Insumo ou receita"
@@ -127,7 +136,17 @@ export function ComposicaoDoProduto({
           status={aviso ? { type: "error", message: aviso } : statusItens}
           renderItem={(item) => <TypeaheadItem item={item} />}
         />
-        <NumberInput label="Quantidade" min={0.001} formatValue={formatarQuantidade} value={quantidade} onChange={setQuantidade} onEnter={adicionar} />
+        <NumberInput
+          label="Quantidade"
+          formatValue={formatarQuantidade}
+          value={quantidade}
+          onChange={(v) => {
+            setQuantidade(v)
+            setAvisoQuantidade(v !== null && v <= 0 ? "Informe uma quantidade maior que zero." : "")
+          }}
+          onEnter={adicionar}
+          status={avisoQuantidade ? { type: "error", message: avisoQuantidade } : undefined}
+        />
         <Selector
           label="Unidade"
           value={unidade}
@@ -154,11 +173,13 @@ export function ComposicaoDoProduto({
                   id={idDoCampo(`itens.${indice}.quantidade`)}
                   label={`Quantidade de ${nome}`}
                   isLabelHidden
-                  min={0.001}
                   formatValue={formatarQuantidade}
                   value={item.quantidade}
                   onChange={(v) => alterar(indice, { quantidade: v ?? 0 })}
-                  status={statusDoCampo(erros, `itens.${indice}.quantidade`)}
+                  status={
+                    statusDoCampo(erros, `itens.${indice}.quantidade`) ??
+                    (!(item.quantidade > 0) ? { type: "error", message: "Informe uma quantidade maior que zero." } : undefined)
+                  }
                 />
                 <Selector
                   label={`Unidade de ${nome}`}
@@ -182,15 +203,17 @@ export function ComposicaoDoProduto({
           id={idDoCampo("tempoPreparoMin")}
           label="Tempo de preparo por unidade (min)"
           description="Entra no custo como mão de obra."
-          min={0}
           isIntegerOnly
           value={tempoPreparoMin}
           onChange={(v) => onTempoPreparo(v ?? 0)}
-          status={statusDoCampo(erros, "tempoPreparoMin")}
+          status={
+            statusDoCampo(erros, "tempoPreparoMin") ??
+            (tempoPreparoMin < 0 ? { type: "error", message: "O tempo de preparo não pode ser negativo." } : undefined)
+          }
         />
       </section>
       {rotuloContinuar && onContinuar ? (
-        <Button label={rotuloContinuar} variant="secondary" isLoading={salvandoContinuar} onClick={onContinuar} />
+        <Button label={rotuloContinuar} variant="primary" isLoading={salvandoContinuar} onClick={onContinuar} />
       ) : null}
     </>
   )

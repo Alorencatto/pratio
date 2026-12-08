@@ -21,11 +21,11 @@ function CartaoNumero({
   nomeAcessivel: string
 }) {
   return (
-    <ClickableCard label={nomeAcessivel} href={href} padding={4} elevation="low">
+    <ClickableCard label={nomeAcessivel} href={href} padding={3} elevation="low">
       <VStack gap={1}>
-        <Text color="secondary">{rotulo}</Text>
+        <Text size="sm" color="secondary">{rotulo}</Text>
         <Heading level={2}>{valor}</Heading>
-        {apoio ? <Text color="secondary">{apoio}</Text> : null}
+        {apoio ? <Text size="sm" color="secondary">{apoio}</Text> : null}
       </VStack>
     </ClickableCard>
   )
@@ -54,7 +54,7 @@ export function CartoesDeHoje({ painel }: { painel: PainelDeHoje }) {
       : "Sem janela cadastrada"
 
   return (
-    <Grid columns={{ minWidth: 180, max: 4 }} gap={3}>
+    <Grid columns={{ minWidth: 150, max: 4 }} gap={2}>
       <CartaoNumero
         rotulo="Pedidos de hoje"
         valor={String(painel.totalDePedidos)}

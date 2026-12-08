@@ -92,10 +92,13 @@ export function ListaDeCardapios({
       key: "status",
       header: "Publicação",
       renderCell: (menu) => (
-        <StatusDot
-          variant={menu.publicado ? "success" : "neutral"}
-          label={menu.publicado ? "Publicado" : "Rascunho"}
-        />
+        <HStack gap={2} vAlign="center">
+          <StatusDot
+            variant={menu.publicado ? "success" : "neutral"}
+            label={menu.publicado ? "Publicado" : "Rascunho"}
+          />
+          <Text>{menu.publicado ? "Publicado" : "Rascunho"}</Text>
+        </HStack>
       ),
     },
     { key: "pedidos", header: "Pedidos", renderCell: (menu) => menu.totalPedidos },

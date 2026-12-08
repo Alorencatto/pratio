@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
@@ -13,9 +12,15 @@ import { Switch } from "@astryxdesign/core/Switch"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextArea } from "@astryxdesign/core/TextArea"
 import { TextInput } from "@astryxdesign/core/TextInput"
+import { useToast } from "@astryxdesign/core/Toast"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { AbasDeFormulario } from "@/components/comuns/abas-de-formulario"
+import { errosDaApi, idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
+import { ResumoDeErros } from "@/components/comuns/resumo-de-erros"
+import { normalizarDocumento } from "@/lib/domain/cliente"
+import { mascaraCpfCnpj, mascaraTelefoneBR } from "@/lib/domain/mascaras"
+import { normalizarTelefoneBR } from "@/lib/domain/telefone"
 import { atualizar, postar } from "@/lib/http/cliente"
 
 import { EditorDeEnderecos, type EnderecoFormulario } from "./editor-de-enderecos"
@@ -62,12 +67,13 @@ const ENDERECO_VAZIO = (padrao: boolean): EnderecoFormulario => ({
 
 export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormulario }) {
   const router = useRouter()
+  const showToast = useToast()
   const editando = Boolean(inicial)
 
   const [nome, setNome] = useState(inicial?.nome ?? "")
-  const [telefone, setTelefone] = useState(inicial?.telefone ?? "")
+  const [telefone, setTelefone] = useState(inicial?.telefone ? mascaraTelefoneBR(inicial.telefone) : "")
   const [email, setEmail] = useState(inicial?.email ?? "")
-  const [documento, setDocumento] = useState(inicial?.documento ?? "")
+  const [documento, setDocumento] = useState(inicial?.documento ? mascaraCpfCnpj(inicial.documento) : "")
   const [origem, setOrigem] = useState(inicial?.origem ?? "MANUAL")
   const [tagsTexto, setTagsTexto] = useState(inicial?.tags.join(", ") ?? "")
   const [observacoes, setObservacoes] = useState(inicial?.observacoes ?? "")
@@ -91,8 +97,13 @@ export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormula
     })) ?? [],
   )
   const [erro, setErro] = useState("")
+  const [erros, setErros] = useState<ErroDeCampo[]>([])
   const [salvando, setSalvando] = useState(false)
   const [abaAtiva, setAbaAtiva] = useState("dados")
+
+  function limparErro(campo: string) {
+    setErros((atuais) => atuais.filter((e) => e.campo !== campo))
+  }
 
   function atualizarEndereco(indice: number, campo: keyof EnderecoFormulario, valor: string | boolean) {
     setEnderecos((lista) =>
@@ -119,6 +130,18 @@ export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormula
 
   async function salvar() {
     setErro("")
+    const locais: ErroDeCampo[] = []
+    if (nome.trim().length < 2) locais.push({ campo: "nome", mensagem: "Informe o nome do cliente, com pelo menos 2 letras." })
+    else if (nome.trim().length > 80) locais.push({ campo: "nome", mensagem: "O nome pode ter no máximo 80 caracteres." })
+    if (!normalizarTelefoneBR(telefone)) locais.push({ campo: "telefone", mensagem: "Informe um telefone válido com DDD, ex.: (11) 99999-0000." })
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) locais.push({ campo: "email", mensagem: "Informe um e-mail válido." })
+    if (documento.trim() && !normalizarDocumento(documento)) locais.push({ campo: "documento", mensagem: "Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido." })
+    if (locais.length > 0) {
+      setErros(locais)
+      setAbaAtiva("dados")
+      return
+    }
+    setErros([])
     setSalvando(true)
     try {
       const tags = tagsTexto.split(",").map((t) => t.trim()).filter(Boolean)
@@ -149,14 +172,21 @@ export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormula
       }
       if (inicial) {
         await atualizar(`/api/v1/clientes/${inicial.id}`, payload)
+        showToast({ body: "Cliente atualizado", uniqueID: "cliente-salvo" })
         router.push(`/clientes/${inicial.id}`)
       } else {
         const criado = await postar<{ id: string }>("/api/v1/clientes", payload)
+        showToast({ body: "Cliente cadastrado", uniqueID: "cliente-salvo" })
         router.push(`/clientes/${criado.id}`)
       }
       router.refresh()
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não foi possível salvar o cliente.")
+      const resultado = errosDaApi(e, () => undefined, { TELEFONE_EM_USO: "telefone" })
+      setErros(resultado.erros)
+      setErro(resultado.geral)
+      if (resultado.erros.some((item) => ["nome", "telefone", "email", "documento"].includes(item.campo))) {
+        setAbaAtiva("dados")
+      }
     } finally {
       setSalvando(false)
     }
@@ -176,7 +206,7 @@ export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormula
       content={
         <LayoutContent role="main">
           <VStack gap={5}>
-            {erro ? <Banner status="error" title="Revise os dados do cliente" description={erro} collapsible={false} /> : null}
+            {erros.length || erro ? <ResumoDeErros erros={erros} geral={erro} /> : null}
             <AbasDeFormulario
               abas={[
                 { id: "dados", label: "Dados do cliente" },
@@ -190,11 +220,11 @@ export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormula
                 <Card>
                   <VStack gap={3}>
                     <Heading level={2}>Dados principais</Heading>
-                    <TextInput label="Nome" value={nome} onChange={setNome} isRequired />
-                    <TextInput label="Telefone com DDD" type="tel" value={telefone} onChange={setTelefone} isRequired placeholder="(11) 99999-0000" />
+                    <TextInput id={idDoCampo("nome")} label="Nome" value={nome} onChange={(v) => { setNome(v); limparErro("nome") }} isRequired status={statusDoCampo(erros, "nome")} />
+                    <TextInput id={idDoCampo("telefone")} label="Telefone com DDD" type="tel" value={telefone} onChange={(v) => { setTelefone(mascaraTelefoneBR(v)); limparErro("telefone") }} isRequired placeholder="(11) 99999-0000" status={statusDoCampo(erros, "telefone")} />
                     <HStack gap={3} wrap="wrap">
-                      <TextInput label="E-mail" type="email" value={email} onChange={setEmail} />
-                      <TextInput label="CPF ou CNPJ (opcional)" value={documento} onChange={setDocumento} />
+                      <TextInput id={idDoCampo("email")} label="E-mail" type="email" value={email} onChange={(v) => { setEmail(v); limparErro("email") }} status={statusDoCampo(erros, "email")} />
+                      <TextInput id={idDoCampo("documento")} label="CPF ou CNPJ (opcional)" value={documento} onChange={(v) => { setDocumento(mascaraCpfCnpj(v)); limparErro("documento") }} placeholder="000.000.000-00" status={statusDoCampo(erros, "documento")} />
                       <Selector
                         label="Origem"
                         value={origem}

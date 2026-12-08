@@ -8,6 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 
 import { idDoCampo, statusDoCampo, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
 import { formatarQuantidade, type Unidade } from "@/components/produtos/composicao"
+import { formatarPeso } from "@/lib/domain/formatacao"
 
 import { type ItemDaReceita } from "./custo-da-receita"
 import { ItensDaReceita, type InsumoDaReceita, type SubReceitaDaLista } from "./itens-da-receita"
@@ -74,11 +75,13 @@ export function SecaoTrabalhoReceita({
         <NumberInput
           id={idDoCampo("rendimentoQtde")}
           label="Rendimento"
-          min={0.001}
           formatValue={formatarQuantidade}
           value={rendimentoQtde}
           onChange={(valor) => onChangeRendimento({ rendimentoQtde: valor ?? 0 })}
-          status={statusDoCampo(erros, "rendimentoQtde")}
+          status={
+            statusDoCampo(erros, "rendimentoQtde") ??
+            (!(rendimentoQtde > 0) ? { type: "error", message: "Informe um rendimento maior que zero." } : undefined)
+          }
         />
         <Selector
           label="Unidade do rendimento"
@@ -89,17 +92,22 @@ export function SecaoTrabalhoReceita({
         <NumberInput
           id={idDoCampo("perdaPercent")}
           label="Perda (%)"
-          min={0}
-          max={99.99}
           step={0.5}
           value={perdaPercent}
           onChange={(valor) => onChangeRendimento({ perdaPercent: valor ?? 0 })}
-          status={statusDoCampo(erros, "perdaPercent")}
+          status={
+            statusDoCampo(erros, "perdaPercent") ??
+            (perdaPercent < 0
+              ? { type: "error", message: "A perda não pode ser negativa." }
+              : perdaPercent >= 100
+                ? { type: "error", message: "A perda precisa ser menor que 100%." }
+                : undefined)
+          }
         />
       </section>
       {rendimentoSugerido && rendimentoDesatualizado ? (
         <Button
-          label={`Atualizar rendimento para ${rendimentoSugerido.rendimentoQtde} ${rendimentoSugerido.rendimentoUnidade.toLowerCase()}`}
+          label={`Atualizar rendimento para ${formatarPeso(rendimentoSugerido.rendimentoQtde, rendimentoSugerido.rendimentoUnidade)}`}
           variant="secondary"
           onClick={onAplicarRendimentoSugerido}
         />

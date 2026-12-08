@@ -2,14 +2,14 @@ import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { FormularioCardapio } from "@/components/cardapios/formulario-cardapio"
-import { Carregando } from "@/components/shell/carregando"
+import { EsqueletoDeDetalhe } from "@/components/comuns/esqueleto-de-detalhe"
 import { daDataDoBanco, hojeNoFuso } from "@/lib/domain/datas"
 import { listarProdutosParaCardapio, obterCardapio } from "@/lib/services/cardapios"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 export const metadata: Metadata = { title: "Editar cardápio" }
-export default function PaginaCardapio({ params }: PageProps<"/cardapios/[id]">) { return <Suspense fallback={<Carregando />}><Conteudo params={params} /></Suspense> }
+export default function PaginaCardapio({ params }: PageProps<"/cardapios/[id]">) { return <Suspense fallback={<EsqueletoDeDetalhe />}><Conteudo params={params} /></Suspense> }
 
 async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const contexto = await exigirContextoDoTenantNaPagina()
@@ -21,11 +21,10 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
     prismaDoTenant(contexto.tenantId).tenant.findUniqueOrThrow({ where: { id: contexto.tenantId }, select: { timezone: true } }),
   ])
   if (!menu) notFound()
-  if (menu.publicado) redirect("/cardapios")
   const inicial = {
     titulo: menu.titulo, tipo: menu.tipo, dataInicio: daDataDoBanco(menu.dataInicio), dataFim: daDataDoBanco(menu.dataFim),
     corteEm: menu.corteEm?.toISOString() ?? null, mensagemTopo: menu.mensagemTopo, sinalPercentual: menu.sinalPercentual,
     itens: menu.itens.map((item) => ({ produtoId: item.produtoId, data: item.data ? daDataDoBanco(item.data) : null, precoCentavos: item.precoCentavos, limiteQuantidade: item.limiteQuantidade })),
   }
-  return <FormularioCardapio id={id} inicial={inicial} produtos={produtos} timezone={negocio.timezone} hoje={hojeNoFuso(negocio.timezone)} />
+  return <FormularioCardapio id={id} inicial={inicial} publicado={menu.publicado} produtos={produtos} timezone={negocio.timezone} hoje={hojeNoFuso(negocio.timezone)} />
 }

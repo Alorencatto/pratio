@@ -8,6 +8,7 @@ import { useMediaQuery } from "@astryxdesign/core/hooks"
 const ATALHOS = [
   { label: "Hoje", href: "/hoje" },
   { label: "Pedidos", href: "/pedidos" },
+  { label: "Produção", href: "/producao" },
   { label: "Cardápios", href: "/cardapios" },
   { label: "Produtos", href: "/produtos" },
 ] as const
@@ -17,56 +18,25 @@ export function NavegacaoInferior({ caminho }: { caminho: string }) {
   const celular = useMediaQuery("(max-width: 768px)", false)
   if (!celular) return null
 
-  const ocultarFab =
-    caminho.startsWith("/pedidos/novo") ||
-    caminho.startsWith("/produtos/novo") ||
-    caminho.startsWith("/produtos/") ||
-    caminho.startsWith("/receitas/nova") ||
-    caminho.startsWith("/receitas/") ||
-    caminho.startsWith("/insumos/novo") ||
-    caminho.startsWith("/insumos/") ||
-    caminho.startsWith("/cardapios/") ||
-    caminho.startsWith("/configuracoes") ||
-    caminho.startsWith("/equipe") ||
-    caminho.startsWith("/assinatura") ||
-    caminho.startsWith("/financeiro") ||
-    caminho.startsWith("/estoque") ||
-    caminho.startsWith("/fornecedores") ||
-    caminho.startsWith("/clientes") ||
-    /^\/pedidos\/[^/]+/.test(caminho)
-
   return (
-    <>
-      <nav aria-label="Atalhos" className="pratio-nav-inferior">
-        <HStack gap={0} hAlign="between">
-          {ATALHOS.map((atalho) => {
-            const ativo = caminho === atalho.href || caminho.startsWith(`${atalho.href}/`)
-            return (
-              <StackItem key={atalho.href} size="fill">
-                <Button
-                  label={atalho.label}
-                  href={atalho.href}
-                  variant={ativo ? "secondary" : "ghost"}
-                  size="lg"
-                  width="100%"
-                  aria-current={ativo ? "page" : undefined}
-                />
-              </StackItem>
-            )
-          })}
-        </HStack>
-      </nav>
-      {ocultarFab ? null : (
-        <aside aria-label="Ação rápida" className="pratio-fab">
-          <Button
-            label="Novo pedido"
-            href="/pedidos/novo"
-            variant="primary"
-            size="lg"
-            elevation="high"
-          />
-        </aside>
-      )}
-    </>
+    <nav aria-label="Atalhos" className="pratio-nav-inferior">
+      <HStack gap={0} hAlign="between">
+        {ATALHOS.map((atalho) => {
+          const ativo = caminho === atalho.href || caminho.startsWith(`${atalho.href}/`)
+          return (
+            <StackItem key={atalho.href} size="fill">
+              <Button
+                label={atalho.label}
+                href={atalho.href}
+                variant={ativo ? "secondary" : "ghost"}
+                size="sm"
+                width="100%"
+                aria-current={ativo ? "page" : undefined}
+              />
+            </StackItem>
+          )
+        })}
+      </HStack>
+    </nav>
   )
 }

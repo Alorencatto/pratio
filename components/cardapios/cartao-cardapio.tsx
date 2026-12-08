@@ -34,10 +34,13 @@ export function CartaoCardapio({ cardapio, ocupado, onAcao }: CartaoCardapioProp
             <StackItem size="fill">
               <Heading level={2}>{cardapio.titulo}</Heading>
             </StackItem>
-            <StatusDot
-              variant={cardapio.publicado ? "success" : "neutral"}
-              label={cardapio.publicado ? "Publicado" : "Rascunho"}
-            />
+            <HStack gap={2} vAlign="center">
+              <StatusDot
+                variant={cardapio.publicado ? "success" : "neutral"}
+                label={cardapio.publicado ? "Publicado" : "Rascunho"}
+              />
+              <Text size="sm" color="secondary">{cardapio.publicado ? "Publicado" : "Rascunho"}</Text>
+            </HStack>
           </HStack>
           <Text color="secondary">
             {cardapio.periodo} · {cardapio.itens} {cardapio.itens === 1 ? "produto" : "produtos"} ·{" "}

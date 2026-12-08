@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout"
 
 export default function NaoEncontrado() {
@@ -11,8 +12,14 @@ export default function NaoEncontrado() {
           <EmptyState
             title="Página não encontrada"
             headingLevel={1}
-            description="O endereço pode ter mudado ou o cardápio não está mais publicado."
-            actions={<Button label="Voltar para o início" href="/" variant="primary" size="lg" />}
+            description="O endereço acessado não existe ou foi movido."
+            actions={
+              <HStack gap={2} wrap="wrap" hAlign="center">
+                <Button label="Ir para Hoje" href="/hoje" variant="primary" size="lg" />
+                <Button label="Ver pedidos" href="/pedidos" variant="secondary" size="lg" />
+                <Button label="Início" href="/" variant="ghost" size="lg" />
+              </HStack>
+            }
           />
         </LayoutContent>
       }

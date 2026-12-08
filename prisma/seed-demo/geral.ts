@@ -51,12 +51,12 @@ export const CONFIGURACAO_SEED_GERAL: ConfiguracaoSeedDemo = {
   negocio: "Cozinha Demo",
   slug: "cozinha-demo",
   tipoOperacao: "OUTRO",
-  fornecedorPrincipal: "Distribuidora Demo (seed)",
+  fornecedorPrincipal: "Distribuidora Demo",
   fornecedores: {
-    distribuidora: "Distribuidora Demo (seed)",
-    hortifruti: "Hortifruti Demo (seed)",
-    carnes: "Carnes Demo (seed)",
-    embalagens: "Embalagens Demo (seed)",
+    distribuidora: "Distribuidora Demo",
+    hortifruti: "Hortifruti Demo",
+    carnes: "Carnes Demo",
+    embalagens: "Embalagens Demo",
   },
   marcaDoSeed: "[SEED GERAL]",
 }

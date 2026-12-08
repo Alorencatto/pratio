@@ -1,5 +1,5 @@
 import type { ErroDeCampo } from "@/components/comuns/erros-de-campo"
-import { margemMaximaExclusiva, mensagemMargemIncompativel } from "@/lib/domain/preco"
+import { validarMargemAlvo } from "@/lib/domain/preco"
 
 import type { ItemDeComposicao } from "./composicao"
 
@@ -7,6 +7,8 @@ export interface DadosParaValidar {
   nome: string
   descricao?: string
   rotuloUnidadeVenda: string
+  tempoPreparoMin?: number | null
+  validadeDias?: number | null
   margemAlvoPercent?: number
   precoVendaCentavos?: number
   itens: ItemDeComposicao[]
@@ -32,21 +34,20 @@ export function validarProduto(dados: DadosParaValidar, nomeDoItem: (item: ItemD
     if (!(item.quantidade > 0))
       erros.push({ campo: `itens.${i}.quantidade`, mensagem: `Informe uma quantidade maior que zero para ${nomeDoItem(item)}.` })
   })
+  if (dados.tempoPreparoMin !== undefined && dados.tempoPreparoMin !== null && dados.tempoPreparoMin < 0)
+    erros.push({ campo: "tempoPreparoMin", mensagem: "O tempo de preparo não pode ser negativo." })
+  if (dados.validadeDias !== undefined && dados.validadeDias !== null && dados.validadeDias < 0)
+    erros.push({ campo: "validadeDias", mensagem: "A validade não pode ser negativa." })
   const margem = dados.margemAlvoPercent
   if (margem !== undefined) {
-    const taxa = dados.taxaPagamentoPercent ?? 0
-    const imposto = dados.impostoPercent ?? 0
-    const teto = margemMaximaExclusiva(taxa, imposto)
-    if (margem < 0 || margem >= teto) {
-      erros.push({
-        campo: "margemAlvoPercent",
-        mensagem: mensagemMargemIncompativel(margem, taxa, imposto),
-      })
+    const erroMargem = validarMargemAlvo(margem, dados.taxaPagamentoPercent ?? 0, dados.impostoPercent ?? 0)
+    if (erroMargem) {
+      erros.push({ campo: "margemAlvoPercent", mensagem: erroMargem })
     }
   }
   const preco = dados.precoVendaCentavos
   if (preco !== undefined && preco < 1)
-    erros.push({ campo: "precoVendaCentavos", mensagem: "Informe o preço praticado ou use o preço sugerido." })
+    erros.push({ campo: "precoVendaCentavos", mensagem: preco < 0 ? "O preço praticado não pode ser negativo." : "Informe um preço praticado maior que zero." })
   if ((dados.descricao ?? "").length > 500)
     erros.push({ campo: "descricao", mensagem: "Encurte a descrição para até 500 caracteres." })
   return erros

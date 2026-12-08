@@ -27,7 +27,9 @@ export function useAvisosDaAgenda(dataEntrega: string, pedidoId?: string) {
       .then((dia) => {
         if (cancelado) return
         const motivo = dia.motivoBloqueio ? `: ${dia.motivoBloqueio}` : ""
-        setSituacao(`${ROTULO[dia.situacao] ?? dia.situacao}${motivo} · ${dia.pedidos} pedidos · ${dia.unidades} unidades`)
+        const rotuloPedidos = dia.pedidos === 1 ? "1 pedido" : `${dia.pedidos} pedidos`
+        const rotuloUnidades = dia.unidades === 1 ? "1 unidade" : `${dia.unidades} unidades`
+        setSituacao(`${ROTULO[dia.situacao] ?? dia.situacao}${motivo} · ${rotuloPedidos} · ${rotuloUnidades}`)
       })
       .catch(() => {
         if (!cancelado) setSituacao("")

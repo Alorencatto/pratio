@@ -11,12 +11,12 @@ export const COR_PRIMARIA = "#112C56"
 export const LOGO_URL = "/marcas/da-gabs.webp"
 export const DESCRICAO =
   "Comida de verdade, equilibrada e gostosa. Marmitas fit, bowls e lanches preparados por Gabriela, da minha mesa para sua."
-export const FORNECEDOR_PRINCIPAL = "Distribuidora Da Gabs (seed)"
+export const FORNECEDOR_PRINCIPAL = "Distribuidora Da Gabs"
 export const FORNECEDORES = {
   distribuidora: FORNECEDOR_PRINCIPAL,
-  hortifruti: "Hortifruti Da Gabs (seed)",
-  carnes: "Carnes e peixes Da Gabs (seed)",
-  embalagens: "Embalagens Da Gabs (seed)",
+  hortifruti: "Hortifruti Da Gabs",
+  carnes: "Carnes e peixes Da Gabs",
+  embalagens: "Embalagens Da Gabs",
 } as const
 
 export const CATEGORIAS = {

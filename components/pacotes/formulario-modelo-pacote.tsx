@@ -13,6 +13,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import { CampoMoeda } from "@/components/comuns/campo-moeda"
 import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
 import { ELEGIVEL_TODOS } from "@/lib/domain/pacote"
 import { ErroApi, atualizar, excluir, postar } from "@/lib/http/cliente"
@@ -31,17 +32,6 @@ export type ModeloPacoteFormulario = {
 }
 
 type Opcao = { id: string; nome: string }
-
-function reaisParaCentavos(texto: string): number {
-  const limpo = texto.replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "")
-  const n = Number(limpo)
-  if (!Number.isFinite(n)) return 0
-  return Math.round(n * 100)
-}
-
-function centavosParaReais(centavos: number): string {
-  return (centavos / 100).toFixed(2).replace(".", ",")
-}
 
 /** Selecionar “Todas” limpa o resto; escolher um item específico remove “Todas”. */
 function aoMudarComTodas(anteriores: string[], proximos: string[]): string[] {
@@ -65,7 +55,7 @@ export function FormularioModeloPacote({
   const editando = Boolean(inicial?.id)
   const [nome, setNome] = useState(inicial?.nome ?? "")
   const [quantidade, setQuantidade] = useState(inicial?.quantidadeUnidades ?? 10)
-  const [precoTexto, setPrecoTexto] = useState(centavosParaReais(inicial?.precoCentavos ?? 0))
+  const [precoCentavos, setPrecoCentavos] = useState(inicial?.precoCentavos ?? 0)
   const [validade, setValidade] = useState<number | null>(inicial?.validadeDias ?? null)
   const [ativo, setAtivo] = useState(inicial?.ativo ?? true)
   const [produtoIds, setProdutoIds] = useState<string[]>(
@@ -80,9 +70,21 @@ export function FormularioModeloPacote({
   )
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const [errosCampo, setErrosCampo] = useState<Record<string, string>>({})
   const [desativando, setDesativando] = useState(false)
 
   async function salvar() {
+    const novosErros: Record<string, string> = {}
+    if (nome.trim().length < 2) novosErros.nome = "Informe o nome do pacote (mínimo 2 letras)."
+    if (!Number.isInteger(quantidade) || quantidade < 1) novosErros.quantidadeUnidades = "Informe uma quantidade inteira maior que zero."
+    if (precoCentavos < 1) novosErros.precoCentavos = precoCentavos < 0 ? "O preço não pode ser negativo." : "Informe um preço maior que zero."
+    if (validade !== null && (!Number.isInteger(validade) || validade < 0)) novosErros.validadeDias = "A validade não pode ser negativa."
+    if (Object.keys(novosErros).length > 0) {
+      setErrosCampo(novosErros)
+      setErro("Revise os campos destacados antes de salvar.")
+      return
+    }
+    setErrosCampo({})
     setOcupado(true)
     setErro(null)
     const todosProdutos = produtoIds.includes(ELEGIVEL_TODOS)
@@ -90,7 +92,7 @@ export function FormularioModeloPacote({
     const corpo = {
       nome,
       quantidadeUnidades: quantidade,
-      precoCentavos: reaisParaCentavos(precoTexto),
+      precoCentavos,
       validadeDias: validade && validade > 0 ? validade : null,
       ativo,
       todosProdutos,
@@ -153,32 +155,50 @@ export function FormularioModeloPacote({
         <LayoutContent role="main">
           <VStack gap={4}>
             {erro ? <Banner status="error" title={erro} collapsible={false} /> : null}
-            <TextInput label="Nome" value={nome} onChange={setNome} placeholder="10 marmitas fit" width="100%" />
+            <TextInput
+              label="Nome"
+              value={nome}
+              onChange={(v) => { setNome(v); setErrosCampo((e) => ({ ...e, nome: "" })) }}
+              placeholder="10 marmitas fit"
+              width="100%"
+              status={errosCampo.nome ? { type: "error", message: errosCampo.nome } : undefined}
+            />
             <NumberInput
               label="Quantidade de unidades"
               value={quantidade}
-              onChange={setQuantidade}
-              min={1}
+              onChange={(v) => { setQuantidade(v ?? 0); setErrosCampo((e) => ({ ...e, quantidadeUnidades: "" })) }}
               isIntegerOnly
               width="100%"
+              status={
+                errosCampo.quantidadeUnidades
+                  ? { type: "error", message: errosCampo.quantidadeUnidades }
+                  : quantidade < 1
+                    ? { type: "error", message: "Informe uma quantidade inteira maior que zero." }
+                    : undefined
+              }
             />
-            <TextInput
+            <CampoMoeda
               label="Preço (R$)"
-              value={precoTexto}
-              onChange={setPrecoTexto}
-              placeholder="250,00"
-              width="100%"
+              value={precoCentavos}
+              onChange={(v) => { setPrecoCentavos(v); setErrosCampo((e) => ({ ...e, precoCentavos: "" })) }}
+              status={errosCampo.precoCentavos ? { type: "error", message: errosCampo.precoCentavos } : undefined}
             />
             <NumberInput
               label="Validade (dias)"
               value={validade}
-              onChange={(v) => setValidade(v ?? null)}
-              min={0}
+              onChange={(v) => { setValidade(v ?? null); setErrosCampo((e) => ({ ...e, validadeDias: "" })) }}
               isIntegerOnly
               isOptional
               labelTooltip="Deixe vazio para pacote sem validade."
               hasClear
               width="100%"
+              status={
+                errosCampo.validadeDias
+                  ? { type: "error", message: errosCampo.validadeDias }
+                  : validade !== null && validade < 0
+                    ? { type: "error", message: "A validade não pode ser negativa." }
+                    : undefined
+              }
             />
             <Switch label="Modelo ativo" value={ativo} onChange={setAtivo} />
             <MultiSelector

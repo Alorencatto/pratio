@@ -26,12 +26,17 @@ export function ItensDoPedido({ produtos, itens, onChange, erros }: Props) {
   const [produtoId, setProdutoId] = useState(unico)
   const [quantidade, setQuantidade] = useState<number | null>(1)
   const [aviso, setAviso] = useState("")
+  const [avisoQuantidade, setAvisoQuantidade] = useState("")
 
   function adicionar() {
+    setAviso("")
+    setAvisoQuantidade("")
     const escolhido = produtoId
     if (!escolhido) return setAviso("Escolha um produto para adicionar.")
-    const q = Math.round(quantidade ?? 0)
-    if (q < 1 || q > 999) return setAviso("Use uma quantidade inteira de 1 a 999.")
+    const q = quantidade ?? 0
+    if (!Number.isInteger(q) || q < 1 || q > 999) {
+      return setAvisoQuantidade("Informe uma quantidade inteira de 1 a 999.")
+    }
     const existente = itens.find((i) => i.produtoId === escolhido)
     onChange(
       existente
@@ -41,10 +46,15 @@ export function ItensDoPedido({ produtos, itens, onChange, erros }: Props) {
     setProdutoId(unico)
     setQuantidade(1)
     setAviso("")
+    setAvisoQuantidade("")
   }
 
   function ajustar(id: string, q: number) {
-    onChange(q < 1 ? itens.filter((i) => i.produtoId !== id) : itens.map((i) => (i.produtoId === id ? { ...i, quantidade: q } : i)))
+    onChange(itens.map((i) => (i.produtoId === id ? { ...i, quantidade: q } : i)))
+  }
+
+  function remover(id: string) {
+    onChange(itens.filter((i) => i.produtoId !== id))
   }
 
   return (
@@ -59,7 +69,17 @@ export function ItensDoPedido({ produtos, itens, onChange, erros }: Props) {
           options={ativos.map((p) => ({ value: p.id, label: `${p.nome} · ${formatarReais(p.precoVendaCentavos)}` }))}
           status={aviso ? { type: "error", message: aviso } : statusDoCampo(erros, "itens")}
         />
-        <NumberInput label="Quantidade" min={1} max={999} isIntegerOnly value={quantidade} onChange={setQuantidade} onEnter={adicionar} />
+        <NumberInput
+          label="Quantidade"
+          isIntegerOnly
+          value={quantidade}
+          onChange={(v) => {
+            setQuantidade(v)
+            setAvisoQuantidade(v !== null && (!Number.isInteger(v) || v < 1 || v > 999) ? "Informe uma quantidade inteira de 1 a 999." : "")
+          }}
+          onEnter={adicionar}
+          status={avisoQuantidade ? { type: "error", message: avisoQuantidade } : undefined}
+        />
         <Text size="sm" color="secondary">
           {produtoId ? `${formatarReais(ativos.find((p) => p.id === produtoId)?.precoVendaCentavos ?? 0)} cada` : ""}
         </Text>
@@ -83,15 +103,18 @@ export function ItensDoPedido({ produtos, itens, onChange, erros }: Props) {
                   id={idDoCampo(`itens.${indice}.quantidade`)}
                   label={`Quantidade de ${nome}`}
                   isLabelHidden
-                  min={1}
-                  max={999}
                   isIntegerOnly
                   value={item.quantidade}
                   onChange={(v) => ajustar(item.produtoId, v ?? 0)}
-                  status={statusDoCampo(erros, `itens.${indice}.quantidade`)}
+                  status={
+                    statusDoCampo(erros, `itens.${indice}.quantidade`) ??
+                    (!Number.isInteger(item.quantidade) || item.quantidade < 1 || item.quantidade > 999
+                      ? { type: "error", message: "Informe uma quantidade inteira de 1 a 999." }
+                      : undefined)
+                  }
                 />
-                <Text weight="semibold">{formatarReais((p?.precoVendaCentavos ?? 0) * item.quantidade)}</Text>
-                <Button label={`Remover ${nome}`} variant="ghost" onClick={() => ajustar(item.produtoId, 0)}>Remover</Button>
+                <Text weight="semibold">{formatarReais((p?.precoVendaCentavos ?? 0) * Math.max(0, item.quantidade))}</Text>
+                <Button label={`Remover ${nome}`} variant="ghost" onClick={() => remover(item.produtoId)}>Remover</Button>
               </li>
             )
           })}

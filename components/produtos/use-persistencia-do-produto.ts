@@ -1,7 +1,9 @@
 "use client"
 
+import { Button } from "@astryxdesign/core/Button"
+import { useToast } from "@astryxdesign/core/Toast"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { createElement, useState } from "react"
 
 import { errosDaApi, type ErroDeCampo } from "@/components/comuns/erros-de-campo"
 import { atualizar, postar } from "@/lib/http/cliente"
@@ -46,6 +48,7 @@ export function usePersistenciaDoProduto({
   impostoPercent?: number
 }) {
   const router = useRouter()
+  const showToast = useToast()
   const [salvando, setSalvando] = useState(false)
   const [erros, setErros] = useState<ErroDeCampo[]>([])
   const [geral, setGeral] = useState("")
@@ -85,6 +88,7 @@ export function usePersistenciaDoProduto({
         produtoId = criado.id
       }
       if (opcoes.permanecer) {
+        showToast({ body: id ? "Produto salvo" : "Produto criado", uniqueID: "produto-salvo" })
         if (!id && produtoId) {
           const destino = opcoes.etapaSeguinte
             ? `/produtos/${produtoId}?etapa=${opcoes.etapaSeguinte}`
@@ -95,6 +99,13 @@ export function usePersistenciaDoProduto({
           router.refresh()
         } else router.refresh()
       } else {
+        showToast({
+          body: id ? `Produto “${form.nome.trim()}” atualizado` : `Produto “${form.nome.trim()}” criado`,
+          endContent: produtoId
+            ? createElement(Button, { label: "Ver", variant: "ghost", size: "sm", onClick: () => router.push(`/produtos/${produtoId}`) })
+            : undefined,
+          uniqueID: "produto-salvo",
+        })
         router.push("/produtos")
         router.refresh()
       }

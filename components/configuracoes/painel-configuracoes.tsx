@@ -1,13 +1,13 @@
 "use client"
 
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout"
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl"
 import { Heading } from "@astryxdesign/core/Text"
 import { TabList, Tab } from "@astryxdesign/core/TabList"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useState } from "react"
 import { FormularioConfiguracoes, type InicialConfiguracoes } from "./formulario-configuracoes"
 import { SecaoPrecosMargem, type ConfigFinanceiraUI } from "./secao-precos-margem"
-import { CustosIndiretos } from "./custos-indiretos"
 import { SecaoAcoesAssistente } from "./secao-acoes-assistente"
 import { SecaoUsoAssistente } from "./secao-uso-assistente"
 import { SecaoAssistente } from "./secao-assistente"
@@ -27,7 +27,7 @@ interface Props {
   negocioInicial: InicialConfiguracoes & { onboardingConcluido: boolean }
   financeiroInicial: ConfigFinanceiraUI
   vinculosInicial: VinculoInicial[]
-  /** Só o Dono edita negócio, preços e custos; os demais veem só o Assistente. */
+  /** Só o Dono edita negócio e preços; os demais veem só o Assistente. */
   podeEditarNegocio: boolean
   podeVerUsoAssistente: boolean
   funcionamentoInicial: { diasFuncionamento: number[]; capacidadePedidosDia: number | null; capacidadeUnidadesDia: number | null; bloqueios: { id: string; inicio: string; fim: string; motivo: string }[] } | null
@@ -55,10 +55,9 @@ export function PainelConfiguracoes({
       content={
         <LayoutContent role="main">
           <VStack gap={5}>
-            <TabList value={abaAtiva} onChange={setAbaAtiva}>
+            <TabList value={abaAtiva} onChange={setAbaAtiva} overflow="scroll" hasDivider>
               {podeEditarNegocio ? <Tab value="negocio" label="Negócio" /> : null}
               {podeEditarNegocio ? <Tab value="precos" label="Preços e margem" /> : null}
-              {podeEditarNegocio ? <Tab value="custos" label="Custos indiretos" /> : null}
               {funcionamentoInicial ? <Tab value="funcionamento" label="Funcionamento" /> : null}
               <Tab value="assistente" label="Assistente" />
             </TabList>
@@ -75,17 +74,15 @@ export function PainelConfiguracoes({
               <SecaoPrecosMargem inicial={financeiroInicial} podeEditar={true} />
             ) : null}
 
-            {abaAtiva === "custos" && podeEditarNegocio ? <CustosIndiretos /> : null}
-
             {abaAtiva === "funcionamento" && funcionamentoInicial ? <SecaoFuncionamento inicial={funcionamentoInicial} /> : null}
 
             {abaAtiva === "assistente" ? (
               <VStack gap={5}>
-                <TabList value={abaAssistente} onChange={setAbaAssistente}>
-                  <Tab value="vinculos" label="Vínculos" />
-                  <Tab value="acoes" label="Ações" />
-                  {podeVerUsoAssistente ? <Tab value="uso" label="Uso" /> : null}
-                </TabList>
+                <SegmentedControl label="Seção do assistente" value={abaAssistente} onChange={setAbaAssistente} size="sm">
+                  <SegmentedControlItem value="vinculos" label="Vínculos" />
+                  <SegmentedControlItem value="acoes" label="Ações" />
+                  {podeVerUsoAssistente ? <SegmentedControlItem value="uso" label="Uso" /> : null}
+                </SegmentedControl>
                 {abaAssistente === "vinculos" ? <SecaoAssistente inicial={vinculosInicial} /> : null}
                 {abaAssistente === "acoes" ? (
                   <SecaoAcoesAssistente podeFiltrarMembros={podeVerUsoAssistente} />

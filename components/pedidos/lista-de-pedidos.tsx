@@ -35,6 +35,7 @@ import { consultaEfetiva, type PeriodoDeAtalho } from "./periodo-dos-pedidos"
 import {
   REAIS,
   resumoDosItens,
+  rotuloCurtoDoAvanco,
   rotuloDoAvanco,
   rotuloDoStatus,
   STATUS_DO_PEDIDO,
@@ -131,14 +132,18 @@ export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedi
     { key: "pagamento", header: "Pagamento", renderCell: (item) => <RotuloDeStatus rotulo={ROTULO_STATUS_PAGAMENTO[item.statusPagamento] ?? item.statusPagamento} variant={varianteDoPagamento(item.statusPagamento)} /> },
     { key: "total", header: "Total", renderCell: (item) => REAIS(item.totalCentavos) },
     { key: "acao", header: "Ações", renderCell: (item) => {
-      const avanco = rotuloDoProximoPasso(item, papel)
+      const avanco = rotuloCurtoDoProximoPasso(item, papel)
       return avanco ? <Button label={avanco} variant="secondary" size="sm" onClick={() => void avancar(item)} /> : null
     } },
   ]
 
   const corpo = permitido.length === 0 ? (
     paginacao.carregando ? null : filtroEstreito ? (
-      <EmptyState title="Nenhum pedido encontrado" description="Tente outro período ou limpe os filtros." actions={<Button label="Limpar filtros" variant="secondary" onClick={() => filtros.limpar(["busca", "status", "pagamento", "de", "ate", "periodo"])} />} />
+      <EmptyState
+        title={busca.trim() ? `Nenhum pedido encontrado para “${busca.trim()}”` : "Nenhum pedido encontrado"}
+        description="Tente outro termo de busca, mude o período ou limpe os filtros."
+        actions={<Button label="Limpar filtros" variant="secondary" onClick={() => filtros.limpar(["busca", "status", "pagamento", "de", "ate", "periodo"])} />}
+      />
     ) : (
       <EmptyState
         title={tituloDoVazio(efetivo.periodo)}
@@ -226,7 +231,7 @@ export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedi
             ) : null}
             {corpo}
             {efetivo.visao === "lista" ? (
-              <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de pedidos" totalItens={paginacao.itens.length} />
+              <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de pedidos" totalItens={paginacao.total} itensNaPagina={paginacao.itens.length} />
             ) : null}
           </VStack>
         </LayoutContent>
@@ -246,6 +251,11 @@ function tituloDoVazio(periodo: string) {
 function rotuloDoProximoPasso(pedido: PedidoLinha, papel: PapelMembro) {
   const seguinte = proximosStatus(pedido.status, pedido.tipoEntrega as TipoEntrega, papel).find((destino) => destino !== "CANCELADO")
   return seguinte ? rotuloDoAvanco(seguinte) : null
+}
+
+function rotuloCurtoDoProximoPasso(pedido: PedidoLinha, papel: PapelMembro) {
+  const seguinte = proximosStatus(pedido.status, pedido.tipoEntrega as TipoEntrega, papel).find((destino) => destino !== "CANCELADO")
+  return seguinte ? rotuloCurtoDoAvanco(seguinte) : null
 }
 
 function RotuloDeStatus({ rotulo, variant }: { rotulo: string; variant: "neutral" | "accent" | "warning" | "success" | "error" }) {

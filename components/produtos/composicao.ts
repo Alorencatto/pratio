@@ -1,4 +1,5 @@
 import { unidadeBaseDe, type UnidadeDeEntrada } from "@/lib/domain/conversao-unidades"
+import { formatarNumero } from "@/lib/domain/formatacao"
 
 export type Unidade = UnidadeDeEntrada
 
@@ -57,5 +58,5 @@ export function removerItem<T extends { ordem: number }>(itens: T[], indice: num
 
 /** Quantidade no padrão brasileiro (0,15; 1.580), até 3 casas como no banco. */
 export function formatarQuantidade(valor: number): string {
-  return valor.toLocaleString("pt-BR", { maximumFractionDigits: 3 })
+  return formatarNumero(valor, { max: 3 })
 }

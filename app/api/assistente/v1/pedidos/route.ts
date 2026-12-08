@@ -6,6 +6,8 @@ export const GET = rotaAssistente(async ({ request, assistente }) => {
   const query = esquemaQueryPedidos.parse(Object.fromEntries(new URL(request.url).searchParams))
   const resultado = await consultaPedidos(assistente, {
     data: query.data,
+    de: query.de,
+    ate: query.ate,
     status: query.status,
     cliente: query.cliente,
   })

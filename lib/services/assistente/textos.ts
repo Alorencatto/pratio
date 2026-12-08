@@ -36,10 +36,15 @@ export function textoDoPainelDeHoje(painel: PainelDeHoje, nome: string): string 
   return partes.join(". ") + "."
 }
 
-export function textoDePedidos(total: number, data?: string): string {
-  if (!total) return data ? `Nenhum pedido em ${dataBr(data)}.` : "Nenhum pedido encontrado."
-  return data
-    ? `${total} pedido${total === 1 ? "" : "s"} em ${dataBr(data)}.`
+export function textoDePedidos(total: number, de?: string, ate?: string): string {
+  const periodo = de && ate && de !== ate
+    ? `de ${dataBr(de)} a ${dataBr(ate)}`
+    : de
+      ? `em ${dataBr(de)}`
+      : null
+  if (!total) return periodo ? `Nenhum pedido ${periodo}.` : "Nenhum pedido encontrado."
+  return periodo
+    ? `${total} pedido${total === 1 ? "" : "s"} ${periodo}.`
     : `${total} pedido${total === 1 ? "" : "s"} encontrados.`
 }
 

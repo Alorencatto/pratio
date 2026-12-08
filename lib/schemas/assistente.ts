@@ -25,9 +25,22 @@ export const esquemaQueryHoje = z.object({
 })
 
 export const esquemaQueryPedidos = z.object({
+  /** Um dia só (compatível com o protótipo). Preferir `de`/`ate` para períodos. */
   data: data.optional(),
+  de: data.optional(),
+  ate: data.optional(),
   status: z.string().optional(),
   cliente: z.string().trim().max(80).optional(),
+}).superRefine((valor, ctx) => {
+  const de = valor.de ?? valor.data
+  const ate = valor.ate ?? valor.data
+  if (de && ate && de > ate) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "A data inicial deve ser anterior ou igual à final.",
+      path: ["ate"],
+    })
+  }
 })
 
 export const esquemaParametroNumeroPedido = z.object({

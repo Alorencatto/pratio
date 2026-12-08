@@ -13,6 +13,8 @@ describe("textos do assistente", () => {
   it("resume pedidos e estoque em pt-BR", () => {
     expect(textoDePedidos(0, "2026-12-04")).toBe("Nenhum pedido em 04/12/2026.")
     expect(textoDePedidos(2, "2026-12-04")).toBe("2 pedidos em 04/12/2026.")
+    expect(textoDePedidos(0, "2026-12-01", "2026-12-07")).toBe("Nenhum pedido de 01/12/2026 a 07/12/2026.")
+    expect(textoDePedidos(5, "2026-12-01", "2026-12-07")).toBe("5 pedidos de 01/12/2026 a 07/12/2026.")
     expect(textoDeEstoque(3, true)).toBe("3 insumos abaixo do mínimo.")
     expect(textoDeMargens(1, "2026-12-01", "2026-12-04")).toBe("Margens de 1 produto em 01/12/2026 a 04/12/2026.")
   })

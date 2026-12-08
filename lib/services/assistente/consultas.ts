@@ -10,7 +10,7 @@ import {
 import { alertaDeMargem, margemReal } from "@/lib/domain/preco"
 import type { CanalAssistente, PapelMembro } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio, naoEncontrado, semPermissao } from "@/lib/http/erros"
-import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
+import { LIMITE_PADRAO_LISTA, LIMITE_QUADRO_PEDIDOS } from "@/lib/ui/limites-de-lista"
 import { registrarAuditoria } from "@/lib/services/auditoria"
 import { listarEstoqueDeInsumos } from "@/lib/services/estoque-insumos"
 import { listarEntregasDoDia } from "@/lib/services/entregas"
@@ -63,21 +63,31 @@ export async function consultaHoje(ctx: ContextoAssistente, dataInformada?: ISOD
 
 export async function consultaPedidos(
   ctx: ContextoAssistente,
-  filtros: { data?: ISODateString; status?: string; cliente?: string },
+  filtros: {
+    data?: ISODateString
+    de?: ISODateString
+    ate?: ISODateString
+    status?: string
+    cliente?: string
+  },
 ) {
+  const de = filtros.de ?? filtros.data
+  const ate = filtros.ate ?? filtros.data ?? de
+  const intervalo = Boolean(de && ate && de !== ate)
   const dados = await listarPedidos(
     ctx.tenantId,
     {
-      de: filtros.data,
-      ate: filtros.data,
+      de,
+      ate,
       status: filtros.status,
       busca: filtros.cliente,
-      limite: LIMITE_PADRAO_LISTA,
+      // Período (semana/mês) precisa de página maior que o CRUD padrão.
+      limite: intervalo ? LIMITE_QUADRO_PEDIDOS : LIMITE_PADRAO_LISTA,
     },
     ctx.papel,
   )
-  await auditarLeitura(ctx, "pedidos", filtros)
-  return { dados, texto: textoDePedidos(dados.itens.length, filtros.data) }
+  await auditarLeitura(ctx, "pedidos", { de, ate, status: filtros.status, cliente: filtros.cliente })
+  return { dados, texto: textoDePedidos(dados.itens.length, de, ate) }
 }
 
 export async function consultaPedidoDetalhe(ctx: ContextoAssistente, numero: number) {

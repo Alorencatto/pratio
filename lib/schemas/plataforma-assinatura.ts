@@ -1,8 +1,8 @@
 import { z } from "zod"
 
 export const esquemaOperacaoDeAssinatura = z.discriminatedUnion("acao", [
-  z.object({ acao: z.literal("plano"), codigo: z.enum(["gratis", "essencial"]) }),
-  z.object({ acao: z.literal("status"), status: z.enum(["CORTESIA", "ATIVA", "INADIMPLENTE", "CANCELADA"]) }),
+  z.object({ acao: z.literal("plano"), codigo: z.enum(["gratis", "essencial", "pro"]) }),
+  z.object({ acao: z.literal("status"), status: z.enum(["TRIAL", "CORTESIA", "ATIVA", "INADIMPLENTE", "CANCELADA"]) }),
   z.object({ acao: z.literal("pagamento"), valorCentavos: z.number().int().positive(), data: z.string().min(10), referencia: z.string().trim().min(1).max(120) }),
 ])
 

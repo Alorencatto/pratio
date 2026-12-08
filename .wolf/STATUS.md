@@ -1,14 +1,14 @@
 # Session Status
 
 **Updated:** 2026-12-08
-**Focus:** Fix n8n — pedidos “dessa semana” colapsavam para um dia.
+**Focus:** RF-010 — gestão completa de planos/assinatura no admin.
 
 ## Done
-- #178+#179+#180 na branch `feat/178-compra-por-foto-assistente` (commit anterior).
-- Bug n8n confirmado nas execuções 804–811: `listar_pedidos` com `data=hoje`.
-- Workflow `CtL1kA53QYGuA584` atualizado e **publicado** (`6e6ad17c…`): `de`/`ate` + prompt de períodos + fallback dia a dia.
-- API Pratio: suporte `de`/`ate` em `GET /api/assistente/v1/pedidos` (código local; commit bloqueado por pnpm/corepack quebrado no PATH).
+- Admin `/admin`: **Planos SaaS** (editar limites, preço, módulos, créditos) + **Assinatura do negócio** (trocar plano incl. Pro, status de cobrança, créditos extras).
+- APIs: `GET/PATCH /api/v1/plataforma/planos…`; assinatura aceita `pro` e status `TRIAL`.
+- ADR 0086, D105, rastreabilidade; teste `plataforma-planos.test.ts` OK.
+- Créditos extras saíram do painel só-piloto e ficaram no painel de assinatura (qualquer negócio).
 
 ## Next
-- Commit/push do fix da API (quando o `pnpm` local voltar) e merge/deploy para `pratio.vercel.app` usar intervalo nativo.
-- Smoke no Telegram: “pedidos dessa semana”.
+- Commit/push sob pedido.
+- Smoke manual em `/admin` com `admin@pratio.local`.

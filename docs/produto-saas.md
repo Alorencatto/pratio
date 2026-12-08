@@ -2499,7 +2499,7 @@ A conferência da agenda devolve avisos sem gravar. `POST`/`PUT` de pedido com a
 
 ### 12.4 Backoffice da plataforma (equipe interna)
 
-Lista de tenants (status, plano, última atividade), detalhe com métricas de uso, gestão de planos, impersonação auditada, fila de webhooks com falha.
+Lista de tenants (status, plano, última atividade), métricas de uso, **gestão do catálogo de planos** (limites, preço, módulos, créditos do assistente), **troca de plano/status de cobrança por negócio**, créditos extras, piloto (convite/Pix/suporte), impersonação auditada e fila de webhooks com falha ([ADR 0086](decisoes/0086-gestao-de-planos-no-admin.md)).
 
 ### 12.5 Fluxos críticos
 
@@ -2863,6 +2863,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D102 | Compra por foto/texto no assistente (RF-806, #178) | Só painel · chat com rascunho e prévia | **Fatia 1: leitura síncrona (foto ou JSON) → rascunho 7 d → `COMPRA_REGISTRAR` só ALTA/escolhidos; sem criar insumo no chat; compra `LANCADA` e estoque no recebimento; OCR mantém D71; NFC-e/QR fora** ([ADR 0083](decisoes/0083-compra-por-foto-no-assistente.md)). |
 | D103 | Ações do assistente no painel (#179) | Só chat · painel com histórico | **Aba Ações em Configurações → Assistente; Dono/Gerente veem todas e demais só as próprias; desfazer com as mesmas regras/prazo do chat; timeline com “via Telegram (nome)”** ([ADR 0084](decisoes/0084-acoes-do-assistente-no-painel.md)). |
 | D104 | Limite do assistente por plano (#180) | Sem limite · créditos · custo em R$ | **Créditos mensais (1 msg / 5 foto); Grátis 50, Essencial 300, Pro 1.500; esgotado bloqueia IA mas não confirmar/desfazer; teto de custo unificado; extras via backoffice** ([ADR 0085](decisoes/0085-creditos-do-assistente-por-plano.md)). |
+| D105 | Gestão de planos no admin (RF-010) | Só leitura · API/SQL · UI completa | **Admin edita catálogo SaaS e troca plano/status/créditos extras por negócio; runtime = banco; seed reseta defaults** ([ADR 0086](decisoes/0086-gestao-de-planos-no-admin.md)). |
 | D100 | Etiqueta marca, prazo e porções (#160, #162, #163) | Térmica padrão · marca opcional | **Marca como padrão com logo**; Fab/Val em destaque; porções = peso ÷ porção (RF-1006); P&B e prévia no painel ([ADR 0079](decisoes/0079-etiqueta-marca-e-prazo.md); atualiza ADR 0051). |
 
 ---

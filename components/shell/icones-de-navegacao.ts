@@ -41,4 +41,5 @@ export const ICONES_DE_NAVEGACAO: Record<NomeDoIconeDeNavegacao, LucideIcon> = {
   configuracoes: Settings,
   equipe: Users,
   negocios: Building2,
+  planos: CreditCard,
 }

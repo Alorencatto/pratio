@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 
-import { estadoDoLimite, intervaloDoMesCivil } from "./uso-do-plano"
+import { estadoDoLimite, intervaloDoMesCivil, limiteEfetivo } from "./uso-do-plano"
 
 it("RF-007: calcula a virada de mês no fuso do negócio", () => {
   const fuso = "America/Sao_Paulo"
@@ -15,4 +15,12 @@ it("RF-007: avisa a partir de 80% e identifica 100% inclusive após downgrade", 
     expect(estadoDoLimite(usado, 100).estado).toBe(estado)
   }
   expect(estadoDoLimite(999, null).estado).toBe("ILIMITADO")
+})
+
+it("RF-010: override do admin prevalece sobre o limite do plano", () => {
+  expect(limiteEfetivo(undefined, 30)).toBe(30)
+  expect(limiteEfetivo(null, 30)).toBe(30)
+  expect(limiteEfetivo(500, 30)).toBe(500)
+  expect(limiteEfetivo(null, null)).toBe(null)
+  expect(limiteEfetivo(100, null)).toBe(100)
 })

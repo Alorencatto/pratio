@@ -9,6 +9,7 @@ import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 const SELECAO_ASSINATURA = {
   id: true, status: true, inicioEm: true, proximaCobrancaEm: true, canceladaEm: true,
   gateway: true, gatewayClienteId: true, gatewayAssinaturaId: true, inadimplenteDesdeEm: true, suspenderEm: true,
+  limitePedidosMesOverride: true, limiteProdutosOverride: true, limiteMembrosOverride: true,
   plano: {
     select: {
       codigo: true,
@@ -27,7 +28,9 @@ export async function obterAssinaturaSaas(tenantId: string, agora = new Date()) 
     const trialAteEm = await resolverTrial(tx, tenantId, agora)
     const assinatura = await tx.assinaturaSaas.findUnique({ where: { tenantId }, select: SELECAO_ASSINATURA })
     const { timezone } = await tx.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } })
-    const uso = assinatura ? await consultarUsoDoPlano(tx, timezone, agora, assinatura.plano) : null
+    const uso = assinatura
+      ? await consultarUsoDoPlano(tx, timezone, agora, assinatura.plano, assinatura)
+      : null
     return { assinatura, trialAteEm: assinatura?.status === "TRIAL" ? trialAteEm : null, uso, timezone }
   })
 }

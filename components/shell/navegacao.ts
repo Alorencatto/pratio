@@ -27,6 +27,7 @@ export type NomeDoIconeDeNavegacao =
   | "configuracoes"
   | "equipe"
   | "negocios"
+  | "planos"
 
 export interface ItemDeNavegacao {
   label: string
@@ -117,5 +118,11 @@ export function navegacaoDoTenant({
 }
 
 export const NAVEGACAO_DA_PLATAFORMA: SecaoDeNavegacao[] = [
-  { titulo: "Plataforma", itens: [{ label: "Negócios", href: "/admin", icone: "negocios" }] },
+  {
+    titulo: "Plataforma",
+    itens: [
+      { label: "Negócios", href: "/admin", icone: "negocios" },
+      { label: "Planos", href: "/admin/planos", icone: "planos" },
+    ],
+  },
 ]

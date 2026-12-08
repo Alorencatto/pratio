@@ -16,3 +16,8 @@ export function estadoDoLimite(usado: number, limite: number | null) {
       : usado * 5 >= limite * 4 ? "AVISO" : "NORMAL"
   return { usado, limite, estado }
 }
+
+/** Override do admin prevalece; `null` no override mantém o limite do plano (incl. ilimitado). */
+export function limiteEfetivo(override: number | null | undefined, doPlano: number | null): number | null {
+  return override === undefined || override === null ? doPlano : override
+}

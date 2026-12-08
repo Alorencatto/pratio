@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T15:59:15.077Z
-> Files: 773 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T18:17:37.056Z
+> Files: 799 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -329,6 +329,14 @@
 
 - `layout.tsx` — LayoutDaPlataforma (~114 tok)
 - `page.tsx` — metadata (~522 tok)
+
+## app/(plataforma)/admin/negocios/[id]/
+
+- `page.tsx` — metadata (~368 tok)
+
+## app/(plataforma)/admin/planos/
+
+- `page.tsx` — metadata (~233 tok)
 
 ## app/(vitrine)/[slug]/checkout/
 
@@ -818,9 +826,21 @@
 
 - `route.ts` — Next.js API route (~159 tok)
 
+## app/api/v1/plataforma/negocios/[id]/
+
+- `route.ts` — Next.js API route (~106 tok)
+
 ## app/api/v1/plataforma/negocios/[id]/assinatura/
 
 - `route.ts` — Next.js API route (~156 tok)
+
+## app/api/v1/plataforma/negocios/[id]/auditoria/
+
+- `route.ts` — Next.js API route (~201 tok)
+
+## app/api/v1/plataforma/negocios/[id]/creditos/
+
+- `route.ts` — Next.js API route (~233 tok)
 
 ## app/api/v1/plataforma/piloto/
 
@@ -829,6 +849,14 @@
 ## app/api/v1/plataforma/piloto/[id]/
 
 - `route.ts` — Next.js API route (~206 tok)
+
+## app/api/v1/plataforma/planos/
+
+- `route.ts` — Next.js API route (~104 tok)
+
+## app/api/v1/plataforma/planos/[id]/
+
+- `route.ts` — Next.js API route (~198 tok)
 
 ## app/api/v1/plataforma/suporte/
 
@@ -1151,10 +1179,15 @@
 
 ## components/plataforma/
 
+- `acoes-da-assinatura.tsx` — PLANOS (~2521 tok)
 - `aviso-de-suporte.tsx` — AvisoDeSuporte — uses useRouter, useState (~319 tok)
+- `consumo-creditos-negocio.tsx` — ROTULO_TIPO — renders table (~1305 tok)
+- `detalhe-do-negocio.tsx` — ROTULO_STATUS (~2845 tok)
+- `lista-de-planos.tsx` — MODULOS (~1474 tok)
 - `metricas-do-produto.tsx` — percentual (~510 tok)
 - `painel-do-piloto.tsx` — COLUNAS_PIX — renders table — uses useRouter, useState (~1973 tok)
-- `tabela-de-negocios.tsx` — formatadorData — renders table — uses useCallback (~1255 tok)
+- `tabela-de-negocios.tsx` — formatadorData — renders table (~1292 tok)
+- `timeline-do-negocio.tsx` — formatador (~810 tok)
 
 ## components/producao/
 
@@ -1225,9 +1258,9 @@
 ## components/shell/
 
 - `carregando.tsx` — Carregando (~74 tok)
-- `icones-de-navegacao.ts` — Ícones exibidos quando o menu lateral está recolhido (só ícone). (~244 tok)
+- `icones-de-navegacao.ts` — Ícones exibidos quando o menu lateral está recolhido (só ícone). (~262 tok)
 - `navegacao-inferior.tsx` — Atalhos fixos no rodapé do celular (seção 21.6). O menu completo continua na gaveta lateral. (~682 tok)
-- `navegacao.ts` — Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar  (~1388 tok)
+- `navegacao.ts` — Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar  (~1470 tok)
 - `preferencia-do-menu.ts` — Dinâmico: só chamar dentro de <Suspense>, junto da leitura da sessão. (~168 tok)
 - `shell-autenticado.tsx` — Lê a sessão (dinâmico: precisa estar dentro de <Suspense>) e monta o shell do produtor. (~536 tok)
 - `shell-da-plataforma.tsx` — ShellDaPlataforma (~270 tok)
@@ -1239,8 +1272,8 @@
 - `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~14229 tok)
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6838 tok)
 - `modulos-e-funcionalidades.md` — Pratio — Módulos e funcionalidades (~9267 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~53115 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~10781 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~54517 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~11472 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 - `revisao-m0-m7.md` — Revisão de implementação M0–M7 (~783 tok)
 
@@ -1331,8 +1364,9 @@
 - `0079-etiqueta-marca-e-prazo.md` — 0079 — Etiqueta com marca, prazo em destaque e porções calculadas (~427 tok)
 - `0080-etiqueta-por-pedido.md` — 0080 — Etiqueta por pedido (expedição com marca) (~262 tok)
 - `0081-pacotes-prepagos.md` — 0081 — Pacotes pré-pagos com saldo de unidades (~500 tok)
+- `0086-detalhe-negocio-e-gestao-assinatura.md` — 0086 — Detalhe do negócio e gestão de assinatura (RF-010) (~330 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
-- `README.md` — Project documentation (~2138 tok)
+- `README.md` — Project documentation (~2279 tok)
 
 ## docs/padroes/
 
@@ -1375,6 +1409,8 @@
 - `lista-compras-texto.ts` — Texto e formatação da lista de compras (RF-508). Funções puras sobre a lista JÁ projetada por papel (~1362 tok)
 - `marcacao-producao.test.ts` — Declares acima (~377 tok)
 - `marcacao-producao.ts` — Validação pura da marcação leve de produção (RF-509 / D91). (~317 tok)
+- `modulos.test.ts` — Declares comparacao (~276 tok)
+- `modulos.ts` — Módulos que podem ser ligados ou desligados. O CORE (insumos, receitas, produtos, pedidos...) é semp (~618 tok)
 - `normalizar-proposta-da-nota.test.ts` (~700 tok)
 - `normalizar-proposta-da-nota.ts` — Aceita centavos inteiros ou reais com decimais/vírgula. (~1770 tok)
 - `nota-de-compra.test.ts` — Declares insumos (~494 tok)
@@ -1414,6 +1450,8 @@
 - `slug.ts` — Rotas e nomes que não podem virar slug de tenant (seção 7.4). (~498 tok)
 - `status-pedido.test.ts` (~1126 tok)
 - `status-pedido.ts` — Fluxo operacional do pedido (sem CANCELADO, que continua terminal). (~1329 tok)
+- `uso-do-plano.test.ts` — Declares fuso (~333 tok)
+- `uso-do-plano.ts` — Override do admin prevalece; `null` no override mantém o limite do plano (incl. ilimitado). (~251 tok)
 
 ## lib/http/
 
@@ -1447,6 +1485,7 @@
 - `paginacao-do-estoque.test.ts` (~210 tok)
 - `pedido-filtros.test.ts` (~99 tok)
 - `pedido.ts` — Zod schemas: endereco, desconto, base, esquemaStatusPedido + 7 more (~1265 tok)
+- `plataforma-assinatura.ts` — Zod schemas: codigoPlanoAdmin, dataIso, limiteOverride, esquemaOperacaoDeAssinatura + 4 more (~764 tok)
 - `producao.test.ts` — Declares entrada (~1021 tok)
 - `producao.ts` — Na query string chega "true"/"false"; no corpo JSON, booleano. Padrão: não incluir pendentes. (~931 tok)
 - `produto.ts` — Zod schemas: item, itens, esquemaProduto, esquemaFiltrosProdutos + 1 more (~767 tok)
@@ -1455,6 +1494,7 @@
 ## lib/services/
 
 - `alergenicos.ts` — R5 (#159): troca de itens na receita invalida os produtos que a usam (direto ou como sub-receita). (~2806 tok)
+- `assinatura-saas.ts` — RF-006: cria ou atualiza a assinatura comercial. O Pro não é vendido enquanto seus módulos F2 não es (~2106 tok)
 - `cardapios.ts` — Exports listarCardapios, listarProdutosParaCardapio, obterCardapio, criarCardapio + 5 more (~3094 tok)
 - `cascata.ts` — Recalcula caches de receita e produto afetados dentro da mesma transação da mudança de insumo (RF-21 (~2720 tok)
 - `compras-por-nota.ts` — RF-806: cria insumos novos da revisão e registra a compra no fluxo existente (ADR 0024). (~904 tok)
@@ -1495,6 +1535,7 @@
 - `rotulagem-etiqueta.ts` — Acrescenta uma etiqueta (com marca ou térmica) a um PDF multipágina do cardápio. (~3095 tok)
 - `rotulagem.ts` — Exports FormatoEtiqueta, VERSAO_CHECKLIST, ROTULOS_NUTRIENTES, carregarDados + 6 more (~2855 tok)
 - `status-do-pedido.ts` — Exports aplicarTransicaoDeStatus, transicionarStatus (~1149 tok)
+- `uso-do-plano.ts` — Use na mesma transação da criação, após travar o contador do negócio. (~1251 tok)
 - `vitrine-publica.ts` — Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. (~3479 tok)
 
 ## lib/services/assistente/
@@ -1512,9 +1553,13 @@
 
 ## lib/services/plataforma/
 
+- `assinaturas.ts` — Exports operarAssinaturaNaPlataforma, listarEventosWebhook (~2498 tok)
 - `autenticacao.ts` — RF-002: login. Mesma resposta e mesmo custo de tempo para e-mail inexistente, senha errada ou conta (~1178 tok)
 - `catalogo-nutricional.ts` — Garante o catálogo global usado pelo cadastro manual. Não grava valor de alimento. (~265 tok)
+- `creditos-do-negocio.ts` — Créditos do assistente no mês civil do tenant: resumo vs plano + linhas por mensagem. (~1180 tok)
 - `importacao-nutricional.ts` — Importa uma fonte global somente depois do gate de termos e checksum. RF-105. (~3299 tok)
+- `negocios.ts` — RF-010 (mínimo): lista os negócios da plataforma. Somente equipe interna; quem chama valida `superAd (~2710 tok)
+- `planos.ts` — Exports listarPlanosPlataforma, obterPlanoPlataforma, atualizarPlanoPlataforma (~790 tok)
 - `saude.ts` — Verifica as dependências críticas. Usado por `GET /api/health` (healthcheck do deploy). (~157 tok)
 
 ## lib/storage/
@@ -1531,7 +1576,7 @@
 
 ## prisma/
 
-- `schema.prisma` — Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. (~17532 tok)
+- `schema.prisma` — Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. (~18572 tok)
 - `seed.ts` — Planos (seção 13). Idempotente: pode ser executado várias vezes. (~310 tok)
 
 ## prisma/migrations/20261202220000_alimento_referencia_unico/
@@ -1562,6 +1607,10 @@
 
 - `migration.sql` — AlterTable (~52 tok)
 
+## prisma/migrations/20261208150000_assinatura_overrides_limites/
+
+- `migration.sql` — AlterTable (~65 tok)
+
 ## prisma/seed-demo/
 
 - `geral.ts` — Quando ausente, usa SEED_DEMO_SENHA ou a senha de desenvolvimento. (~20368 tok)
@@ -1588,6 +1637,7 @@
 - `alergenicos-api.test.ts` — sessao: requisicao (~1439 tok)
 - `alertas-inflacao.test.ts` — Replica a rota POST /alertas-inflacao/[id]/dispensar. (~2326 tok)
 - `compras-por-nota.test.ts` — sessao: req (~1076 tok)
+- `detalhe-negocio-plataforma.test.ts` — sessao: get, getAudit, post, preparar (~2321 tok)
 - `entregas.test.ts` — Declares criarProduto (~3292 tok)
 - `estoque-insumos.test.ts` — sessao: cenario, req (~1626 tok)
 - `etiquetas-de-pedido.test.ts` — API routes: GET (1 endpoints) (~1348 tok)

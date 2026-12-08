@@ -560,6 +560,10 @@ model AssinaturaSaas {
   canceladaEm         DateTime?
   inadimplenteDesdeEm DateTime?
   suspenderEm         DateTime?
+  /** Override por tenant (RF-010); null = usa o limite do plano. */
+  limitePedidosMesOverride Int?
+  limiteProdutosOverride   Int?
+  limiteMembrosOverride    Int?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 

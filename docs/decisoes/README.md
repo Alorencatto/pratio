@@ -93,3 +93,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0083](0083-compra-por-foto-no-assistente.md) | Compra por foto/texto no assistente Fatia 1 (RF-806, #178) | aceita |
 | [0084](0084-acoes-do-assistente-no-painel.md) | Ações do assistente no painel com desfazer (#179) | aceita |
 | [0085](0085-creditos-do-assistente-por-plano.md) | Créditos do assistente por plano (#180) | aceita |
+| [0086](0086-detalhe-negocio-e-gestao-assinatura.md) | Detalhe do negócio e gestão de assinatura (RF-010) | aceita |

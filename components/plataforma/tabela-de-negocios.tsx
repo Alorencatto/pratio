@@ -1,6 +1,7 @@
 "use client"
 
 import { Table, type TableColumn } from "@astryxdesign/core/Table"
+import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { Selector } from "@astryxdesign/core/Selector"
@@ -28,7 +29,7 @@ const ROTULO_DE_ASSINATURA: Record<string, string> = {
 type Linha = LinhaDeNegocio & Record<string, unknown>
 
 const colunas: TableColumn<Linha>[] = [
-  { key: "nome", header: "Negócio" },
+  { key: "nome", header: "Negócio", renderCell: (l) => <Link href={`/admin/negocios/${l.id}`}>{l.nome}</Link> },
   { key: "slug", header: "Endereço", renderCell: (l) => <Text type="code">/{l.slug}</Text> },
   { key: "dono", header: "Dono" },
   { key: "status", header: "Status", renderCell: (l) => ROTULO_DE_STATUS[l.status] ?? l.status },
@@ -63,7 +64,7 @@ export function TabelaDeNegocios({ linhas, proximoCursor }: { linhas: LinhaDeNeg
       <Selector label="Status" value={status} hasClear onChange={(valor) => filtros.alterar("status", valor)} options={[{ value: "TRIAL", label: "Em teste" }, { value: "ATIVO", label: "Ativo" }, { value: "SUSPENSO", label: "Suspenso" }, { value: "CANCELADO", label: "Cancelado" }]} />
       <Selector label="Assinatura" value={statusAssinatura} hasClear onChange={(valor) => filtros.alterar("statusAssinatura", valor)} options={[{ value: "TRIAL", label: "Em teste" }, { value: "CORTESIA", label: "Cortesia" }, { value: "ATIVA", label: "Ativa" }, { value: "INADIMPLENTE", label: "Inadimplente" }, { value: "CANCELADA", label: "Cancelada" }]} />
     </HStack>
-    <Table<Linha> data={paginacao.itens as Linha[]} columns={colunas} idKey="id" density="compact" emptyState={<Text>Nenhum negócio cadastrado ainda.</Text>} />
+    <Table<Linha> data={paginacao.itens as Linha[]} columns={colunas} idKey="id" density="compact" hasHover emptyState={<Text>Nenhum negócio cadastrado ainda.</Text>} />
     <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de negócios" />
   </VStack>
 }

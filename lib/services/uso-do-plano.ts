@@ -3,22 +3,41 @@ import {
   limiteEfetivoDeCreditos,
   mesCivilNoFuso,
 } from "@/lib/domain/creditos-assistente"
-import { estadoDoLimite, intervaloDoMesCivil } from "@/lib/domain/uso-do-plano"
+import { estadoDoLimite, intervaloDoMesCivil, limiteEfetivo } from "@/lib/domain/uso-do-plano"
 import { conflito } from "@/lib/http/erros"
 import { resolverTrial } from "@/lib/services/resolver-trial"
 import type { TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
+
+export type LimitesDoPlano = {
+  limitePedidosMes: number | null
+  limiteProdutos: number | null
+  limiteMembros: number | null
+  limiteCreditosAssistenteMes?: number | null
+}
+
+export type OverridesDeLimite = {
+  limitePedidosMesOverride?: number | null
+  limiteProdutosOverride?: number | null
+  limiteMembrosOverride?: number | null
+}
+
+export function limitesEfetivosDoPlano(plano: LimitesDoPlano, overrides: OverridesDeLimite = {}) {
+  return {
+    limitePedidosMes: limiteEfetivo(overrides.limitePedidosMesOverride, plano.limitePedidosMes),
+    limiteProdutos: limiteEfetivo(overrides.limiteProdutosOverride, plano.limiteProdutos),
+    limiteMembros: limiteEfetivo(overrides.limiteMembrosOverride, plano.limiteMembros),
+    limiteCreditosAssistenteMes: plano.limiteCreditosAssistenteMes ?? null,
+  }
+}
 
 export async function consultarUsoDoPlano(
   db: TransacaoDoTenant,
   fuso: string,
   agora: Date,
-  plano: {
-    limitePedidosMes: number | null
-    limiteProdutos: number | null
-    limiteMembros: number | null
-    limiteCreditosAssistenteMes?: number | null
-  },
+  plano: LimitesDoPlano,
+  overrides: OverridesDeLimite = {},
 ) {
+  const limites = limitesEfetivosDoPlano(plano, overrides)
   const mes = intervaloDoMesCivil(agora, fuso)
   const mesRef = mesCivilNoFuso(agora, fuso)
   const [pedidos, produtos, membros, convites, consumos, extras] = await Promise.all([
@@ -30,13 +49,13 @@ export async function consultarUsoDoPlano(
     db.creditoExtraAssistente.aggregate({ where: { mesReferencia: mesRef }, _sum: { quantidade: true } }),
   ])
   const limiteCreditos = limiteEfetivoDeCreditos(
-    plano.limiteCreditosAssistenteMes ?? null,
+    limites.limiteCreditosAssistenteMes,
     extras._sum.quantidade ?? 0,
   )
   return {
-    pedidos: estadoDoLimite(pedidos, plano.limitePedidosMes),
-    produtos: estadoDoLimite(produtos, plano.limiteProdutos),
-    membros: estadoDoLimite(membros + convites, plano.limiteMembros),
+    pedidos: estadoDoLimite(pedidos, limites.limitePedidosMes),
+    produtos: estadoDoLimite(produtos, limites.limiteProdutos),
+    membros: estadoDoLimite(membros + convites, limites.limiteMembros),
     creditosAssistente: estadoDosCreditosAssistente(consumos._sum.creditos ?? 0, limiteCreditos),
   }
 }
@@ -56,11 +75,17 @@ export async function exigirCriacaoNoPlano(db: TransacaoDoTenant, tenantId: stri
   if (!recurso) return
   await resolverTrial(db, tenantId, agora)
   const assinatura = await db.assinaturaSaas.findUnique({
-    where: { tenantId }, select: { plano: { select: { limitePedidosMes: true, limiteProdutos: true, limiteMembros: true } } },
+    where: { tenantId },
+    select: {
+      limitePedidosMesOverride: true,
+      limiteProdutosOverride: true,
+      limiteMembrosOverride: true,
+      plano: { select: { limitePedidosMes: true, limiteProdutos: true, limiteMembros: true } },
+    },
   })
   if (!assinatura) return
-  const { limitePedidosMes, limiteProdutos, limiteMembros } = assinatura.plano
-  const limite = { pedidos: limitePedidosMes, produtos: limiteProdutos, membros: limiteMembros }[recurso]
+  const limites = limitesEfetivosDoPlano(assinatura.plano, assinatura)
+  const limite = { pedidos: limites.limitePedidosMes, produtos: limites.limiteProdutos, membros: limites.limiteMembros }[recurso]
   if (limite === null) return
 
   const filtros = { aceitoEm: null, expiraEm: { gt: agora } }

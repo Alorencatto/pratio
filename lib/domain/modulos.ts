@@ -21,3 +21,30 @@ export function estadoDosModulos(tipo: TipoOperacao): Record<Modulo, boolean> {
   const ativos = new Set(modulosPadraoDoTipo(tipo))
   return Object.fromEntries(MODULOS_OPCIONAIS.map((m) => [m, ativos.has(m)])) as Record<Modulo, boolean>
 }
+
+export type ComparacaoDeModulo = {
+  modulo: Modulo
+  ativoNoTenant: boolean
+  incluidoNoPlano: boolean
+  diverge: boolean
+}
+
+/** Compara `TenantModulo` com `PlanoSaas.modulosIncluidos` (RF-010). */
+export function compararModulosComPlano(
+  ativosNoTenant: readonly Modulo[],
+  inclusosNoPlano: readonly Modulo[],
+): ComparacaoDeModulo[] {
+  const tenant = new Set(ativosNoTenant)
+  const plano = new Set(inclusosNoPlano)
+  return MODULOS_OPCIONAIS.map((modulo) => {
+    const ativoNoTenant = tenant.has(modulo)
+    const incluidoNoPlano = plano.has(modulo)
+    return { modulo, ativoNoTenant, incluidoNoPlano, diverge: ativoNoTenant !== incluidoNoPlano }
+  })
+}
+
+/** Estado alvo ao aplicar os módulos do plano no tenant. */
+export function estadoDosModulosDoPlano(inclusosNoPlano: readonly Modulo[]): Record<Modulo, boolean> {
+  const ativos = new Set(inclusosNoPlano)
+  return Object.fromEntries(MODULOS_OPCIONAIS.map((m) => [m, ativos.has(m)])) as Record<Modulo, boolean>
+}

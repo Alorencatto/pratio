@@ -9,6 +9,12 @@ const data = z
   .refine(ehDataValida, "Informe uma data válida no formato AAAA-MM-DD.")
   .transform((valor) => valor as ISODateString)
 
+/** Query string vazia do n8n/`$fromAI` → ausente (não falha a validação). */
+const dataOpcional = z.preprocess(
+  (valor) => (typeof valor === "string" && valor.trim() === "" ? undefined : valor),
+  data.optional(),
+)
+
 export const esquemaConsumirCodigo = z.object({
   codigo: z
     .string()
@@ -21,16 +27,22 @@ export const esquemaToggleResumo = z.object({
 })
 
 export const esquemaQueryHoje = z.object({
-  data: data.optional(),
+  data: dataOpcional,
 })
 
 export const esquemaQueryPedidos = z.object({
   /** Um dia só (compatível com o protótipo). Preferir `de`/`ate` para períodos. */
-  data: data.optional(),
-  de: data.optional(),
-  ate: data.optional(),
-  status: z.string().optional(),
-  cliente: z.string().trim().max(80).optional(),
+  data: dataOpcional,
+  de: dataOpcional,
+  ate: dataOpcional,
+  status: z.preprocess(
+    (valor) => (typeof valor === "string" && valor.trim() === "" ? undefined : valor),
+    z.string().optional(),
+  ),
+  cliente: z.preprocess(
+    (valor) => (typeof valor === "string" && valor.trim() === "" ? undefined : valor),
+    z.string().trim().max(80).optional(),
+  ),
 }).superRefine((valor, ctx) => {
   const de = valor.de ?? valor.data
   const ate = valor.ate ?? valor.data
@@ -48,12 +60,12 @@ export const esquemaParametroNumeroPedido = z.object({
 })
 
 export const esquemaQueryEntregas = z.object({
-  data: data.optional(),
+  data: dataOpcional,
 })
 
 export const esquemaQueryProducao = z.object({
   inicio: data,
-  fim: data.optional(),
+  fim: dataOpcional,
 })
 
 export const esquemaQueryEstoque = z.object({
@@ -66,7 +78,7 @@ export const esquemaQueryEstoque = z.object({
 
 export const esquemaQueryMargens = z.object({
   inicio: data,
-  fim: data.optional(),
+  fim: dataOpcional,
   produto: z.string().trim().max(120).optional(),
 })
 

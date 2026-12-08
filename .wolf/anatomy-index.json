@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-08T18:17:37.056Z",
+    "lastScanned": "2026-12-08T18:42:57.100Z",
     "fileCount": 799,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "aa90f70788e98e7fafd42f3d6542ee2e3f0471c98597abc2bf5cc7615124c2a8",
-    "storeUpdatedAt": "2026-12-08T18:17:37.069Z",
-    "rootHash": "22ceaa7aa6c51782"
+    "renderedHash": "73bb6180e5c8a44b33e948dc856a13d104faad484a3d7a870546f8255c6cdc69",
+    "storeUpdatedAt": "2026-12-08T18:42:57.113Z",
+    "rootHash": "9455ebc3fc642c72"
   },
   "files": {
     "AGENTS.md": {
@@ -6550,114 +6550,60 @@
     },
     "components/configuracoes/secao-uso-assistente.tsx": {
       "description": "SecaoUsoAssistente",
-      "tokens": 1786,
-      "hash": "f5232c6ba44c7a92",
-      "size": 6269,
-      "mtimeMs": 1796482106222.8455,
-      "updatedAt": "2026-12-06T23:11:35.088Z",
-      "source": "scan",
+      "tokens": 2237,
+      "hash": "2e885ef19d68a91b",
+      "size": 7857,
+      "mtimeMs": 1796755376978.78,
+      "updatedAt": "2026-12-08T18:42:57.099Z",
+      "source": "hook",
       "symbols": [
-        {
-          "name": "DataAstryx",
-          "kind": "section",
-          "startLine": 25,
-          "endLine": 25,
-          "tokens": 21
-        },
-        {
-          "name": "Acao",
-          "kind": "section",
-          "startLine": 26,
-          "endLine": 26,
-          "tokens": 11
-        },
         {
           "name": "SecaoUsoAssistente",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 160,
-          "tokens": 1524
+          "startLine": 37,
+          "endLine": 205,
+          "tokens": 1936
         }
-      ],
-      "symbolSource": "ts",
-      "importance": 0.1415
+      ]
     },
     "components/configuracoes/partes-uso-assistente.tsx": {
-      "description": "origem — renders table",
-      "tokens": 2186,
-      "hash": "99584ec3071fe4a6",
-      "size": 7680,
-      "mtimeMs": 1796482106221.5593,
-      "updatedAt": "2026-12-06T23:11:35.087Z",
-      "source": "scan",
+      "description": "numero — renders table",
+      "tokens": 1965,
+      "hash": "c2206b9c84d3c905",
+      "size": 6904,
+      "mtimeMs": 1796755371301.3342,
+      "updatedAt": "2026-12-08T18:42:51.403Z",
+      "source": "hook",
       "symbols": [
         {
-          "name": "Uso",
-          "kind": "section",
-          "startLine": 14,
-          "endLine": 14,
-          "tokens": 20
-        },
-        {
-          "name": "Historico",
-          "kind": "section",
-          "startLine": 15,
-          "endLine": 15,
-          "tokens": 23
-        },
-        {
-          "name": "Linha",
-          "kind": "section",
-          "startLine": 16,
-          "endLine": 16,
-          "tokens": 22
-        },
-        {
-          "name": "formatarCusto",
+          "name": "resumirCreditos",
           "kind": "fn",
-          "startLine": 22,
-          "endLine": 28,
-          "tokens": 103
-        },
-        {
-          "name": "resumirCusto",
-          "kind": "fn",
-          "startLine": 30,
-          "endLine": 37,
-          "tokens": 160
-        },
-        {
-          "name": "colunasUso",
-          "kind": "fn",
-          "startLine": 39,
-          "endLine": 45,
-          "tokens": 172
+          "startLine": 27,
+          "endLine": 39,
+          "tokens": 202
         },
         {
           "name": "Indicador",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 56,
-          "tokens": 89
+          "startLine": 40,
+          "endLine": 50,
+          "tokens": 90
         },
         {
           "name": "ResultadoUsoAssistente",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 136,
-          "tokens": 956
+          "startLine": 51,
+          "endLine": 131,
+          "tokens": 967
         },
         {
           "name": "HistoricoUsoAssistente",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 176,
+          "startLine": 132,
+          "endLine": 171,
           "tokens": 410
         }
-      ],
-      "symbolSource": "ts",
-      "importance": 0.1209,
-      "skeleton": "export type Uso = Awaited<ReturnType<typeof consultarUsoDoAssistente>>\nexport type Historico = Awaited<ReturnType<typeof listarMensagensDoAssistente>>\nexport type Linha = Uso[\"chamadas\"][number] & { id: string; usuario: string }\nfunction formatarCusto(moeda: string | null, micro: string | null, origemCusto: string) {\nexport function resumirCusto(linhas: Linha[]) {\nexport const colunasUso: TableColumn<Linha>[] = [\nfunction Indicador({ rotulo, valor }: { rotulo: string; valor: string }) {\nexport function ResultadoUsoAssistente({\nexport function HistoricoUsoAssistente({"
+      ]
     },
     "components/entregas/cartao-item-entrega.tsx": {
       "description": "CartaoItemEntrega",
@@ -16830,20 +16776,27 @@
       ]
     },
     "lib/services/plataforma/creditos-do-negocio.ts": {
-      "description": "Créditos do assistente no mês civil do tenant: resumo vs plano + linhas por mensagem.",
-      "tokens": 1180,
-      "hash": "66818914909b84a6",
-      "size": 4132,
-      "mtimeMs": 1796753721864.8813,
-      "updatedAt": "2026-12-08T18:15:21.967Z",
+      "description": "Evita “ilimitado” quando o banco ficou sem o seed do limite (#180).",
+      "tokens": 1308,
+      "hash": "c9cbe19d17ff0dba",
+      "size": 4583,
+      "mtimeMs": 1796755170384.376,
+      "updatedAt": "2026-12-08T18:39:30.485Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "limiteCreditosDoCatalogo",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 100
+        },
+        {
           "name": "obterConsumoCreditosDoNegocio",
           "kind": "fn",
-          "startLine": 12,
-          "endLine": 108,
-          "tokens": 1066
+          "startLine": 19,
+          "endLine": 118,
+          "tokens": 1084
         }
       ]
     }

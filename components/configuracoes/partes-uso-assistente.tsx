@@ -15,25 +15,19 @@ export type Uso = Awaited<ReturnType<typeof consultarUsoDoAssistente>>
 export type Historico = Awaited<ReturnType<typeof listarMensagensDoAssistente>>
 export type Linha = Uso["chamadas"][number] & { id: string; usuario: string }
 
-const origem = { FATURADO: "Faturado", ESTIMADO: "Estimado" } as Record<string, string>
 export const numero = new Intl.NumberFormat("pt-BR")
 const dataLocal = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" })
 
-function formatarCusto(moeda: string | null, micro: string | null, origemCusto: string) {
-  if (!moeda || micro === null) return "Indisponível"
-  const valor = new Intl.NumberFormat("pt-BR", {
-    style: "currency", currency: moeda, maximumFractionDigits: 6,
-  }).format(Number(micro) / 1_000_000)
-  return `${valor} · ${origem[origemCusto] ?? origemCusto}`
+export type CotaResumo = {
+  usado: number
+  limite: number | null
+  restantes: number | null
 }
 
-export function resumirCusto(linhas: Linha[]) {
-  const comCusto = linhas.filter((linha) => linha.moeda && linha.custoEmMicrounidades !== null)
-  if (!comCusto.length) return "Indisponível"
-  if (new Set(comCusto.map((linha) => linha.moeda)).size > 1) return "Várias moedas"
-  const total = comCusto.reduce((soma, linha) => soma + Number(linha.custoEmMicrounidades), 0)
-  const origemCusto = comCusto.every((l) => l.origemCusto === "FATURADO") ? "FATURADO" : "ESTIMADO"
-  return formatarCusto(comCusto[0].moeda!, String(total), origemCusto).split(" · ")[0]
+export function resumirCreditos(cota: CotaResumo | null) {
+  if (!cota) return "—"
+  if (cota.limite === null) return `${numero.format(cota.usado)} (ilimitado)`
+  return `${numero.format(cota.usado)} de ${numero.format(cota.limite)}`
 }
 
 export const colunasUso: TableColumn<Linha>[] = [
@@ -41,7 +35,6 @@ export const colunasUso: TableColumn<Linha>[] = [
   { key: "modelo", header: "Modelo", renderCell: (linha) => `${linha.modelo} · ${linha.provedor}` },
   { key: "chamadas", header: "Chamadas", renderCell: (linha) => numero.format(linha.total) },
   { key: "tokens", header: "Tokens", renderCell: (linha) => linha.tokensTotal === null ? "Indisponível" : numero.format(linha.tokensTotal) },
-  { key: "custo", header: "Custo", renderCell: (linha) => formatarCusto(linha.moeda, linha.custoEmMicrounidades, linha.origemCusto) },
 ]
 
 function Indicador({ rotulo, valor }: { rotulo: string; valor: string }) {
@@ -56,9 +49,10 @@ function Indicador({ rotulo, valor }: { rotulo: string; valor: string }) {
 }
 
 export function ResultadoUsoAssistente({
-  uso, linhas, buscaUsuario, usuariosComMensagens, nomes, usuarioHistorico, acao, ocupado, onHistorico,
+  uso, cota, linhas, buscaUsuario, usuariosComMensagens, nomes, usuarioHistorico, acao, ocupado, onHistorico,
 }: {
   uso: Uso
+  cota: CotaResumo | null
   linhas: Linha[]
   buscaUsuario: string
   usuariosComMensagens: string[]
@@ -79,7 +73,7 @@ export function ResultadoUsoAssistente({
       <HStack gap={3} wrap="wrap">
         <Indicador rotulo="Chamadas" valor={numero.format(totalChamadas)} />
         <Indicador rotulo="Tokens" valor={totalTokens ? numero.format(totalTokens) : "Indisponível"} />
-        <Indicador rotulo="Custo" valor={resumirCusto(linhas)} />
+        <Indicador rotulo="Créditos" valor={resumirCreditos(cota)} />
         <Indicador rotulo="Mensagens" valor={numero.format(totalMensagens)} />
       </HStack>
 

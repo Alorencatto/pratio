@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T18:17:37.056Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T18:42:57.100Z
 > Files: 799 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1031,10 +1031,10 @@
 - `custos-indiretos.tsx` — Redirecionamento: custos indiretos saíram de Configurações para o Financeiro (RF-906 / ADR 0075). (~278 tok)
 - `formulario-configuracoes.tsx` — Seção que contém o campo com erro (para levar o produtor até ele). (~1696 tok)
 - `painel-configuracoes.tsx` — Só o Dono edita negócio, preços e custos; os demais veem só o Assistente. (~840 tok)
-- `partes-uso-assistente.tsx` — origem — renders table (~2186 tok)
+- `partes-uso-assistente.tsx` — numero — renders table (~1965 tok)
 - `secao-assistente.tsx` — rotuloCanal — renders table — uses useState (~1742 tok)
 - `secao-precos-margem.tsx` — SecaoPrecosMargem (~1172 tok)
-- `secao-uso-assistente.tsx` — SecaoUsoAssistente (~1786 tok)
+- `secao-uso-assistente.tsx` — SecaoUsoAssistente (~2237 tok)
 - `secoes.tsx` — Dados do negócio: nome, endereço e tipo são somente leitura aqui (mudam só no onboarding). (~2750 tok)
 - `upload-de-logo.tsx` — Upload imediato do logo, isolado do formulário textual para evitar reenviar arquivo ao salvar configurações. (~914 tok)
 
@@ -1556,7 +1556,7 @@
 - `assinaturas.ts` — Exports operarAssinaturaNaPlataforma, listarEventosWebhook (~2498 tok)
 - `autenticacao.ts` — RF-002: login. Mesma resposta e mesmo custo de tempo para e-mail inexistente, senha errada ou conta (~1178 tok)
 - `catalogo-nutricional.ts` — Garante o catálogo global usado pelo cadastro manual. Não grava valor de alimento. (~265 tok)
-- `creditos-do-negocio.ts` — Créditos do assistente no mês civil do tenant: resumo vs plano + linhas por mensagem. (~1180 tok)
+- `creditos-do-negocio.ts` — Evita “ilimitado” quando o banco ficou sem o seed do limite (#180). (~1308 tok)
 - `importacao-nutricional.ts` — Importa uma fonte global somente depois do gate de termos e checksum. RF-105. (~3299 tok)
 - `negocios.ts` — RF-010 (mínimo): lista os negócios da plataforma. Somente equipe interna; quem chama valida `superAd (~2710 tok)
 - `planos.ts` — Exports listarPlanosPlataforma, obterPlanoPlataforma, atualizarPlanoPlataforma (~790 tok)

@@ -107,8 +107,8 @@ export function SecaoUsoAssistente() {
       <VStack gap={2}>
         <Heading level={3}>Uso de IA</Heading>
         <Text type="supporting" color="secondary">
-          Consulte chamadas, tokens e custo por usuário e modelo. Sem datas, o período padrão é o mês atual até
-          hoje. O texto das mensagens expira após 90 dias; as métricas permanecem.
+          Consulte chamadas, tokens e créditos do assistente por usuário e modelo. Sem datas, o período padrão é
+          o mês atual até hoje. O texto das mensagens expira após 90 dias; as métricas permanecem.
         </Text>
       </VStack>
 
@@ -173,12 +173,13 @@ export function SecaoUsoAssistente() {
         <EmptyState
           isCompact
           title="Nenhuma consulta ainda"
-          description="Escolha um período, se quiser, e consulte o uso para ver chamadas, tokens e histórico."
+          description="Escolha um período, se quiser, e consulte o uso para ver chamadas, créditos e histórico."
           actions={<Button label="Consultar período padrão" variant="secondary" onClick={() => void carregarUso()} isLoading={acao === "uso"} />}
         />
       ) : (
         <ResultadoUsoAssistente
           uso={uso}
+          cota={cota}
           linhas={linhas}
           buscaUsuario={buscaUsuario}
           usuariosComMensagens={usuariosComMensagens}

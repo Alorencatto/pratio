@@ -1,3 +1,4 @@
+import { PLANOS_SAAS } from "@/lib/config/planos"
 import {
   estadoDosCreditosAssistente,
   inicioDoProximoMesCivil,
@@ -7,6 +8,12 @@ import {
 import { intervaloDoMesCivil } from "@/lib/domain/uso-do-plano"
 import { naoEncontrado } from "@/lib/http/erros"
 import { prisma } from "@/lib/prisma"
+
+/** Evita “ilimitado” quando o banco ficou sem o seed do limite (#180). */
+function limiteCreditosDoCatalogo(codigo: string | undefined, doBanco: number | null | undefined) {
+  if (doBanco !== null && doBanco !== undefined) return doBanco
+  return PLANOS_SAAS.find((p) => p.codigo === codigo)?.limiteCreditosAssistenteMes ?? null
+}
 
 /** Créditos do assistente no mês civil do tenant: resumo vs plano + linhas por mensagem. */
 export async function obterConsumoCreditosDoNegocio(
@@ -60,7 +67,7 @@ export async function obterConsumoCreditosDoNegocio(
       : Promise.resolve([]),
     mensagemIds.length
       ? prisma.mensagemAssistente.findMany({
-          where: { tenantId, mensagemId: { in: mensagemIds }, direcao: "entrada" },
+          where: { tenantId, mensagemId: { in: mensagemIds }, direcao: "ENTRADA" },
           select: { mensagemId: true, texto: true, canal: true },
           orderBy: { ocorreuEm: "desc" },
         })
@@ -74,7 +81,10 @@ export async function obterConsumoCreditosDoNegocio(
 
   const usado = agregado._sum.creditos ?? 0
   const extrasMes = extras._sum.quantidade ?? 0
-  const limitePlano = tenant.assinatura?.plano.limiteCreditosAssistenteMes ?? null
+  const limitePlano = limiteCreditosDoCatalogo(
+    tenant.assinatura?.plano.codigo,
+    tenant.assinatura?.plano.limiteCreditosAssistenteMes,
+  )
   const limite = limiteEfetivoDeCreditos(limitePlano, extrasMes)
   const saldo = estadoDosCreditosAssistente(usado, limite)
 

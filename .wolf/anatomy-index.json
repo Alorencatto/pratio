@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-10T11:57:27.237Z",
+    "lastScanned": "2026-12-10T12:16:18.800Z",
     "fileCount": 805,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0166bb27d471a0e5d6d1a43b2a6b2933e7a41130061e4412c6d4f4b577f9e1ac",
-    "storeUpdatedAt": "2026-12-10T11:57:27.244Z",
-    "rootHash": "c07fb4cee5d63729"
+    "renderedHash": "2963ef5373c74fbc385b4002754c7fc96589aaf0231e39735d413feda08976a1",
+    "storeUpdatedAt": "2026-12-10T12:16:18.806Z",
+    "rootHash": "61530ab6ef7f32d5"
   },
   "files": {
     "AGENTS.md": {
@@ -16814,11 +16814,11 @@
     },
     "docs/decisoes/0087-ocr-somark-e-agente-nfce-sefaz.md": {
       "description": "ADR 0087 — OCR Somark + agente NFC-e SEFAZ no assistente",
-      "tokens": 419,
-      "hash": "365db3d449e71fff",
-      "size": 1710,
-      "mtimeMs": 1796903837835.244,
-      "updatedAt": "2026-12-10T11:57:17.899Z",
+      "tokens": 422,
+      "hash": "3eeb337179cb96ad",
+      "size": 1724,
+      "mtimeMs": 1796904978734.501,
+      "updatedAt": "2026-12-10T12:16:18.799Z",
       "source": "hook"
     },
     "lib/domain/nfce-sefaz-sp.ts": {
@@ -16883,19 +16883,19 @@
     },
     "lib/services/assistente/nfce-sefaz.ts": {
       "description": "Busca a página pública da NFC-e SP a partir da URL do QR.",
-      "tokens": 666,
-      "hash": "b8529a8a50842ffa",
-      "size": 2338,
-      "mtimeMs": 1796903720839.9116,
-      "updatedAt": "2026-12-10T11:55:20.915Z",
+      "tokens": 781,
+      "hash": "dcac7132f6109e58",
+      "size": 2743,
+      "mtimeMs": 1796904949793.2905,
+      "updatedAt": "2026-12-10T12:15:49.854Z",
       "source": "hook",
       "symbols": [
         {
           "name": "buscarNfceSpPelaUrlDoQr",
           "kind": "fn",
           "startLine": 24,
-          "endLine": 87,
-          "tokens": 494
+          "endLine": 101,
+          "tokens": 609
         }
       ]
     },

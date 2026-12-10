@@ -64,6 +64,13 @@ export async function buscarNfceSpPelaUrlDoQr(urlBruta: string): Promise<Respost
 
   const html = await resposta.text()
   const texto = htmlNfceParaTexto(html)
+  if (/Request Rejected|The requested URL was rejected/i.test(texto)) {
+    throw new ErroDeNegocio(
+      502,
+      "SEFAZ_WAF",
+      "O portal SEFAZ-SP bloqueou a consulta automática (WAF). Use o fallback por OCR da nota.",
+    )
+  }
   if (/Hash QR Code inv[aá]lido/i.test(texto)) {
     throw new ErroDeNegocio(422, "QR_HASH_INVALIDO", "Hash QR Code inválido no portal SEFAZ-SP.")
   }
@@ -76,6 +83,13 @@ export async function buscarNfceSpPelaUrlDoQr(urlBruta: string): Promise<Respost
   }
 
   const nfce = extrairNfceSpDoTexto(texto)
+  if (!nfce) {
+    throw new ErroDeNegocio(
+      502,
+      "NFCE_PARSE",
+      "O portal SEFAZ respondeu, mas os itens da NFC-e não puderam ser lidos.",
+    )
+  }
   return {
     ok: true,
     url,

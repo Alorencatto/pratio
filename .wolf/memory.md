@@ -1589,3 +1589,5 @@ description: chronological action log per session, consolidated weekly
 | 08:57 | Created docs/decisoes/0087-ocr-somark-e-agente-nfce-sefaz.md | — | ~457 |
 | 08:57 | Created docs/decisoes/0087-ocr-somark-e-agente-nfce-sefaz.md | — | ~447 |
 | 08:57 | Created docs/rastreabilidade.md | — | ~12365 |
+| 09:15 | Created lib/services/assistente/nfce-sefaz.ts | — | ~781 |
+| 09:16 | Created docs/decisoes/0087-ocr-somark-e-agente-nfce-sefaz.md | — | ~451 |

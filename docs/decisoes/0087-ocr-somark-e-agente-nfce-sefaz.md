@@ -14,7 +14,7 @@ A leitura de nota no Telegram usava visão multimodal via OpenRouter no n8n e en
 | --- | --- |
 | OCR | **Somark** `POST https://somark.ai/api/v1/parse/sync` (multipart `file` + `api_key`) no nó **OCR Somark**; chave em variável de instância `SOMARK_API_KEY` |
 | Fonte de verdade | HTML do portal SEFAZ-SP (URL do QR). OCR só para conferência (chave, emitente, totais) |
-| SEFAZ | O host do n8n leva `ECONNRESET`/Imperva; o GET da NFC-e roda no **Pratio** (`POST /api/assistente/v1/compras/nfce`) com parse determinístico |
+| SEFAZ | GET no **Pratio** (`POST /compras/nfce`). IPs de cloud (n8n/Vercel) podem levar WAF `Request Rejected`; nesse caso o fluxo faz **fallback pelo OCR Somark** |
 | QR | Decodifica o QR da imagem via `api.qrserver.com`; **nunca** inventar `chave\|2\|1\|1\|hash`. Sem URL → `QR_NAO_DECODIFICADO` |
 | Contrato Pratio | Proxy devolve `nfce` estruturada; n8n mapeia para `POST /compras/leitura` |
 

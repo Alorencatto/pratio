@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T11:57:27.237Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T12:16:18.800Z
 > Files: 805 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1370,7 +1370,7 @@
 - `0081-pacotes-prepagos.md` — 0081 — Pacotes pré-pagos com saldo de unidades (~500 tok)
 - `0083-compra-por-foto-no-assistente.md` — ADR 0083 — Compra por foto/texto no assistente (Fatia 1) (~513 tok)
 - `0086-detalhe-negocio-e-gestao-assinatura.md` — 0086 — Detalhe do negócio e gestão de assinatura (RF-010) (~330 tok)
-- `0087-ocr-somark-e-agente-nfce-sefaz.md` — ADR 0087 — OCR Somark + agente NFC-e SEFAZ no assistente (~419 tok)
+- `0087-ocr-somark-e-agente-nfce-sefaz.md` — ADR 0087 — OCR Somark + agente NFC-e SEFAZ no assistente (~422 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
 - `README.md` — Project documentation (~2279 tok)
 
@@ -1552,7 +1552,7 @@
 - `acoes-pedido.ts` — Exports prepararStatus, prepararPagamento, concluirStatus, concluirPagamento (~2523 tok)
 - `acoes.ts` — Exports prepararAcao, resolverAcao (~2193 tok)
 - `consultas.ts` — Exports consultaHoje, consultaPedidos, consultaPedidoDetalhe, consultaEntregas + 7 more (~2818 tok)
-- `nfce-sefaz.ts` — Busca a página pública da NFC-e SP a partir da URL do QR. (~666 tok)
+- `nfce-sefaz.ts` — Busca a página pública da NFC-e SP a partir da URL do QR. (~781 tok)
 - `textos.test.ts` — Declares base (~546 tok)
 - `textos.ts` — Exports textoDoPainelDeHoje, textoDePedidos, textoDePedidoDetalhe, textoDeEntregas + 5 more (~1671 tok)
 

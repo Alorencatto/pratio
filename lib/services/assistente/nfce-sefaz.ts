@@ -9,17 +9,28 @@ import { ErroDeNegocio } from "@/lib/http/erros"
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
-export type RespostaNfceSefaz = {
-  ok: true
-  url: string
-  urlFinal: string
-  texto: string
-  nfce: NfceSpExtraida | null
-}
+export type RespostaNfceSefaz =
+  | {
+      ok: true
+      url: string
+      urlFinal: string
+      texto: string
+      nfce: NfceSpExtraida
+    }
+  | {
+      ok: false
+      code: string
+      error: string
+      url: string
+      urlFinal: string
+      texto: string
+      nfce: null
+    }
 
 /**
  * Busca a página pública da NFC-e SP a partir da URL do QR.
- * Roda no Pratio (Vercel) porque o host do n8n costuma levar ECONNRESET / Imperva.
+ * Roda no Pratio (Vercel). IPs de cloud costumam levar WAF `Request Rejected` —
+ * nesse caso devolve `ok: false` / `SEFAZ_WAF` para o n8n cair no fallback OCR.
  */
 export async function buscarNfceSpPelaUrlDoQr(urlBruta: string): Promise<RespostaNfceSefaz> {
   const url = normalizarUrlNfceSp(urlBruta)
@@ -42,6 +53,7 @@ export async function buscarNfceSpPelaUrlDoQr(urlBruta: string): Promise<Respost
         "User-Agent": UA,
         "Cache-Control": "no-cache",
         "Upgrade-Insecure-Requests": "1",
+        Referer: "https://www.nfce.fazenda.sp.gov.br/",
       },
       signal: AbortSignal.timeout(45_000),
     })
@@ -54,6 +66,7 @@ export async function buscarNfceSpPelaUrlDoQr(urlBruta: string): Promise<Respost
     )
   }
 
+  const urlFinal = resposta.url || url
   if (!resposta.ok) {
     throw new ErroDeNegocio(
       502,
@@ -63,13 +76,18 @@ export async function buscarNfceSpPelaUrlDoQr(urlBruta: string): Promise<Respost
   }
 
   const html = await resposta.text()
-  const texto = htmlNfceParaTexto(html)
+  const texto = htmlNfceParaTexto(html).slice(0, 50_000)
+
   if (/Request Rejected|The requested URL was rejected/i.test(texto)) {
-    throw new ErroDeNegocio(
-      502,
-      "SEFAZ_WAF",
-      "O portal SEFAZ-SP bloqueou a consulta automática (WAF). Use o fallback por OCR da nota.",
-    )
+    return {
+      ok: false,
+      code: "SEFAZ_WAF",
+      error: "O portal SEFAZ-SP bloqueou a consulta automática (WAF).",
+      url,
+      urlFinal,
+      texto,
+      nfce: null,
+    }
   }
   if (/Hash QR Code inv[aá]lido/i.test(texto)) {
     throw new ErroDeNegocio(422, "QR_HASH_INVALIDO", "Hash QR Code inválido no portal SEFAZ-SP.")
@@ -84,17 +102,22 @@ export async function buscarNfceSpPelaUrlDoQr(urlBruta: string): Promise<Respost
 
   const nfce = extrairNfceSpDoTexto(texto)
   if (!nfce) {
-    throw new ErroDeNegocio(
-      502,
-      "NFCE_PARSE",
-      "O portal SEFAZ respondeu, mas os itens da NFC-e não puderam ser lidos.",
-    )
+    return {
+      ok: false,
+      code: "NFCE_PARSE",
+      error: "O portal SEFAZ respondeu, mas os itens da NFC-e não puderam ser lidos.",
+      url,
+      urlFinal,
+      texto,
+      nfce: null,
+    }
   }
+
   return {
     ok: true,
     url,
-    urlFinal: resposta.url || url,
-    texto: texto.slice(0, 50_000),
+    urlFinal,
+    texto,
     nfce,
   }
 }

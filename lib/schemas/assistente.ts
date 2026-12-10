@@ -216,6 +216,11 @@ export const esquemaItensLeituraCompra = z.object({
   })).min(1).max(50),
 })
 
+/** POST /api/assistente/v1/compras/nfce — proxy da URL do QR SEFAZ-SP (n8n → Pratio). */
+export const esquemaConsultaNfceSp = z.object({
+  url: z.string().trim().url().max(2000),
+})
+
 /** `PEDIDO_ENTREGAR` permanece aceito: o fluxo publicado do n8n ainda envia esse tipo para concluir a entrega. */
 export const esquemaPrepararAcao = z.preprocess((valor) => {
   if (!valor || typeof valor !== "object" || !("tipo" in valor) || valor.tipo !== "PEDIDO_ENTREGAR") return valor

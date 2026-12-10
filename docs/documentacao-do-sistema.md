@@ -3,7 +3,7 @@
 Documento de referência dos módulos e funcionalidades do Pratio. Consolida o [plano do produto](produto-saas.md), a [rastreabilidade RF → arquivos → testes](rastreabilidade.md), o [manual operacional](manual-de-modulos.md) e o código do workspace.
 
 - **Fonte de verdade dos requisitos:** [`docs/produto-saas.md`](produto-saas.md). Este documento descreve o que existe hoje, como se usa e quais são os limites conhecidos.
-- **Data de referência:** 4 de dezembro de 2026.
+- **Data de referência:** 9 de dezembro de 2026.
 - **Escopo:** painel do produtor, vitrine pública, backoffice da plataforma, APIs, jobs, regras de negócio e operação.
 - **Importante:** "implementado" significa fluxo presente no workspace e evidência na rastreabilidade. Não significa que a versão esteja publicada em todos os ambientes, migrada ou homologada com usuários.
 
@@ -25,7 +25,7 @@ Documento de referência dos módulos e funcionalidades do Pratio. Consolida o [
    - [M8 · Estoque e compras registradas](#m8--estoque-e-compras-registradas)
    - [M9 · Financeiro](#m9--financeiro)
    - [M10 · Nutrição](#m10--nutrição)
-   - [M11 · IA assistiva](#m11--ia-assistiva)
+   - [M11 · IA assistiva e assistente por chat](#m11--ia-assistiva-e-assistente-por-chat)
    - [M12 · Fiscal](#m12--fiscal)
 6. [Funcionalidades transversais](#6-funcionalidades-transversais)
 7. [Regras de negócio e cálculos](#7-regras-de-negócio-e-cálculos)
@@ -55,6 +55,7 @@ Cada negócio (tenant) tem catálogo, cardápios, clientes, pedidos, equipe e co
 - **Operação do dia:** pedidos, produção, necessidades de insumos, lista de compras, entregas e estoque.
 - **Nutrição e rotulagem:** macros por porção e por 100 g, alergênicos, ficha técnica, etiquetas e selos.
 - **Assistência por IA:** importação de insumos, leitura de nota e OCR de rótulo, sempre com revisão humana.
+- **Assistente por chat:** consultas e ações confirmadas no Telegram (protótipo n8n), com créditos mensais por plano.
 
 ### 1.2 Princípios do produto
 
@@ -166,7 +167,7 @@ O backend é a autoridade; a navegação apenas oculta ações não permitidas. 
 
 | Módulo | Situação no workspace | Resumo |
 | --- | --- | --- |
-| **M0 · Conta, negócio, equipe e assinatura** | Parcial | Conta, autenticação, onboarding, configurações, marca, módulos, convites, assinatura e backoffice implementados. RF-003 e RF-007 parciais; RF-009 pendente. |
+| **M0 · Conta, negócio, equipe e assinatura** | Parcial | Conta, autenticação, onboarding, configurações, marca, módulos, convites, assinatura, detalhe do negócio e planos no backoffice. RF-003 e RF-007 parciais; RF-009 pendente. |
 | **M1 · Insumos** | Implementado, com lacunas | CRUD, categorias, preço em lote, histórico, CSV, fornecedores, medidas caseiras, referência nutricional e importação por foto. |
 | **M2 · Receitas e produtos** | Implementado, com lacunas | Fichas, sub-receitas, custos, preço/margem, cascata, custos indiretos, nutrição, alergênicos, fichas e etiquetas. Variações/adicionais pendentes. |
 | **M3 · Cardápio e vitrine** | Implementado | Gestão, publicação, QR, cópia, vitrine, checkout, capacidade, Pix estático e acompanhamento. Pix dinâmico, cupons e domínio próprio pendentes. |
@@ -177,7 +178,7 @@ O backend é a autoridade; a navegação apenas oculta ações não permitidas. 
 | **M8 · Estoque e compras registradas** | Implementado | Saldos, mínimos, movimentações, compras, ordem de produção, produtos prontos e importação de nota. |
 | **M9 · Financeiro** | Parcial | Painel por período e margens. Lançamentos, rankings e CSV pendentes. |
 | **M10 · Nutrição** | Parcial, utilizável | Referências, macros, micronutrientes, alergênicos, rótulos, fichas e selos. Metas por cliente pendentes. |
-| **M11 · IA assistiva** | Parcial | OpenRouter, fallback, importação de insumos, nota e rótulo com revisão humana. Sugestões e resumo semanal pendentes. |
+| **M11 · IA assistiva** | Parcial | OpenRouter, fallback, importação com revisão humana, assistente por Telegram (leitura e ações confirmadas) e créditos mensais por plano. Sugestões e resumo semanal pendentes. |
 | **M12 · Fiscal** | Planejado | Emissão NFC-e/NFS-e e limite do MEI não implementados. |
 
 Legenda: ✅ implementado · 👁️ somente leitura · ⬜ sem acesso.
@@ -188,7 +189,7 @@ Legenda: ✅ implementado · 👁️ somente leitura · ⬜ sem acesso.
 
 ### M0 · Conta, negócio, equipe e assinatura
 
-**Requisitos:** RF-001 a RF-011 · **Entradas:** `/cadastro`, `/login`, `/onboarding`, `/configuracoes`, `/equipe`, `/assinatura`, `/admin`.
+**Requisitos:** RF-001 a RF-011 · **Entradas:** `/cadastro`, `/login`, `/onboarding`, `/configuracoes`, `/equipe`, `/assinatura`, `/admin`, `/admin/negocios/[id]`, `/admin/planos`.
 
 #### O que existe
 
@@ -199,30 +200,32 @@ Legenda: ✅ implementado · 👁️ somente leitura · ⬜ sem acesso.
 - **Configurações do negócio (RF-005):** nome, slug, tipo de operação, CPF/CNPJ, descrição, e-mail, telefone e WhatsApp (E.164), cor primária, logo, termos e políticas comerciais, chave Pix, nome/cidade do recebedor, sinal padrão, horário de corte, antecedência mínima, retirada, entrega, taxa fixa e pedido mínimo.
 - **Marca por tenant:** logo normalizado no S3 (ou fallback local), cor com contraste AA, CSS público da marca e tema na vitrine.
 - **Equipe e convites (RF-008):** link de uso único válido por 7 dias; aceite por login ou cadastro com o e-mail convidado; papéis; alteração de papel; remoção; proteção do último Dono; auditoria. Convites pendentes contam no limite do plano.
-- **Assinatura do Pratio (RF-006/007):** trial de 14 dias com recursos Pro; planos Grátis, Essencial e Pro; contratação, troca e cancelamento; uso do plano com avisos; webhook Asaas idempotente; carência e suspensão de inadimplência.
-- **Backoffice da plataforma (RF-010):** lista de negócios com filtros e cursor, métricas de produto, convite de negócio do piloto, alteração de status, registro/consulta de Pix manual, sessão de suporte somente leitura auditada e reprocessamento de webhooks.
+- **Assinatura do Pratio (RF-006/007):** trial de 14 dias com recursos Pro; planos Grátis, Essencial e Pro; contratação, troca e cancelamento; uso do plano com avisos (inclui créditos do assistente); webhook Asaas idempotente; carência e suspensão de inadimplência.
+- **Backoffice da plataforma (RF-010):** lista de negócios com filtros e cursor; **detalhe** em `/admin/negocios/[id]` (identidade, assinatura, uso, módulos vs plano, saúde, créditos do assistente com concessão de extras, timeline de auditoria e ações de assinatura: Pro/trial/overrides e “Aplicar módulos do plano”); catálogo editável em `/admin/planos`; métricas de produto; convite do piloto; Pix manual; sessão de suporte somente leitura auditada (“Abrir painel”); reprocessamento de webhooks. Impersonação plena permanece fora do escopo atual.
 - **Autocomplete de referências (RF-011):** busca por nome em campos que referenciam outros cadastros.
 
 #### Planos e limites
 
-| Plano | Preço | Pedidos/mês | Produtos | Membros | Módulos incluídos |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Grátis | R$ 0 | 30 | 15 | 1 | — |
-| Essencial | R$ 39,90 | 300 | ilimitado | 1 | Entregas, Financeiro |
-| Pro | R$ 99,00 | ilimitado | ilimitado | 5 | Nutrição, Entregas, Assinaturas, Estoque, Financeiro |
+| Plano | Preço | Pedidos/mês | Produtos | Membros | Créditos do assistente/mês | Módulos incluídos |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Grátis | R$ 0 | 30 | 15 | 1 | 50 | — |
+| Essencial | R$ 39,90 | 300 | ilimitado | 1 | 300 | Entregas, Financeiro |
+| Pro | R$ 99,00 | ilimitado | ilimitado | 5 | 1.500 | Nutrição, Entregas, Assinaturas, Estoque, Financeiro |
 
 - Trial de 14 dias com recursos Pro.
 - Limites verificados transacionalmente em pedidos, produtos e membros; aviso em 80% e bloqueio ao atingir.
+- Créditos do assistente: 1 por mensagem de entrada, 5 por foto de nota; extras concedidos pelo backoffice valem só no mês civil do tenant (ADR 0085).
 - Após inadimplência, há carência antes de suspender apenas novas criações; os dados permanecem.
 - O plano Pro ainda não é comercializado até os módulos de Fase 2 estarem completos.
+- No admin, o superAdmin pode colocar o tenant em Pro e editar overrides de limites; o self-service do tenant continua só Essencial (ADR 0086).
 
 #### Rotas principais
 
-`/cadastro`, `/login`, `/esqueci-senha`, `/redefinir-senha`, `/verificar-email`, `/onboarding`, `/configuracoes`, `/equipe`, `/assinatura`, `/admin`.
+`/cadastro`, `/login`, `/esqueci-senha`, `/redefinir-senha`, `/verificar-email`, `/onboarding`, `/configuracoes`, `/equipe`, `/assinatura`, `/admin`, `/admin/negocios/[id]`, `/admin/planos`.
 
 #### APIs principais
 
-`/api/auth/*`, `/api/v1/negocio`, `/api/v1/negocio/config-financeira`, `/api/v1/negocio/modulos`, `/api/v1/negocio/onboarding`, `/api/v1/negocio/slug-disponivel`, `/api/v1/equipe`, `/api/v1/equipe/convites`, `/api/v1/equipe/:id`, `/api/auth/convites/:token`, `/api/v1/assinatura`, `/api/v1/assinatura/trocar-plano`, `/api/v1/assinatura/cancelar`, `/api/v1/plataforma/*`, `/api/webhooks/pagamentos`.
+`/api/auth/*`, `/api/v1/negocio`, `/api/v1/negocio/config-financeira`, `/api/v1/negocio/modulos`, `/api/v1/negocio/onboarding`, `/api/v1/negocio/slug-disponivel`, `/api/v1/equipe`, `/api/v1/equipe/convites`, `/api/v1/equipe/:id`, `/api/auth/convites/:token`, `/api/v1/assinatura`, `/api/v1/assinatura/trocar-plano`, `/api/v1/assinatura/cancelar`, `/api/v1/plataforma/negocios`, `/api/v1/plataforma/negocios/:id`, `/api/v1/plataforma/negocios/:id/assinatura`, `/api/v1/plataforma/negocios/:id/creditos`, `/api/v1/plataforma/negocios/:id/creditos-assistente`, `/api/v1/plataforma/planos`, `/api/v1/plataforma/*`, `/api/webhooks/pagamentos`.
 
 #### Pendências conhecidas
 
@@ -230,6 +233,7 @@ Legenda: ✅ implementado · 👁️ somente leitura · ⬜ sem acesso.
 - RF-007 tem limites transacionais, mas cobertura de plano incompleta.
 - RF-009 (exportação ampla dos dados e exclusão de conta) pendente.
 - Cobrança Asaas depende de homologação externa com credenciais sandbox e URL pública de webhook.
+- Impersonação auditada plena do RF-010 original ainda não existe (suporte temporário de leitura cobre o fluxo atual).
 
 ---
 
@@ -571,27 +575,35 @@ pesoFinalG    = Σ pesoCozido (ou quantidade líquida quando não há cocção)
 
 ---
 
-### M11 · IA assistiva
+### M11 · IA assistiva e assistente por chat
 
-**Requisitos:** RF-1101 a RF-1104, RF-108, RF-806 · **Depende de chave de IA no ambiente**.
+**Requisitos:** RF-1101 a RF-1104, RF-108, RF-806, #130/#137/#178/#179/#180 · **Depende de chave de IA e, no chat, do segredo do assistente + workflow n8n**.
 
 #### O que existe
 
-- **Fundação:** integração com OpenRouter para texto e visão; fallback TokenRouter em `429`; guardrails e avaliação dourada; registro de uso e limite mensal por tenant.
+- **Fundação (painel):** integração com OpenRouter para texto e visão; fallback TokenRouter em `429`; guardrails e avaliação dourada; registro de uso e **teto de custo unificado** (painel + bot) por tenant.
 - **Importação assistida de insumos (RF-1101/RF-108):** extração de propostas a partir de texto/planilha, com normalização e revisão.
 - **OCR de rótulo (RF-108):** leitura de macros e dados do rótulo para preencher o insumo.
-- **Importação de nota (RF-806):** extração de itens da nota de compra com revisão humana.
-- **Diretriz:** a IA é consultiva; os cálculos oficiais de custo, preço e nutrição permanecem no domínio do Pratio. Nada é gravado sem confirmação do produtor.
+- **Importação de nota (RF-806):** no **painel**, visão LLM no servidor com revisão humana; no **chat**, OCR no **n8n** (OpenRouter por padrão — modelo/URL/credencial trocáveis) e o Pratio só casa os itens JSON (`/compras/leitura`), gera rascunho e prévia `COMPRA_REGISTRAR` (ADR 0083).
+- **Assistente por chat (#130):** API server-to-server em `/api/assistente/v1/*` (segredo + vínculo canal→usuário/tenant). O n8n orquestra o Telegram; regras, permissões e tenant ficam no Pratio. Consultas (hoje, pedidos, estoque, produção, margens, alertas, listas) e ações com prévia/confirmação/desfazer (compras, status, pagamento).
+- **Vínculo de canal:** código de 6 dígitos em Configurações → Assistente; consumo via `/api/assistente/v1/vinculos`.
+- **Auditoria do assistente (#137):** mensagens e chamadas de modelo no Pratio; texto retido por 90 dias; totais e histórico em Configurações → Assistente → Uso.
+- **Ações no painel (#179):** histórico das ações do bot; Dono/Gerente veem todas; desfazer com as mesmas regras/prazo do chat.
+- **Créditos mensais (#180, ADR 0085):** Grátis 50 · Essencial 300 · Pro 1.500 (`null` = ilimitado). Peso: mensagem = 1, foto de nota = 5. O n8n chama `POST /api/assistente/v1/cota` **antes** do modelo; se `permitido=false`, responde o `texto` sem chamar IA. Confirmar/cancelar/desfazer e resumos/alertas agendados **não** consomem. Extras no mês via backoffice (`POST …/creditos-assistente`) com motivo e auditoria; UI em `/admin/negocios/[id]` e no painel do piloto.
+- **Uso no painel do cliente:** Assinatura e Configurações → Assistente mostram saldo de **créditos** (não o custo em R$ da chamada de modelo). Chamadas e tokens continuam visíveis para diagnóstico.
+- **Diretriz:** a IA é consultiva; os cálculos oficiais de custo, preço e nutrição permanecem no domínio do Pratio. Nada de escrita de negócio sem confirmação do produtor (exceto leituras e a cota).
 
 #### Pendências conhecidas
 
 - Sugestão de preço/alerta de margem (RF-1102), substituição de insumo (RF-1103) e resumo semanal (RF-1104) pendentes.
-- A disponibilidade depende de provedor/chave de visão e de validação com dados reais.
+- A disponibilidade do OCR/nota depende de provedor/chave de visão e de validação com dados reais.
+- Consumos anteriores à ativação do `/cota` no n8n não entram no ledger (sem backfill automático).
 
 #### APIs principais
 
-`/api/v1/ia/importar-insumos`, `/api/v1/ia/ocr-rotulo`, `/api/v1/ia/importar-nota`.
+Painel: `/api/v1/ia/importar-insumos`, `/api/v1/ia/ocr-rotulo`, `/api/v1/ia/importar-nota`, `/api/v1/assistente/cotas`, `/api/v1/assistente/uso`, `/api/v1/assistente/uso/mensagens`, `/api/v1/assistente/acoes`, `/api/v1/assistente/vinculos`, `/api/v1/assistente/codigos`.
 
+Assistente (n8n): `/api/assistente/v1/cota`, `/api/assistente/v1/auditoria`, `/api/assistente/v1/acoes`, `/api/assistente/v1/vinculos`, `/api/assistente/v1/hoje`, `/api/assistente/v1/pedidos`, `/api/assistente/v1/compras/leitura`, e demais consultas de leitura.
 ---
 
 ### M12 · Fiscal
@@ -625,7 +637,7 @@ pesoFinalG    = Σ pesoCozido (ou quantidade líquida quando não há cocção)
 
 ### 6.3 Auditoria
 
-`AuditLog` registra ações sensíveis com `tenantId`, usuário, entidade, ação, antes e depois. Exemplos: desconto, cancelamento, alteração de preço, pagamento, convites, suporte, status do piloto e Pix manual.
+`AuditLog` registra ações sensíveis com `tenantId`, usuário, entidade, ação, antes e depois. Exemplos: desconto, cancelamento, alteração de preço, pagamento, convites, suporte, status do piloto, Pix manual, mudanças de assinatura no admin e concessão de créditos extras do assistente.
 
 ### 6.4 LGPD e privacidade
 
@@ -801,6 +813,7 @@ CANCELADO (com motivo, nos estados permitidos)
 - Pedidos do mês civil, produtos ativos e membros ativos + convites pendentes.
 - Estado `NORMAL`, `AVISO` (≥ 80%) ou `ATINGIDO` (≥ 100%).
 - Verificação transacional no momento da criação; aviso na tela de assinatura.
+- Créditos do assistente no mês civil do fuso do tenant: consumo atômico em `/cota`; estados `OK`, `QUASE_NO_LIMITE`, `ESGOTADO`, `ILIMITADO`. Limite efetivo = cota do plano + extras do mês. Overrides de pedidos/produtos/membros no admin: `override ?? plano`.
 
 ---
 
@@ -819,11 +832,18 @@ Convenções: models em português e `PascalCase`; tabelas em `snake_case` via `
 | `Membership` | Vínculo usuário–tenant com papel |
 | `Convite` | Convite de equipe com token hash e expiração |
 | `Sessao` | Sessão com refresh token hash |
-| `PlanoSaas` / `AssinaturaSaas` | Planos e assinatura do SaaS |
+| `PlanoSaas` / `AssinaturaSaas` | Planos (incl. `limiteCreditosAssistenteMes`) e assinatura (overrides de limites) |
 | `EventoWebhook` | Webhooks de pagamento com idempotência |
 | `AuditLog` | Auditoria de ações sensíveis |
 | `EventoProduto` | Eventos de funil e métricas |
 | `RateLimitJanela` | Janelas de rate limit |
+| `VinculoCanal` | Canal (Telegram) ↔ usuário/tenant do assistente |
+| `CodigoVinculo` | Código de vínculo de uso único |
+| `MensagemAssistente` / `ChamadaModeloAssistente` | Auditoria de mensagens e uso de modelo |
+| `AcaoAssistente` | Prévia/confirmação/desfazer de ações do chat |
+| `ConsumoCreditoAssistente` | Ledger de créditos consumidos |
+| `CreditoExtraAssistente` | Créditos extras concedidos no mês pelo backoffice |
+| `RascunhoCompra` | Rascunho de compra por foto/texto (assistente e painel) |
 
 ### 8.2 Catálogo e precificação
 
@@ -895,10 +915,12 @@ Convenções: models em português e `PascalCase`; tabelas em `snake_case` via `
 | Operação | `/api/v1/producao`, `/api/v1/producao/necessidades`, `/api/v1/producao/ordens`, `/api/v1/producao/ordens/:id/itens`, `/api/v1/listas-compras`, `/api/v1/listas-compras/:id`, `/api/v1/listas-compras/:id/texto`, `/api/v1/listas-compras/:id/pdf`, `/api/v1/entregas`, `/api/v1/entregas/:id`, `/api/v1/clientes`, `/api/v1/clientes/:id`, `/api/v1/clientes/:id/pedidos`, `/api/v1/clientes/:id/ultimo-pedido` |
 | Estoque | `/api/v1/estoque/insumos`, `/api/v1/estoque/movimentacoes`, `/api/v1/estoque/produtos`, `/api/v1/estoque/produtos/movimentacoes`, `/api/v1/compras`, `/api/v1/compras/por-nota` |
 | Financeiro | `/api/v1/financeiro/resumo`, `/api/v1/financeiro/margens` |
-| IA | `/api/v1/ia/importar-insumos`, `/api/v1/ia/ocr-rotulo`, `/api/v1/ia/importar-nota` |
-| Plataforma | `/api/v1/plataforma/negocios`, `/api/v1/plataforma/negocios/:id/assinatura`, `/api/v1/plataforma/piloto`, `/api/v1/plataforma/piloto/:id`, `/api/v1/plataforma/suporte`, `/api/v1/plataforma/webhooks`, `/api/v1/plataforma/webhooks/:id/reprocessar` |
+| IA (painel) | `/api/v1/ia/importar-insumos`, `/api/v1/ia/ocr-rotulo`, `/api/v1/ia/importar-nota` |
+| Assistente (painel) | `/api/v1/assistente/cotas`, `/api/v1/assistente/uso`, `/api/v1/assistente/uso/mensagens`, `/api/v1/assistente/acoes`, `/api/v1/assistente/vinculos`, `/api/v1/assistente/codigos` |
+| Assistente (n8n) | `/api/assistente/v1/cota`, `/api/assistente/v1/auditoria`, `/api/assistente/v1/acoes`, `/api/assistente/v1/vinculos`, `/api/assistente/v1/compras/leitura`, `/api/assistente/v1/{hoje,pedidos,estoque,producao,margens,alertas,entregas,listas-compras,…}` |
+| Plataforma | `/api/v1/plataforma/negocios`, `/api/v1/plataforma/negocios/:id`, `/api/v1/plataforma/negocios/:id/assinatura`, `/api/v1/plataforma/negocios/:id/creditos`, `/api/v1/plataforma/negocios/:id/creditos-assistente`, `/api/v1/plataforma/planos`, `/api/v1/plataforma/piloto`, `/api/v1/plataforma/piloto/:id`, `/api/v1/plataforma/suporte`, `/api/v1/plataforma/webhooks`, `/api/v1/plataforma/webhooks/:id/reprocessar` |
 | Webhooks | `/api/webhooks/pagamentos` |
-| Cron | `/api/cron/trial-e-inadimplencia`, `/api/cron/recorrencias` |
+| Cron | `/api/cron/trial-e-inadimplencia`, `/api/cron/recorrencias`, `/api/cron/auditoria-assistente` |
 | Saúde | `/api/health` |
 
 ### 9.3 Integrações externas
@@ -906,8 +928,9 @@ Convenções: models em português e `PascalCase`; tabelas em `snake_case` via `
 | Integração | Uso | Configuração |
 | --- | --- | --- |
 | Asaas | Assinatura SaaS, cobrança e webhook | `ASAAS_API_KEY`, `ASAAS_API_URL`, `ASAAS_WEBHOOK_TOKEN` |
-| OpenRouter | IA de texto e visão | `OPENROUTER_API_KEY` (e fallback TokenRouter) |
+| OpenRouter | IA de texto e visão (painel e modelos do bot) | `OPENROUTER_API_KEY` (e fallback TokenRouter) |
 | TokenRouter | Fallback em `429` | `TOKENROUTER_API_KEY` |
+| n8n | Orquestração do assistente no Telegram | `PRATIO_ASSISTENTE_SEGREDO` (e URL pública do Pratio) |
 | Resend / SMTP | E-mail transacional | `RESEND_API_KEY` ou `SMTP_*` |
 | S3 | Logos e arquivos | `S3_*` |
 | Sentry | Erros | `SENTRY_*` |
@@ -938,7 +961,7 @@ pnpm dev
 - `APP_URL`
 - `CRON_SECRET` (para jobs)
 
-Opcionais: `PAYMENT_GATEWAY`, `ASAAS_*`, `CADASTRO_SOMENTE_CONVITE`, `SMTP_*`, `RESEND_API_KEY`, `S3_*`, `OPENROUTER_API_KEY`, `TOKENROUTER_API_KEY`, `SENTRY_*`, `RATE_LIMIT_MULTIPLICADOR`.
+Opcionais: `PAYMENT_GATEWAY`, `ASAAS_*`, `CADASTRO_SOMENTE_CONVITE`, `SMTP_*`, `RESEND_API_KEY`, `S3_*`, `OPENROUTER_API_KEY`, `TOKENROUTER_API_KEY`, `PRATIO_ASSISTENTE_SEGREDO`, `SENTRY_*`, `RATE_LIMIT_MULTIPLICADOR`.
 
 ### 10.3 Comandos
 
@@ -995,7 +1018,7 @@ Logins de demonstração: `demo@pratio.local` e `dagabs@pratio.local` (senha de 
 | M8 | Validação da importação de nota com chave de visão e notas reais |
 | M9 | RF-903 (lançamentos), RF-904 (rankings), RF-905 (CSV) |
 | M10 | RF-1003 (metas por cliente), RF-1004 (sugestão de combinação) |
-| M11 | RF-1102, RF-1103 e RF-1104 |
+| M11 | RF-1102, RF-1103 e RF-1104; backfill opcional de créditos anteriores ao `/cota` |
 | M12 | Emissão fiscal e limite do MEI |
 
 ### 11.2 Próximos recortes sugeridos

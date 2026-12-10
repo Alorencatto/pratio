@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T19:21:16.202Z
-> Files: 799 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T11:57:27.237Z
+> Files: 805 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -365,6 +365,10 @@
 ## app/api/assistente/v1/auditoria/
 
 - `route.ts` — Next.js API route (~136 tok)
+
+## app/api/assistente/v1/compras/nfce/
+
+- `route.ts` — POST /api/assistente/v1/compras/nfce — busca a NFC-e no portal SEFAZ-SP pela URL do QR. (~176 tok)
 
 ## app/api/assistente/v1/entregas/
 
@@ -1269,11 +1273,11 @@
 ## docs/
 
 - `arquivo-issues-github-2026-12-04.md` — Arquivo das issues do GitHub — Pratio (~84268 tok)
-- `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~14229 tok)
+- `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~15597 tok)
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6838 tok)
 - `modulos-e-funcionalidades.md` — Pratio — Módulos e funcionalidades (~9267 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~54517 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~11472 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~54606 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~11592 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 - `revisao-m0-m7.md` — Revisão de implementação M0–M7 (~783 tok)
 
@@ -1364,7 +1368,9 @@
 - `0079-etiqueta-marca-e-prazo.md` — 0079 — Etiqueta com marca, prazo em destaque e porções calculadas (~427 tok)
 - `0080-etiqueta-por-pedido.md` — 0080 — Etiqueta por pedido (expedição com marca) (~262 tok)
 - `0081-pacotes-prepagos.md` — 0081 — Pacotes pré-pagos com saldo de unidades (~500 tok)
+- `0083-compra-por-foto-no-assistente.md` — ADR 0083 — Compra por foto/texto no assistente (Fatia 1) (~513 tok)
 - `0086-detalhe-negocio-e-gestao-assinatura.md` — 0086 — Detalhe do negócio e gestão de assinatura (RF-010) (~330 tok)
+- `0087-ocr-somark-e-agente-nfce-sefaz.md` — ADR 0087 — OCR Somark + agente NFC-e SEFAZ no assistente (~419 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
 - `README.md` — Project documentation (~2279 tok)
 
@@ -1411,6 +1417,8 @@
 - `marcacao-producao.ts` — Validação pura da marcação leve de produção (RF-509 / D91). (~317 tok)
 - `modulos.test.ts` — Declares comparacao (~276 tok)
 - `modulos.ts` — Módulos que podem ser ligados ou desligados. O CORE (insumos, receitas, produtos, pedidos...) é semp (~618 tok)
+- `nfce-sefaz-sp.test.ts` — Declares fixture (~622 tok)
+- `nfce-sefaz-sp.ts` — NFC-e SP (portal SEFAZ): validação de URL, limpeza de HTML e extração determinística. (~1847 tok)
 - `normalizar-proposta-da-nota.test.ts` (~700 tok)
 - `normalizar-proposta-da-nota.ts` — Aceita centavos inteiros ou reais com decimais/vírgula. (~1770 tok)
 - `nota-de-compra.test.ts` — Declares insumos (~494 tok)
@@ -1470,7 +1478,7 @@
 
 ## lib/schemas/
 
-- `assistente.ts` — `PEDIDO_ENTREGAR` permanece aceito: o fluxo publicado do n8n ainda envia esse tipo para concluir a e (~1581 tok)
+- `assistente.ts` — POST /api/assistente/v1/compras/nfce — proxy da URL do QR SEFAZ-SP (n8n → Pratio). (~2332 tok)
 - `compra-por-nota.test.ts` — Declares base (~567 tok)
 - `compra.ts` — Confirmação da importação de nota (RF-806): vincula ou cria insumos e registra a compra. (~1010 tok)
 - `custo-indireto.ts` — Zod schemas: esquemaCustoIndireto, esquemaAtualizarCustoIndireto, esquemaFiltrosCustosIndiretos (~679 tok)
@@ -1544,6 +1552,7 @@
 - `acoes-pedido.ts` — Exports prepararStatus, prepararPagamento, concluirStatus, concluirPagamento (~2523 tok)
 - `acoes.ts` — Exports prepararAcao, resolverAcao (~2193 tok)
 - `consultas.ts` — Exports consultaHoje, consultaPedidos, consultaPedidoDetalhe, consultaEntregas + 7 more (~2818 tok)
+- `nfce-sefaz.ts` — Busca a página pública da NFC-e SP a partir da URL do QR. (~666 tok)
 - `textos.test.ts` — Declares base (~546 tok)
 - `textos.ts` — Exports textoDoPainelDeHoje, textoDePedidos, textoDePedidoDetalhe, textoDeEntregas + 5 more (~1671 tok)
 

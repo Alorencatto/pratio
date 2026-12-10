@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-08T19:21:16.202Z",
-    "fileCount": 799,
+    "lastScanned": "2026-12-10T11:57:27.237Z",
+    "fileCount": 805,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ec4226745cb24ce70fc531613e653b2f3370e6800f8bca47e5ca15595c8463f2",
-    "storeUpdatedAt": "2026-12-08T19:21:16.224Z",
-    "rootHash": "17862e86d7efea02"
+    "renderedHash": "0166bb27d471a0e5d6d1a43b2a6b2933e7a41130061e4412c6d4f4b577f9e1ac",
+    "storeUpdatedAt": "2026-12-10T11:57:27.244Z",
+    "rootHash": "c07fb4cee5d63729"
   },
   "files": {
     "AGENTS.md": {
@@ -32,11 +32,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 54517,
-      "hash": "6a33d692d03cf524",
-      "size": 222988,
-      "mtimeMs": 1796753064991.5725,
-      "updatedAt": "2026-12-08T18:04:25.169Z",
+      "tokens": 54606,
+      "hash": "062e24e05fc74926",
+      "size": 223348,
+      "mtimeMs": 1796902621056.5913,
+      "updatedAt": "2026-12-10T11:37:01.223Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -398,11 +398,11 @@
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 11472,
-      "hash": "72a04e5416a449e6",
-      "size": 46309,
-      "mtimeMs": 1796753067211.1948,
-      "updatedAt": "2026-12-08T18:04:27.315Z",
+      "tokens": 11592,
+      "hash": "6acc88756a24a542",
+      "size": 46791,
+      "mtimeMs": 1796903847160.0215,
+      "updatedAt": "2026-12-10T11:57:27.237Z",
       "source": "hook"
     },
     "README.md": {
@@ -12478,11 +12478,11 @@
     },
     "docs/documentacao-do-sistema.md": {
       "description": "Pratio — Documentação do sistema",
-      "tokens": 14229,
-      "hash": "17520e9addde8548",
-      "size": 58597,
-      "mtimeMs": 1796648149300.1719,
-      "updatedAt": "2026-12-07T12:55:49.468Z",
+      "tokens": 15597,
+      "hash": "8664f8eceb5aaa96",
+      "size": 64184,
+      "mtimeMs": 1796900814442.8826,
+      "updatedAt": "2026-12-10T11:06:54.532Z",
       "source": "hook"
     },
     "docs/modulos-e-funcionalidades.md": {
@@ -13413,10 +13413,13 @@
       "source": "md-import"
     },
     "lib/schemas/assistente.ts": {
-      "description": "`PEDIDO_ENTREGAR` permanece aceito: o fluxo publicado do n8n ainda envia esse tipo para concluir a e",
-      "tokens": 1581,
-      "updatedAt": "2026-12-06T10:39:14.601Z",
-      "source": "md-import"
+      "description": "POST /api/assistente/v1/compras/nfce — proxy da URL do QR SEFAZ-SP (n8n → Pratio).",
+      "tokens": 2332,
+      "hash": "da713d30febdf128",
+      "size": 8169,
+      "mtimeMs": 1796903734344.7136,
+      "updatedAt": "2026-12-10T11:55:34.418Z",
+      "source": "hook"
     },
     "lib/services/pagamentos-de-pedido.ts": {
       "description": "Exports aplicarRegistroDePagamento, aplicarEstornoDePagamento, registrarPagamento, estornarPagamento",
@@ -16799,6 +16802,120 @@
           "tokens": 1084
         }
       ]
+    },
+    "docs/decisoes/0083-compra-por-foto-no-assistente.md": {
+      "description": "ADR 0083 — Compra por foto/texto no assistente (Fatia 1)",
+      "tokens": 513,
+      "hash": "9a8776485e54d108",
+      "size": 2106,
+      "mtimeMs": 1796902613135.1155,
+      "updatedAt": "2026-12-10T11:36:53.192Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0087-ocr-somark-e-agente-nfce-sefaz.md": {
+      "description": "ADR 0087 — OCR Somark + agente NFC-e SEFAZ no assistente",
+      "tokens": 419,
+      "hash": "365db3d449e71fff",
+      "size": 1710,
+      "mtimeMs": 1796903837835.244,
+      "updatedAt": "2026-12-10T11:57:17.899Z",
+      "source": "hook"
+    },
+    "lib/domain/nfce-sefaz-sp.ts": {
+      "description": "NFC-e SP (portal SEFAZ): validação de URL, limpeza de HTML e extração determinística.",
+      "tokens": 1847,
+      "hash": "b3991502784a3372",
+      "size": 6572,
+      "mtimeMs": 1796903708953.7297,
+      "updatedAt": "2026-12-10T11:55:09.051Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "normalizarUrlNfceSp",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 49,
+          "tokens": 150
+        },
+        {
+          "name": "htmlNfceParaTexto",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 61,
+          "tokens": 115
+        },
+        {
+          "name": "dinheiroBrParaNumero",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 67,
+          "tokens": 59
+        },
+        {
+          "name": "qtdBrParaNumero",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 74,
+          "tokens": 77
+        },
+        {
+          "name": "digitoVerificadorChaveNfce",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 87,
+          "tokens": 114
+        },
+        {
+          "name": "validarChaveNfce",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 98,
+          "tokens": 132
+        },
+        {
+          "name": "extrairNfceSpDoTexto",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 188,
+          "tokens": 1004
+        }
+      ]
+    },
+    "lib/services/assistente/nfce-sefaz.ts": {
+      "description": "Busca a página pública da NFC-e SP a partir da URL do QR.",
+      "tokens": 666,
+      "hash": "b8529a8a50842ffa",
+      "size": 2338,
+      "mtimeMs": 1796903720839.9116,
+      "updatedAt": "2026-12-10T11:55:20.915Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "buscarNfceSpPelaUrlDoQr",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 87,
+          "tokens": 494
+        }
+      ]
+    },
+    "app/api/assistente/v1/compras/nfce/route.ts": {
+      "description": "POST /api/assistente/v1/compras/nfce — busca a NFC-e no portal SEFAZ-SP pela URL do QR.",
+      "tokens": 176,
+      "hash": "e76620f379501bba",
+      "size": 616,
+      "mtimeMs": 1796903737173.606,
+      "updatedAt": "2026-12-10T11:55:37.238Z",
+      "source": "hook"
+    },
+    "lib/domain/nfce-sefaz-sp.test.ts": {
+      "description": "Declares fixture",
+      "tokens": 622,
+      "hash": "2579f4390fcae91d",
+      "size": 2177,
+      "mtimeMs": 1796903746712.3184,
+      "updatedAt": "2026-12-10T11:55:46.776Z",
+      "source": "hook"
     }
   },
   "preamble": [

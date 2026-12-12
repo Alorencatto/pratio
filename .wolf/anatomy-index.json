@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-10T12:16:18.800Z",
-    "fileCount": 805,
+    "lastScanned": "2026-12-12T19:20:28.327Z",
+    "fileCount": 852,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2963ef5373c74fbc385b4002754c7fc96589aaf0231e39735d413feda08976a1",
-    "storeUpdatedAt": "2026-12-10T12:16:18.806Z",
-    "rootHash": "61530ab6ef7f32d5"
+    "renderedHash": "d2aeaa87202add60333af61da491d0f3de2fb7ffb731faa7e790cffb140f06ed",
+    "storeUpdatedAt": "2026-12-12T19:20:28.333Z",
+    "rootHash": "daf8197c47727d95"
   },
   "files": {
     "AGENTS.md": {
@@ -32,11 +32,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 54606,
-      "hash": "062e24e05fc74926",
-      "size": 223348,
-      "mtimeMs": 1796902621056.5913,
-      "updatedAt": "2026-12-10T11:37:01.223Z",
+      "tokens": 54758,
+      "hash": "ecf4d1879843ee14",
+      "size": 223975,
+      "mtimeMs": 1797086712929.61,
+      "updatedAt": "2026-12-12T14:45:12.992Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -182,11 +182,11 @@
     },
     "lib/prisma.ts": {
       "description": "Client Prisma BRUTO (sem isolamento de tenant).",
-      "tokens": 274,
-      "hash": "575825895d51e21d",
-      "size": 962,
-      "mtimeMs": 1796033203798.6013,
-      "updatedAt": "2026-11-30T10:06:43.858Z",
+      "tokens": 381,
+      "hash": "7896b9ea291b6860",
+      "size": 1347,
+      "mtimeMs": 1797103228270.4653,
+      "updatedAt": "2026-12-12T19:20:28.327Z",
       "source": "hook"
     },
     "lib/config/planos.ts": {
@@ -302,24 +302,13 @@
       "source": "hook"
     },
     "eslint.config.mjs": {
-      "description": "ESLint flat configuration",
-      "tokens": 1041,
-      "hash": "02aaf0c6bb92f537",
-      "size": 3932,
-      "mtimeMs": 1796079694082.9143,
-      "updatedAt": "2026-12-06T23:11:35.122Z",
-      "source": "scan",
-      "symbols": [
-        {
-          "name": "ELEMENTOS_PROIBIDOS",
-          "kind": "fn",
-          "startLine": 16,
-          "endLine": 21,
-          "tokens": 74
-        }
-      ],
-      "symbolSource": "ts",
-      "importance": 0.1209
+      "description": "Quem pode importar o client Prisma bruto (sem tenant). Ver lib/prisma.ts e seção 8.1.",
+      "tokens": 1095,
+      "hash": "6743e3dcc8b8fe9c",
+      "size": 4137,
+      "mtimeMs": 1797103168424.824,
+      "updatedAt": "2026-12-12T19:19:28.484Z",
+      "source": "hook"
     },
     "vitest.config.ts": {
       "description": "Vitest test configuration",
@@ -389,20 +378,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 2279,
-      "hash": "42a43b0f2823f961",
-      "size": 9240,
-      "mtimeMs": 1796753062723.4265,
-      "updatedAt": "2026-12-08T18:04:22.825Z",
+      "tokens": 2362,
+      "hash": "6d7df09c27a749d2",
+      "size": 9575,
+      "mtimeMs": 1797086711264.5842,
+      "updatedAt": "2026-12-12T14:45:11.317Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 11592,
-      "hash": "6acc88756a24a542",
-      "size": 46791,
-      "mtimeMs": 1796903847160.0215,
-      "updatedAt": "2026-12-10T11:57:27.237Z",
+      "tokens": 11903,
+      "hash": "ade837c4522c2a89",
+      "size": 48041,
+      "mtimeMs": 1797086716250.54,
+      "updatedAt": "2026-12-12T14:45:16.308Z",
       "source": "hook"
     },
     "README.md": {
@@ -627,26 +616,26 @@
     },
     "app/(app)/configuracoes/page.tsx": {
       "description": "RF-004/RF-005 e #130: Dono edita negócio; qualquer membro gerencia o vínculo do assistente.",
-      "tokens": 801,
-      "hash": "15c98c56b8c6dc93",
-      "size": 2807,
-      "mtimeMs": 1796648093947.649,
-      "updatedAt": "2026-12-07T12:54:54.018Z",
+      "tokens": 1203,
+      "hash": "1110f224926ff8b8",
+      "size": 4212,
+      "mtimeMs": 1797103209286.3618,
+      "updatedAt": "2026-12-12T19:20:09.342Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PaginaDeConfiguracoes",
           "kind": "fn",
-          "startLine": 16,
-          "endLine": 23,
+          "startLine": 21,
+          "endLine": 28,
           "tokens": 46
         },
         {
           "name": "ConteudoDasConfiguracoes",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 66,
-          "tokens": 529
+          "startLine": 29,
+          "endLine": 94,
+          "tokens": 832
         }
       ]
     },
@@ -2432,19 +2421,26 @@
     },
     "lib/services/status-do-pedido.ts": {
       "description": "Exports aplicarTransicaoDeStatus, transicionarStatus",
-      "tokens": 1149,
-      "hash": "2aba9c057a63fb7d",
-      "size": 3840,
-      "mtimeMs": 1796303984112.7651,
-      "updatedAt": "2026-12-06T10:39:14.601Z",
-      "source": "md-import",
+      "tokens": 1296,
+      "hash": "3d5f1eb7c3a5520f",
+      "size": 4540,
+      "mtimeMs": 1797085170362.7002,
+      "updatedAt": "2026-12-12T14:19:30.414Z",
+      "source": "hook",
       "symbols": [
+        {
+          "name": "aplicarTransicaoDeStatus",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 102,
+          "tokens": 928
+        },
         {
           "name": "transicionarStatus",
           "kind": "fn",
-          "startLine": 17,
-          "endLine": 97,
-          "tokens": 910
+          "startLine": 103,
+          "endLine": 117,
+          "tokens": 155
         }
       ]
     },
@@ -3735,79 +3731,77 @@
     },
     "components/pedidos/pedido-linha.ts": {
       "description": "Pedido como a listagem (`GET /api/v1/pedidos`) devolve, usado pela tabela e pelo kanban (RF-402).",
-      "tokens": 754,
-      "hash": "9e57cf1a9ca1a788",
-      "size": 2644,
-      "mtimeMs": 1796392921990.9573,
-      "updatedAt": "2026-12-06T23:11:35.104Z",
-      "source": "scan",
+      "tokens": 936,
+      "hash": "60f852c50c96137d",
+      "size": 3286,
+      "mtimeMs": 1797085231313.5298,
+      "updatedAt": "2026-12-12T14:20:31.364Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "PedidoLinha",
           "kind": "section",
           "startLine": 12,
-          "endLine": 22,
-          "tokens": 89
+          "endLine": 28,
+          "tokens": 128
         },
         {
           "name": "PaginaDePedidos",
           "kind": "section",
-          "startLine": 24,
-          "endLine": 27,
-          "tokens": 26
-        },
-        {
-          "name": "STATUS_DO_PEDIDO",
-          "kind": "fn",
           "startLine": 29,
-          "endLine": 31,
-          "tokens": 72
+          "endLine": 37,
+          "tokens": 98
         },
         {
           "name": "rotuloDoStatus",
           "kind": "fn",
-          "startLine": 33,
-          "endLine": 33,
-          "tokens": 27
+          "startLine": 38,
+          "endLine": 39,
+          "tokens": 28
         },
         {
           "name": "rotuloDoAvanco",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 38,
-          "tokens": 50
+          "startLine": 40,
+          "endLine": 53,
+          "tokens": 140
+        },
+        {
+          "name": "rotuloCurtoDoAvanco",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 59,
+          "tokens": 84
         },
         {
           "name": "rotuloDaMudanca",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 42,
-          "tokens": 52
+          "startLine": 60,
+          "endLine": 65,
+          "tokens": 83
         },
         {
           "name": "dataBR",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 47,
-          "tokens": 21
+          "startLine": 66,
+          "endLine": 69,
+          "tokens": 34
         },
         {
           "name": "varianteDoPagamento",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 56,
-          "tokens": 72
+          "startLine": 70,
+          "endLine": 77,
+          "tokens": 96
         },
         {
           "name": "resumoDosItens",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 64,
-          "tokens": 108
+          "startLine": 78,
+          "endLine": 86,
+          "tokens": 132
         }
-      ],
-      "symbolSource": "ts",
-      "importance": 0.5045
+      ]
     },
     "components/pedidos/periodo-dos-pedidos.ts": {
       "description": "Mesma leitura no servidor e no cliente, para a primeira página não piscar outro conjunto.",
@@ -3941,30 +3935,28 @@
     },
     "components/pedidos/cartao-do-pedido.tsx": {
       "description": "Card operacional: quem é, o que leva, e o próximo passo sem abrir o pedido.",
-      "tokens": 964,
-      "hash": "70ec4a0c32f2bb0f",
-      "size": 3377,
-      "mtimeMs": 1796392907829.9248,
-      "updatedAt": "2026-12-06T23:11:35.101Z",
-      "source": "scan",
+      "tokens": 1090,
+      "hash": "84ad4b6223d234f3",
+      "size": 3820,
+      "mtimeMs": 1797085233320.8835,
+      "updatedAt": "2026-12-12T14:20:33.378Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "CartaoDoPedidoProps",
           "kind": "section",
-          "startLine": 28,
-          "endLine": 36,
-          "tokens": 72
+          "startLine": 29,
+          "endLine": 39,
+          "tokens": 96
         },
         {
           "name": "CartaoDoPedido",
           "kind": "fn",
-          "startLine": 39,
-          "endLine": 81,
-          "tokens": 603
+          "startLine": 40,
+          "endLine": 89,
+          "tokens": 716
         }
-      ],
-      "symbolSource": "ts",
-      "importance": 0.1869
+      ]
     },
     "components/pedidos/quadro-kanban.tsx": {
       "description": "Distância (px) que o ponteiro precisa percorrer para um clique virar arrasto.",
@@ -9583,42 +9575,29 @@
       "importance": 0.2237
     },
     "components/clientes/formulario-cliente.tsx": {
-      "description": "ENDERECO_VAZIO — uses useRouter, useState",
-      "tokens": 2870,
-      "hash": "d9fa20771b43b0d8",
-      "size": 10059,
-      "mtimeMs": 1796417319708.323,
-      "updatedAt": "2026-12-06T23:11:35.084Z",
-      "source": "scan",
+      "description": "ENDERECO_VAZIO",
+      "tokens": 3552,
+      "hash": "35f1ff99758f928e",
+      "size": 12448,
+      "mtimeMs": 1797085295297.5564,
+      "updatedAt": "2026-12-12T14:21:35.351Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "InicialClienteFormulario",
           "kind": "section",
-          "startLine": 23,
-          "endLine": 48,
-          "tokens": 173
-        },
-        {
-          "name": "ENDERECO_VAZIO",
-          "kind": "fn",
-          "startLine": 50,
-          "endLine": 61,
-          "tokens": 62
+          "startLine": 28,
+          "endLine": 67,
+          "tokens": 238
         },
         {
           "name": "FormularioCliente",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 255,
-          "tokens": 2357
+          "startLine": 68,
+          "endLine": 287,
+          "tokens": 2930
         }
-      ],
-      "symbolSource": "ts",
-      "imports": [
-        "components/clientes/editor-de-enderecos.tsx"
-      ],
-      "importance": 0.1209,
-      "skeleton": "export interface InicialClienteFormulario {\nconst ENDERECO_VAZIO = (padrao: boolean): EnderecoFormulario => ({\nexport function FormularioCliente({ inicial }: { inicial?: InicialClienteFormulario }) {"
+      ]
     },
     "components/clientes/historico-de-pedidos.tsx": {
       "description": "HistoricoDePedidosCliente — renders table",
@@ -9895,78 +9874,54 @@
       "importance": 0.1209
     },
     "components/configuracoes/painel-configuracoes.tsx": {
-      "description": "Só o Dono edita negócio, preços e custos; os demais veem só o Assistente.",
-      "tokens": 840,
-      "hash": "2720cbfcc0d60d03",
-      "size": 2946,
-      "mtimeMs": 1796581843290.5073,
-      "updatedAt": "2026-12-06T23:11:35.087Z",
-      "source": "scan",
+      "description": "Só o Dono edita negócio e preços; os demais veem só o Assistente.",
+      "tokens": 1454,
+      "hash": "cdbbe4c98b616ccb",
+      "size": 5107,
+      "mtimeMs": 1797103207622.6367,
+      "updatedAt": "2026-12-12T19:20:07.678Z",
+      "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 24,
-          "endLine": 32,
-          "tokens": 90
+          "startLine": 31,
+          "endLine": 48,
+          "tokens": 226
         },
         {
           "name": "PainelConfiguracoes",
           "kind": "fn",
-          "startLine": 33,
-          "endLine": 86,
-          "tokens": 507
+          "startLine": 49,
+          "endLine": 125,
+          "tokens": 906
         }
-      ],
-      "imports": [
-        "components/configuracoes/formulario-configuracoes.tsx",
-        "components/configuracoes/secao-precos-margem.tsx",
-        "components/configuracoes/custos-indiretos.tsx",
-        "components/configuracoes/secao-uso-assistente.tsx",
-        "components/configuracoes/secao-assistente.tsx"
-      ],
-      "importance": 0.1209
+      ]
     },
     "components/configuracoes/secao-assistente.tsx": {
-      "description": "rotuloCanal — renders table — uses useState",
-      "tokens": 1742,
-      "hash": "3e8dd546fc9a6dd9",
-      "size": 6126,
-      "mtimeMs": 1796459655538.1538,
-      "updatedAt": "2026-12-06T23:11:35.087Z",
-      "source": "scan",
+      "description": "rotuloCanal — renders table",
+      "tokens": 1776,
+      "hash": "447a448015fd9023",
+      "size": 6249,
+      "mtimeMs": 1797086693015.7974,
+      "updatedAt": "2026-12-12T14:44:53.074Z",
+      "source": "hook",
       "symbols": [
-        {
-          "name": "Vinculo",
-          "kind": "section",
-          "startLine": 16,
-          "endLine": 24,
-          "tokens": 67
-        },
-        {
-          "name": "CodigoGerado",
-          "kind": "section",
-          "startLine": 26,
-          "endLine": 26,
-          "tokens": 24
-        },
         {
           "name": "dataLocal",
           "kind": "fn",
           "startLine": 33,
-          "endLine": 35,
-          "tokens": 41
+          "endLine": 36,
+          "tokens": 42
         },
         {
           "name": "SecaoAssistente",
           "kind": "fn",
           "startLine": 37,
-          "endLine": 175,
-          "tokens": 1397
+          "endLine": 178,
+          "tokens": 1432
         }
-      ],
-      "symbolSource": "ts",
-      "importance": 0.1415
+      ]
     },
     "components/configuracoes/secao-precos-margem.tsx": {
       "description": "SecaoPrecosMargem",
@@ -11030,38 +10985,28 @@
     },
     "components/pedidos/detalhe-do-pedido.tsx": {
       "description": "ETAPAS",
-      "tokens": 2549,
-      "hash": "0cb508219de170de",
-      "size": 8938,
-      "mtimeMs": 1796224315506.0254,
-      "updatedAt": "2026-12-06T23:11:35.102Z",
-      "source": "scan",
+      "tokens": 2883,
+      "hash": "75f336bc936fe849",
+      "size": 10108,
+      "mtimeMs": 1797085258370.578,
+      "updatedAt": "2026-12-12T14:20:58.424Z",
+      "source": "hook",
       "symbols": [
-        {
-          "name": "Pedido",
-          "kind": "section",
-          "startLine": 30,
-          "endLine": 30,
-          "tokens": 19
-        },
         {
           "name": "formatarDataHora",
           "kind": "fn",
-          "startLine": 44,
-          "endLine": 45,
+          "startLine": 46,
+          "endLine": 48,
           "tokens": 42
         },
         {
           "name": "DetalheDoPedido",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 221,
-          "tokens": 2029
+          "startLine": 49,
+          "endLine": 246,
+          "tokens": 2332
         }
-      ],
-      "symbolSource": "ts",
-      "importance": 0.1209,
-      "skeleton": "type Pedido = NonNullable<Awaited<ReturnType<typeof obterPedido>>>\nconst formatarDataHora = (d: Date | string) =>\nexport function DetalheDoPedido({"
+      ]
     },
     "components/pedidos/dialogo-cancelamento.tsx": {
       "description": "Diálogo destrutivo de confirmação com motivo obrigatório (RF-408).",
@@ -13031,11 +12976,11 @@
     },
     "prisma/schema.prisma": {
       "description": "Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design.",
-      "tokens": 18572,
-      "hash": "c655ca204229e2ff",
-      "size": 69763,
-      "mtimeMs": 1796752796887.38,
-      "updatedAt": "2026-12-08T17:59:57.007Z",
+      "tokens": 19498,
+      "hash": "1656dd80cdfc827b",
+      "size": 73246,
+      "mtimeMs": 1797085046319.405,
+      "updatedAt": "2026-12-12T14:17:26.383Z",
       "source": "hook"
     },
     "prisma/migrations/20261206070000_marcacao_producao_leve/migration.sql": {
@@ -13049,39 +12994,39 @@
     },
     "lib/tenant/regras-de-tenant.ts": {
       "description": "Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta",
-      "tokens": 1398,
-      "hash": "acfc667c5ea496a5",
-      "size": 4928,
-      "mtimeMs": 1796653046629.209,
-      "updatedAt": "2026-12-07T14:17:26.745Z",
+      "tokens": 1457,
+      "hash": "2258e7f926d56813",
+      "size": 5135,
+      "mtimeMs": 1797085048262.783,
+      "updatedAt": "2026-12-12T14:17:28.322Z",
       "source": "hook",
       "symbols": [
         {
           "name": "exigirSemDivergencia",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 116,
+          "startLine": 120,
+          "endLine": 125,
           "tokens": 72
         },
         {
           "name": "comTenantNoWhere",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 123,
+          "startLine": 126,
+          "endLine": 132,
           "tokens": 108
         },
         {
           "name": "comTenantNaLinha",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 133,
+          "startLine": 133,
+          "endLine": 142,
           "tokens": 109
         },
         {
           "name": "aplicarTenant",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 167,
+          "startLine": 143,
+          "endLine": 176,
           "tokens": 418
         }
       ]
@@ -13476,9 +13421,98 @@
     },
     "lib/services/assistente/acoes-nucleo.ts": {
       "description": "Mesmos papéis de `POST /api/v1/pedidos/[id]/status`.",
-      "tokens": 1297,
-      "updatedAt": "2026-12-06T10:39:14.601Z",
-      "source": "md-import"
+      "tokens": 2086,
+      "hash": "b9b0a5dcdb862e66",
+      "size": 7314,
+      "mtimeMs": 1797086687752.0583,
+      "updatedAt": "2026-12-12T14:44:47.807Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "identidadeDaAcao",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 47
+        },
+        {
+          "name": "veTodasAsAcoesDoAssistente",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 34,
+          "tokens": 62
+        },
+        {
+          "name": "identidadeDoCanalValida",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 48,
+          "tokens": 106
+        },
+        {
+          "name": "identidadeWhatsAppValida",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 52,
+          "tokens": 44
+        },
+        {
+          "name": "validarAcessoDaAcao",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 70,
+          "tokens": 196
+        },
+        {
+          "name": "exigirPapelDaAcao",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 91,
+          "tokens": 201
+        },
+        {
+          "name": "exigirPapelParaDesfazer",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 99,
+          "tokens": 72
+        },
+        {
+          "name": "podeDesfazerAcaoDoAssistente",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 114,
+          "tokens": 120
+        },
+        {
+          "name": "marcaViaCanal",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 120,
+          "tokens": 70
+        },
+        {
+          "name": "mesmaIntencaoDaAcao",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 150,
+          "tokens": 481
+        },
+        {
+          "name": "transacaoDaAcao",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 162,
+          "tokens": 158
+        },
+        {
+          "name": "gravarAcao",
+          "kind": "fn",
+          "startLine": 163,
+          "endLine": 177,
+          "tokens": 142
+        }
+      ]
     },
     "lib/services/assistente/acoes-pedido.ts": {
       "description": "Exports prepararStatus, prepararPagamento, concluirStatus, concluirPagamento",
@@ -13627,19 +13661,19 @@
     },
     "tests/integracao/pedidos-assistente.test.ts": {
       "description": "Declares ctxTelegram",
-      "tokens": 3181,
-      "hash": "5867213204caa9f3",
-      "size": 11153,
-      "mtimeMs": 1796563186367.9053,
-      "updatedAt": "2026-12-06T13:19:46.434Z",
+      "tokens": 3734,
+      "hash": "5ef4b6650f72d1a0",
+      "size": 13093,
+      "mtimeMs": 1797086729963.7078,
+      "updatedAt": "2026-12-12T14:45:30.022Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ctxTelegram",
           "kind": "fn",
           "startLine": 12,
-          "endLine": 238,
-          "tokens": 3038
+          "endLine": 285,
+          "tokens": 3591
         }
       ]
     },
@@ -14291,103 +14325,82 @@
     },
     "lib/services/pedidos.ts": {
       "description": "Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse",
-      "tokens": 6657,
-      "hash": "ff3cf2e83ed60d6f",
-      "size": 23315,
-      "mtimeMs": 1796653526029.2654,
-      "updatedAt": "2026-12-07T14:25:26.108Z",
+      "tokens": 5121,
+      "hash": "2fdf2b243ca96f88",
+      "size": 17933,
+      "mtimeMs": 1797103199245.1536,
+      "updatedAt": "2026-12-12T19:19:59.310Z",
       "source": "hook",
       "symbols": [
         {
           "name": "validarData",
           "kind": "fn",
-          "startLine": 30,
-          "endLine": 32,
+          "startLine": 49,
+          "endLine": 51,
           "tokens": 53
         },
         {
           "name": "formatar",
           "kind": "fn",
-          "startLine": 33,
-          "endLine": 33,
+          "startLine": 52,
+          "endLine": 52,
           "tokens": 18
         },
         {
           "name": "validarAprovacao",
           "kind": "fn",
-          "startLine": 34,
-          "endLine": 48,
+          "startLine": 53,
+          "endLine": 67,
           "tokens": 214
         },
         {
           "name": "garantirProdutosDoCliente",
           "kind": "fn",
-          "startLine": 49,
-          "endLine": 58,
+          "startLine": 68,
+          "endLine": 77,
           "tokens": 98
         },
         {
           "name": "dadosFinanceiros",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 87,
+          "startLine": 78,
+          "endLine": 106,
           "tokens": 422
         },
         {
           "name": "criarPedidoNaTransacao",
           "kind": "fn",
-          "startLine": 88,
-          "endLine": 167,
-          "tokens": 1491
+          "startLine": 107,
+          "endLine": 241,
+          "tokens": 1790
         },
         {
           "name": "criarPedido",
           "kind": "fn",
-          "startLine": 168,
-          "endLine": 192,
-          "tokens": 456
+          "startLine": 242,
+          "endLine": 274,
+          "tokens": 607
         },
         {
           "name": "travarCapacidade",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 198,
+          "startLine": 275,
+          "endLine": 280,
           "tokens": 97
         },
         {
           "name": "obterPedido",
           "kind": "fn",
-          "startLine": 199,
-          "endLine": 215,
-          "tokens": 558
+          "startLine": 281,
+          "endLine": 297,
+          "tokens": 570
         },
         {
           "name": "listarPedidos",
           "kind": "fn",
-          "startLine": 216,
-          "endLine": 225,
-          "tokens": 540
-        },
-        {
-          "name": "atualizarPedido",
-          "kind": "fn",
-          "startLine": 226,
-          "endLine": 266,
-          "tokens": 1252
-        },
-        {
-          "name": "duplicarPedido",
-          "kind": "fn",
-          "startLine": 267,
-          "endLine": 276,
-          "tokens": 384
-        },
-        {
-          "name": "cancelarPedido",
-          "kind": "fn",
-          "startLine": 277,
-          "endLine": 301,
-          "tokens": 478
+          "startLine": 298,
+          "endLine": 309,
+          "tokens": 569
         }
       ]
     },
@@ -15817,11 +15830,11 @@
     },
     "lib/domain/permissoes.ts": {
       "description": "Quem cadastra e altera insumos, receitas e produtos (seção 8.4). Cozinha só vê.",
-      "tokens": 649,
-      "hash": "d839327c113d6ad2",
-      "size": 2295,
-      "mtimeMs": 1796653011722.623,
-      "updatedAt": "2026-12-07T14:16:53.679Z",
+      "tokens": 933,
+      "hash": "0f5c9d9d70541329",
+      "size": 3294,
+      "mtimeMs": 1797085185939.2173,
+      "updatedAt": "2026-12-12T14:19:45.989Z",
       "source": "hook",
       "symbols": [
         {
@@ -15870,15 +15883,43 @@
           "name": "podeAcessarEntregas",
           "kind": "fn",
           "startLine": 47,
-          "endLine": 52,
-          "tokens": 54
+          "endLine": 53,
+          "tokens": 77
+        },
+        {
+          "name": "podeAcessarAgenda",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 58,
+          "tokens": 57
+        },
+        {
+          "name": "podeVerValoresDaAgenda",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 64,
+          "tokens": 66
+        },
+        {
+          "name": "podeEditarAgenda",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 70,
+          "tokens": 55
         },
         {
           "name": "podeAcessarEstoque",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 56,
-          "tokens": 37
+          "startLine": 71,
+          "endLine": 77,
+          "tokens": 85
+        },
+        {
+          "name": "podeGerenciarIntegracoes",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 81,
+          "tokens": 35
         }
       ]
     },
@@ -16883,19 +16924,19 @@
     },
     "lib/services/assistente/nfce-sefaz.ts": {
       "description": "Busca a página pública da NFC-e SP a partir da URL do QR.",
-      "tokens": 781,
-      "hash": "dcac7132f6109e58",
-      "size": 2743,
-      "mtimeMs": 1796904949793.2905,
-      "updatedAt": "2026-12-10T12:15:49.854Z",
+      "tokens": 896,
+      "hash": "3c29bd3e359697a9",
+      "size": 3148,
+      "mtimeMs": 1796906857947.294,
+      "updatedAt": "2026-12-10T12:47:38.014Z",
       "source": "hook",
       "symbols": [
         {
           "name": "buscarNfceSpPelaUrlDoQr",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 101,
-          "tokens": 609
+          "startLine": 35,
+          "endLine": 124,
+          "tokens": 655
         }
       ]
     },
@@ -16916,6 +16957,997 @@
       "mtimeMs": 1796903746712.3184,
       "updatedAt": "2026-12-10T11:55:46.776Z",
       "source": "hook"
+    },
+    "lib/domain/rotulos.ts": {
+      "description": "Verbo do botão que leva o pedido ao status. \"Cancelado\" nunca vira botão de avanço (RF-408).",
+      "tokens": 1006,
+      "hash": "79d65226bf11750b",
+      "size": 3536,
+      "mtimeMs": 1797085048973.79,
+      "updatedAt": "2026-12-12T14:17:29.029Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "corDoStatus",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 89,
+          "tokens": 64
+        },
+        {
+          "name": "corDoStatusEntrega",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 106,
+          "tokens": 139
+        },
+        {
+          "name": "dataAmigavel",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 114,
+          "tokens": 101
+        },
+        {
+          "name": "formatarPercentual",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 118,
+          "tokens": 42
+        },
+        {
+          "name": "formatarReais",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 122,
+          "tokens": 27
+        }
+      ]
+    },
+    "lib/tenant/regras-de-tenant.test.ts": {
+      "description": "Models que têm `tenantId String` obrigatório no schema.",
+      "tokens": 1080,
+      "hash": "2e05f08dfa566cb8",
+      "size": 3801,
+      "mtimeMs": 1797085049478.6938,
+      "updatedAt": "2026-12-12T14:17:29.532Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "modelosComTenantNoSchema",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 81,
+          "tokens": 980
+        }
+      ]
+    },
+    "docs/decisoes/0088-integracao-ifood-app-centralizado.md": {
+      "description": "ADR 0088 — Integração iFood como app centralizado",
+      "tokens": 430,
+      "hash": "18ed4a6d0657374d",
+      "size": 1748,
+      "mtimeMs": 1797085053057.4448,
+      "updatedAt": "2026-12-12T14:17:33.109Z",
+      "source": "hook"
+    },
+    "prisma/migrations/20261212120000_integracao_ifood/migration.sql": {
+      "description": "AlterEnum",
+      "tokens": 1288,
+      "hash": "e0cc8e04a44ccd51",
+      "size": 4829,
+      "mtimeMs": 1797085080391.5515,
+      "updatedAt": "2026-12-12T14:18:00.448Z",
+      "source": "hook"
+    },
+    "lib/domain/pedido.ts": {
+      "description": "Exports ItemFinanceiroPedido, subtotalDoPedido, EntradaDesconto, descontoEmCentavos + 5 more",
+      "tokens": 620,
+      "hash": "f0f9abe2ec3ec108",
+      "size": 2173,
+      "mtimeMs": 1797085084472.5764,
+      "updatedAt": "2026-12-12T14:18:04.527Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ItemFinanceiroPedido",
+          "kind": "section",
+          "startLine": 3,
+          "endLine": 3,
+          "tokens": 26
+        },
+        {
+          "name": "subtotalDoPedido",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 9,
+          "tokens": 137
+        },
+        {
+          "name": "descontoEmCentavos",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 14,
+          "tokens": 87
+        },
+        {
+          "name": "totalDoPedido",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 77
+        },
+        {
+          "name": "descontoExigeAprovacao",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 21,
+          "tokens": 49
+        },
+        {
+          "name": "custoDoPedido",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 24,
+          "tokens": 56
+        },
+        {
+          "name": "margemDoPedido",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 33,
+          "tokens": 73
+        },
+        {
+          "name": "taxasDePagamento",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 96
+        }
+      ]
+    },
+    "lib/domain/financeiro.ts": {
+      "description": "O arredondamento acumulado preserva o total de cada rateio em centavos.",
+      "tokens": 1249,
+      "hash": "231d773f00a7589e",
+      "size": 4369,
+      "mtimeMs": 1797085086965.8489,
+      "updatedAt": "2026-12-12T14:18:07.017Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "totalizarResumoFinanceiro",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 22,
+          "tokens": 194
+        },
+        {
+          "name": "LinhaDoPedido",
+          "kind": "section",
+          "startLine": 23,
+          "endLine": 30,
+          "tokens": 43
+        },
+        {
+          "name": "PedidoDaMargem",
+          "kind": "section",
+          "startLine": 31,
+          "endLine": 40,
+          "tokens": 69
+        },
+        {
+          "name": "percentual",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 45,
+          "tokens": 60
+        },
+        {
+          "name": "ratear",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 59,
+          "tokens": 132
+        },
+        {
+          "name": "calcularMargensFinanceiras",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 100,
+          "tokens": 662
+        }
+      ]
+    },
+    "lib/domain/pedido.test.ts": {
+      "description": "Declares itens",
+      "tokens": 412,
+      "hash": "53c052ea715dc245",
+      "size": 1439,
+      "mtimeMs": 1797085088024.5117,
+      "updatedAt": "2026-12-12T14:18:08.079Z",
+      "source": "hook"
+    },
+    "lib/domain/financeiro.test.ts": {
+      "description": "Declares pedido",
+      "tokens": 689,
+      "hash": "4f96962c3b251c64",
+      "size": 2411,
+      "mtimeMs": 1797085091839.8865,
+      "updatedAt": "2026-12-12T14:18:11.906Z",
+      "source": "hook"
+    },
+    "lib/config/env.ts": {
+      "description": "Segredo compartilhado com o n8n (header X-Pratio-Assistente-Segredo). Mín. 32 caracteres.",
+      "tokens": 744,
+      "hash": "810d997f99195193",
+      "size": 2610,
+      "mtimeMs": 1797085103942.6533,
+      "updatedAt": "2026-12-12T14:18:23.996Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "env",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 52,
+          "tokens": 119
+        },
+        {
+          "name": "reiniciarEnvParaTestes",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 56,
+          "tokens": 21
+        }
+      ]
+    },
+    "lib/integrations/ifood/assinatura.ts": {
+      "description": "Valida `X-IFood-Signature` (HMAC-SHA256 do body bruto com o client secret).",
+      "tokens": 186,
+      "hash": "d5f2363050d1b4db",
+      "size": 648,
+      "mtimeMs": 1797085104573.2603,
+      "updatedAt": "2026-12-12T14:18:24.625Z",
+      "source": "hook"
+    },
+    "lib/integrations/ifood/valores.ts": {
+      "description": "Converte reais (decimal do iFood) para centavos com ROUND_HALF_UP.",
+      "tokens": 116,
+      "hash": "aae693bef381ba89",
+      "size": 403,
+      "mtimeMs": 1797103168242.5632,
+      "updatedAt": "2026-12-12T19:19:28.297Z",
+      "source": "hook"
+    },
+    "lib/domain/status-ifood.ts": {
+      "description": "Códigos/nomes de evento do iFood → status Pratio.",
+      "tokens": 493,
+      "hash": "fe1a4aa36764f7e4",
+      "size": 1729,
+      "mtimeMs": 1797085247948.872,
+      "updatedAt": "2026-12-12T14:20:48.000Z",
+      "source": "hook"
+    },
+    "lib/integrations/ifood/criptografia.ts": {
+      "description": "AES-256-GCM: retorna `iv:tag:ciphertext` em base64.",
+      "tokens": 385,
+      "hash": "28b6dcdad2fad807",
+      "size": 1346,
+      "mtimeMs": 1797085108264.2153,
+      "updatedAt": "2026-12-12T14:18:28.326Z",
+      "source": "hook"
+    },
+    "lib/integrations/ifood/cliente-ifood.ts": {
+      "description": "API routes: GET (1 endpoints)",
+      "tokens": 1957,
+      "hash": "8031e0a4a27d7e17",
+      "size": 6851,
+      "mtimeMs": 1797085116874.1863,
+      "updatedAt": "2026-12-12T14:18:36.927Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "tokenValido",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 115,
+          "tokens": 496
+        },
+        {
+          "name": "comAuth",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 152,
+          "tokens": 350
+        },
+        {
+          "name": "criarClienteIfood",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 187,
+          "tokens": 491
+        }
+      ]
+    },
+    "lib/integrations/ifood/assinatura.test.ts": {
+      "description": "Declares secret",
+      "tokens": 204,
+      "hash": "44f863eff0aa77bd",
+      "size": 713,
+      "mtimeMs": 1797085117609.1768,
+      "updatedAt": "2026-12-12T14:18:37.661Z",
+      "source": "hook"
+    },
+    "lib/domain/status-ifood.test.ts": {
+      "description": "Declares criado",
+      "tokens": 306,
+      "hash": "1140718fd462d5ef",
+      "size": 1072,
+      "mtimeMs": 1797085261083.251,
+      "updatedAt": "2026-12-12T14:21:01.142Z",
+      "source": "hook"
+    },
+    "lib/integrations/ifood/valores.test.ts": {
+      "description": "",
+      "tokens": 92,
+      "hash": "b2df248d8630e526",
+      "size": 320,
+      "mtimeMs": 1797085118927.962,
+      "updatedAt": "2026-12-12T14:18:38.983Z",
+      "source": "hook"
+    },
+    "lib/services/integracoes/ifood/mapear-pedido.ts": {
+      "description": "Exports ItemExternoPendente, TaxaCanalMapeada, ItemMapeadoParaPedido, idItemDoCatalogo + 6 more",
+      "tokens": 1714,
+      "hash": "ac2f38f4bc8d5af5",
+      "size": 5997,
+      "mtimeMs": 1797085159256.5215,
+      "updatedAt": "2026-12-12T14:19:19.309Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "dataLocalDeIso",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 45,
+          "tokens": 184
+        },
+        {
+          "name": "horaLocalDeIso",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 61,
+          "tokens": 168
+        },
+        {
+          "name": "idItemDoCatalogo",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 65,
+          "tokens": 39
+        },
+        {
+          "name": "extrairTaxasDoPedidoIfood",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 89,
+          "tokens": 244
+        },
+        {
+          "name": "mapearItensDoPedidoIfood",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 121,
+          "tokens": 312
+        },
+        {
+          "name": "mapearClienteDoPedidoIfood",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 132,
+          "tokens": 120
+        },
+        {
+          "name": "mapearEntregaEDatas",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 152,
+          "tokens": 230
+        },
+        {
+          "name": "totaisDoPedidoIfood",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 160,
+          "tokens": 126
+        },
+        {
+          "name": "pagamentoOnlineDoPedidoIfood",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 166,
+          "tokens": 74
+        }
+      ]
+    },
+    "lib/services/integracoes/ifood/ingerir-evento.ts": {
+      "description": "Persiste o evento com dedupe. Retorna se precisa processar.",
+      "tokens": 636,
+      "hash": "238f55d51d7bc0e9",
+      "size": 2226,
+      "mtimeMs": 1797085141800.8977,
+      "updatedAt": "2026-12-12T14:19:01.852Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "normalizarEventoIfood",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 31,
+          "tokens": 191
+        },
+        {
+          "name": "ingerirEventoIfood",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 53,
+          "tokens": 265
+        },
+        {
+          "name": "marcarEventoProcessado",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 62,
+          "tokens": 80
+        }
+      ]
+    },
+    "lib/services/integracoes/ifood/processar-evento.ts": {
+      "description": "Exports processarEventoIfood",
+      "tokens": 3287,
+      "hash": "d3a5393b562ee577",
+      "size": 11503,
+      "mtimeMs": 1797085173934.9712,
+      "updatedAt": "2026-12-12T14:19:33.985Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "resolverConexao",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 34,
+          "tokens": 85
+        },
+        {
+          "name": "garantirCliente",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 75,
+          "tokens": 350
+        },
+        {
+          "name": "gravarTaxas",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 101,
+          "tokens": 190
+        },
+        {
+          "name": "criarPedidoDePlaced",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 218,
+          "tokens": 1057
+        },
+        {
+          "name": "garantirPedidoLocal",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 237,
+          "tokens": 180
+        },
+        {
+          "name": "processarEventoIfood",
+          "kind": "fn",
+          "startLine": 238,
+          "endLine": 355,
+          "tokens": 1096
+        }
+      ]
+    },
+    "app/api/webhooks/ifood/route.ts": {
+      "description": "Webhook único do iFood (app centralizado).",
+      "tokens": 550,
+      "hash": "3e9eae156a451e0e",
+      "size": 1925,
+      "mtimeMs": 1797103168438.1606,
+      "updatedAt": "2026-12-12T19:19:28.506Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "POST",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 53,
+          "tokens": 405
+        }
+      ]
+    },
+    "lib/services/integracoes/ifood/mapear-pedido.test.ts": {
+      "description": "Declares detalhe",
+      "tokens": 525,
+      "hash": "ab27e2fdff084f61",
+      "size": 1835,
+      "mtimeMs": 1797085163162.1924,
+      "updatedAt": "2026-12-12T14:19:23.213Z",
+      "source": "hook"
+    },
+    "app/api/cron/ifood-polling/route.ts": {
+      "description": "Polling de reserva (~5 min). Agendar no n8n com CRON_SECRET (Hobby não tem cron sub-diário).",
+      "tokens": 638,
+      "hash": "620336610a6728c4",
+      "size": 2236,
+      "mtimeMs": 1797103170520.1357,
+      "updatedAt": "2026-12-12T19:19:30.573Z",
+      "source": "hook"
+    },
+    "docs/integracoes/ifood-polling-n8n.md": {
+      "description": "Polling iFood via n8n (piloto)",
+      "tokens": 183,
+      "hash": "905b540e60c76ee6",
+      "size": 744,
+      "mtimeMs": 1797085177373.8274,
+      "updatedAt": "2026-12-12T14:19:37.424Z",
+      "source": "hook"
+    },
+    "lib/services/integracoes/ifood/conexoes.ts": {
+      "description": "Merchants com conexão ativa (polling de reserva; sem escopo de tenant).",
+      "tokens": 1079,
+      "hash": "45ca3ffa19d57108",
+      "size": 3784,
+      "mtimeMs": 1797103168955.55,
+      "updatedAt": "2026-12-12T19:19:29.013Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "listarMerchantsIfoodAtivos",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 14,
+          "tokens": 79
+        },
+        {
+          "name": "obterStatusConexaoIfood",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 38,
+          "tokens": 232
+        },
+        {
+          "name": "revogarConexaoIfood",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 60,
+          "tokens": 203
+        },
+        {
+          "name": "vincularMerchantIfood",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 112,
+          "tokens": 480
+        }
+      ]
+    },
+    "lib/services/integracoes/ifood/mapeamentos.ts": {
+      "description": "Exports listarMapeamentosIfood, gravarMapeamentoIfood",
+      "tokens": 1392,
+      "hash": "0dc65e51b24a080a",
+      "size": 4872,
+      "mtimeMs": 1797085195934.8564,
+      "updatedAt": "2026-12-12T14:19:55.991Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "listarMapeamentosIfood",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 14,
+          "tokens": 104
+        },
+        {
+          "name": "gravarMapeamentoIfood",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 64,
+          "tokens": 428
+        },
+        {
+          "name": "aplicarMapeamentoEmPedidosAbertos",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 137,
+          "tokens": 769
+        }
+      ]
+    },
+    "app/api/v1/integracoes/ifood/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 186,
+      "hash": "24b77dd9b6f7d438",
+      "size": 649,
+      "mtimeMs": 1797085196322.7004,
+      "updatedAt": "2026-12-12T14:19:56.373Z",
+      "source": "hook"
+    },
+    "app/api/v1/integracoes/ifood/mapeamentos/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 373,
+      "hash": "cfaa1c8b1dfa0679",
+      "size": 1305,
+      "mtimeMs": 1797085197410.4885,
+      "updatedAt": "2026-12-12T14:19:57.462Z",
+      "source": "hook"
+    },
+    "app/api/v1/plataforma/integracoes/ifood/conexoes/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 234,
+      "hash": "59c6845fc8f524fb",
+      "size": 816,
+      "mtimeMs": 1797085198299.9707,
+      "updatedAt": "2026-12-12T14:19:58.352Z",
+      "source": "hook"
+    },
+    "components/configuracoes/secao-integracao-ifood.tsx": {
+      "description": "rotuloStatus — renders table",
+      "tokens": 1779,
+      "hash": "dd6fc0444b826105",
+      "size": 6239,
+      "mtimeMs": 1797103203783.4463,
+      "updatedAt": "2026-12-12T19:20:03.841Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SecaoIntegracaoIfood",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 182,
+          "tokens": 1390
+        }
+      ]
+    },
+    "lib/services/integracoes/ifood/acoes.ts": {
+      "description": "Exports confirmarPedidoIfood, iniciarPreparoIfood, marcarProntoIfood, despacharPedidoIfood + 2 more",
+      "tokens": 1018,
+      "hash": "227402713ce8648a",
+      "size": 3564,
+      "mtimeMs": 1797085249262.9067,
+      "updatedAt": "2026-12-12T14:20:49.320Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "pedidoIfoodDoTenant",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 17,
+          "tokens": 100
+        },
+        {
+          "name": "confirmarPedidoIfood",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 34,
+          "tokens": 176
+        },
+        {
+          "name": "iniciarPreparoIfood",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 47,
+          "tokens": 124
+        },
+        {
+          "name": "marcarProntoIfood",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 60,
+          "tokens": 122
+        },
+        {
+          "name": "despacharPedidoIfood",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 76,
+          "tokens": 163
+        },
+        {
+          "name": "cancelarPedidoIfood",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 95,
+          "tokens": 149
+        },
+        {
+          "name": "listarMotivosCancelamentoIfood",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 100,
+          "tokens": 61
+        }
+      ]
+    },
+    "lib/services/integracoes/ifood/acoes.test.ts": {
+      "description": "Declares criado",
+      "tokens": 153,
+      "hash": "b275241ec4236509",
+      "size": 534,
+      "mtimeMs": 1797085250269.1975,
+      "updatedAt": "2026-12-12T14:20:50.325Z",
+      "source": "hook"
+    },
+    "app/api/v1/pedidos/[id]/ifood/confirmar/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 173,
+      "hash": "5881dd48bda73a29",
+      "size": 603,
+      "mtimeMs": 1797085239076.818,
+      "updatedAt": "2026-12-12T14:20:39.133Z",
+      "source": "hook"
+    },
+    "app/api/v1/pedidos/[id]/ifood/iniciar-preparo/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 172,
+      "hash": "c010e472027fa44d",
+      "size": 601,
+      "mtimeMs": 1797085239590.493,
+      "updatedAt": "2026-12-12T14:20:39.642Z",
+      "source": "hook"
+    },
+    "app/api/v1/pedidos/[id]/ifood/pronto/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 171,
+      "hash": "551ba0593c02cbb3",
+      "size": 597,
+      "mtimeMs": 1797085240063.6118,
+      "updatedAt": "2026-12-12T14:20:40.115Z",
+      "source": "hook"
+    },
+    "app/api/v1/pedidos/[id]/ifood/despachar/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 173,
+      "hash": "512e4ba0f7ba69d2",
+      "size": 603,
+      "mtimeMs": 1797085240576.0603,
+      "updatedAt": "2026-12-12T14:20:40.628Z",
+      "source": "hook"
+    },
+    "app/api/v1/pedidos/[id]/ifood/cancelar/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 228,
+      "hash": "ab143af14acc4d6c",
+      "size": 797,
+      "mtimeMs": 1797085241266.9595,
+      "updatedAt": "2026-12-12T14:20:41.319Z",
+      "source": "hook"
+    },
+    "app/api/v1/pedidos/[id]/ifood/motivos-cancelamento/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 169,
+      "hash": "cc1c2cd90a455834",
+      "size": 591,
+      "mtimeMs": 1797085241753.1948,
+      "updatedAt": "2026-12-12T14:20:41.804Z",
+      "source": "hook"
+    },
+    "components/pedidos/acoes-ifood.tsx": {
+      "description": "AcoesIfood",
+      "tokens": 1280,
+      "hash": "6d9be6b9dab1440f",
+      "size": 4492,
+      "mtimeMs": 1797085251206.8936,
+      "updatedAt": "2026-12-12T14:20:51.259Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "AcoesIfood",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 119,
+          "tokens": 1114
+        }
+      ]
+    },
+    "lib/schemas/cliente.ts": {
+      "description": "Zod schemas: resultado, esquemaEnderecoCliente, esquemaCliente, esquemaAtualizarCliente + 2 more",
+      "tokens": 1486,
+      "hash": "535935eb1fcaaef5",
+      "size": 5227,
+      "mtimeMs": 1797085292712.2375,
+      "updatedAt": "2026-12-12T14:21:32.773Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "textoOpcional",
+          "kind": "fn",
+          "startLine": 6,
+          "endLine": 149,
+          "tokens": 1436
+        }
+      ]
+    },
+    "docs/integracoes/ifood-sandbox.md": {
+      "description": "Como obter sandbox / credenciais iFood",
+      "tokens": 278,
+      "hash": "fcc6bfc87e4f8ce6",
+      "size": 1118,
+      "mtimeMs": 1797085314919.0906,
+      "updatedAt": "2026-12-12T14:21:54.973Z",
+      "source": "hook"
+    },
+    "lib/auth/assistente.ts": {
+      "description": "Resolve o vínculo ativo a partir dos headers do canal. Sem vínculo → 401 VINCULO_NAO_ENCONTRADO.",
+      "tokens": 1592,
+      "hash": "6a383513a85208c0",
+      "size": 5595,
+      "mtimeMs": 1797086689530.3506,
+      "updatedAt": "2026-12-12T14:44:49.582Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "segredoValido",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 38,
+          "tokens": 74
+        },
+        {
+          "name": "exigirSegredoDoAssistente",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 45,
+          "tokens": 87
+        },
+        {
+          "name": "lerIdentidadeDoCanal",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 63,
+          "tokens": 192
+        },
+        {
+          "name": "aplicarRateLimitDoAssistente",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 83,
+          "tokens": 269
+        },
+        {
+          "name": "exigirContextoDoAssistente",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 131,
+          "tokens": 488
+        },
+        {
+          "name": "mensagemVinculoAusente",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 138,
+          "tokens": 94
+        },
+        {
+          "name": "canalParaOrigem",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 144,
+          "tokens": 60
+        },
+        {
+          "name": "parseCanalQuery",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 150,
+          "tokens": 72
+        }
+      ]
+    },
+    "lib/auth/assistente.test.ts": {
+      "description": "Declares request",
+      "tokens": 546,
+      "hash": "29ec87fe516ba604",
+      "size": 1916,
+      "mtimeMs": 1797086693577.2773,
+      "updatedAt": "2026-12-12T14:44:53.630Z",
+      "source": "hook"
+    },
+    "lib/services/assistente/acoes-nucleo.test.ts": {
+      "description": "Declares agora",
+      "tokens": 680,
+      "hash": "a946f9c806a63e8e",
+      "size": 2381,
+      "mtimeMs": 1797086695314.8818,
+      "updatedAt": "2026-12-12T14:44:55.368Z",
+      "source": "hook"
+    },
+    "docs/integracoes/assistente-whatsapp-n8n.md": {
+      "description": "Assistente no WhatsApp via n8n (piloto)",
+      "tokens": 689,
+      "hash": "6b41eca95aa1b0b5",
+      "size": 2808,
+      "mtimeMs": 1797102690149.6829,
+      "updatedAt": "2026-12-12T19:11:30.203Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0089-whatsapp-como-canal-do-assistente.md": {
+      "description": "ADR 0089 — WhatsApp como segundo canal do assistente",
+      "tokens": 366,
+      "hash": "2957cebb954d7115",
+      "size": 1498,
+      "mtimeMs": 1797086710881.4739,
+      "updatedAt": "2026-12-12T14:45:10.932Z",
+      "source": "hook"
+    },
+    "lib/services/pedidos-manutencao.ts": {
+      "description": "Exports atualizarPedido, duplicarPedido, cancelarPedido",
+      "tokens": 3068,
+      "hash": "48f82dd15a8dad66",
+      "size": 10749,
+      "mtimeMs": 1797103205597.3018,
+      "updatedAt": "2026-12-12T19:20:05.654Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "validarData",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 22,
+          "tokens": 53
+        },
+        {
+          "name": "formatar",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 23,
+          "tokens": 18
+        },
+        {
+          "name": "validarAprovacao",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 37,
+          "tokens": 213
+        },
+        {
+          "name": "garantirProdutosDoCliente",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 46,
+          "tokens": 145
+        },
+        {
+          "name": "atualizarPedido",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 91,
+          "tokens": 1384
+        },
+        {
+          "name": "duplicarPedido",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 101,
+          "tokens": 390
+        },
+        {
+          "name": "cancelarPedido",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 139,
+          "tokens": 562
+        }
+      ]
     }
   },
   "preamble": [

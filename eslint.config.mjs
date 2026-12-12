@@ -7,6 +7,9 @@ const ARQUIVOS_COM_PRISMA_BRUTO = [
   "lib/tenant/**",
   "lib/auth/**",
   "lib/services/plataforma/**",
+  // Integrações de canal (webhook/polling) resolvem merchant → tenant antes do client com escopo.
+  "lib/services/integracoes/**",
+  "lib/integrations/**",
   "prisma/**",
   "tests/**",
   "**/*.test.ts",
@@ -53,7 +56,7 @@ const eslintConfig = defineConfig([
             {
               name: "@/lib/prisma",
               message:
-                "Use prismaDoTenant(tenantId) (lib/tenant). O client bruto só é permitido em lib/tenant, lib/auth e lib/services/plataforma.",
+                "Use prismaDoTenant(tenantId) (lib/tenant). O client bruto só é permitido em lib/tenant, lib/auth, lib/services/plataforma, lib/services/integracoes e lib/integrations.",
             },
             { name: "@astryxdesign/core", message: "Importe cada componente do seu caminho: @astryxdesign/core/Button." },
             { name: "sonner", message: "Toasts: useToast do Astryx (seção 21.2)." },

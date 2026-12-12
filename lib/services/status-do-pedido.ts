@@ -1,4 +1,5 @@
 import { clienteFoiAnonimizado } from "@/lib/domain/privacidade-do-cliente"
+import { STATUS_SO_POR_EVENTO_IFOOD } from "@/lib/domain/status-ifood"
 import { ehRetrocesso, podeTransicionar, STATUS_COM_ESTOQUE_BAIXADO } from "@/lib/domain/status-pedido"
 import type { StatusPedido } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio, naoEncontrado } from "@/lib/http/erros"
@@ -20,13 +21,24 @@ export async function aplicarTransicaoDeStatus(
   ator: AtorDoPedido,
   id: string,
   para: StatusPedido,
-  opcoes?: { descricaoExtra?: string },
+  opcoes?: { descricaoExtra?: string; origemCanal?: boolean },
 ) {
   const pedido = await tx.pedido.findFirst({
     where: { id },
-    select: { status: true, tipoEntrega: true, clienteId: true },
+    select: { status: true, tipoEntrega: true, clienteId: true, canal: true },
   })
   if (!pedido) throw naoEncontrado("Pedido")
+  if (
+    pedido.canal === "IFOOD" &&
+    !opcoes?.origemCanal &&
+    STATUS_SO_POR_EVENTO_IFOOD.has(para)
+  ) {
+    throw new ErroDeNegocio(
+      409,
+      "CONTROLADO_PELO_CANAL",
+      "Este status do pedido iFood só muda quando o canal confirma o evento.",
+    )
+  }
   const permitido = podeTransicionar(pedido.status, para, pedido.tipoEntrega, ator.papel)
   if (!permitido.ok) {
     throw new ErroDeNegocio(permitido.code === "SEM_PERMISSAO" ? 403 : 409, permitido.code, permitido.motivo)

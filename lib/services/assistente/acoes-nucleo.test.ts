@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  identidadeDoCanalValida,
   marcaViaCanal,
   podeDesfazerAcaoDoAssistente,
   veTodasAsAcoesDoAssistente,
@@ -42,5 +43,16 @@ describe("regras de ações do assistente no painel", () => {
     expect(marcaViaCanal("TELEGRAM", "Ana")).toBe("via Telegram (Ana)")
     expect(marcaViaCanal("WHATSAPP", "Bia")).toBe("via WhatsApp (Bia)")
     expect(marcaViaCanal(null, "Ana")).toBeUndefined()
+  })
+
+  it("valida a identidade do canal na escrita", () => {
+    expect(identidadeDoCanalValida("TELEGRAM", "401", "401")).toBe(true)
+    expect(identidadeDoCanalValida("TELEGRAM", "401", "402")).toBe(false)
+    expect(identidadeDoCanalValida("TELEGRAM", "abc", "abc")).toBe(false)
+    expect(identidadeDoCanalValida("WHATSAPP", "bsuid-abc", "5511999990001")).toBe(true)
+    expect(identidadeDoCanalValida("WHATSAPP", "5511999990001", "5511999990001")).toBe(true)
+    expect(identidadeDoCanalValida("WHATSAPP", "", "5511999990001")).toBe(false)
+    expect(identidadeDoCanalValida("WHATSAPP", "bsuid abc", "5511999990001")).toBe(false)
+    expect(identidadeDoCanalValida("WHATSAPP", "x".repeat(129), "5511999990001")).toBe(false)
   })
 })

@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest"
 
-import { HEADER_SEGREDO, exigirSegredoDoAssistente, parseCanalQuery } from "@/lib/auth/assistente"
+import {
+  HEADER_SEGREDO,
+  exigirSegredoDoAssistente,
+  mensagemVinculoAusente,
+  parseCanalQuery,
+} from "@/lib/auth/assistente"
 import { reiniciarEnvParaTestes } from "@/lib/config/env"
 import { ErroDeNegocio } from "@/lib/http/erros"
 
@@ -35,6 +40,13 @@ describe("auth do assistente", () => {
 
   it("normaliza canal da query", () => {
     expect(parseCanalQuery("telegram")).toBe("TELEGRAM")
+    expect(parseCanalQuery("whatsapp")).toBe("WHATSAPP")
     expect(() => parseCanalQuery("slack")).toThrow(/canal válido/)
+  })
+
+  it("orienta o vínculo conforme o canal", () => {
+    expect(mensagemVinculoAusente("TELEGRAM")).toMatch(/\/start/)
+    expect(mensagemVinculoAusente("WHATSAPP")).toMatch(/código de 6 dígitos/)
+    expect(mensagemVinculoAusente("WHATSAPP")).not.toMatch(/\/start/)
   })
 })

@@ -94,3 +94,6 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0084](0084-acoes-do-assistente-no-painel.md) | Ações do assistente no painel com desfazer (#179) | aceita |
 | [0085](0085-creditos-do-assistente-por-plano.md) | Créditos do assistente por plano (#180) | aceita |
 | [0086](0086-detalhe-negocio-e-gestao-assinatura.md) | Detalhe do negócio e gestão de assinatura (RF-010) | aceita |
+| [0087](0087-ocr-somark-e-agente-nfce-sefaz.md) | OCR Somark + agente NFC-e SEFAZ no assistente | aceita |
+| [0088](0088-integracao-ifood-app-centralizado.md) | Integração iFood como app centralizado (#128) | aceita |
+| [0089](0089-whatsapp-como-canal-do-assistente.md) | WhatsApp como segundo canal do assistente (#130) | aceita |

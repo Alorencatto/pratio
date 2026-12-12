@@ -820,6 +820,7 @@ enum CanalPedido {
   VITRINE
   WHATSAPP
   ASSINATURA
+  IFOOD
 }
 
 enum TipoEntrega {
@@ -920,6 +921,7 @@ enum OrigemCliente {
   MANUAL
   WHATSAPP
   INDICACAO
+  IFOOD
 }
 
 enum ArredondamentoPreco {
@@ -2840,6 +2842,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D80 | Seeds de tenants de demonstração no mesmo banco | Copiar catálogo · módulo reutilizável com IDs por slug | **Catálogo compartilhado em `seed-demo/geral.ts`; Cozinha Demo preserva os IDs históricos e os demais tenants derivam IDs de compra do slug** ([ADR 0056](decisoes/0056-seed-reutilizavel-e-ids-por-slug.md)). |
 | D81 | Geração recorrente (RF-411) | Cron diário | A janela abre até 24 horas antes do corte. O painel registra pedidos, pulos e avisos ([ADR 0057](decisoes/0057-geracao-de-pedidos-recorrentes.md)). |
 | D82 | Canal de venda próprio | Vitrine pública · só gestão interna | **Sem vitrine/checkout público.** Pedidos entram por canais externos ou cadastro manual; `CanalPedido.VITRINE` permanece só para histórico ([ADR 0059](decisoes/0059-remocao-da-vitrine-publica.md)). Extensível para iFood (#128). |
+| D107 | Integração iFood (#128) | App distribuído · centralizado PDV | **App centralizado** (CNPJ Pratio); webhook HMAC + polling 5 min; vínculo `merchantId`→tenant; taxas discriminadas no pedido; Fase 1+2 juntas para homologação ([ADR 0088](decisoes/0088-integracao-ifood-app-centralizado.md)). |
+| D108 | WhatsApp no assistente (#130) | Só Telegram · segundo canal no n8n · Chat SDK | **Segundo canal no protótipo n8n**; identidade estável = BSUID; mesma API e confirmação do Telegram; sem áudio/foto/templates nesta fatia ([ADR 0089](decisoes/0089-whatsapp-como-canal-do-assistente.md)). |
 | D83 | Assistente por chat (Fase 0/1) | Só painel · API + n8n | **API `/api/assistente/v1`** com segredo de servidor + vínculo canal→usuário/tenant; n8n só como protótipo de canal; só leitura nesta fase ([ADR 0060](decisoes/0060-assistente-api-prototipo-n8n.md); #130). |
 | D84 | Lotes de estoque (RF-807) | Saldo agregado e lotes · controle de vencimento | **Primeiro lote a vencer é baixado primeiro. Lotes vencidos ficam fora das baixas automáticas. Estoque e Hoje alertam até sete dias antes da validade.** ([ADR 0061](decisoes/0061-lotes-e-validade-no-estoque.md)). |
 | D85 | Recebimento de compras (RF-808) | Entrada no lançamento · conferência antes da entrada | Uma confirmação por compra, com motivos de divergência e movimentação apenas das quantidades recebidas ([ADR 0062](decisoes/0062-conferencia-no-recebimento-de-compras.md)). |

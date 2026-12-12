@@ -111,7 +111,7 @@ const camposComunsCliente = {
   email: emailOpcional,
   documento: documentoOpcional,
   observacoes: textoOpcional(1000, "As observações podem ter no máximo 1000 caracteres."),
-  origem: z.enum(["VITRINE", "MANUAL", "WHATSAPP", "INDICACAO"]).default("MANUAL"),
+  origem: z.enum(["VITRINE", "MANUAL", "WHATSAPP", "INDICACAO", "IFOOD"]).default("MANUAL"),
   tags: tagsCliente.default([]),
   consentimentoLgpd: z.boolean().optional(),
   aceitaMarketing: z.boolean().default(false),
@@ -122,7 +122,7 @@ export const esquemaCliente = z.object(camposComunsCliente)
 
 export const esquemaAtualizarCliente = z.object({
   ...camposComunsCliente,
-  origem: z.enum(["VITRINE", "MANUAL", "WHATSAPP", "INDICACAO"]).optional(),
+  origem: z.enum(["VITRINE", "MANUAL", "WHATSAPP", "INDICACAO", "IFOOD"]).optional(),
   tags: tagsCliente.optional(),
   aceitaMarketing: z.boolean().optional(),
   ativo: z.boolean().optional(),
@@ -131,7 +131,7 @@ export const esquemaAtualizarCliente = z.object({
 export const esquemaFiltrosClientes = z.object({
   busca: z.string().trim().max(80).optional(),
   ativo: z.enum(["true", "false", "todos"]).default("true"),
-  origem: z.enum(["VITRINE", "MANUAL", "WHATSAPP", "INDICACAO"]).optional(),
+  origem: z.enum(["VITRINE", "MANUAL", "WHATSAPP", "INDICACAO", "IFOOD"]).optional(),
   cursor: z.string().min(1).optional(),
   limite: z.coerce.number().int().min(1).max(200).default(50),
 })

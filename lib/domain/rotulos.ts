@@ -59,6 +59,7 @@ export const ROTULO_ORIGEM_CLIENTE: Record<OrigemCliente, string> = {
   MANUAL: "Manual",
   WHATSAPP: "WhatsApp",
   INDICACAO: "Indicação",
+  IFOOD: "iFood",
 }
 
 export const ROTULO_CANAL_PEDIDO: Record<CanalPedido, string> = {
@@ -66,6 +67,7 @@ export const ROTULO_CANAL_PEDIDO: Record<CanalPedido, string> = {
   VITRINE: "Vitrine",
   WHATSAPP: "WhatsApp",
   ASSINATURA: "Assinatura",
+  IFOOD: "iFood",
 }
 
 export const ROTULO_STATUS_ENTREGA: Record<StatusEntrega, string> = {

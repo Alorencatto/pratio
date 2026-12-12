@@ -71,3 +71,10 @@ export const PAPEIS_DE_ESTOQUE = ["DONO", "GERENTE", "COZINHA"] as const
 export function podeAcessarEstoque(papel: PapelMembro) {
   return PAPEIS_DE_ESTOQUE.some((permitido) => permitido === papel)
 }
+
+/** Conexão e mapeamento de canais de venda externos (#128). Revogar é só do Dono. */
+export const PAPEIS_DE_INTEGRACOES: readonly PapelMembro[] = ["DONO", "GERENTE"]
+
+export function podeGerenciarIntegracoes(papel: PapelMembro): boolean {
+  return PAPEIS_DE_INTEGRACOES.includes(papel)
+}

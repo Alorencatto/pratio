@@ -6,7 +6,8 @@ import { PrismaClient } from "@/lib/generated/prisma/client"
  * Client Prisma BRUTO (sem isolamento de tenant).
  *
  * Importe-o somente de `lib/tenant/**`, `lib/auth/**`, `lib/services/plataforma/**`,
- * `prisma/seed.ts` e dos testes. A regra é imposta por ESLint (`no-restricted-imports`).
+ * `lib/services/integracoes/**`, `lib/integrations/**`, `prisma/seed.ts` e dos testes.
+ * A regra é imposta por ESLint (`no-restricted-imports`).
  * Todo acesso a dados de negócio passa por `prismaDoTenant(tenantId)` (seção 8.1).
  */
 const globalParaPrisma = globalThis as unknown as { prisma?: PrismaClient }

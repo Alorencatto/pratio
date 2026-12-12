@@ -1,5 +1,6 @@
 "use client"
 
+import { Badge } from "@astryxdesign/core/Badge"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -42,13 +43,19 @@ export function CartaoDoPedido({ pedido, status, papel, hoje, emArrasto = false,
   const seguinte = proximosStatus(status, tipo, papel).find((destino) => destino !== "CANCELADO")
   const avanco = seguinte ? rotuloDoAvanco(seguinte) : null
   const pagamento = ROTULO_DO_PAGAMENTO[pedido.statusPagamento] ?? pedido.statusPagamento
+  const pendentes = Array.isArray(pedido.itensExternosPendentes) ? pedido.itensExternosPendentes.length : 0
+  const ifood = pedido.canal === "IFOOD"
 
   return (
     <Card elevation={emArrasto ? "med" : "low"} variant={emArrasto ? "blue" : "default"} padding={3} onPointerDown={onPointerDown}>
       <VStack gap={2}>
         <HStack gap={2} vAlign="start" hAlign="between">
           <VStack gap={0}>
-            <Link href={`/pedidos/${pedido.id}`} weight="semibold">{`#${pedido.numero}`}</Link>
+            <HStack gap={2} vAlign="center" wrap="wrap">
+              <Link href={`/pedidos/${pedido.id}`} weight="semibold">{`#${pedido.numero}`}</Link>
+              {ifood ? <Badge label="iFood" variant="orange" /> : null}
+              {pendentes > 0 ? <Badge label="Custo incompleto" variant="warning" /> : null}
+            </HStack>
             <Text maxLines={1} weight="medium">{pedido.cliente.nome}</Text>
           </VStack>
           {destinos.length ? (

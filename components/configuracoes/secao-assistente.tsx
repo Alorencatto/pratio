@@ -50,7 +50,9 @@ export function SecaoAssistente({ inicial }: { inicial: Vinculo[] }) {
     try {
       const gerado = await postar<CodigoGerado>("/api/v1/assistente/codigos", {})
       setCodigo(gerado)
-      setMensagem(`Código válido por ${gerado.minutosValidade} minutos. Envie /start ${gerado.codigo} no bot.`)
+      setMensagem(
+        `Código válido por ${gerado.minutosValidade} minutos. No Telegram: /start ${gerado.codigo}. No WhatsApp: envie só ${gerado.codigo} para o número da Pratio.`,
+      )
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível gerar o código.")
     } finally {
@@ -119,8 +121,8 @@ export function SecaoAssistente({ inicial }: { inicial: Vinculo[] }) {
       <VStack gap={2}>
         <Heading level={2}>Assistente por chat</Heading>
         <Text type="supporting" color="secondary">
-          Vincule seu Telegram ao Pratio com um código de uso único. O assistente respeita o seu papel e as
-          permissões do painel. Nesta fase só há consultas (leitura).
+          Vincule seu Telegram ou WhatsApp ao Pratio com um código de uso único. O assistente respeita o seu
+          papel e as permissões do painel.
         </Text>
       </VStack>
 
@@ -131,8 +133,8 @@ export function SecaoAssistente({ inicial }: { inicial: Vinculo[] }) {
         <VStack gap={4}>
           <Heading level={3}>Gerar código de vínculo</Heading>
           <Text type="supporting" color="secondary">
-            O código tem 6 dígitos, vale 10 minutos e só pode ser usado uma vez. No bot, envie /start seguido do
-            código.
+            O código tem 6 dígitos, vale 10 minutos e só pode ser usado uma vez. No Telegram, envie /start
+            seguido do código. No WhatsApp, envie só os 6 dígitos para o número da Pratio.
           </Text>
           <HStack gap={3} vAlign="center">
             <Button label="Gerar código" variant="primary" isLoading={gerando} onClick={() => void gerarCodigo()} />

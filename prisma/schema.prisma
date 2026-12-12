@@ -130,6 +130,27 @@ enum CanalPedido {
   VITRINE
   WHATSAPP
   ASSINATURA
+  IFOOD
+}
+
+enum StatusConexaoCanal {
+  ATIVA
+  PAUSADA
+  REVOGADA
+}
+
+enum TipoTaxaCanal {
+  COMISSAO
+  TAXA_PAGAMENTO
+  TAXA_ENTREGA
+  CUPOM_LOJA
+  CUPOM_CANAL
+  OUTRA
+}
+
+enum OrigemTaxaCanal {
+  PEDIDO
+  FINANCIAL
 }
 
 enum TipoEntrega {
@@ -242,6 +263,7 @@ enum OrigemCliente {
   MANUAL
   WHATSAPP
   INDICACAO
+  IFOOD
 }
 
 enum ArredondamentoPreco {
@@ -397,6 +419,10 @@ model Tenant {
   bloqueiosAgenda        BloqueioAgenda[]
   apelidosInsumo         ApelidoInsumo[]
   rascunhosCompra        RascunhoCompra[]
+  conexoesCanalVenda     ConexaoCanalVenda[]
+  pedidosExternos        PedidoExterno[]
+  mapeamentosItemExterno MapeamentoItemExterno[]
+  pedidoTaxasCanal       PedidoTaxaCanal[]
 
   @@map("tenants")
 }
@@ -585,6 +611,18 @@ model EventoWebhook {
 
   @@unique([provedor, eventoId]) // idempotência
   @@map("eventos_webhook")
+}
+
+/// Token OAuth da aplicação centralizada (iFood etc.). Global, fora do client do tenant.
+model CredencialPlataforma {
+  id           String   @id @default(cuid())
+  provedor     String   @unique
+  tokenCifrado String
+  expiraEm     DateTime?
+  atualizadoEm DateTime @updatedAt
+  createdAt    DateTime @default(now())
+
+  @@map("credenciais_plataforma")
 }
 
 // ============================================================
@@ -1013,6 +1051,7 @@ model Produto {
   itens              ProdutoItem[]
   cardapioItens      CardapioItem[]
   pedidoItens        PedidoItem[]
+  mapeamentosExternos MapeamentoItemExterno[]
   producaoItens      OrdemProducaoItem[]
   marcacoesProducao  MarcacaoProducao[]
   assinaturaItens    AssinaturaClienteItem[]
@@ -1287,6 +1326,10 @@ model Pedido {
   custoIndiretoCentavos Int                   @default(0)
   custoTotalCentavos    Int                   @default(0) // snapshot = direto + indireto
   observacoes           String?
+  idExterno             String?
+  taxasCanalCentavos    Int                   @default(0)
+  itensExternosPendentes Json                 @default("[]")
+  nomeClienteExterno    String?
   canceladoMotivo     String?
   canceladoEm         DateTime?
   criadoPorId         String? // userId (null = vitrine)
@@ -1305,11 +1348,14 @@ model Pedido {
   pagamentos  Pagamento[]
   entrega     Entrega?
   consumosPacote ConsumoPacote[]
+  taxasCanal  PedidoTaxaCanal[]
+  pedidoExterno PedidoExterno?
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, numero])
   @@unique([tenantId, chaveIdempotencia])
+  @@unique([tenantId, canal, idExterno])
   @@index([tenantId, dataEntrega, status])
   @@index([tenantId, clienteId])
   @@index([tenantId, statusPagamento])
@@ -1359,6 +1405,78 @@ model PedidoEvento {
 
   @@index([tenantId, pedidoId, createdAt])
   @@map("pedido_eventos")
+}
+
+/// Vínculo loja externa → tenant. Único por (canal, merchantIdExterno) para roteamento do webhook.
+model ConexaoCanalVenda {
+  id                String             @id @default(cuid())
+  tenantId          String
+  canal             CanalPedido
+  merchantIdExterno String
+  nomeLoja          String?
+  status            StatusConexaoCanal @default(ATIVA)
+  vinculadaPorId    String?
+  vinculadaEm       DateTime           @default(now())
+  revogadaEm        DateTime?
+  ultimoEventoEm    DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([canal, merchantIdExterno])
+  @@index([tenantId, canal])
+  @@map("conexoes_canal_venda")
+}
+
+/// Payload bruto e imutável do pedido externo (a API do canal expira o detalhe em poucas horas).
+model PedidoExterno {
+  id         String      @id @default(cuid())
+  tenantId   String
+  canal      CanalPedido
+  idExterno  String
+  pedidoId   String?     @unique
+  payload    Json
+  recebidoEm DateTime    @default(now())
+
+  pedido Pedido? @relation(fields: [pedidoId], references: [id], onDelete: SetNull)
+  tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, canal, idExterno])
+  @@map("pedidos_externos")
+}
+
+/// Item do catálogo externo → produto Pratio.
+model MapeamentoItemExterno {
+  id            String      @id @default(cuid())
+  tenantId      String
+  canal         CanalPedido
+  idItemExterno String
+  nomeExterno   String
+  produtoId     String?
+  atualizadoEm  DateTime    @updatedAt
+
+  produto Produto? @relation(fields: [produtoId], references: [id], onDelete: SetNull)
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, canal, idItemExterno])
+  @@map("mapeamentos_item_externo")
+}
+
+/// Taxas discriminadas do canal por pedido (comissão, pagamento, entrega, cupom).
+model PedidoTaxaCanal {
+  id            String          @id @default(cuid())
+  tenantId      String
+  pedidoId      String
+  tipo          TipoTaxaCanal
+  valorCentavos Int
+  bancadoPor    String?
+  descricao     String?
+  origem        OrigemTaxaCanal @default(PEDIDO)
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, pedidoId])
+  @@map("pedido_taxas_canal")
 }
 
 model Pagamento {

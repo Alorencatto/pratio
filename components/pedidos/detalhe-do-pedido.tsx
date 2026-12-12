@@ -12,6 +12,8 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { AcoesDoPedido } from "@/components/pedidos/acoes-do-pedido"
+import { AcoesIfood } from "@/components/pedidos/acoes-ifood"
+import { Badge } from "@astryxdesign/core/Badge"
 import { extrairEndereco, formatarEnderecoResumo, linkMapaEndereco } from "@/lib/domain/cliente"
 import type { ISODateString } from "@/lib/domain/datas"
 import { podeAcessarClientes } from "@/lib/domain/permissoes"
@@ -104,6 +106,10 @@ export function DetalheDoPedido({
           <HStack gap={3} wrap="wrap" vAlign="center">
             <Heading level={1}>Pedido #{pedido.numero}</Heading>
             <StatusDot label={ROTULO_STATUS_PEDIDO[pedido.status]} variant={corDoStatus(pedido.status)} />
+            {pedido.canal === "IFOOD" ? <Badge label="iFood" variant="orange" /> : null}
+            {Array.isArray(pedido.itensExternosPendentes) && pedido.itensExternosPendentes.length > 0 ? (
+              <Badge label="Custo incompleto" variant="warning" />
+            ) : null}
             <Button label="Voltar aos pedidos" variant="secondary" size="lg" href="/pedidos" />
             {podeEditar && ["PENDENTE", "CONFIRMADO"].includes(pedido.status) ? (
               <Button label="Editar pedido" variant="secondary" size="lg" href={`/pedidos/${pedido.id}/editar`} />
@@ -166,10 +172,19 @@ export function DetalheDoPedido({
                   )
                 })() : null}
                 <Text>Pagamento: {ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento]}</Text>
+                {pedido.canal === "IFOOD" && pedido.idExterno ? (
+                  <Text type="supporting">ID iFood: {pedido.idExterno}</Text>
+                ) : null}
+                {pedido.nomeClienteExterno ? (
+                  <Text type="supporting">Nome no canal: {pedido.nomeClienteExterno}</Text>
+                ) : null}
                 <Text>
                   Subtotal: {formatarReais(pedido.subtotalCentavos)} · Desconto:{" "}
                   {formatarReais(pedido.descontoCentavos)} · Taxa:{" "}
                   {formatarReais(pedido.taxaEntregaCentavos)}
+                  {pedido.taxasCanalCentavos > 0
+                    ? ` · Taxas do canal: ${formatarReais(pedido.taxasCanalCentavos)}`
+                    : ""}
                 </Text>
                 <Heading level={3}>Total {formatarReais(pedido.totalCentavos)}</Heading>
                 {pedido.sinalCentavos > 0 ? <Text>Sinal combinado ({pedido.sinalPercentual}%): {formatarReais(pedido.sinalCentavos)}{podeAcessarClientes(papel) ? ` · Sinal pendente: ${formatarReais(cobranca.sinalPendente)} · Saldo: ${formatarReais(cobranca.saldoCentavos)}` : ""}</Text> : null}
@@ -191,6 +206,15 @@ export function DetalheDoPedido({
                 </List>
               </VStack>
             </Card>
+
+            {pedido.canal === "IFOOD" ? (
+              <AcoesIfood
+                pedidoId={pedido.id}
+                status={pedido.status}
+                tipoEntrega={pedido.tipoEntrega}
+                criadoEm={pedido.createdAt}
+              />
+            ) : null}
 
             <AcoesDoPedido
               pedido={{

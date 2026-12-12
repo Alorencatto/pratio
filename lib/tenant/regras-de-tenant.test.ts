@@ -70,8 +70,8 @@ describe("aplicarTenant", () => {
     expect(() => aplicarTenant("Tenant", "create", { data: {} }, T)).toThrow(/não é permitida/)
   })
 
-  it("User, Sessao e EventoWebhook são inacessíveis; referências globais só leitura", () => {
-    for (const m of ["User", "Sessao", "EventoWebhook"]) {
+  it("User, Sessao, EventoWebhook e CredencialPlataforma são inacessíveis; referências globais só leitura", () => {
+    for (const m of ["User", "Sessao", "EventoWebhook", "CredencialPlataforma"]) {
       expect(() => aplicarTenant(m, "findMany", {}, T)).toThrow(/não é acessível/)
     }
     expect(aplicarTenant("PlanoSaas", "findMany", { where: { ativo: true } }, T).where).toEqual({ ativo: true })

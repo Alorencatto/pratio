@@ -32,7 +32,7 @@ export interface InicialClienteFormulario {
   email: string | null
   documento: string | null
   observacoes: string | null
-  origem: "VITRINE" | "MANUAL" | "WHATSAPP" | "INDICACAO"
+  origem: "VITRINE" | "MANUAL" | "WHATSAPP" | "INDICACAO" | "IFOOD"
   tags: string[]
   consentimentoLgpdEm: string | Date | null
   aceitaMarketing: boolean
@@ -228,12 +228,13 @@ export function FormularioCliente({ inicial }: { inicial?: InicialClienteFormula
                       <Selector
                         label="Origem"
                         value={origem}
-                        onChange={(v) => v && setOrigem(v as "VITRINE" | "MANUAL" | "WHATSAPP" | "INDICACAO")}
+                        onChange={(v) => v && setOrigem(v as "VITRINE" | "MANUAL" | "WHATSAPP" | "INDICACAO" | "IFOOD")}
                         options={[
                           { value: "MANUAL", label: "Manual" },
                           { value: "WHATSAPP", label: "WhatsApp" },
                           { value: "INDICACAO", label: "Indicação" },
                           { value: "VITRINE", label: "Vitrine" },
+                          { value: "IFOOD", label: "iFood" },
                         ]}
                       />
                     </HStack>

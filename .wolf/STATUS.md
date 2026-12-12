@@ -1,21 +1,17 @@
 # Session Status
 
-**Updated:** 2026-12-07
-**Focus:** Issue #180 — créditos mensais do assistente por plano (branch `feat/178-compra-por-foto-assistente`).
+**Updated:** 2026-12-12
+**Focus:** backlog validation for assistant, package, and agenda issues.
 
 ## Done
-- #178 Fatia 1 (compra por foto/texto) + n8n Assistente publicado.
-- #179: listagem/desfazer no painel (D1–D3 = A); ADR 0084 + D103.
-- #180 (D1–D5):
-  - Schema: `limiteCreditosAssistenteMes`, `ConsumoCreditoAssistente`, `CreditoExtraAssistente` + migração `20261207200000_creditos_assistente`
-  - Domínio/serviço: `lib/domain/creditos-assistente.ts`, `lib/services/assistente/cota.ts` (consulta/consumo atômico + extras)
-  - Teto IA unificado R$50 (painel + bot) em `uso-e-limites.ts`
-  - APIs: `POST/GET /api/assistente/v1/cota`, `GET /api/v1/assistente/cotas`, `POST …/creditos-assistente`
-  - UI: assinatura, secao-uso-assistente, painel-do-piloto (extras)
-  - Docs: ADR 0085, D104, seção 13, rastreabilidade
-  - Testes OK: unit `creditos-assistente` + `planos` (8); integração `creditos-assistente` (5)
+- #179 closed after confirming implementation in merged PR #184 and focused tests.
+- #173 closed after confirming implementation in merged PR #182, focused unit coverage, and integration-test coverage.
+- #180 was already closed; removed stale `proposta` and `decisao` labels from completed #173, #179, and #180.
+- #172 remains open: implementation is in merged PR #181, but package integration/tenant-isolation and end-to-end acceptance remain unverified.
+- #178 remains open: API is merged, but the Telegram/n8n workflow acceptance criteria are still pending.
+- Focused unit tests passed: 4 files, 24 tests.
 
 ## Next
-- Revisão humana / PR da branch (agora #178+#179+#180).
-- Commit só sob pedido.
-- Fora: pacotes pagos de crédito, templates WhatsApp, histórico de mensagens no painel.
+- Complete and validate the n8n workflow for #178 before closing it.
+- Add/verify integration and end-to-end coverage for #172, especially tenant isolation and package sale/abatement.
+- No local integration or E2E tests were run, following the repository's local validation scope.

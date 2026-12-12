@@ -12,6 +12,11 @@ import { SecaoAcoesAssistente } from "./secao-acoes-assistente"
 import { SecaoUsoAssistente } from "./secao-uso-assistente"
 import { SecaoAssistente } from "./secao-assistente"
 import { SecaoFuncionamento } from "./secao-funcionamento"
+import {
+  SecaoIntegracaoIfood,
+  type MapeamentoIfood,
+  type StatusConexaoIfood,
+} from "./secao-integracao-ifood"
 
 type VinculoInicial = {
   id: string
@@ -30,6 +35,14 @@ interface Props {
   /** Só o Dono edita negócio e preços; os demais veem só o Assistente. */
   podeEditarNegocio: boolean
   podeVerUsoAssistente: boolean
+  /** Dono/Gerente veem Integrações; só Dono revoga. */
+  podeGerenciarIntegracoes: boolean
+  podeRevogarIntegracoes: boolean
+  ifoodInicial: {
+    status: StatusConexaoIfood
+    mapeamentos: MapeamentoIfood[]
+    produtos: { value: string; label: string }[]
+  } | null
   funcionamentoInicial: { diasFuncionamento: number[]; capacidadePedidosDia: number | null; capacidadeUnidadesDia: number | null; bloqueios: { id: string; inicio: string; fim: string; motivo: string }[] } | null
 }
 
@@ -39,6 +52,9 @@ export function PainelConfiguracoes({
   vinculosInicial,
   podeEditarNegocio,
   podeVerUsoAssistente,
+  podeGerenciarIntegracoes,
+  podeRevogarIntegracoes,
+  ifoodInicial,
   funcionamentoInicial,
 }: Props) {
   const [abaAtiva, setAbaAtiva] = useState(podeEditarNegocio ? "negocio" : funcionamentoInicial ? "funcionamento" : "assistente")
@@ -59,6 +75,7 @@ export function PainelConfiguracoes({
               {podeEditarNegocio ? <Tab value="negocio" label="Negócio" /> : null}
               {podeEditarNegocio ? <Tab value="precos" label="Preços e margem" /> : null}
               {funcionamentoInicial ? <Tab value="funcionamento" label="Funcionamento" /> : null}
+              {podeGerenciarIntegracoes ? <Tab value="integracoes" label="Integrações" /> : null}
               <Tab value="assistente" label="Assistente" />
             </TabList>
 
@@ -75,6 +92,15 @@ export function PainelConfiguracoes({
             ) : null}
 
             {abaAtiva === "funcionamento" && funcionamentoInicial ? <SecaoFuncionamento inicial={funcionamentoInicial} /> : null}
+
+            {abaAtiva === "integracoes" && podeGerenciarIntegracoes && ifoodInicial ? (
+              <SecaoIntegracaoIfood
+                podeRevogar={podeRevogarIntegracoes}
+                statusInicial={ifoodInicial.status}
+                mapeamentosInicial={ifoodInicial.mapeamentos}
+                produtosInicial={ifoodInicial.produtos}
+              />
+            ) : null}
 
             {abaAtiva === "assistente" ? (
               <VStack gap={5}>

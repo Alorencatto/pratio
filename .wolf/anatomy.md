@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T12:16:18.800Z
-> Files: 805 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T19:20:28.327Z
+> Files: 852 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -14,7 +14,7 @@
 - `astryx-themes.ts` — Exports themes, ThemeSlug, defaultThemeSlug (~211 tok)
 - `CLAUDE.md` — OpenWolf (~1029 tok)
 - `docker-compose.yml` — Docker Compose services (~196 tok)
-- `eslint.config.mjs` — ESLint flat configuration (~1041 tok)
+- `eslint.config.mjs` — Quem pode importar o client Prisma bruto (sem tenant). Ver lib/prisma.ts e seção 8.1. (~1095 tok)
 - `GEMINI.md` — OpenWolf (~89 tok)
 - `instrumentation-client.ts` — Exports onRouterTransitionStart (~79 tok)
 - `instrumentation.ts` — Exports register, onRequestError (~114 tok)
@@ -151,7 +151,7 @@
 
 ## app/(app)/configuracoes/
 
-- `page.tsx` — RF-004/RF-005 e #130: Dono edita negócio; qualquer membro gerencia o vínculo do assistente. (~801 tok)
+- `page.tsx` — RF-004/RF-005 e #130: Dono edita negócio; qualquer membro gerencia o vínculo do assistente. (~1203 tok)
 
 ## app/(app)/entregas/
 
@@ -458,6 +458,10 @@
 
 - `route.ts` — Next.js API route (~224 tok)
 
+## app/api/cron/ifood-polling/
+
+- `route.ts` — Polling de reserva (~5 min). Agendar no n8n com CRON_SECRET (Hobby não tem cron sub-diário). (~638 tok)
+
 ## app/api/cron/recorrencias/
 
 - `route.ts` — Next.js API route (~242 tok)
@@ -710,6 +714,14 @@
 
 - `route.ts` — Next.js API route (~193 tok)
 
+## app/api/v1/integracoes/ifood/
+
+- `route.ts` — Next.js API route (~186 tok)
+
+## app/api/v1/integracoes/ifood/mapeamentos/
+
+- `route.ts` — Next.js API route (~373 tok)
+
 ## app/api/v1/listas-compras/
 
 - `route.ts` — RF-504: abre a versão mais recente do período (200) ou gera a primeira (201). Com `novaVersao: true` (~266 tok)
@@ -798,6 +810,30 @@
 
 - `route.ts` — Next.js API route (~324 tok)
 
+## app/api/v1/pedidos/[id]/ifood/cancelar/
+
+- `route.ts` — Next.js API route (~228 tok)
+
+## app/api/v1/pedidos/[id]/ifood/confirmar/
+
+- `route.ts` — Next.js API route (~173 tok)
+
+## app/api/v1/pedidos/[id]/ifood/despachar/
+
+- `route.ts` — Next.js API route (~173 tok)
+
+## app/api/v1/pedidos/[id]/ifood/iniciar-preparo/
+
+- `route.ts` — Next.js API route (~172 tok)
+
+## app/api/v1/pedidos/[id]/ifood/motivos-cancelamento/
+
+- `route.ts` — Next.js API route (~169 tok)
+
+## app/api/v1/pedidos/[id]/ifood/pronto/
+
+- `route.ts` — Next.js API route (~171 tok)
+
 ## app/api/v1/pedidos/[id]/mensagem/
 
 - `route.ts` — Next.js API route (~196 tok)
@@ -825,6 +861,10 @@
 ## app/api/v1/pedidos/etiquetas-pdf/
 
 - `route.ts` — Next.js API route (~535 tok)
+
+## app/api/v1/plataforma/integracoes/ifood/conexoes/
+
+- `route.ts` — Next.js API route (~234 tok)
 
 ## app/api/v1/plataforma/negocios/
 
@@ -962,6 +1002,10 @@
 
 - `route.ts` — Next.js API route (~142 tok)
 
+## app/api/webhooks/ifood/
+
+- `route.ts` — Webhook único do iFood (app centralizado). (~550 tok)
+
 ## app/api/webhooks/pagamentos/
 
 - `route.ts` — Next.js API route (~155 tok)
@@ -1002,7 +1046,7 @@
 
 - `detalhe-do-cliente.tsx` — formatarDataHora (~3409 tok)
 - `editor-de-enderecos.tsx` — OPCOES_UF (~1359 tok)
-- `formulario-cliente.tsx` — ENDERECO_VAZIO — uses useRouter, useState (~2870 tok)
+- `formulario-cliente.tsx` — ENDERECO_VAZIO (~3552 tok)
 - `historico-de-pedidos.tsx` — HistoricoDePedidosCliente — renders table (~1276 tok)
 - `lista-de-clientes.tsx` — ListaDeClientes — renders table — uses useCallback (~2189 tok)
 
@@ -1034,9 +1078,10 @@
 
 - `custos-indiretos.tsx` — Redirecionamento: custos indiretos saíram de Configurações para o Financeiro (RF-906 / ADR 0075). (~278 tok)
 - `formulario-configuracoes.tsx` — Seção que contém o campo com erro (para levar o produtor até ele). (~1696 tok)
-- `painel-configuracoes.tsx` — Só o Dono edita negócio, preços e custos; os demais veem só o Assistente. (~840 tok)
+- `painel-configuracoes.tsx` — Só o Dono edita negócio e preços; os demais veem só o Assistente. (~1454 tok)
 - `partes-uso-assistente.tsx` — numero — renders table (~1965 tok)
-- `secao-assistente.tsx` — rotuloCanal — renders table — uses useState (~1742 tok)
+- `secao-assistente.tsx` — rotuloCanal — renders table (~1776 tok)
+- `secao-integracao-ifood.tsx` — rotuloStatus — renders table (~1779 tok)
 - `secao-precos-margem.tsx` — SecaoPrecosMargem (~1172 tok)
 - `secao-uso-assistente.tsx` — SecaoUsoAssistente (~2237 tok)
 - `secoes.tsx` — Dados do negócio: nome, endereço e tipo são somente leitura aqui (mudam só no onboarding). (~2750 tok)
@@ -1156,10 +1201,11 @@
 - `acao-imprimir-etiqueta.tsx` — Etiqueta de expedição do pedido (visual da marca). RF-506. (~317 tok)
 - `acoes-de-status.tsx` — Barra fixa com a próxima etapa principal do pedido (RF-403, Onda 1). (~470 tok)
 - `acoes-do-pedido.tsx` — Orquestra as ações do detalhe do pedido mantendo a próxima etapa fixa no rodapé (RF-402–412). (~2027 tok)
+- `acoes-ifood.tsx` — AcoesIfood (~1280 tok)
 - `botao-copiar-pix.tsx` — RF-311: copia o código Pix copia e cola. Copiar não confirma nada; o pagamento é conferido pelo negócio. (~217 tok)
-- `cartao-do-pedido.tsx` — Card operacional: quem é, o que leva, e o próximo passo sem abrir o pedido. (~964 tok)
+- `cartao-do-pedido.tsx` — Card operacional: quem é, o que leva, e o próximo passo sem abrir o pedido. (~1090 tok)
 - `cliente-do-pedido.tsx` — Na edição o cliente é fixo. (~1384 tok)
-- `detalhe-do-pedido.tsx` — ETAPAS (~2549 tok)
+- `detalhe-do-pedido.tsx` — ETAPAS (~2883 tok)
 - `dialogo-cancelamento.tsx` — Diálogo destrutivo de confirmação com motivo obrigatório (RF-408). (~732 tok)
 - `dialogo-motivo-cancelamento.tsx` — Motivo obrigatório antes de cancelar a partir do quadro (RF-408). (~504 tok)
 - `entrega-do-pedido.tsx` — Passo 4 do pedido: onde e quando entregar, e observações. Abaixo do trabalho principal. (~976 tok)
@@ -1169,7 +1215,7 @@
 - `lista-de-pedidos.tsx` — PAGAMENTOS — renders table (~4145 tok)
 - `painel-desconto.tsx` — Aplicação de desconto em seção recolhível (RF-410). (~634 tok)
 - `painel-pagamento.tsx` — Registro e estorno de pagamentos recolhidos por padrão para manter o detalhe enxuto (RF-404). (~1216 tok)
-- `pedido-linha.ts` — Pedido como a listagem (`GET /api/v1/pedidos`) devolve, usado pela tabela e pelo kanban (RF-402). (~754 tok)
+- `pedido-linha.ts` — Pedido como a listagem (`GET /api/v1/pedidos`) devolve, usado pela tabela e pelo kanban (RF-402). (~936 tok)
 - `periodo-dos-pedidos.test.ts` — Declares HOJE (~386 tok)
 - `periodo-dos-pedidos.ts` — Mesma leitura no servidor e no cliente, para a primeira página não piscar outro conjunto. (~555 tok)
 - `pix-do-pedido.tsx` — Exibe Pix com QR Code e botão de copiar (Fase 2.6, RF-311). (~570 tok)
@@ -1276,8 +1322,8 @@
 - `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~15597 tok)
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6838 tok)
 - `modulos-e-funcionalidades.md` — Pratio — Módulos e funcionalidades (~9267 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~54606 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~11592 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~54758 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~11903 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 - `revisao-m0-m7.md` — Revisão de implementação M0–M7 (~783 tok)
 
@@ -1371,8 +1417,16 @@
 - `0083-compra-por-foto-no-assistente.md` — ADR 0083 — Compra por foto/texto no assistente (Fatia 1) (~513 tok)
 - `0086-detalhe-negocio-e-gestao-assinatura.md` — 0086 — Detalhe do negócio e gestão de assinatura (RF-010) (~330 tok)
 - `0087-ocr-somark-e-agente-nfce-sefaz.md` — ADR 0087 — OCR Somark + agente NFC-e SEFAZ no assistente (~422 tok)
+- `0088-integracao-ifood-app-centralizado.md` — ADR 0088 — Integração iFood como app centralizado (~430 tok)
+- `0089-whatsapp-como-canal-do-assistente.md` — ADR 0089 — WhatsApp como segundo canal do assistente (~366 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
-- `README.md` — Project documentation (~2279 tok)
+- `README.md` — Project documentation (~2362 tok)
+
+## docs/integracoes/
+
+- `assistente-whatsapp-n8n.md` — Assistente no WhatsApp via n8n (piloto) (~689 tok)
+- `ifood-polling-n8n.md` — Polling iFood via n8n (piloto) (~183 tok)
+- `ifood-sandbox.md` — Como obter sandbox / credenciais iFood (~278 tok)
 
 ## docs/padroes/
 
@@ -1381,14 +1435,17 @@
 
 ## lib/
 
-- `prisma.ts` — Client Prisma BRUTO (sem isolamento de tenant). (~274 tok)
+- `prisma.ts` — Client Prisma BRUTO (sem isolamento de tenant). (~381 tok)
 
 ## lib/auth/
 
+- `assistente.test.ts` — Declares request (~546 tok)
+- `assistente.ts` — Resolve o vínculo ativo a partir dos headers do canal. Sem vínculo → 401 VINCULO_NAO_ENCONTRADO. (~1592 tok)
 - `tokens.ts` — userId (~1242 tok)
 
 ## lib/config/
 
+- `env.ts` — Segredo compartilhado com o n8n (header X-Pratio-Assistente-Segredo). Mín. 32 caracteres. (~744 tok)
 - `modelos-mensagem.ts` — Modelos padrão de mensagem por evento (seção 9.5). São copiados para o tenant (~416 tok)
 - `planos.test.ts` — Declares codigos (~226 tok)
 - `planos.ts` — Valor em centavos. HIPÓTESE (seção 13, D3): validar com produtores reais na Fase 0. (~337 tok)
@@ -1405,6 +1462,8 @@
 - `etiqueta-do-pedido.ts` — Limite do lote diário (mesmo teto das etiquetas de produto). (~1578 tok)
 - `fechamento.test.ts` — Declares janeiro (~998 tok)
 - `fechamento.ts` — Domínio puro do fechamento financeiro e vigência de custos indiretos (RF-906 / #165). (~1028 tok)
+- `financeiro.test.ts` — Declares pedido (~689 tok)
+- `financeiro.ts` — O arredondamento acumulado preserva o total de cada rateio em centavos. (~1249 tok)
 - `hoje-linha-do-tempo.test.ts` — Declares base (~630 tok)
 - `hoje-linha-do-tempo.ts` — Pedido mínimo para a linha do tempo do Hoje (RF-501 / #149). (~1673 tok)
 - `hoje-previsao.test.ts` — Declares cheia (~336 tok)
@@ -1431,9 +1490,11 @@
 - `pacote.ts` — Marcador de snapshot / UI para “todas” as opções elegíveis. (~1435 tok)
 - `pagamento.test.ts` — Declares p (~276 tok)
 - `pagamento.ts` — Exports statusPagamentoDoPedido, saldoDoPedido (~292 tok)
+- `pedido.test.ts` — Declares itens (~412 tok)
+- `pedido.ts` — Exports ItemFinanceiroPedido, subtotalDoPedido, EntradaDesconto, descontoEmCentavos + 5 more (~620 tok)
 - `pendencias-nutricionais.test.ts` — Declares ordenadas (~355 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaOrdenavel, intervaloDaSemana, cardapioCobreSemana, ordenarPendencias (~294 tok)
-- `permissoes.ts` — Quem cadastra e altera insumos, receitas e produtos (seção 8.4). Cozinha só vê. (~649 tok)
+- `permissoes.ts` — Quem cadastra e altera insumos, receitas e produtos (seção 8.4). Cozinha só vê. (~933 tok)
 - `porcoes-do-rotulo.test.ts` (~487 tok)
 - `porcoes-do-rotulo.ts` — RF-1006 / #162: porções por embalagem a partir de peso ÷ porção (só em g). (~716 tok)
 - `prazo-da-etiqueta.test.ts` (~359 tok)
@@ -1453,9 +1514,12 @@
 - `produto.test.ts` (~450 tok)
 - `produto.ts` — Unicidade de nome: genéricos entre si; personalizados só no mesmo cliente (D1 B / #167). (~529 tok)
 - `rotulagem.ts` — Exports EstadoNutrienteRotulagem, TipoProdutoRotulagem, EntradaRotulagem, BloqueioRotulagem + 2 more (~1322 tok)
+- `rotulos.ts` — Verbo do botão que leva o pedido ao status. "Cancelado" nunca vira botão de avanço (RF-408). (~1006 tok)
 - `selos-nutricionais.test.ts` — Declares base (~369 tok)
 - `selos-nutricionais.ts` — 20% do VD de proteína da IN 75 (50 g). Selo comercial, não impresso no rótulo. (~385 tok)
 - `slug.ts` — Rotas e nomes que não podem virar slug de tenant (seção 7.4). (~498 tok)
+- `status-ifood.test.ts` — Declares criado (~306 tok)
+- `status-ifood.ts` — Códigos/nomes de evento do iFood → status Pratio. (~493 tok)
 - `status-pedido.test.ts` (~1126 tok)
 - `status-pedido.ts` — Fluxo operacional do pedido (sem CANCELADO, que continua terminal). (~1329 tok)
 - `uso-do-plano.test.ts` — Declares fuso (~333 tok)
@@ -1472,6 +1536,15 @@
 - `imagem-para-visao.ts` — Lado máximo suficiente para ler cupom sem estourar tokens/tempo em modelos :free. (~275 tok)
 - `provedor.ts` — Adapter HTTP compatível com APIs de Chat Completions (ex.: OpenAI). (~2766 tok)
 
+## lib/integrations/ifood/
+
+- `assinatura.test.ts` — Declares secret (~204 tok)
+- `assinatura.ts` — Valida `X-IFood-Signature` (HMAC-SHA256 do body bruto com o client secret). (~186 tok)
+- `cliente-ifood.ts` — API routes: GET (1 endpoints) (~1957 tok)
+- `criptografia.ts` — AES-256-GCM: retorna `iv:tag:ciphertext` em base64. (~385 tok)
+- `valores.test.ts` (~92 tok)
+- `valores.ts` — Converte reais (decimal do iFood) para centavos com ROUND_HALF_UP. (~116 tok)
+
 ## lib/observabilidade/
 
 - `sentry-opcoes.ts` — Opções comuns do Sentry (cliente, servidor e edge). (~149 tok)
@@ -1479,6 +1552,7 @@
 ## lib/schemas/
 
 - `assistente.ts` — POST /api/assistente/v1/compras/nfce — proxy da URL do QR SEFAZ-SP (n8n → Pratio). (~2332 tok)
+- `cliente.ts` — Zod schemas: resultado, esquemaEnderecoCliente, esquemaCliente, esquemaAtualizarCliente + 2 more (~1486 tok)
 - `compra-por-nota.test.ts` — Declares base (~567 tok)
 - `compra.ts` — Confirmação da importação de nota (RF-806): vincula ou cria insumos e registra a compra. (~1010 tok)
 - `custo-indireto.ts` — Zod schemas: esquemaCustoIndireto, esquemaAtualizarCustoIndireto, esquemaFiltrosCustosIndiretos (~679 tok)
@@ -1533,7 +1607,8 @@
 - `pacotes-modelos.ts` — Exports exigirGestaoDeModelosPacote, exigirOperacaoDePacote, listarModelosPacote, obterModeloPacote  (~2317 tok)
 - `pacotes.ts` (~151 tok)
 - `pagamentos-de-pedido.ts` — Exports aplicarRegistroDePagamento, aplicarEstornoDePagamento, registrarPagamento, estornarPagamento (~2179 tok)
-- `pedidos.ts` — Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse (~6657 tok)
+- `pedidos-manutencao.ts` — Exports atualizarPedido, duplicarPedido, cancelarPedido (~3068 tok)
+- `pedidos.ts` — Canal permanece extensível (ex.: IFOOD na #128). VITRINE só para histórico; não criar novos por esse (~5121 tok)
 - `pendencias-nutricionais.ts` — Exports PendenciaNutricional, listarPendenciasNutricionais, listarPendenciasDeHoje (~743 tok)
 - `privacidade-do-cliente.ts` — Exports anonimizarCliente (~1000 tok)
 - `producao.ts` — Produção planejada e necessidades de insumos (RF-502/503, ADR 0014). Lê só pelo client do tenant, (~4033 tok)
@@ -1542,23 +1617,35 @@
 - `rotulagem-do-cardapio.ts` — Exports resumirEtiquetasDoCardapio, gerarEtiquetasDoCardapio, gerarFichaDaSemana (~1637 tok)
 - `rotulagem-etiqueta.ts` — Acrescenta uma etiqueta (com marca ou térmica) a um PDF multipágina do cardápio. (~3095 tok)
 - `rotulagem.ts` — Exports FormatoEtiqueta, VERSAO_CHECKLIST, ROTULOS_NUTRIENTES, carregarDados + 6 more (~2855 tok)
-- `status-do-pedido.ts` — Exports aplicarTransicaoDeStatus, transicionarStatus (~1149 tok)
+- `status-do-pedido.ts` — Exports aplicarTransicaoDeStatus, transicionarStatus (~1296 tok)
 - `uso-do-plano.ts` — Use na mesma transação da criação, após travar o contador do negócio. (~1251 tok)
 - `vitrine-publica.ts` — Dados mínimos de marca: usados por CSS, metadata e shell público sem calcular a vitrine. (~3479 tok)
 
 ## lib/services/assistente/
 
-- `acoes-nucleo.ts` — Mesmos papéis de `POST /api/v1/pedidos/[id]/status`. (~1297 tok)
+- `acoes-nucleo.test.ts` — Declares agora (~680 tok)
+- `acoes-nucleo.ts` — Mesmos papéis de `POST /api/v1/pedidos/[id]/status`. (~2086 tok)
 - `acoes-pedido.ts` — Exports prepararStatus, prepararPagamento, concluirStatus, concluirPagamento (~2523 tok)
 - `acoes.ts` — Exports prepararAcao, resolverAcao (~2193 tok)
 - `consultas.ts` — Exports consultaHoje, consultaPedidos, consultaPedidoDetalhe, consultaEntregas + 7 more (~2818 tok)
-- `nfce-sefaz.ts` — Busca a página pública da NFC-e SP a partir da URL do QR. (~781 tok)
+- `nfce-sefaz.ts` — Busca a página pública da NFC-e SP a partir da URL do QR. (~896 tok)
 - `textos.test.ts` — Declares base (~546 tok)
 - `textos.ts` — Exports textoDoPainelDeHoje, textoDePedidos, textoDePedidoDetalhe, textoDeEntregas + 5 more (~1671 tok)
 
 ## lib/services/ia/
 
 - `importar-nota.ts` — Modelos :free + visão: imagem comprimida + até 2 min. (~1636 tok)
+
+## lib/services/integracoes/ifood/
+
+- `acoes.test.ts` — Declares criado (~153 tok)
+- `acoes.ts` — Exports confirmarPedidoIfood, iniciarPreparoIfood, marcarProntoIfood, despacharPedidoIfood + 2 more (~1018 tok)
+- `conexoes.ts` — Merchants com conexão ativa (polling de reserva; sem escopo de tenant). (~1079 tok)
+- `ingerir-evento.ts` — Persiste o evento com dedupe. Retorna se precisa processar. (~636 tok)
+- `mapeamentos.ts` — Exports listarMapeamentosIfood, gravarMapeamentoIfood (~1392 tok)
+- `mapear-pedido.test.ts` — Declares detalhe (~525 tok)
+- `mapear-pedido.ts` — Exports ItemExternoPendente, TaxaCanalMapeada, ItemMapeadoParaPedido, idItemDoCatalogo + 6 more (~1714 tok)
+- `processar-evento.ts` — Exports processarEventoIfood (~3287 tok)
 
 ## lib/services/plataforma/
 
@@ -1577,7 +1664,8 @@
 
 ## lib/tenant/
 
-- `regras-de-tenant.ts` — Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta (~1398 tok)
+- `regras-de-tenant.test.ts` — Models que têm `tenantId String` obrigatório no schema. (~1080 tok)
+- `regras-de-tenant.ts` — Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta (~1457 tok)
 
 ## lib/ui/
 
@@ -1585,7 +1673,7 @@
 
 ## prisma/
 
-- `schema.prisma` — Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. (~18572 tok)
+- `schema.prisma` — Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. (~19498 tok)
 - `seed.ts` — Planos (seção 13). Idempotente: pode ser executado várias vezes. (~310 tok)
 
 ## prisma/migrations/20261202220000_alimento_referencia_unico/
@@ -1619,6 +1707,10 @@
 ## prisma/migrations/20261208150000_assinatura_overrides_limites/
 
 - `migration.sql` — AlterTable (~65 tok)
+
+## prisma/migrations/20261212120000_integracao_ifood/
+
+- `migration.sql` — AlterEnum (~1288 tok)
 
 ## prisma/seed-demo/
 
@@ -1660,7 +1752,7 @@
 - `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~3308 tok)
 - `nutricao-usavel.test.ts` — sessao: requisicao (~3241 tok)
 - `ordens-producao.test.ts` — sessao: req, cenario, atualizar (~2374 tok)
-- `pedidos-assistente.test.ts` — Declares ctxTelegram (~3181 tok)
+- `pedidos-assistente.test.ts` — Declares ctxTelegram (~3734 tok)
 - `pedidos.test.ts` — Declares cliente (~2928 tok)
 - `produto-cliente.test.ts` — Declares base (~1601 tok)
 - `recalculo-nutricional.test.ts` — loteCompleto: cenario (~3234 tok)

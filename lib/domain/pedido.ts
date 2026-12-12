@@ -22,8 +22,14 @@ export function descontoExigeAprovacao(desconto: number, subtotal: number, limit
 export function custoDoPedido(itens: { quantidade: number; custoUnitarioCentavos: number }[]): number {
   return itens.reduce((s, i) => s + Math.round(i.quantidade * i.custoUnitarioCentavos), 0)
 }
-export function margemDoPedido(e: { total: number; taxaEntrega: number; custo: number; taxasDePagamento: number }): number {
-  return e.total - e.taxaEntrega - e.taxasDePagamento - e.custo
+export function margemDoPedido(e: {
+  total: number
+  taxaEntrega: number
+  custo: number
+  taxasDePagamento: number
+  taxasCanalCentavos?: number
+}): number {
+  return e.total - e.taxaEntrega - e.taxasDePagamento - (e.taxasCanalCentavos ?? 0) - e.custo
 }
 export function taxasDePagamento(pagamentos: { metodo: MetodoPagamento; valorCentavos: number }[], taxas: { pixPercent: number; cartaoPercent: number }): number {
   return pagamentos.reduce((s, p) => s + Math.round(p.valorCentavos * (p.metodo === "PIX" ? taxas.pixPercent : p.metodo === "CARTAO" ? taxas.cartaoPercent : 0) / 100), 0)

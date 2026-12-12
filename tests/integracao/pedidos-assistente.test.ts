@@ -145,6 +145,53 @@ describe("status do pedido via assistente", () => {
     }, preparo.acaoId, "confirmar")
     expect((await db.pedido.findUniqueOrThrow({ where: { id: pedido.id } })).status).toBe("EM_PRODUCAO")
   })
+
+  it("prepara e confirma status pelo WhatsApp com BSUID diferente do wa_id", async () => {
+    const c = await montarCenarioDeProducao("Status WhatsApp")
+    const db = prismaDoTenant(c.tenant.id)
+    const pedido = await c.pedido(0, 1, "EM_PRODUCAO")
+    const usuarioCanal = "bsuid-piloto-wa-1"
+    const chatId = "5511999990001"
+    const vinculo = await db.vinculoCanal.create({
+      data: {
+        tenantId: c.tenant.id,
+        userId: c.ator.userId,
+        canal: "WHATSAPP",
+        usuarioCanal,
+        chatId,
+      },
+    })
+    const ctx = {
+      tenantId: c.tenant.id,
+      userId: c.ator.userId,
+      nomeUsuario: "Ana",
+      papel: c.ator.papel,
+      vinculoId: vinculo.id,
+      canal: "WHATSAPP" as const,
+      usuarioCanal,
+      chatId,
+      timezone: "America/Sao_Paulo",
+    }
+    const entrada = esquemaPrepararAcao.parse({
+      tipo: "PEDIDO_MUDAR_STATUS",
+      parametros: { numero: pedido.numero, status: "PRONTO" },
+    })
+    const preparo = await prepararAcao(ctx, entrada, "mensagem-wa-status-1")
+    if (!("acaoId" in preparo) || !preparo.acaoId) throw new Error("A prévia não produziu uma ação.")
+    expect(preparo.previa).toMatchObject({ de: "EM_PRODUCAO", para: "PRONTO", numero: pedido.numero })
+    expect((await db.pedido.findUniqueOrThrow({ where: { id: pedido.id } })).status).toBe("EM_PRODUCAO")
+
+    await expect(resolverAcao(ctx, preparo.acaoId, "confirmar")).resolves.toMatchObject({
+      status: "EXECUTADA",
+      numero: pedido.numero,
+    })
+    expect((await db.pedido.findUniqueOrThrow({ where: { id: pedido.id } })).status).toBe("PRONTO")
+    const acao = await db.acaoAssistente.findUniqueOrThrow({ where: { id: preparo.acaoId } })
+    expect(acao.tenantId).toBe(c.tenant.id)
+    expect(acao.vinculoId).toBe(vinculo.id)
+    expect(acao.chatId).toBe(chatId)
+    expect((await db.vinculoCanal.findUniqueOrThrow({ where: { id: vinculo.id } })).canal).toBe("WHATSAPP")
+  })
 })
 
 describe("detalhe e pagamento do pedido via assistente", () => {

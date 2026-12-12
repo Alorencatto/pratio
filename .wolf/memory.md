@@ -1591,3 +1591,160 @@ description: chronological action log per session, consolidated weekly
 | 08:57 | Created docs/rastreabilidade.md | — | ~12365 |
 | 09:15 | Created lib/services/assistente/nfce-sefaz.ts | — | ~781 |
 | 09:16 | Created docs/decisoes/0087-ocr-somark-e-agente-nfce-sefaz.md | — | ~451 |
+| 09:47 | Created lib/services/assistente/nfce-sefaz.ts | — | ~896 |
+
+## Session: 2026-12-12 08:00
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-12 11:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:17 | Created prisma/schema.prisma | — | ~18630 |
+| 11:17 | Created prisma/schema.prisma | — | ~18632 |
+| 11:17 | Created prisma/schema.prisma | — | ~18679 |
+| 11:17 | Created prisma/schema.prisma | — | ~18774 |
+| 11:17 | Created prisma/schema.prisma | — | ~18851 |
+| 11:17 | Created prisma/schema.prisma | — | ~18863 |
+| 11:17 | Created prisma/schema.prisma | — | ~19498 |
+| 11:17 | Created lib/tenant/regras-de-tenant.ts | — | ~1457 |
+| 11:17 | Created lib/domain/rotulos.ts | — | ~1006 |
+| 11:17 | Created lib/tenant/regras-de-tenant.test.ts | — | ~1080 |
+| 11:17 | Created docs/decisoes/0088-integracao-ifood-app-centralizado.md | — | ~458 |
+| 11:17 | Created docs/decisoes/README.md | — | ~2489 |
+| 11:17 | Created docs/produto-saas.md | — | ~58326 |
+| 11:17 | Created docs/produto-saas.md | — | ~58328 |
+| 11:17 | Created docs/produto-saas.md | — | ~58330 |
+| 11:17 | Created docs/rastreabilidade.md | — | ~12577 |
+| 11:18 | Created prisma/migrations/20261212120000_integracao_ifood/migration.sql | — | ~1288 |
+| 11:18 | Created lib/domain/pedido.ts | — | ~620 |
+| 11:18 | Created lib/domain/financeiro.ts | — | ~1190 |
+| 11:18 | Created lib/domain/financeiro.ts | — | ~1249 |
+| 11:18 | Created lib/domain/pedido.test.ts | — | ~412 |
+| 11:18 | Created lib/domain/financeiro.test.ts | — | ~689 |
+| 11:18 | Created lib/config/env.ts | — | ~744 |
+| 11:18 | Created lib/integrations/ifood/assinatura.ts | — | ~186 |
+| 11:18 | Created lib/integrations/ifood/valores.ts | — | ~109 |
+| 11:18 | Created lib/domain/status-ifood.ts | — | ~409 |
+| 11:18 | Created lib/integrations/ifood/criptografia.ts | — | ~385 |
+| 11:18 | Created lib/integrations/ifood/cliente-ifood.ts | — | ~1957 |
+| 11:18 | Created lib/integrations/ifood/assinatura.test.ts | — | ~204 |
+| 11:18 | Created lib/domain/status-ifood.test.ts | — | ~234 |
+| 11:18 | Created lib/integrations/ifood/valores.test.ts | — | ~92 |
+| 11:18 | Created lib/services/pedidos.ts | — | ~7071 |
+| 11:18 | Created lib/services/pedidos.ts | — | ~7370 |
+| 11:18 | Created lib/services/integracoes/ifood/mapear-pedido.ts | — | ~1649 |
+| 11:19 | Created lib/services/integracoes/ifood/ingerir-evento.ts | — | ~636 |
+| 11:19 | Created lib/services/integracoes/ifood/processar-evento.ts | — | ~3269 |
+| 11:19 | Created lib/services/integracoes/ifood/processar-evento.ts | — | ~3268 |
+| 11:19 | Created lib/services/integracoes/ifood/processar-evento.ts | — | ~3266 |
+| 11:19 | Created lib/services/integracoes/ifood/mapear-pedido.ts | — | ~1714 |
+| 11:19 | Created app/api/webhooks/ifood/route.ts | — | ~564 |
+| 11:19 | Created lib/services/integracoes/ifood/mapear-pedido.test.ts | — | ~525 |
+| 11:19 | Created lib/services/status-do-pedido.ts | — | ~1208 |
+| 11:19 | Created lib/services/status-do-pedido.ts | — | ~1296 |
+| 11:19 | Created lib/services/integracoes/ifood/processar-evento.ts | — | ~3275 |
+| 11:19 | Created lib/services/pedidos.ts | — | ~7454 |
+| 11:19 | Created lib/services/integracoes/ifood/processar-evento.ts | — | ~3287 |
+| 11:19 | Created app/api/cron/ifood-polling/route.ts | — | ~674 |
+| 11:19 | Created docs/integracoes/ifood-polling-n8n.md | — | ~195 |
+| 11:19 | Created lib/domain/permissoes.ts | — | ~933 |
+| 11:19 | Created lib/services/integracoes/ifood/conexoes.ts | — | ~978 |
+| 11:19 | Created lib/services/integracoes/ifood/mapeamentos.ts | — | ~1504 |
+| 11:19 | Created lib/services/integracoes/ifood/mapeamentos.ts | — | ~1481 |
+| 11:19 | Created lib/services/integracoes/ifood/mapeamentos.ts | — | ~1392 |
+| 11:19 | Created app/api/v1/integracoes/ifood/route.ts | — | ~186 |
+| 11:19 | Created app/api/v1/integracoes/ifood/mapeamentos/route.ts | — | ~373 |
+| 11:19 | Created app/api/v1/plataforma/integracoes/ifood/conexoes/route.ts | — | ~234 |
+| 11:20 | Created components/configuracoes/secao-integracao-ifood.tsx | — | ~1867 |
+| 11:20 | Created components/configuracoes/secao-integracao-ifood.tsx | — | ~1976 |
+| 11:20 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1203 |
+| 11:20 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1239 |
+| 11:20 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1283 |
+| 11:20 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1332 |
+| 11:20 | Created components/configuracoes/secao-integracao-ifood.tsx | — | ~1987 |
+| 11:20 | Created app/(app)/configuracoes/page.tsx | — | ~912 |
+| 11:20 | Created components/pedidos/pedido-linha.ts | — | ~936 |
+| 11:20 | Created components/pedidos/cartao-do-pedido.tsx | — | ~978 |
+| 11:20 | Created components/pedidos/cartao-do-pedido.tsx | — | ~1090 |
+| 11:20 | Created lib/services/integracoes/ifood/acoes.ts | — | ~1062 |
+| 11:20 | Created lib/services/integracoes/ifood/acoes.test.ts | — | ~142 |
+| 11:20 | Created app/api/v1/pedidos/[id]/ifood/confirmar/route.ts | — | ~173 |
+| 11:20 | Created app/api/v1/pedidos/[id]/ifood/iniciar-preparo/route.ts | — | ~172 |
+| 11:20 | Created app/api/v1/pedidos/[id]/ifood/pronto/route.ts | — | ~171 |
+| 11:20 | Created app/api/v1/pedidos/[id]/ifood/despachar/route.ts | — | ~173 |
+| 11:20 | Created app/api/v1/pedidos/[id]/ifood/cancelar/route.ts | — | ~228 |
+| 11:20 | Created app/api/v1/pedidos/[id]/ifood/motivos-cancelamento/route.ts | — | ~169 |
+| 11:20 | Created components/pedidos/acoes-ifood.tsx | — | ~1279 |
+| 11:20 | Created lib/domain/status-ifood.ts | — | ~493 |
+| 11:20 | Created lib/services/integracoes/ifood/acoes.ts | — | ~1018 |
+| 11:20 | Created lib/services/integracoes/ifood/acoes.test.ts | — | ~153 |
+| 11:20 | Created components/pedidos/acoes-ifood.tsx | — | ~1277 |
+| 11:20 | Created components/pedidos/acoes-ifood.tsx | — | ~1280 |
+| 11:20 | Created components/pedidos/detalhe-do-pedido.tsx | — | ~2581 |
+| 11:20 | Created components/pedidos/detalhe-do-pedido.tsx | — | ~2662 |
+| 11:20 | Created components/pedidos/detalhe-do-pedido.tsx | — | ~2804 |
+| 11:20 | Created components/pedidos/detalhe-do-pedido.tsx | — | ~2883 |
+| 11:20 | Created lib/services/pedidos.ts | — | ~7466 |
+| 11:21 | Created lib/domain/status-ifood.test.ts | — | ~244 |
+| 11:21 | Created lib/domain/status-ifood.test.ts | — | ~306 |
+| 11:21 | Created app/api/webhooks/ifood/route.ts | — | ~550 |
+| 11:21 | Created components/configuracoes/secao-integracao-ifood.tsx | — | ~1986 |
+| 11:21 | Created components/clientes/formulario-cliente.tsx | — | ~3531 |
+| 11:21 | Created lib/schemas/cliente.ts | — | ~1480 |
+| 11:21 | Created lib/schemas/cliente.ts | — | ~1486 |
+| 11:21 | Created components/clientes/formulario-cliente.tsx | — | ~3552 |
+| 11:21 | Created docs/integracoes/ifood-sandbox.md | — | ~296 |
+
+## Session: 2026-12-12 11:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:44 | Created lib/services/assistente/acoes-nucleo.ts | — | ~2086 |
+| 11:44 | Created lib/auth/assistente.ts | — | ~1498 |
+| 11:44 | Created lib/auth/assistente.ts | — | ~1592 |
+| 11:44 | Created components/configuracoes/secao-assistente.tsx | — | ~1765 |
+| 11:44 | Created components/configuracoes/secao-assistente.tsx | — | ~1757 |
+| 11:44 | Created lib/auth/assistente.test.ts | — | ~452 |
+| 11:44 | Created components/configuracoes/secao-assistente.tsx | — | ~1776 |
+| 11:44 | Created lib/auth/assistente.test.ts | — | ~546 |
+| 11:44 | Created lib/services/assistente/acoes-nucleo.test.ts | — | ~471 |
+| 11:44 | Created lib/services/assistente/acoes-nucleo.test.ts | — | ~680 |
+| 11:45 | Created docs/integracoes/assistente-whatsapp-n8n.md | — | ~522 |
+| 11:45 | Created docs/decisoes/0089-whatsapp-como-canal-do-assistente.md | — | ~390 |
+| 11:45 | Created docs/decisoes/README.md | — | ~2519 |
+| 11:45 | Created docs/produto-saas.md | — | ~58409 |
+| 11:45 | Created docs/rastreabilidade.md | — | ~12696 |
+| 11:45 | Created tests/integracao/pedidos-assistente.test.ts | — | ~3691 |
+| 11:45 | Created tests/integracao/pedidos-assistente.test.ts | — | ~3734 |
+<!-- session:MzZhOTIzZjctMGZlYi00YjFhLWIyZTctZjQ4ZGM1Mjc2YjRk -->
+| 2026-12-12T14:47:45.126Z | WhatsApp como 2º canal do assistente: identidade BSUID, painel, ADR 0089 e contrato n8n | lib/auth/assistente.ts,lib/services/assistente/acoes-nucleo.ts,components/configuracoes/secao-assistente.tsx,docs/decisoes/0089-whatsapp-como-canal-do-assistente.md,docs/integracoes/assistente-whatsapp-n8n.md,docs/produto-saas.md,docs/rastreabilidade.md,tests/integracao/pedidos-assistente.test.ts | unitários 8 ok; integração pedidos-assistente 7 ok; UI Configurações→Assistente ok |
+| 11:49 | Created docs/integracoes/assistente-whatsapp-n8n.md | — | ~704 |
+| 16:11 | Created docs/integracoes/assistente-whatsapp-n8n.md | — | ~735 |
+<!-- session:MzZhOTIzZjctMGZlYi00YjFhLWIyZTctZjQ4ZGM1Mjc2YjRk -->
+| 2026-12-12T19:11:54.327Z | Criado workflow n8n Pratio · Assistente WhatsApp (PYwyVwZOLRvFOfkY) via MCP: vínculo 6 dígitos, sair, prévia, agent HTTP; credenciais Pratio/Vercel ligadas; falta Meta WhatsApp + Phone Number ID para publicar. | docs/integracoes/assistente-whatsapp-n8n.md,docs/integracoes/assistente-whatsapp-n8n.workflow.json | Workflow criado no n8n; ainda draft (sem credencial WhatsApp) |
+<!-- session:MzZhOTIzZjctMGZlYi00YjFhLWIyZTctZjQ4ZGM1Mjc2YjRk -->
+| 2026-12-12T19:12:15.330Z | n8n MCP autenticado com Bearer; workflow WhatsApp PYwyVwZOLRvFOfkY criado (30 nós), grupos Vinculo/Revogar/Confirmacao/Resposta; Pratio+Vercel creds OK; WhatsApp Meta pendente. | docs/integracoes/assistente-whatsapp-n8n.md | ok |
+| 16:19 | Created eslint.config.mjs | — | ~1083 |
+| 16:19 | Created lib/integrations/ifood/valores.ts | — | ~116 |
+| 16:19 | Created eslint.config.mjs | — | ~1095 |
+| 16:19 | Created app/api/webhooks/ifood/route.ts | — | ~550 |
+| 16:19 | Created lib/services/integracoes/ifood/conexoes.ts | — | ~1079 |
+| 16:19 | Created app/api/cron/ifood-polling/route.ts | — | ~688 |
+| 16:19 | Created app/api/cron/ifood-polling/route.ts | — | ~638 |
+| 16:19 | Created lib/services/pedidos.ts | — | ~5121 |
+| 16:19 | Created lib/services/pedidos-manutencao.ts | — | ~3069 |
+| 16:20 | Created components/configuracoes/secao-integracao-ifood.tsx | — | ~1779 |
+| 16:20 | Created lib/services/pedidos-manutencao.ts | — | ~3068 |
+| 16:20 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1347 |
+| 16:20 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1388 |
+| 16:20 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1393 |
+| 16:20 | Created app/(app)/configuracoes/page.tsx | — | ~977 |
+| 16:20 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1454 |
+| 16:20 | Created app/(app)/configuracoes/page.tsx | — | ~1202 |
+| 16:20 | Created app/(app)/configuracoes/page.tsx | — | ~1203 |
+<!-- session:MzZhOTIzZjctMGZlYi00YjFhLWIyZTctZjQ4ZGM1Mjc2YjRk -->
+| 2026-12-12T19:20:25.131Z | Corrigiu lint do pre-commit iFood: allowlist Prisma em integracoes/integrations, cron sem prisma bruto, console.warn, eqeqeq, secao iFood com dados no servidor, split processar-evento e pedidos-manutencao (max-lines). | eslint.config.mjs,app/api/cron/ifood-polling/route.ts,app/api/webhooks/ifood/route.ts,components/configuracoes/secao-integracao-ifood.tsx,lib/services/pedidos-manutencao.ts,lib/services/integracoes/ifood/criar-pedido-ifood.ts | eslint --max-warnings=0 e typecheck OK |
+| 16:20 | Created lib/prisma.ts | — | ~381 |

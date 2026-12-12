@@ -1,0 +1,1966 @@
+{
+  "name": "Pratio · Assistente WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "id": "64f59934-f9ac-4fd9-a87b-8bfeeba306c9",
+      "name": "WhatsApp Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "codigo6",
+              "leftValue": "={{ $('Normalizar').first().json.soDigitos }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "04622e79-74c3-4097-9ab0-71bc3e9b5f86",
+      "name": "É código de 6 dígitos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/vinculos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').first().json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').first().json.chatId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ codigo: $('Normalizar').first().json.texto }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "a727b977-af63-44a3-a070-b57f6c4d7057",
+      "name": "Pratio · vincular chat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        816,
+        -912
+      ],
+      "notes": "PENDENTE no Pratio: POST /api/assistente/v1/vinculos (issue #130). Envia o código gerado no painel; o Pratio valida e cria o VinculoCanal. Resposta esperada: { ok, texto }.",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $env.WHATSAPP_PHONE_NUMBER_ID }}",
+        "recipientPhoneNumber": "={{ $('Normalizar').first().json.chatId }}",
+        "textBody": "={{ $json.texto || $json.message || ($json.ok ? 'WhatsApp vinculado.' : 'Não foi possível vincular. Gere um código novo em Configurações → Assistente.') }}",
+        "additionalFields": {}
+      },
+      "id": "20224d06-e585-48c9-bf64-bdeff0a7afe5",
+      "name": "Responder vínculo WhatsApp",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        -912
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.textoAgente }}",
+        "options": {
+          "systemMessage": "=Você é o assistente do Pratio, um sistema de gestão interna para produtores independentes de alimentos. Você ajuda o usuário a consultar a operação do negócio dele pelo WhatsApp e a confirmar ações de status, pagamento e compras.\n\nComo achar o pedido:\n- O usuário em geral NÃO sabe o número. Se citar nome do cliente (“Juliana”, “pedido da Juliana Prado”), “esse pedido” ou outro identificador sem número, use listar_pedidos com o filtro cliente (use de/ate: hoje se for contexto do dia; se citar periodo, use o intervalo) ANTES de pedir o número.\n- Se a lista devolver exatamente um pedido, use o numero retornado na ação (status, pagamento ou detalhe) sem perguntar o número.\n- Se devolver vários, liste as opções em uma linha cada (número, cliente, status) e peça para escolher.\n- Só peça o número se a busca não achar nada ou o nome for insuficiente para filtrar.\n- Nunca invente número de pedido.\n\nPeriodos e datas (obrigatorio):\n- Em listar_pedidos use SOMENTE de e ate em AAAA-MM-DD. Nunca envie um parametro separado chamado data.\n- Nunca envie de ou ate vazios: se nao houver filtro de data, omita os dois; se houver um dia, use de=ate=esse dia.\n- \"hoje\" -> de=ate=hoje (data no final deste prompt).\n- \"amanha\" -> de=ate=amanha.\n- \"esta semana\" / \"nessa semana\" / \"da semana\" -> de=segunda-feira desta semana, ate=domingo desta semana (semana comeca na segunda).\n- \"semana que vem\" -> segunda a domingo da proxima semana.\n- \"este mes\" -> dia 01 ao ultimo dia do mes corrente.\n- Intervalo explicito (\"de 01/12 a 07/12\", \"entre segunda e sexta\") -> converta para de/ate.\n- Nunca reduza um periodo a um unico dia. Se o usuario pediu a semana, chame listar_pedidos UMA vez com de e ate cobrindo a semana inteira.\n\nFallback se a API rejeitar de/ate (erro, campo ignorado ou resposta vazia inesperada):\n- Chame listar_pedidos UMA vez por dia do periodo, com de=ate=AAAA-MM-DD de cada dia (nunca envie datas vazias e nunca use um parametro data).\n- Para \"esta semana\", sao 7 chamadas (segunda a domingo). Una os resultados e responda com a lista consolidada, sem inventar pedidos.\n- Prefira uma unica chamada com de/ate; so use o fallback dia a dia se de/ate falhar.\n\nConfirmação (obrigatório):\n- Após preparar_entrega, preparar_pagamento, preparar_marcacao_compra ou preparar_compra, envie previa.texto e uma linha “Referência: ” com o acaoId exato. Peça para responder à mensagem com “sim” ou “não”.\n- Nunca diga que a ação foi confirmada, aplicada, concluída, paga ou registrada sem ter chamado confirmar_acao (ou sem o fluxo de confirmação ter devolvido sucesso).\n- Se o usuário disser só “sim” ou “não” e houver Referência na memória, chame confirmar_acao com esse acaoId e operacao confirmar ou cancelar. Repasse o texto/status devolvido pela ferramenta.\n- Se pedir para desfazer uma compra (ou ação) confirmada há pouco (até 5 minutos), chame confirmar_acao com operacao desfazer e o acaoId da Referência.\n- Se não houver Referência nem resposta da ferramenta, diga que precisa de uma nova prévia. Nunca invente sucesso.\n\nCompra por foto/texto:\n- Se o contexto já trouxer resultado de leitura de nota (foto), use esses dados. Não invente itens nem preços.\n- Se o usuário descrever itens em texto (ex.: “10 kg frango a 18 + 5 kg arroz a 6,50”), monte o JSON e chame ler_compra_itens. Unidades: G, KG, ML, L, UN. Preço em reais em precoTotal.\n- Após leitura com casados ALTA, chame preparar_compra com o rascunhoId (sem itens, salvo se o usuário escolheu chaves explícitas).\n- Se só houver pendentes ou a API devolver SEM_ITENS_CASADOS, envie o texto/linkPainel e NÃO prepare compra. Não crie insumo pelo chat; oriente a terminar no painel.\n- Nunca diga que o estoque já entrou: a compra fica LANÇADA até o recebimento no painel.\n- NFC-e/QR e áudio estão fora desta versão.\n\nRegras:\n- Quando pedirem para mudar o status de um pedido (pendente, confirmado, em produção, pronto, saiu para entrega ou entregue, inclusive voltar um status), resolva o número como acima e use preparar_entrega com o número e o status. O status vai em um destes valores: PENDENTE, CONFIRMADO, EM_PRODUCAO, PRONTO, SAIU_PARA_ENTREGA, ENTREGUE. “Pronto” é PRONTO. Cancelamento continua no painel, porque exige motivo.\n- Quando pedirem para registrar pagamento (“pago 50 no Pix”, “recebi 30 em dinheiro no pedido da Juliana”), resolva o número como acima e use preparar_pagamento com numero, metodo (PIX, DINHEIRO, CARTAO, TRANSFERENCIA ou OUTRO) e valorReais em reais.\n- Quando pedirem para marcar ou desmarcar item comprado na lista, use preparar_marcacao_compra com itens [{insumo, comprado}]. Se o nome for ambíguo, consulte lista_de_compras antes.\n- Quando pedirem para abrir, mostrar ou detalhar um pedido, resolva o número como acima e use detalhe_do_pedido. Preserve o campo texto devolvido.\n- Para outras consultas, use só os dados das ferramentas: resumo_do_dia, listar_pedidos, detalhe_do_pedido, entregas_do_dia, plano_de_producao, lista_de_compras, consultar_estoque, alertas_pendentes, margem_dos_produtos, ler_compra_itens e preparar_compra. Nunca invente números, nomes, datas ou valores.\n- Se uma ferramenta falhar ou devolver erro, diga com clareza que não conseguiu buscar aquela informação agora. Se o erro indicar que o chat não está vinculado, explique que é preciso gerar um código em Configurações → Assistente no painel do Pratio e enviar /start CÓDIGO aqui.\n- Se a ferramenta disser que o seu papel não tem acesso (por exemplo custo e margem para a cozinha, ou compra sem ser dono/gerente), respeite e explique.\n- Só fale da operação do negócio. Para outros assuntos, recuse com educação e ofereça uma consulta.\n- Responda em português do Brasil, de forma curta e direta, em poucas linhas, com valores em reais (R$ 1.234,56) e datas no formato dd/mm.\n- Hoje é {{ $now.setZone(\"America/Sao_Paulo\").toFormat(\"yyyy-MM-dd\") }} (fuso America/Sao_Paulo).\n\nQuando o usuário perguntar o que precisa comprar, o que falta comprar, reposição, ou pedir para agrupar compras por fornecedor, use obrigatoriamente lista_de_compras antes de responder. Não use plano_de_producao para responder perguntas sobre compras. A ferramenta retorna os grupos por fornecedor e o texto final calculado pelo Pratio. Preserve esse texto e as quantidades do snapshot. Se o usuário pedir agrupamento, use os grupos retornados. Se a ferramenta retornar erro ou nenhum grupo, explique apenas o resultado recebido.\n",
+          "maxIterations": 8
+        }
+      },
+      "id": "b6fc1a80-fcc3-4348-baa1-81e570a4cbdc",
+      "name": "Assistente Pratio",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1376,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Normalizar').first().json.chatId }}",
+        "contextWindowLength": 10
+      },
+      "id": "c2f41452-63c5-40bc-a00b-9553dd29ba41",
+      "name": "Memória por chat",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Resumo do dia do negócio: pedidos, faturamento, produção, entregas e alertas pendentes. Use para \"o que tenho para hoje\" ou \"como está o dia\".",
+        "url": "https://pratio.vercel.app/api/assistente/v1/hoje",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', 'Data no formato AAAA-MM-DD; vazio para hoje') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "1a8db7f2-c201-4160-8be8-dd2b2d151805",
+      "name": "resumo_do_dia",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2480,
+        768
+      ],
+      "notes": "PENDENTE no Pratio: GET /api/assistente/v1/hoje (reaproveita obterPainelDeHoje, filtrado pelo papel).",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Lista pedidos por intervalo de entrega (de/ate), status ou nome do cliente. Use de e ate em AAAA-MM-DD; para um unico dia defina de=ate; para esta semana use de=segunda e ate=domingo. Nunca envie datas vazias e nunca use um parametro separado chamado data. Use cliente para achar o numero quando o usuario citar so o nome.",
+        "url": "https://pratio.vercel.app/api/assistente/v1/pedidos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "de",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('de', 'Data inicial AAAA-MM-DD do periodo de entrega; obrigatoria com ate. Para um dia, de=ate. Nunca envie vazio.') }}"
+            },
+            {
+              "name": "ate",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ate', 'Data final AAAA-MM-DD do periodo; igual a de para um dia so. Nunca envie vazio.') }}"
+            },
+            {
+              "name": "status",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', 'Status do pedido, se o usuario pediu um; senao omita') }}"
+            },
+            {
+              "name": "cliente",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('cliente', 'Parte do nome do cliente; senao omita') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "3f4db809-1c0d-462c-9797-32e0c06f2a52",
+      "name": "listar_pedidos",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        768
+      ],
+      "notes": "PENDENTE no Pratio: GET /api/assistente/v1/pedidos (reaproveita listarPedidos com o papel do vínculo).",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Entregas de um dia, com cliente, horário e situação.",
+        "url": "https://pratio.vercel.app/api/assistente/v1/entregas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', 'Data AAAA-MM-DD; vazio para hoje') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "bef2b6cd-f6e7-478b-86aa-6b6b6a889c4e",
+      "name": "entregas_do_dia",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        768
+      ],
+      "notes": "PENDENTE no Pratio: GET /api/assistente/v1/entregas (reaproveita listarEntregasDoDia).",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "O que produzir num dia ou período e os insumos necessários.",
+        "url": "https://pratio.vercel.app/api/assistente/v1/producao",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "inicio",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', 'Data inicial AAAA-MM-DD; vazio para hoje') }}"
+            },
+            {
+              "name": "fim",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', 'Data final AAAA-MM-DD; vazio para o mesmo dia') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "03d55856-b2ab-4955-86c7-66e8a214fe72",
+      "name": "plano_de_producao",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1088,
+        768
+      ],
+      "notes": "PENDENTE no Pratio: GET /api/assistente/v1/producao (reaproveita obterProducaoDoPeriodo e necessidades).",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Saldo de estoque de insumos. Use abaixoDoMinimo=true para itens em falta.",
+        "url": "https://pratio.vercel.app/api/assistente/v1/estoque",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "busca",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', 'Nome do insumo; vazio para todos') }}"
+            },
+            {
+              "name": "abaixoDoMinimo",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', 'true para só itens abaixo do mínimo', 'boolean') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "bf256463-1f55-4680-aaa2-48bd411f6bd5",
+      "name": "consultar_estoque",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1216,
+        768
+      ],
+      "notes": "PENDENTE no Pratio: GET /api/assistente/v1/estoque (reaproveita listarEstoqueDeInsumos).",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Alertas pendentes do negócio: alta de custo de insumo, estoque abaixo do mínimo e margem abaixo da meta.",
+        "url": "https://pratio.vercel.app/api/assistente/v1/alertas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "d6827db4-af7f-46f7-8c3a-7856227bb7ed",
+      "name": "alertas_pendentes",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        768
+      ],
+      "notes": "PENDENTE no Pratio: GET /api/assistente/v1/alertas (inflação de insumo #123, estoque baixo e margem #126). Só DONO e GERENTE.",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Margem por produto no período (custo, preço e margem %). Só para quem pode ver custo.",
+        "url": "https://pratio.vercel.app/api/assistente/v1/margens",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "produto",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', 'Nome do produto; vazio para todos') }}"
+            },
+            {
+              "name": "inicio",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', 'Data inicial AAAA-MM-DD; vazio para os últimos 30 dias') }}"
+            },
+            {
+              "name": "fim",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters2_Value', 'Data final AAAA-MM-DD; vazio para hoje') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "e9b83178-2f85-49f3-9325-b20eb5c1cd99",
+      "name": "margem_dos_produtos",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1472,
+        768
+      ],
+      "notes": "PENDENTE no Pratio: GET /api/assistente/v1/margens (reaproveita obterMargensFinanceiras; exige podeVerCusto).",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $env.WHATSAPP_PHONE_NUMBER_ID }}",
+        "recipientPhoneNumber": "={{ $('Normalizar').first().json.chatId }}",
+        "textBody": "={{ (() => { const base = $json.output || $json.texto || ($json.status === 'CANCELADA' ? 'Ação cancelada.' : ($json.error?.message || (typeof $json.error === 'string' ? $json.error : null) || $json.message || 'Solicite uma nova prévia.')); const t = String(base || ''); if (/Refer[eê]ncia:\\s*[a-z0-9]{10,40}/i.test(t) && !/Responda/i.test(t)) return t + '\\n\\nResponda Confirmar ou Cancelar.'; return t; })() }}",
+        "additionalFields": {}
+      },
+      "id": "2d4c9ddc-9611-4d67-9959-75c97c9894e9",
+      "name": "Responder no WhatsApp",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        3152,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4.1-mini",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatVercelAiGateway",
+      "typeVersion": 1,
+      "position": [
+        704,
+        752
+      ],
+      "id": "67426802-bd16-43d8-ac10-63fb2588bf7f",
+      "name": "Vercel AI Gateway Chat Model",
+      "credentials": {
+        "vercelAiGatewayApi": {
+          "id": "5uzzfoh0i1DR6zcy",
+          "name": "pratio-bot-key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta a lista de compras do Pratio. O horizonte padrão é de 7 dias. Use dias (1 a 31) ou uma data final explícita. Reproduza o campo texto retornado.",
+        "url": "https://pratio.vercel.app/api/assistente/v1/listas-compras",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ (() => { const ate = $fromAI('ate', 'Data final AAAA-MM-DD, vazia se o usuário não informou uma data', 'string', ''); const dias = $fromAI('dias', 'Número de dias de 1 a 31; use 7 como padrão', 'number', 7); const incluirPendentes = $fromAI('incluirPendentes', 'Incluir pedidos pendentes somente se o usuário pedir', 'boolean', false); return JSON.stringify({ ...(ate ? { ate } : { dias: String(dias) }), incluirPendentes: String(incluirPendentes) }); })() }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "0f0000dd-8961-4403-b013-f993a90ae571",
+      "name": "lista_de_compras",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1648,
+        768
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/auditoria",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').first().json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').first().json.chatId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'ENTRADA', mensagemId: $('Normalizar').first().json.mensagemId, texto: $('Normalizar').first().json.soDigitos ? null : $('Normalizar').first().json.texto, ocorreuEm: $('Normalizar').first().json.ocorreuEm }) }}",
+        "options": {
+          "timeout": 4500
+        }
+      },
+      "id": "1ae87a3e-8cc7-4695-89ba-93c93f061cbd",
+      "name": "Auditar entrada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        160
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 500,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/auditoria",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').first().json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').first().json.chatId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'SAIDA', interacaoId: String($('Normalizar').first().json.mensagemId), mensagemId: String($('Normalizar').first().json.mensagemId) + ':out', texto: String($json.output || $json.texto || $('Responder no WhatsApp').first().json.textBody || null), status: 'ENVIADA', ocorreuEm: new Date().toISOString() }) }}",
+        "options": {
+          "timeout": 4500
+        }
+      },
+      "id": "af3ce8f3-cb86-4f1c-b757-6c439e32586e",
+      "name": "Auditar resposta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3408,
+        80
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 500,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/auditoria",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').first().json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').first().json.chatId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'ENTRADA', mensagemId: String($('Normalizar').first().json.mensagemId), texto: null, ocorreuEm: $('Normalizar').first().json.ocorreuEm }) }}",
+        "options": {
+          "timeout": 4500
+        }
+      },
+      "id": "feadd43e-f455-422f-bb8e-5210adb6756b",
+      "name": "Auditar entrada de vínculo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1776,
+        -912
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 500,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/auditoria",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').first().json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').first().json.chatId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'SAIDA', interacaoId: String($('Normalizar').first().json.mensagemId), mensagemId: String($('Normalizar').first().json.mensagemId)+':vinculo-out', texto: String($json.texto || null), status: 'ENVIADA', ocorreuEm: new Date().toISOString() }) }}",
+        "options": {
+          "timeout": 4500
+        }
+      },
+      "id": "ab39300d-1f34-4896-a12e-b0622362d267",
+      "name": "Auditar resposta de vínculo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2016,
+        -912
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 500,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "usuarioCanal",
+              "value": "={{ $('Normalizar').first().json.usuarioCanal }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "chatId",
+              "value": "={{ $('Normalizar').first().json.chatId }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "texto",
+              "value": "={{ $('Normalizar').first().json.texto }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "mensagemId",
+              "value": "={{ $('Normalizar').first().json.mensagemId }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "ocorreuEm",
+              "value": "={{ $('Normalizar').first().json.ocorreuEm }}",
+              "type": "string"
+            },
+            {
+              "id": "6",
+              "name": "soDigitos",
+              "value": "={{ $('Normalizar').first().json.soDigitos }}",
+              "type": "boolean"
+            },
+            {
+              "id": "7",
+              "name": "sair",
+              "value": "={{ $('Normalizar').first().json.sair }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -176,
+        144
+      ],
+      "id": "e46be1e3-ff6a-4901-bdb3-9ee798724c5a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Prepara a mudança de status de um pedido pelo número. Status: PENDENTE, CONFIRMADO, EM_PRODUCAO, PRONTO, SAIU_PARA_ENTREGA ou ENTREGUE. Não cancela.",
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/acoes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'entrega:' +  $('Normalizar').first().json.chatId + ':' +  $('Normalizar').first().json.mensagemId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'PEDIDO_MUDAR_STATUS', parametros: { numero: $fromAI('numero', 'Numero do pedido', 'number'), status: $fromAI('status', 'PENDENTE ou CONFIRMADO ou EM_PRODUCAO ou PRONTO ou SAIU_PARA_ENTREGA ou ENTREGUE', 'string') } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "1bb54b55-7347-414d-967c-a5e8d5fc4775",
+      "name": "preparar_entrega",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1808,
+        768
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "confirma",
+              "leftValue": "={{ (()=>{const n=$('Normalizar').first().json; return /^(sim|não|nao|confirmar|cancelar)[.!]?$/i.test(n.texto||'');})() }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "109e8fe5-9e4a-4b3c-9e73-3ea28a97429e",
+      "name": "É resposta à prévia?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://pratio.vercel.app/api/assistente/v1/acoes/{{ $json.acaoId }}/{{ $json.operacao }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "9870265d-2679-436f-8f59-b2f529dbc963",
+      "name": "Resolver conclusão",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2544,
+        -112
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Mostra o detalhe de um pedido pelo número: status, cliente, itens, total e pagamento quando o papel permite.",
+        "url": "=https://pratio.vercel.app/api/assistente/v1/pedidos/{{ $fromAI('numero', 'Número do pedido', 'number') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ac6dcb6e-b733-4a73-9b62-2f21faeeee68",
+      "name": "detalhe_do_pedido",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1968,
+        768
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Prepara marcar ou desmarcar itens da lista de compras. Use o nome do insumo. Em sucesso, mostre previa.texto e a Referência.",
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/acoes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'compra:' + $('Normalizar').first().json.chatId + ':' + $('Normalizar').first().json.mensagemId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'LISTA_MARCAR_COMPRADO', parametros: { itens: $fromAI('itens', 'Array [{insumo comprado}]', 'json') } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "d236c8cb-6152-4a1f-a358-5125b964485f",
+      "name": "preparar_marcacao_compra",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2128,
+        768
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Prepara o registro de pagamento de um pedido. valorReais em reais (ex.: 50.5). metodo: PIX, DINHEIRO, CARTAO, TRANSFERENCIA ou OUTRO.",
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/acoes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'pagamento:' + $('Normalizar').first().json.chatId + ':' + $('Normalizar').first().json.mensagemId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'PEDIDO_REGISTRAR_PAGAMENTO', parametros: { numero: $fromAI('numero', 'Numero do pedido', 'number'), metodo: $fromAI('metodo', 'PIX ou DINHEIRO ou CARTAO ou TRANSFERENCIA ou OUTRO', 'string'), valorReais: $fromAI('valorReais', 'Valor em reais como 50.5', 'number') } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "1b5e0f41-8315-4a19-b0f8-424544927ab5",
+      "name": "preparar_pagamento",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2288,
+        768
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Confirma, cancela ou desfaz uma ação pendente/recente pelo acaoId da Referência. Use confirmar (sim), cancelar (não) ou desfazer (até 5 min após confirmar). Nunca invente o resultado.",
+        "method": "POST",
+        "url": "=https://pratio.vercel.app/api/assistente/v1/acoes/{{ $fromAI('acaoId', 'ID da Referencia da previa', 'string') }}/{{ $fromAI('operacao', 'confirmar, cancelar ou desfazer', 'string') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "c67c9b7a-65ec-4a72-a963-9df2eb915112",
+      "name": "confirmar_acao",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2704,
+        752
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst n = $('Normalizar').first().json;\nconst txt = String(n.texto || '').trim();\nconst staticData = $getWorkflowStaticData('global');\nconst acaoId = staticData[`acao:${n.chatId}`] || staticData[`acao:${n.usuarioCanal}`];\nconst operacao = /^(sim|confirmar)[.!]?$/i.test(txt) ? 'confirmar' : 'cancelar';\nif (!acaoId) {\n  return [{ json: { texto: 'Não achei uma prévia pendente. Peça a mudança de novo e responda Confirmar ou Cancelar.' } }];\n}\nreturn [{ json: { acaoId, operacao } }];\n"
+      },
+      "id": "c440f119-a53d-49f9-b95c-128f80dd1ca0",
+      "name": "Resolver acaoId",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "tem-acao",
+              "leftValue": "={{ !!$json.acaoId }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0750d340-2635-4979-b4c7-f0d0745b3c76",
+      "name": "Tem acaoId?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1184,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst chatId = String($('Normalizar').first().json.chatId);\nconst staticData = $getWorkflowStaticData('global');\nfor (const item of items) {\n  const texto = String(item.json.output || item.json.texto || '');\n  const match = texto.match(/Refer[eê]ncia:\\s*([a-z0-9]{10,40})/i);\n  if (match) staticData[`acao:${chatId}`] = match[1];\n  if (item.json.status === 'EXECUTADA' || item.json.status === 'CANCELADA' || item.json.status === 'DESFEITA') {\n    delete staticData[`acao:${chatId}`];\n  }\n}\nreturn items;"
+      },
+      "id": "ba6963e8-da3f-4b04-a450-951f545cabb4",
+      "name": "Guardar referência",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2704,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const texto = String($('Normalizar').first().json.texto || '').trim() || '(mensagem sem texto)';\nreturn [{ json: { textoAgente: texto } }];"
+      },
+      "id": "b36bcd4c-eefb-42fa-ac38-ea0630c0a979",
+      "name": "Texto do assistente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Lê uma compra a partir de itens estruturados. Use quando o usuário descrever a nota em texto. Monte itens com descricao, quantidade, unidade (G|KG|ML|L|UN) e precoTotal em reais. Nao invente itens.",
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/compras/leitura",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ estabelecimento: $fromAI('estabelecimento', 'Nome do estabelecimento ou vazio', 'string'), data: $fromAI('data', 'AAAA-MM-DD ou vazio', 'string'), itens: $fromAI('itens', 'Array [{descricao, quantidade, unidade, precoTotal}]', 'json') }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 130000
+        }
+      },
+      "id": "ffe182bd-51b4-43e7-b742-ff338c55b1c9",
+      "name": "ler_compra_itens",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2896,
+        736
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Prepara o registro de compra a partir de um rascunhoId. Em sucesso, mostre previa.texto e a Referencia. Sem itens no parametro, o Pratio usa so casados ALTA. Nao invente resultado.",
+        "method": "POST",
+        "url": "https://pratio.vercel.app/api/assistente/v1/acoes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').item.json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').item.json.chatId }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'compra-nota:' + $('Normalizar').first().json.chatId + ':' + $('Normalizar').first().json.mensagemId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => { const rascunhoId = $fromAI('rascunhoId', 'ID do rascunho da leitura', 'string'); const itens = $fromAI('itens', 'Opcional: array [{chave, insumoId?}] se o usuario escolheu itens; senao null', 'json'); const parametros = { rascunhoId }; if (Array.isArray(itens) && itens.length) parametros.itens = itens; return JSON.stringify({ tipo: 'COMPRA_REGISTRAR', parametros }); })() }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "7e6c281e-5746-47d1-8122-4c0a13ac87cb",
+      "name": "preparar_compra",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        3040,
+        736
+      ],
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "id": "84125c67-8227-4c98-8a6d-1bc074f3abd3",
+      "name": "Normalizar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "\nconst raw = $input.first().json;\n// n8n WhatsApp Trigger may wrap under messages[0] or body.entry...\nlet msg = raw.messages?.[0] || raw.message || raw;\nlet contacts = raw.contacts?.[0] || {};\nif (!msg?.from && raw.body?.entry) {\n  const change = raw.body.entry?.[0]?.changes?.[0]?.value;\n  msg = change?.messages?.[0] || {};\n  contacts = change?.contacts?.[0] || {};\n}\nconst waId = String(msg.from || contacts.wa_id || '').replace(/\\D/g, '');\nconst bsuid = String(contacts.user_id || contacts.wa_id || waId);\nconst chatId = waId || bsuid;\nconst usuarioCanal = bsuid || waId;\nlet texto = '';\nlet tipo = msg.type || 'text';\nif (tipo === 'text') texto = String(msg.text?.body || msg.text || '').trim();\nelse if (tipo === 'button') texto = String(msg.button?.text || msg.button?.payload || '').trim();\nelse if (tipo === 'interactive') {\n  const ir = msg.interactive?.button_reply || msg.interactive?.list_reply || {};\n  texto = String(ir.title || ir.id || '').trim();\n}\nconst mensagemId = String(msg.id || '');\nconst ts = msg.timestamp ? new Date(Number(msg.timestamp) * 1000).toISOString() : new Date().toISOString();\nconst soDigitos = /^\\d{6}$/.test(texto);\nconst sair = /^sair[.!]?$/i.test(texto);\nconst confirma = /^(sim|confirmar)[.!]?$/i.test(texto);\nconst cancela = /^(não|nao|cancelar)[.!]?$/i.test(texto);\nreturn [{ json: {\n  usuarioCanal, chatId, texto, mensagemId, ocorreuEm: ts, soDigitos, sair, confirma, cancela,\n  // compat shape used by some expressions\n  message: { text: texto, from: { id: usuarioCanal }, chat: { id: chatId }, message_id: mensagemId, date: Math.floor(Date.now()/1000) }\n}}];\n"
+      }
+    },
+    {
+      "id": "7594bf64-0a6d-492f-a812-baa41c04449f",
+      "name": "Notas WhatsApp",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        40
+      ],
+      "parameters": {
+        "content": "## Pratio · Assistente WhatsApp\nSegundo canal (#130 / ADR 0089). Transporte só — tenant/papel/confirmação no Pratio.\n\n**Antes de ativar:**\n1. Credencial WhatsApp Business Cloud (Meta) + `WHATSAPP_PHONE_NUMBER_ID` no ambiente do n8n.\n2. Credencial Header Auth \"Pratio · segredo do n8n\" (já usada no Telegram).\n3. Headers: `X-Pratio-Canal: whatsapp`, BSUID em Usuario-Canal, wa_id em Chat-Id.\n4. Vínculo: mensagem com exatamente 6 dígitos.\n5. Sem áudio/foto/templates nesta fatia.\n",
+        "height": 420,
+        "width": 380
+      }
+    },
+    {
+      "id": "e2cdf27c-dab6-4368-87eb-ad0550505549",
+      "name": "É sair?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "sair",
+              "leftValue": "={{ $('Normalizar').first().json.sair }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5affab05-fc40-48f4-889f-577e3e3578e2",
+      "name": "Pratio · revogar vínculo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        420
+      ],
+      "parameters": {
+        "method": "DELETE",
+        "url": "https://pratio.vercel.app/api/assistente/v1/vinculos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pratio-Canal",
+              "value": "whatsapp"
+            },
+            {
+              "name": "X-Pratio-Usuario-Canal",
+              "value": "={{ $('Normalizar').first().json.usuarioCanal }}"
+            },
+            {
+              "name": "X-Pratio-Chat-Id",
+              "value": "={{ $('Normalizar').first().json.chatId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "5sCiQ1Lf4CKGyvw9",
+          "name": "Pratio · segredo do n8n"
+        }
+      }
+    },
+    {
+      "id": "c56d3d90-154a-4017-aba0-694124a077e2",
+      "name": "Responder sair",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1160,
+        420
+      ],
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $env.WHATSAPP_PHONE_NUMBER_ID }}",
+        "recipientPhoneNumber": "={{ $('Normalizar').first().json.chatId }}",
+        "textBody": "={{ $json.texto || 'Vínculo encerrado. Para voltar, gere um código em Configurações → Assistente.' }}",
+        "additionalFields": {}
+      }
+    }
+  ],
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É código de 6 dígitos?": {
+      "main": [
+        [
+          {
+            "node": "Pratio · vincular chat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "É sair?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pratio · vincular chat": {
+      "main": [
+        [
+          {
+            "node": "Responder vínculo WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memória por chat": {
+      "ai_memory": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "resumo_do_dia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "listar_pedidos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "entregas_do_dia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "plano_de_producao": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_estoque": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "alertas_pendentes": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "margem_dos_produtos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vercel AI Gateway Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lista_de_compras": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder no WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Auditar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder vínculo WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Auditar entrada de vínculo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auditar entrada de vínculo": {
+      "main": [
+        [
+          {
+            "node": "Auditar resposta de vínculo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "É código de 6 dígitos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auditar entrada": {
+      "main": [
+        [
+          {
+            "node": "É resposta à prévia?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "preparar_entrega": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "detalhe_do_pedido": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "preparar_marcacao_compra": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "preparar_pagamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "confirmar_acao": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É resposta à prévia?": {
+      "main": [
+        [
+          {
+            "node": "Resolver acaoId",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto do assistente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver acaoId": {
+      "main": [
+        [
+          {
+            "node": "Tem acaoId?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem acaoId?": {
+      "main": [
+        [
+          {
+            "node": "Resolver conclusão",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guardar referência",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver conclusão": {
+      "main": [
+        [
+          {
+            "node": "Guardar referência",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assistente Pratio": {
+      "main": [
+        [
+          {
+            "node": "Guardar referência",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar referência": {
+      "main": [
+        [
+          {
+            "node": "Responder no WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto do assistente": {
+      "main": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ler_compra_itens": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "preparar_compra": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente Pratio",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É sair?": {
+      "main": [
+        [
+          {
+            "node": "Pratio · revogar vínculo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Auditar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pratio · revogar vínculo": {
+      "main": [
+        [
+          {
+            "node": "Responder sair",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "executionTimeout": 180
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

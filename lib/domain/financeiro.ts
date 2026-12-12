@@ -35,6 +35,7 @@ interface PedidoDaMargem {
   descontoCentavos: number
   taxaEntregaCentavos: number
   custoTotalCentavos: number
+  taxasCanalCentavos?: number
 }
 
 function percentual(margem: number, receita: number) {
@@ -64,9 +65,12 @@ export function calcularMargensFinanceiras<T extends PedidoDaMargem>(
   const produtos = new Map<string, { id: string; nome: string; quantidade: number; receitaCentavos: number; custoCentavos: number; margemCentavos: number }>()
   const porPedido = pedidos.map((pedido) => {
     const taxasCentavos = taxasDePagamento(pedido.pagamentos, taxas)
+    const taxasCanal = pedido.taxasCanalCentavos ?? 0
     const pesos = pedido.itens.map((item) => item.totalCentavos)
+    const pesosTaxa = pesos.some((peso) => peso > 0) ? pesos : pedido.itens.map((item) => item.quantidade)
     const descontos = ratear(pedido.descontoCentavos, pesos)
-    const taxasPorItem = ratear(taxasCentavos, pesos.some((peso) => peso > 0) ? pesos : pedido.itens.map((item) => item.quantidade))
+    const taxasPorItem = ratear(taxasCentavos, pesosTaxa)
+    const taxasCanalPorItem = ratear(taxasCanal, pesosTaxa)
     pedido.itens.forEach((item, indice) => {
       const receita = item.totalCentavos - descontos[indice]!
       const custo = item.quantidade * item.custoUnitarioCentavos
@@ -76,13 +80,13 @@ export function calcularMargensFinanceiras<T extends PedidoDaMargem>(
       produto.quantidade += item.quantidade
       produto.receitaCentavos += receita
       produto.custoCentavos += custo
-      produto.margemCentavos += receita - custo - taxasPorItem[indice]!
+      produto.margemCentavos += receita - custo - taxasPorItem[indice]! - taxasCanalPorItem[indice]!
       produtos.set(item.produtoId, produto)
     })
     const receitaCentavos = pedido.totalCentavos - pedido.taxaEntregaCentavos
     const margemCentavos = margemDoPedido({
       total: pedido.totalCentavos, taxaEntrega: pedido.taxaEntregaCentavos,
-      custo: pedido.custoTotalCentavos, taxasDePagamento: taxasCentavos,
+      custo: pedido.custoTotalCentavos, taxasDePagamento: taxasCentavos, taxasCanalCentavos: taxasCanal,
     })
     return {
       ...identificar(pedido), receitaCentavos, custoCentavos: pedido.custoTotalCentavos,

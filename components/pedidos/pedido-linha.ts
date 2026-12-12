@@ -16,6 +16,11 @@ export interface PedidoLinha {
   status: StatusPedido
   statusPagamento: StatusPagamentoPedido
   tipoEntrega: string
+  canal?: string
+  idExterno?: string | null
+  taxasCanalCentavos?: number
+  itensExternosPendentes?: unknown
+  createdAt?: string | Date
   totalCentavos: number
   cliente: { nome: string; telefone?: string }
   itens: { id: string; nomeSnapshot: string; quantidade: number }[]

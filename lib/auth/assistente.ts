@@ -98,7 +98,7 @@ export async function exigirContextoDoAssistente(request: Request, opcoes: { atu
     },
   })
   if (!vinculo || vinculo.revogadoEm || vinculo.tenant.status === "CANCELADO") {
-    throw new ErroDeNegocio(401, "VINCULO_NAO_ENCONTRADO", "Vínculo do canal não encontrado. Envie /start com o código gerado em Configurações → Assistente.")
+    throw new ErroDeNegocio(401, "VINCULO_NAO_ENCONTRADO", mensagemVinculoAusente(identidade.canal))
   }
 
   const membership = await prisma.membership.findFirst({
@@ -106,7 +106,7 @@ export async function exigirContextoDoAssistente(request: Request, opcoes: { atu
     select: { papel: true, user: { select: { nome: true, ativo: true } } },
   })
   if (!membership || !membership.user.ativo) {
-    throw new ErroDeNegocio(401, "VINCULO_NAO_ENCONTRADO", "Vínculo do canal não encontrado. Envie /start com o código gerado em Configurações → Assistente.")
+    throw new ErroDeNegocio(401, "VINCULO_NAO_ENCONTRADO", mensagemVinculoAusente(identidade.canal))
   }
 
   if (opcoes.atualizarChat !== false && vinculo.chatId !== identidade.chatId) {
@@ -127,6 +127,13 @@ export async function exigirContextoDoAssistente(request: Request, opcoes: { atu
     nomeUsuario: membership.user.nome,
     timezone: vinculo.tenant.timezone,
   }
+}
+
+export function mensagemVinculoAusente(canal: CanalAssistente): string {
+  if (canal === "WHATSAPP") {
+    return "Vínculo do canal não encontrado. Envie o código de 6 dígitos gerado em Configurações → Assistente."
+  }
+  return "Vínculo do canal não encontrado. Envie /start com o código gerado em Configurações → Assistente."
 }
 
 export function canalParaOrigem(canal: CanalAssistente): string {

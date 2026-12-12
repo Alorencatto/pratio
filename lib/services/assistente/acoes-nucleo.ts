@@ -31,8 +31,27 @@ export function veTodasAsAcoesDoAssistente(papel: PapelMembro) {
   return papel === "DONO" || papel === "GERENTE"
 }
 
+/** Telegram: from.id numérico e igual ao chat privado. WhatsApp: BSUID e wa_id podem diferir. */
+export function identidadeDoCanalValida(
+  canal: ContextoAssistente["canal"],
+  usuarioCanal: string,
+  chatId: string,
+): boolean {
+  if (canal === "TELEGRAM") {
+    return /^\d+$/.test(usuarioCanal) && usuarioCanal === chatId
+  }
+  if (canal === "WHATSAPP") {
+    return identidadeWhatsAppValida(usuarioCanal) && identidadeWhatsAppValida(chatId)
+  }
+  return false
+}
+
+function identidadeWhatsAppValida(valor: string): boolean {
+  return valor.length > 0 && valor.length <= 128 && !/[\s\u0000-\u001f\u007f]/.test(valor)
+}
+
 export async function validarAcessoDaAcao(tx: TransacaoDoTenant, ctx: ContextoAssistente) {
-  if (ctx.canal !== "TELEGRAM" || !/^\d+$/.test(ctx.usuarioCanal) || ctx.usuarioCanal !== ctx.chatId) {
+  if (!identidadeDoCanalValida(ctx.canal, ctx.usuarioCanal, ctx.chatId)) {
     throw semPermissao()
   }
   const [vinculo, membro] = await Promise.all([

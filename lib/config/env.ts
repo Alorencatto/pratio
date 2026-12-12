@@ -12,6 +12,10 @@ const esquemaEnv = z.object({
   ASAAS_API_KEY: z.string().optional().or(z.literal("")),
   ASAAS_API_URL: z.url().default("https://api-sandbox.asaas.com/v3"),
   ASAAS_WEBHOOK_TOKEN: z.string().min(32).optional().or(z.literal("")),
+  IFOOD_CLIENT_ID: z.string().optional().or(z.literal("")),
+  IFOOD_CLIENT_SECRET: z.string().optional().or(z.literal("")),
+  /** 32 bytes em base64 ou hex (64 chars) para AES-256-GCM de tokens de integração. */
+  CHAVE_CRIPTOGRAFIA_INTEGRACOES: z.string().optional().or(z.literal("")),
   CADASTRO_SOMENTE_CONVITE: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   SMTP_HOST: z.string().optional(),

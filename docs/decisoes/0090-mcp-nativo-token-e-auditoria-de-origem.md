@@ -32,3 +32,5 @@ O protótipo MCP no n8n usa um Bearer estático por workflow e não distingue te
 ## Complemento (2026-12-12)
 
 Validação de `Origin` só em **localhost** (DNS rebinding). Em `pratio.vercel.app` e outros hosts públicos, Origin estranho (Codex/Claude/ChatGPT) **não** gera 403 — a autenticação é o Bearer.
+
+`origemCliente` prioriza `params.clientInfo` do JSON-RPC `initialize` (lido via `request.clone()`), depois `User-Agent`, depois `"desconhecida"`.

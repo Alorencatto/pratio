@@ -82,6 +82,25 @@ export function origemClienteDaRequisicao(request: Request, clientInfo?: { name?
   return "desconhecida"
 }
 
+/** Lê `params.clientInfo` de um `initialize` JSON-RPC sem consumir o body da requisição original. */
+export async function lerClientInfoDoCorpo(
+  request: Request,
+): Promise<{ name?: string; version?: string } | null> {
+  if (request.method !== "POST") return null
+  try {
+    const corpo = (await request.clone().json()) as {
+      method?: string
+      params?: { clientInfo?: { name?: string; version?: string } }
+    }
+    if (corpo?.method === "initialize" && corpo.params?.clientInfo?.name) {
+      return corpo.params.clientInfo
+    }
+  } catch {
+    // Corpo vazio, não-JSON ou SSE — cai no User-Agent.
+  }
+  return null
+}
+
 /**
  * Proteção DNS rebinding da spec MCP — só em localhost.
  * Em produção (HTTPS público), clientes como Codex/Claude mandam o próprio Origin;
@@ -154,7 +173,8 @@ export async function autenticarRequisicaoMcp(request: Request): Promise<Context
     respostaNaoAutorizado()
   }
 
-  const origemCliente = origemClienteDaRequisicao(request)
+  const clientInfo = await lerClientInfoDoCorpo(request)
+  const origemCliente = origemClienteDaRequisicao(request, clientInfo)
   const agora = new Date()
   const invalido =
     Boolean(registro.revogadoEm) ||

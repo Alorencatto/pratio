@@ -35,7 +35,14 @@ export async function prepararBancoDeTeste(urlTeste: string = urlBancoDeTeste())
     ["node_modules/prisma/build/index.js", "migrate", "deploy"],
     {
       stdio: "pipe",
-      env: { ...process.env, DATABASE_URL: urlTeste },
+      env: {
+        ...process.env,
+        DATABASE_URL: urlTeste,
+        // prisma.config.ts prefere DIRECT_URL/UNPOOLED — forçar o banco de teste.
+        DIRECT_URL: urlTeste,
+        DATABASE_URL_UNPOOLED: urlTeste,
+        POSTGRES_URL_NON_POOLING: urlTeste,
+      },
       cwd: process.cwd(),
     },
   )

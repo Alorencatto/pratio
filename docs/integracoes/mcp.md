@@ -30,8 +30,17 @@ Datas no fuso do negócio (padrão `America/Sao_Paulo`). Isolamento: `tenantId` 
 
 Cada chamada autenticada grava `AuditLog` com entidade `AssistenteMcp`, `canal: "MCP"`, `origemCliente`, `tool`, `duracaoMs` e `status`. Leituras MCP não consomem créditos do assistente.
 
+## Dois MCPs (não confundir)
+
+| | Nativo (usar no Codex) | n8n (protótipo) |
+| --- | --- | --- |
+| URL | `https://pratio.vercel.app/api/mcp` | webhook do workflow **Pratio · MCP Server (protótipo)** |
+| Auth | Token por usuário (`prt_mcp_…`) | Um Bearer estático no workflow |
+| Tenant | Vem do token | Conta única / vínculo Telegram |
+| Status | Produção (#187/#188) | Piloto; não desligado ainda |
+
 ## Fora deste documento
 
 - OAuth 2.1 + PKCE (M0b)
 - Tools de escrita (M2)
-- Protótipo MCP no n8n (continua como piloto de uma conta)
+- Desligar o protótipo MCP do n8n

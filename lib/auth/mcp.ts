@@ -82,12 +82,25 @@ export function origemClienteDaRequisicao(request: Request, clientInfo?: { name?
   return "desconhecida"
 }
 
-/** Proteção DNS rebinding da spec MCP: quando Origin está presente, precisa ser o APP_URL. */
+/**
+ * Proteção DNS rebinding da spec MCP — só em localhost.
+ * Em produção (HTTPS público), clientes como Codex/Claude mandam o próprio Origin;
+ * a segurança fica no Bearer. Exigir Origin === APP_URL quebrava o MCP remoto (403).
+ */
 export function validarOrigemMcp(request: Request): void {
   const origem = request.headers.get("origin")
   if (!origem) return
-  const esperado = new URL(env().APP_URL).origin
-  if (origem !== esperado) {
+  const host = new URL(request.url).hostname
+  const local = host === "localhost" || host === "127.0.0.1" || host === "::1"
+  if (!local) return
+
+  const porta = new URL(request.url).port
+  const origensOk = new Set([
+    new URL(env().APP_URL).origin,
+    `http://${host}${porta ? `:${porta}` : ""}`,
+    `http://127.0.0.1${porta ? `:${porta}` : ""}`,
+  ])
+  if (!origensOk.has(origem)) {
     throw new ErroDeNegocio(403, "ORIGEM_INVALIDA", "Requisição de origem não permitida.")
   }
 }

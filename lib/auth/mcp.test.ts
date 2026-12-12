@@ -1,15 +1,22 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 
+import { canalParaOrigem } from "@/lib/auth/assistente"
 import {
   gerarTokenMcpEmClaro,
   origemClienteDaRequisicao,
   PREFIXO_TOKEN_MCP,
   truncarOrigemCliente,
+  validarOrigemMcp,
 } from "@/lib/auth/mcp"
 import { hashToken } from "@/lib/auth/tokens"
-import { canalParaOrigem } from "@/lib/auth/assistente"
+import { reiniciarEnvParaTestes } from "@/lib/config/env"
+import { ErroDeNegocio } from "@/lib/http/erros"
 
 describe("auth MCP", () => {
+  afterEach(() => {
+    reiniciarEnvParaTestes()
+  })
+
   it("gera token com prefixo e hash SHA-256 (nunca o claro no hash)", () => {
     const gerado = gerarTokenMcpEmClaro()
     expect(gerado.token.startsWith(PREFIXO_TOKEN_MCP)).toBe(true)
@@ -33,5 +40,23 @@ describe("auth MCP", () => {
 
   it("canal MCP mapeia para assistente_mcp", () => {
     expect(canalParaOrigem("MCP")).toBe("assistente_mcp")
+  })
+
+  it("em produção ignora Origin de clientes MCP remotos", () => {
+    process.env.APP_URL = "https://pratio.vercel.app"
+    reiniciarEnvParaTestes()
+    const req = new Request("https://pratio.vercel.app/api/mcp", {
+      headers: { origin: "https://chatgpt.com" },
+    })
+    expect(() => validarOrigemMcp(req)).not.toThrow()
+  })
+
+  it("em localhost rejeita Origin estranha", () => {
+    process.env.APP_URL = "http://localhost:3000"
+    reiniciarEnvParaTestes()
+    const req = new Request("http://localhost:3000/api/mcp", {
+      headers: { origin: "https://evil.example" },
+    })
+    expect(() => validarOrigemMcp(req)).toThrow(ErroDeNegocio)
   })
 })

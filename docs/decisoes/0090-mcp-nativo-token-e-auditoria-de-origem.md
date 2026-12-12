@@ -28,3 +28,7 @@ O protótipo MCP no n8n usa um Bearer estático por workflow e não distingue te
 - Tela Configurações → Assistente → Conectar IA (MCP).
 - Contrato em [docs/integracoes/mcp.md](../integracoes/mcp.md).
 - Gerente vê/revoga só os próprios tokens; Dono vê todos.
+
+## Complemento (2026-12-12)
+
+Validação de `Origin` só em **localhost** (DNS rebinding). Em `pratio.vercel.app` e outros hosts públicos, Origin estranho (Codex/Claude/ChatGPT) **não** gera 403 — a autenticação é o Bearer.

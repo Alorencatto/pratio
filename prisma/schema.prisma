@@ -293,6 +293,7 @@ enum CanalNotificacao {
 enum CanalAssistente {
   TELEGRAM
   WHATSAPP
+  MCP
 }
 
 enum StatusNotificacao {
@@ -410,6 +411,7 @@ model Tenant {
   eventosProduto         EventoProduto[]
   codigosVinculo         CodigoVinculo[]
   vinculosCanal          VinculoCanal[]
+  tokensAssistente       TokenAssistente[]
   modelosPacote          ModeloPacote[]
   modelosPacoteProduto   ModeloPacoteProduto[]
   modelosPacoteCategoria ModeloPacoteCategoria[]
@@ -498,8 +500,9 @@ model User {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  memberships Membership[]
-  sessoes     Sessao[]
+  memberships      Membership[]
+  sessoes          Sessao[]
+  tokensAssistente TokenAssistente[]
 
   @@map("users")
 }
@@ -2151,6 +2154,32 @@ model VinculoCanal {
   @@index([tenantId, userId])
   @@index([canal, resumoDiarioAtivo, revogadoEm])
   @@map("vinculos_canal")
+}
+
+/**
+ * Token Bearer por usuário para o servidor MCP nativo (/api/mcp).
+ * Guarda só o hash SHA-256; o valor em claro aparece uma única vez na criação.
+ */
+model TokenAssistente {
+  id                  String    @id @default(cuid())
+  tenantId            String
+  userId              String
+  nome                String
+  tokenHash           String    @unique
+  prefixo             String
+  escopos             String[]  @default(["leitura"])
+  criadoEm            DateTime  @default(now())
+  ultimoUsoEm         DateTime?
+  ultimaOrigemCliente String?
+  revogadoEm          DateTime?
+  expiraEm            DateTime?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([tenantId, userId])
+  @@map("tokens_assistente")
 }
 
 model MensagemAssistente {

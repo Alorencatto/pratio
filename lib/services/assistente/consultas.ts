@@ -1,4 +1,4 @@
-import type { ContextoAssistente } from "@/lib/auth/assistente"
+import type { ContextoConsultaAssistente } from "@/lib/auth/assistente"
 import { canalParaOrigem } from "@/lib/auth/assistente"
 import { hojeNoFuso, type ISODateString } from "@/lib/domain/datas"
 import {
@@ -37,21 +37,23 @@ import {
 } from "./textos"
 
 async function auditarLeitura(
-  ctx: ContextoAssistente,
+  ctx: ContextoConsultaAssistente,
   ferramenta: string,
   detalhes: Record<string, unknown> = {},
 ) {
+  const entidadeId = ctx.vinculoId ?? ctx.tokenId
+  if (!entidadeId) return
   await registrarAuditoria({
     tenantId: ctx.tenantId,
     userId: ctx.userId,
     entidade: "Assistente",
-    entidadeId: ctx.vinculoId,
+    entidadeId,
     acao: "CONSULTAR",
     depois: { ferramenta, origem: canalParaOrigem(ctx.canal), ...detalhes },
   })
 }
 
-export async function consultaHoje(ctx: ContextoAssistente, dataInformada?: ISODateString) {
+export async function consultaHoje(ctx: ContextoConsultaAssistente, dataInformada?: ISODateString) {
   const data = dataInformada ?? hojeNoFuso(ctx.timezone)
   const dados = await obterPainelDeHoje(ctx.tenantId, ctx.papel, data)
   const agenda = podeAcessarAgenda(ctx.papel) ? await obterDiaDaAgenda(ctx.tenantId, ctx.papel, data) : null
@@ -62,7 +64,7 @@ export async function consultaHoje(ctx: ContextoAssistente, dataInformada?: ISOD
 }
 
 export async function consultaPedidos(
-  ctx: ContextoAssistente,
+  ctx: ContextoConsultaAssistente,
   filtros: { data?: ISODateString; status?: string; cliente?: string },
 ) {
   const dados = await listarPedidos(
@@ -80,7 +82,7 @@ export async function consultaPedidos(
   return { dados, texto: textoDePedidos(dados.itens.length, filtros.data) }
 }
 
-export async function consultaPedidoDetalhe(ctx: ContextoAssistente, numero: number) {
+export async function consultaPedidoDetalhe(ctx: ContextoConsultaAssistente, numero: number) {
   const resumo = await prismaDoTenant(ctx.tenantId).pedido.findFirst({
     where: { numero },
     select: { id: true },
@@ -93,7 +95,7 @@ export async function consultaPedidoDetalhe(ctx: ContextoAssistente, numero: num
   return { dados, texto: textoDePedidoDetalhe(dados, mostrarPagamento) }
 }
 
-export async function consultaEntregas(ctx: ContextoAssistente, dataInformada?: ISODateString) {
+export async function consultaEntregas(ctx: ContextoConsultaAssistente, dataInformada?: ISODateString) {
   if (!podeAcessarEntregas(ctx.papel)) throw semPermissao()
   const data = dataInformada ?? hojeNoFuso(ctx.timezone)
   const dados = await listarEntregasDoDia(ctx.tenantId, ctx.papel, data)
@@ -102,7 +104,7 @@ export async function consultaEntregas(ctx: ContextoAssistente, dataInformada?: 
 }
 
 export async function consultaProducao(
-  ctx: ContextoAssistente,
+  ctx: ContextoConsultaAssistente,
   periodo: { inicio: ISODateString; fim?: ISODateString },
 ) {
   if (!podeAcessarProducao(ctx.papel)) throw semPermissao()
@@ -118,7 +120,7 @@ export async function consultaProducao(
 }
 
 export async function consultaEstoque(
-  ctx: ContextoAssistente,
+  ctx: ContextoConsultaAssistente,
   filtros: { busca?: string; abaixoDoMinimo?: boolean },
 ) {
   if (!podeAcessarEstoque(ctx.papel)) throw semPermissao()
@@ -131,7 +133,7 @@ export async function consultaEstoque(
   return { dados, texto: textoDeEstoque(dados.itens.length, Boolean(filtros.abaixoDoMinimo)) }
 }
 
-export async function consultaAlertas(ctx: ContextoAssistente) {
+export async function consultaAlertas(ctx: ContextoConsultaAssistente) {
   const db = prismaDoTenant(ctx.tenantId)
   const podeCusto = podeVerCusto(ctx.papel)
   const podeEstoque = podeAcessarEstoque(ctx.papel)
@@ -206,7 +208,7 @@ export async function consultaAlertas(ctx: ContextoAssistente) {
 }
 
 export async function consultaMargens(
-  ctx: ContextoAssistente,
+  ctx: ContextoConsultaAssistente,
   filtros: { inicio: ISODateString; fim?: ISODateString; produto?: string },
 ) {
   if (!podeVerCusto(ctx.papel)) throw semPermissao()

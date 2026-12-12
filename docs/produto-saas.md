@@ -314,6 +314,13 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-1201 | Emissão de NFC-e/NFS-e via provedor (para quem precisar) | F3 |
 | RF-1202 | Controle do limite de faturamento anual do MEI | F3 |
 
+### 5.14 M13 — Assistente e MCP
+
+| ID | Funcionalidade | Prioridade |
+| --- | --- | :---: |
+| RF-1301 | Camada MCP nativa: servidor MCP (`/api/mcp`) com token por usuário e auditoria de origem (cliente de IA, token, tool) | F2 |
+| RF-1302 | Camada MCP nativa: catálogo completo de consultas somente leitura (pedidos, detalhe do pedido, entregas, produção, lista de compras, estoque, alertas, margens) | F2 |
+
 ---
 
 ## 6. Requisitos não funcionais
@@ -2844,6 +2851,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D82 | Canal de venda próprio | Vitrine pública · só gestão interna | **Sem vitrine/checkout público.** Pedidos entram por canais externos ou cadastro manual; `CanalPedido.VITRINE` permanece só para histórico ([ADR 0059](decisoes/0059-remocao-da-vitrine-publica.md)). Extensível para iFood (#128). |
 | D107 | Integração iFood (#128) | App distribuído · centralizado PDV | **App centralizado** (CNPJ Pratio); webhook HMAC + polling 5 min; vínculo `merchantId`→tenant; taxas discriminadas no pedido; Fase 1+2 juntas para homologação ([ADR 0088](decisoes/0088-integracao-ifood-app-centralizado.md)). |
 | D108 | WhatsApp no assistente (#130) | Só Telegram · segundo canal no n8n · Chat SDK | **Segundo canal no protótipo n8n**; identidade estável = BSUID; mesma API e confirmação do Telegram; sem áudio/foto/templates nesta fatia ([ADR 0089](decisoes/0089-whatsapp-como-canal-do-assistente.md)). |
+| D109 | MCP nativo (#187, #188) | Só n8n · OAuth primeiro · Bearer por usuário | **`/api/mcp` com token por usuário** (`TokenAssistente`), canal `MCP`, auditoria de origem e 9 tools read-only; OAuth fica para M0b; leituras não consomem créditos ([ADR 0090](decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md)). |
 | D83 | Assistente por chat (Fase 0/1) | Só painel · API + n8n | **API `/api/assistente/v1`** com segredo de servidor + vínculo canal→usuário/tenant; n8n só como protótipo de canal; só leitura nesta fase ([ADR 0060](decisoes/0060-assistente-api-prototipo-n8n.md); #130). |
 | D84 | Lotes de estoque (RF-807) | Saldo agregado e lotes · controle de vencimento | **Primeiro lote a vencer é baixado primeiro. Lotes vencidos ficam fora das baixas automáticas. Estoque e Hoje alertam até sete dias antes da validade.** ([ADR 0061](decisoes/0061-lotes-e-validade-no-estoque.md)). |
 | D85 | Recebimento de compras (RF-808) | Entrada no lançamento · conferência antes da entrada | Uma confirmação por compra, com motivos de divergência e movimentação apenas das quantidades recebidas ([ADR 0062](decisoes/0062-conferencia-no-recebimento-de-compras.md)). |

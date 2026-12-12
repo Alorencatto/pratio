@@ -78,3 +78,8 @@ export const PAPEIS_DE_INTEGRACOES: readonly PapelMembro[] = ["DONO", "GERENTE"]
 export function podeGerenciarIntegracoes(papel: PapelMembro): boolean {
   return PAPEIS_DE_INTEGRACOES.includes(papel)
 }
+
+/** Tokens MCP em Configurações → Assistente → Conectar IA (#187). */
+export function podeGerenciarTokensMcp(papel: PapelMembro): boolean {
+  return PAPEIS_DE_INTEGRACOES.includes(papel)
+}

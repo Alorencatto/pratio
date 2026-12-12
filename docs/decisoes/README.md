@@ -97,3 +97,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0087](0087-ocr-somark-e-agente-nfce-sefaz.md) | OCR Somark + agente NFC-e SEFAZ no assistente | aceita |
 | [0088](0088-integracao-ifood-app-centralizado.md) | Integração iFood como app centralizado (#128) | aceita |
 | [0089](0089-whatsapp-como-canal-do-assistente.md) | WhatsApp como segundo canal do assistente (#130) | aceita |
+| [0090](0090-mcp-nativo-token-e-auditoria-de-origem.md) | MCP nativo: token por usuário e auditoria de origem (#187, #188) | aceita |

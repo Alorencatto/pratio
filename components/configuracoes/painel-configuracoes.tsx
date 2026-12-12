@@ -6,11 +6,14 @@ import { Heading } from "@astryxdesign/core/Text"
 import { TabList, Tab } from "@astryxdesign/core/TabList"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useState } from "react"
+
+import type { CanalAssistente } from "@/lib/generated/prisma/enums"
 import { FormularioConfiguracoes, type InicialConfiguracoes } from "./formulario-configuracoes"
 import { SecaoPrecosMargem, type ConfigFinanceiraUI } from "./secao-precos-margem"
 import { SecaoAcoesAssistente } from "./secao-acoes-assistente"
 import { SecaoUsoAssistente } from "./secao-uso-assistente"
 import { SecaoAssistente } from "./secao-assistente"
+import { SecaoMcp } from "./secao-mcp"
 import { SecaoFuncionamento } from "./secao-funcionamento"
 import {
   SecaoIntegracaoIfood,
@@ -20,7 +23,7 @@ import {
 
 type VinculoInicial = {
   id: string
-  canal: "TELEGRAM" | "WHATSAPP"
+  canal: Exclude<CanalAssistente, "MCP">
   usuarioCanal: string
   chatId: string
   resumoDiarioAtivo: boolean
@@ -108,12 +111,16 @@ export function PainelConfiguracoes({
                   <SegmentedControlItem value="vinculos" label="Vínculos" />
                   <SegmentedControlItem value="acoes" label="Ações" />
                   {podeVerUsoAssistente ? <SegmentedControlItem value="uso" label="Uso" /> : null}
+                  {podeGerenciarIntegracoes ? (
+                    <SegmentedControlItem value="mcp" label="Conectar IA (MCP)" />
+                  ) : null}
                 </SegmentedControl>
                 {abaAssistente === "vinculos" ? <SecaoAssistente inicial={vinculosInicial} /> : null}
                 {abaAssistente === "acoes" ? (
                   <SecaoAcoesAssistente podeFiltrarMembros={podeVerUsoAssistente} />
                 ) : null}
                 {abaAssistente === "uso" && podeVerUsoAssistente ? <SecaoUsoAssistente /> : null}
+                {abaAssistente === "mcp" && podeGerenciarIntegracoes ? <SecaoMcp /> : null}
               </VStack>
             ) : null}
           </VStack>

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-12T19:20:28.327Z",
-    "fileCount": 852,
+    "lastScanned": "2026-12-12T20:48:18.628Z",
+    "fileCount": 867,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d2aeaa87202add60333af61da491d0f3de2fb7ffb731faa7e790cffb140f06ed",
-    "storeUpdatedAt": "2026-12-12T19:20:28.333Z",
-    "rootHash": "daf8197c47727d95"
+    "renderedHash": "ff030d8592dd8cdd7c60a2bd3d891c7682f16cff06ba6677547efe8b11335f3a",
+    "storeUpdatedAt": "2026-12-12T20:48:18.641Z",
+    "rootHash": "1c26ff2d88f03aa6"
   },
   "files": {
     "AGENTS.md": {
@@ -32,11 +32,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 54758,
-      "hash": "ecf4d1879843ee14",
-      "size": 223975,
-      "mtimeMs": 1797086712929.61,
-      "updatedAt": "2026-12-12T14:45:12.992Z",
+      "tokens": 54940,
+      "hash": "ee0600b465558e0b",
+      "size": 224716,
+      "mtimeMs": 1797108354441.3254,
+      "updatedAt": "2026-12-12T20:45:54.517Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -378,20 +378,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 2362,
-      "hash": "6d7df09c27a749d2",
-      "size": 9575,
-      "mtimeMs": 1797086711264.5842,
-      "updatedAt": "2026-12-12T14:45:11.317Z",
+      "tokens": 2396,
+      "hash": "3b0e997af5dfe63d",
+      "size": 9711,
+      "mtimeMs": 1797108349662.2712,
+      "updatedAt": "2026-12-12T20:45:49.721Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 11903,
-      "hash": "ade837c4522c2a89",
-      "size": 48041,
-      "mtimeMs": 1797086716250.54,
-      "updatedAt": "2026-12-12T14:45:16.308Z",
+      "tokens": 12042,
+      "hash": "bdd604e493442f9d",
+      "size": 48597,
+      "mtimeMs": 1797108354436.636,
+      "updatedAt": "2026-12-12T20:45:54.502Z",
       "source": "hook"
     },
     "README.md": {
@@ -9875,26 +9875,26 @@
     },
     "components/configuracoes/painel-configuracoes.tsx": {
       "description": "Só o Dono edita negócio e preços; os demais veem só o Assistente.",
-      "tokens": 1454,
-      "hash": "cdbbe4c98b616ccb",
-      "size": 5107,
-      "mtimeMs": 1797103207622.6367,
-      "updatedAt": "2026-12-12T19:20:07.678Z",
+      "tokens": 1559,
+      "hash": "b2842de4c7c35101",
+      "size": 5474,
+      "mtimeMs": 1797108449467.1187,
+      "updatedAt": "2026-12-12T20:47:29.526Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Props",
           "kind": "section",
-          "startLine": 31,
-          "endLine": 48,
+          "startLine": 34,
+          "endLine": 51,
           "tokens": 226
         },
         {
           "name": "PainelConfiguracoes",
           "kind": "fn",
-          "startLine": 49,
-          "endLine": 125,
-          "tokens": 906
+          "startLine": 52,
+          "endLine": 132,
+          "tokens": 978
         }
       ]
     },
@@ -12976,11 +12976,11 @@
     },
     "prisma/schema.prisma": {
       "description": "Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design.",
-      "tokens": 19498,
-      "hash": "1656dd80cdfc827b",
-      "size": 73246,
-      "mtimeMs": 1797085046319.405,
-      "updatedAt": "2026-12-12T14:17:26.383Z",
+      "tokens": 19755,
+      "hash": "0e93dc15345e245f",
+      "size": 74213,
+      "mtimeMs": 1797108285601.2522,
+      "updatedAt": "2026-12-12T20:44:45.655Z",
       "source": "hook"
     },
     "prisma/migrations/20261206070000_marcacao_producao_leve/migration.sql": {
@@ -12994,39 +12994,39 @@
     },
     "lib/tenant/regras-de-tenant.ts": {
       "description": "Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta",
-      "tokens": 1457,
-      "hash": "2258e7f926d56813",
-      "size": 5135,
-      "mtimeMs": 1797085048262.783,
-      "updatedAt": "2026-12-12T14:17:28.322Z",
+      "tokens": 1463,
+      "hash": "1a572f5244c2df90",
+      "size": 5156,
+      "mtimeMs": 1797108395658.3706,
+      "updatedAt": "2026-12-12T20:46:35.717Z",
       "source": "hook",
       "symbols": [
         {
           "name": "exigirSemDivergencia",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 125,
+          "startLine": 121,
+          "endLine": 126,
           "tokens": 72
         },
         {
           "name": "comTenantNoWhere",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 132,
+          "startLine": 127,
+          "endLine": 133,
           "tokens": 108
         },
         {
           "name": "comTenantNaLinha",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 142,
+          "startLine": 134,
+          "endLine": 143,
           "tokens": 109
         },
         {
           "name": "aplicarTenant",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 176,
+          "startLine": 144,
+          "endLine": 177,
           "tokens": 418
         }
       ]
@@ -13554,95 +13554,95 @@
     },
     "lib/services/assistente/consultas.ts": {
       "description": "Exports consultaHoje, consultaPedidos, consultaPedidoDetalhe, consultaEntregas + 7 more",
-      "tokens": 2818,
-      "hash": "28962bfee89b79d1",
-      "size": 9864,
-      "mtimeMs": 1796586989586.1484,
-      "updatedAt": "2026-12-06T19:56:29.642Z",
+      "tokens": 3005,
+      "hash": "c7d3e4d2c4747f43",
+      "size": 10519,
+      "mtimeMs": 1797108291375.2761,
+      "updatedAt": "2026-12-12T20:44:51.435Z",
       "source": "hook",
       "symbols": [
         {
           "name": "auditarLeitura",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 50,
-          "tokens": 107
+          "startLine": 39,
+          "endLine": 55,
+          "tokens": 127
         },
         {
           "name": "consultaHoje",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 57,
-          "tokens": 98
+          "startLine": 56,
+          "endLine": 65,
+          "tokens": 214
         },
         {
           "name": "consultaPedidos",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 76,
+          "startLine": 66,
+          "endLine": 84,
           "tokens": 143
         },
         {
           "name": "consultaPedidoDetalhe",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 89,
+          "startLine": 85,
+          "endLine": 97,
           "tokens": 167
         },
         {
           "name": "consultaEntregas",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 97,
+          "startLine": 98,
+          "endLine": 105,
           "tokens": 117
         },
         {
           "name": "consultaProducao",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 113,
+          "startLine": 106,
+          "endLine": 121,
           "tokens": 151
         },
         {
           "name": "consultaEstoque",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 127,
+          "startLine": 122,
+          "endLine": 135,
           "tokens": 148
         },
         {
           "name": "consultaAlertas",
           "kind": "fn",
-          "startLine": 128,
-          "endLine": 201,
+          "startLine": 136,
+          "endLine": 209,
           "tokens": 712
         },
         {
           "name": "consultaMargens",
           "kind": "fn",
-          "startLine": 202,
-          "endLine": 219,
+          "startLine": 210,
+          "endLine": 227,
           "tokens": 222
         },
         {
           "name": "consultaResumosDiarios",
           "kind": "fn",
-          "startLine": 220,
-          "endLine": 262,
+          "startLine": 228,
+          "endLine": 270,
           "tokens": 446
         },
         {
           "name": "respostaOk",
           "kind": "fn",
-          "startLine": 263,
-          "endLine": 266,
+          "startLine": 271,
+          "endLine": 274,
           "tokens": 46
         },
         {
           "name": "garantirPapel",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 270,
+          "startLine": 275,
+          "endLine": 278,
           "tokens": 61
         }
       ]
@@ -15830,11 +15830,11 @@
     },
     "lib/domain/permissoes.ts": {
       "description": "Quem cadastra e altera insumos, receitas e produtos (seção 8.4). Cozinha só vê.",
-      "tokens": 933,
-      "hash": "0f5c9d9d70541329",
-      "size": 3294,
-      "mtimeMs": 1797085185939.2173,
-      "updatedAt": "2026-12-12T14:19:45.989Z",
+      "tokens": 987,
+      "hash": "bfe0bb41713d5312",
+      "size": 3490,
+      "mtimeMs": 1797108290409.1116,
+      "updatedAt": "2026-12-12T20:44:50.479Z",
       "source": "hook",
       "symbols": [
         {
@@ -15918,8 +15918,15 @@
           "name": "podeGerenciarIntegracoes",
           "kind": "fn",
           "startLine": 78,
-          "endLine": 81,
-          "tokens": 35
+          "endLine": 82,
+          "tokens": 55
+        },
+        {
+          "name": "podeGerenciarTokensMcp",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 86,
+          "tokens": 34
         }
       ]
     },
@@ -17787,68 +17794,68 @@
       "source": "hook"
     },
     "lib/auth/assistente.ts": {
-      "description": "Resolve o vínculo ativo a partir dos headers do canal. Sem vínculo → 401 VINCULO_NAO_ENCONTRADO.",
-      "tokens": 1592,
-      "hash": "6a383513a85208c0",
-      "size": 5595,
-      "mtimeMs": 1797086689530.3506,
-      "updatedAt": "2026-12-12T14:44:49.582Z",
+      "description": "Contexto de leitura do assistente (Telegram, WhatsApp ou MCP).",
+      "tokens": 1724,
+      "hash": "1093b33bd0202e4a",
+      "size": 6059,
+      "mtimeMs": 1797108290166.8542,
+      "updatedAt": "2026-12-12T20:44:50.226Z",
       "source": "hook",
       "symbols": [
         {
           "name": "segredoValido",
           "kind": "fn",
-          "startLine": 32,
-          "endLine": 38,
+          "startLine": 43,
+          "endLine": 49,
           "tokens": 74
         },
         {
           "name": "exigirSegredoDoAssistente",
           "kind": "fn",
-          "startLine": 39,
-          "endLine": 45,
+          "startLine": 50,
+          "endLine": 56,
           "tokens": 87
         },
         {
           "name": "lerIdentidadeDoCanal",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 63,
+          "startLine": 57,
+          "endLine": 74,
           "tokens": 192
         },
         {
           "name": "aplicarRateLimitDoAssistente",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 83,
+          "startLine": 75,
+          "endLine": 94,
           "tokens": 269
         },
         {
           "name": "exigirContextoDoAssistente",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 131,
+          "startLine": 95,
+          "endLine": 142,
           "tokens": 488
         },
         {
           "name": "mensagemVinculoAusente",
           "kind": "fn",
-          "startLine": 132,
-          "endLine": 138,
+          "startLine": 143,
+          "endLine": 149,
           "tokens": 94
         },
         {
           "name": "canalParaOrigem",
           "kind": "fn",
-          "startLine": 139,
-          "endLine": 144,
-          "tokens": 60
+          "startLine": 150,
+          "endLine": 156,
+          "tokens": 73
         },
         {
           "name": "parseCanalQuery",
           "kind": "fn",
-          "startLine": 145,
-          "endLine": 150,
+          "startLine": 157,
+          "endLine": 162,
           "tokens": 72
         }
       ]
@@ -17946,6 +17953,421 @@
           "startLine": 102,
           "endLine": 139,
           "tokens": 562
+        }
+      ]
+    },
+    "prisma/migrations/20261212180000_mcp_token_assistente/migration.sql": {
+      "description": "AlterEnum",
+      "tokens": 340,
+      "hash": "1e779638335d6de4",
+      "size": 1274,
+      "mtimeMs": 1797108288873.7773,
+      "updatedAt": "2026-12-12T20:44:48.925Z",
+      "source": "hook"
+    },
+    "lib/auth/mcp.ts": {
+      "description": "Proteção DNS rebinding da spec MCP: quando Origin está presente, precisa ser o APP_URL.",
+      "tokens": 2192,
+      "hash": "57cc5c4a754c97c5",
+      "size": 7682,
+      "mtimeMs": 1797108324635.462,
+      "updatedAt": "2026-12-12T20:45:24.694Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "tentarContextoMcp",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 29
+        },
+        {
+          "name": "contextoMcpAtual",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 45,
+          "tokens": 63
+        },
+        {
+          "name": "comoContextoConsulta",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 57,
+          "tokens": 81
+        },
+        {
+          "name": "comContextoMcp",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 61,
+          "tokens": 42
+        },
+        {
+          "name": "gerarTokenMcpEmClaro",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 70,
+          "tokens": 77
+        },
+        {
+          "name": "truncarOrigemCliente",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 74,
+          "tokens": 34
+        },
+        {
+          "name": "origemClienteDaRequisicao",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 85,
+          "tokens": 149
+        },
+        {
+          "name": "validarOrigemMcp",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 94,
+          "tokens": 87
+        },
+        {
+          "name": "respostaNaoAutorizado",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 100,
+          "tokens": 52
+        },
+        {
+          "name": "registrarFalhaSemTenant",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 116,
+          "tokens": 168
+        },
+        {
+          "name": "autenticarRequisicaoMcp",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 210,
+          "tokens": 739
+        },
+        {
+          "name": "aplicarRateLimitMcp",
+          "kind": "fn",
+          "startLine": 211,
+          "endLine": 218,
+          "tokens": 94
+        },
+        {
+          "name": "marcarUsoDoTokenMcp",
+          "kind": "fn",
+          "startLine": 219,
+          "endLine": 225,
+          "tokens": 81
+        },
+        {
+          "name": "auditarChamadaMcp",
+          "kind": "fn",
+          "startLine": 226,
+          "endLine": 249,
+          "tokens": 177
+        }
+      ]
+    },
+    "lib/services/plataforma/assistente-tokens-mcp.ts": {
+      "description": "DONO vê todos; GERENTE só os próprios.",
+      "tokens": 1125,
+      "hash": "ee7f7ea8d8641efc",
+      "size": 3939,
+      "mtimeMs": 1797108306451.3171,
+      "updatedAt": "2026-12-12T20:45:06.502Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "exigirPermissao",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 25,
+          "tokens": 44
+        },
+        {
+          "name": "listarTokensMcp",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 62,
+          "tokens": 327
+        },
+        {
+          "name": "criarTokenMcp",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 106,
+          "tokens": 307
+        },
+        {
+          "name": "revogarTokenMcp",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 139,
+          "tokens": 253
+        }
+      ]
+    },
+    "lib/schemas/mcp.ts": {
+      "description": "Zod schemas: esquemaMcpCriarToken, esquemaMcpHoje, esquemaMcpPedidos, esquemaMcpPedidoDetalhe + 5 mo",
+      "tokens": 757,
+      "hash": "5fb83e2fb98d67c5",
+      "size": 2652,
+      "mtimeMs": 1797108307783.3262,
+      "updatedAt": "2026-12-12T20:45:07.838Z",
+      "source": "hook"
+    },
+    "lib/mcp/tools.ts": {
+      "description": "Registra as 9 tools de consulta read-only (RF-1301 + RF-1302).",
+      "tokens": 2130,
+      "hash": "f75d9271ec47cdbe",
+      "size": 7494,
+      "mtimeMs": 1797108312505.438,
+      "updatedAt": "2026-12-12T20:45:12.566Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "mensagemZod",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 36,
+          "tokens": 32
+        },
+        {
+          "name": "respostaErro",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 43,
+          "tokens": 40
+        },
+        {
+          "name": "respostaOk",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 50,
+          "tokens": 58
+        },
+        {
+          "name": "executarTool",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 79,
+          "tokens": 235
+        },
+        {
+          "name": "registrarToolsMcp",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 236,
+          "tokens": 1517
+        }
+      ]
+    },
+    "app/api/mcp/route.ts": {
+      "description": "Next.js API route: GET, POST, DELETE",
+      "tokens": 668,
+      "hash": "1a660eb4e6b98974",
+      "size": 2340,
+      "mtimeMs": 1797108498564.8552,
+      "updatedAt": "2026-12-12T20:48:18.627Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "tratar",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 68,
+          "tokens": 256
+        },
+        {
+          "name": "GET",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 72,
+          "tokens": 21
+        },
+        {
+          "name": "POST",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 22
+        },
+        {
+          "name": "DELETE",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 80,
+          "tokens": 24
+        }
+      ]
+    },
+    "app/api/v1/assistente/tokens-mcp/route.ts": {
+      "description": "GET /api/v1/assistente/tokens-mcp — lista tokens MCP do tenant (Dono: todos; Gerente: próprios).",
+      "tokens": 318,
+      "hash": "ca9448e0b7b3c3eb",
+      "size": 1117,
+      "mtimeMs": 1797108326971.4844,
+      "updatedAt": "2026-12-12T20:45:27.024Z",
+      "source": "hook"
+    },
+    "app/api/v1/assistente/tokens-mcp/[id]/route.ts": {
+      "description": "DELETE /api/v1/assistente/tokens-mcp/:id — revoga o token (efeito imediato).",
+      "tokens": 187,
+      "hash": "92cc5524f51b2d5f",
+      "size": 655,
+      "mtimeMs": 1797108327307.8926,
+      "updatedAt": "2026-12-12T20:45:27.366Z",
+      "source": "hook"
+    },
+    "components/configuracoes/secao-mcp.tsx": {
+      "description": "dataLocal — renders table",
+      "tokens": 2717,
+      "hash": "b41f3bea04af13b4",
+      "size": 9544,
+      "mtimeMs": 1797108464426.687,
+      "updatedAt": "2026-12-12T20:47:44.482Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "dataLocal",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 53,
+          "tokens": 108
+        },
+        {
+          "name": "SecaoMcp",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 285,
+          "tokens": 2286
+        }
+      ]
+    },
+    "docs/decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md": {
+      "description": "ADR 0090 — MCP nativo: token por usuário e auditoria de origem",
+      "tokens": 413,
+      "hash": "aae5575919d23bfb",
+      "size": 1690,
+      "mtimeMs": 1797108344571.9375,
+      "updatedAt": "2026-12-12T20:45:44.627Z",
+      "source": "hook"
+    },
+    "docs/integracoes/mcp.md": {
+      "description": "Integração MCP nativa do Pratio",
+      "tokens": 378,
+      "hash": "3b5b83358966f29c",
+      "size": 1539,
+      "mtimeMs": 1797108349362.1348,
+      "updatedAt": "2026-12-12T20:45:49.415Z",
+      "source": "hook"
+    },
+    "lib/auth/mcp.test.ts": {
+      "description": "Declares gerado",
+      "tokens": 395,
+      "hash": "267d18563ee6858a",
+      "size": 1382,
+      "mtimeMs": 1797108362873.6619,
+      "updatedAt": "2026-12-12T20:46:02.931Z",
+      "source": "hook"
+    },
+    "lib/schemas/mcp.test.ts": {
+      "description": "",
+      "tokens": 359,
+      "hash": "1ad983236a35df87",
+      "size": 1262,
+      "mtimeMs": 1797108363928.1016,
+      "updatedAt": "2026-12-12T20:46:03.980Z",
+      "source": "hook"
+    },
+    "tests/integracao/mcp-api.test.ts": {
+      "description": "API routes: GET (1 endpoints)",
+      "tokens": 2076,
+      "hash": "170250b341375426",
+      "size": 7277,
+      "mtimeMs": 1797108425820.607,
+      "updatedAt": "2026-12-12T20:47:05.877Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "chamadaMcp",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 209,
+          "tokens": 1838
+        }
+      ]
+    },
+    "lib/services/plataforma/assistente-vinculos.ts": {
+      "description": "Gera um código de vínculo de uso único para o usuário logado.",
+      "tokens": 2442,
+      "hash": "a960ef2afbb942f5",
+      "size": 8573,
+      "mtimeMs": 1797108432546.8774,
+      "updatedAt": "2026-12-12T20:47:12.600Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "gerarCodigoDeSeisDigitos",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 16,
+          "tokens": 50
+        },
+        {
+          "name": "gerarCodigoDeVinculo",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 43,
+          "tokens": 254
+        },
+        {
+          "name": "consumirCodigoDeVinculo",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 126,
+          "tokens": 881
+        },
+        {
+          "name": "listarVinculosDoTenant",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 156,
+          "tokens": 274
+        },
+        {
+          "name": "alterarResumoDiario",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 177,
+          "tokens": 244
+        },
+        {
+          "name": "revogarVinculo",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 192,
+          "tokens": 197
+        },
+        {
+          "name": "listarVinculosComResumo",
+          "kind": "fn",
+          "startLine": 193,
+          "endLine": 206,
+          "tokens": 115
+        },
+        {
+          "name": "revogarVinculoPeloCanal",
+          "kind": "fn",
+          "startLine": 207,
+          "endLine": 233,
+          "tokens": 312
         }
       ]
     }

@@ -17,16 +17,27 @@ const CANAIS: Record<string, CanalAssistente> = {
   whatsapp: "WHATSAPP",
 }
 
-export type ContextoAssistente = {
+/** Contexto de leitura do assistente (Telegram, WhatsApp ou MCP). */
+export type ContextoConsultaAssistente = {
   tenantId: string
   userId: string
   papel: PapelMembro
   canal: CanalAssistente
+  nomeUsuario: string
+  timezone: string
+  /** Presente no Telegram/WhatsApp; ausente no MCP. */
+  vinculoId?: string
+  /** Presente no MCP; ausente nos canais de chat. */
+  tokenId?: string
+  usuarioCanal?: string
+  chatId?: string
+}
+
+/** Contexto de canal com vínculo (ações de escrita exigem estes campos). */
+export type ContextoAssistente = ContextoConsultaAssistente & {
   usuarioCanal: string
   chatId: string
   vinculoId: string
-  nomeUsuario: string
-  timezone: string
 }
 
 function segredoValido(recebido: string | null, esperado: string | undefined): boolean {
@@ -139,6 +150,7 @@ export function mensagemVinculoAusente(canal: CanalAssistente): string {
 export function canalParaOrigem(canal: CanalAssistente): string {
   if (canal === "TELEGRAM") return "assistente_telegram"
   if (canal === "WHATSAPP") return "assistente_whatsapp"
+  if (canal === "MCP") return "assistente_mcp"
   return "assistente_n8n"
 }
 

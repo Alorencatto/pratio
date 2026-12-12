@@ -1,4 +1,4 @@
-import type { ContextoAssistente } from "@/lib/auth/assistente"
+import type { ContextoConsultaAssistente } from "@/lib/auth/assistente"
 import { hojeNoFuso, somarDias } from "@/lib/domain/datas"
 import { dataBrasileira, dinheiro, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { ErroDeNegocio } from "@/lib/http/erros"
@@ -39,7 +39,7 @@ export function apresentarLista(lista: ListaDeCompras, criada: boolean) {
   return { dados, texto }
 }
 
-export async function consultarLista(assistente: ContextoAssistente, query: z.output<typeof esquemaQueryListaCompras>) {
+export async function consultarLista(assistente: ContextoConsultaAssistente, query: z.output<typeof esquemaQueryListaCompras>) {
   const de = hojeNoFuso(assistente.timezone)
   const ate = query.ate ?? somarDias(de, (query.dias ?? 7) - 1)
   if (ate < de || ate > somarDias(de, 30)) {

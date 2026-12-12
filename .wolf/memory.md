@@ -1748,3 +1748,59 @@ description: chronological action log per session, consolidated weekly
 <!-- session:MzZhOTIzZjctMGZlYi00YjFhLWIyZTctZjQ4ZGM1Mjc2YjRk -->
 | 2026-12-12T19:20:25.131Z | Corrigiu lint do pre-commit iFood: allowlist Prisma em integracoes/integrations, cron sem prisma bruto, console.warn, eqeqeq, secao iFood com dados no servidor, split processar-evento e pedidos-manutencao (max-lines). | eslint.config.mjs,app/api/cron/ifood-polling/route.ts,app/api/webhooks/ifood/route.ts,components/configuracoes/secao-integracao-ifood.tsx,lib/services/pedidos-manutencao.ts,lib/services/integracoes/ifood/criar-pedido-ifood.ts | eslint --max-warnings=0 e typecheck OK |
 | 16:20 | Created lib/prisma.ts | — | ~381 |
+
+## Session: 2026-12-12 17:42
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:44 | Created prisma/schema.prisma | — | ~19500 |
+| 17:44 | Created prisma/schema.prisma | — | ~19512 |
+| 17:44 | Created prisma/schema.prisma | — | ~19524 |
+| 17:44 | Created prisma/schema.prisma | — | ~19755 |
+| 17:44 | Created prisma/migrations/20261212180000_mcp_token_assistente/migration.sql | — | ~340 |
+| 17:44 | Created lib/auth/assistente.ts | — | ~1711 |
+| 17:44 | Created lib/auth/assistente.ts | — | ~1724 |
+| 17:44 | Created lib/domain/permissoes.ts | — | ~987 |
+| 17:44 | Created lib/services/assistente/consultas.ts | — | ~2983 |
+| 17:44 | Created lib/services/assistente/consultas.ts | — | ~3005 |
+| 17:45 | Created lib/auth/mcp.ts | — | ~2165 |
+| 17:45 | Created lib/services/plataforma/assistente-tokens-mcp.ts | — | ~1170 |
+| 17:45 | Created lib/services/plataforma/assistente-tokens-mcp.ts | — | ~1165 |
+| 17:45 | Created lib/services/plataforma/assistente-tokens-mcp.ts | — | ~1125 |
+| 17:45 | Created lib/schemas/mcp.ts | — | ~757 |
+| 17:45 | Created lib/mcp/tools.ts | — | ~2130 |
+| 17:45 | Created app/api/mcp/route.ts | — | ~824 |
+| 17:45 | Created lib/auth/mcp.ts | — | ~2192 |
+| 17:45 | Created app/api/mcp/route.ts | — | ~686 |
+| 17:45 | Created app/api/v1/assistente/tokens-mcp/route.ts | — | ~318 |
+| 17:45 | Created app/api/v1/assistente/tokens-mcp/[id]/route.ts | — | ~187 |
+| 17:45 | Created components/configuracoes/secao-mcp.tsx | — | ~2562 |
+| 17:45 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1466 |
+| 17:45 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1537 |
+| 17:45 | Created docs/decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md | — | ~440 |
+| 17:45 | Created components/configuracoes/secao-mcp.tsx | — | ~2564 |
+| 17:45 | Created components/configuracoes/secao-mcp.tsx | — | ~2565 |
+| 17:45 | Created docs/integracoes/mcp.md | — | ~403 |
+| 17:45 | Created docs/decisoes/README.md | — | ~2555 |
+| 17:45 | Created docs/produto-saas.md | — | ~58518 |
+| 17:45 | Created docs/rastreabilidade.md | — | ~12844 |
+| 17:45 | Created docs/produto-saas.md | — | ~58603 |
+| 17:46 | Created lib/auth/mcp.test.ts | — | ~395 |
+| 17:46 | Created lib/schemas/mcp.test.ts | — | ~359 |
+| 17:46 | Created tests/integracao/mcp-api.test.ts | — | ~1355 |
+| 17:46 | Created tests/integracao/mcp-api.test.ts | — | ~1353 |
+| 17:46 | Created lib/tenant/regras-de-tenant.ts | — | ~1463 |
+| 17:46 | Created tests/integracao/mcp-api.test.ts | — | ~1408 |
+| 17:46 | Created tests/integracao/mcp-api.test.ts | — | ~2053 |
+| 17:47 | Created tests/integracao/mcp-api.test.ts | — | ~2076 |
+| 17:47 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1551 |
+| 17:47 | Created lib/services/plataforma/assistente-vinculos.ts | — | ~2427 |
+| 17:47 | Created lib/services/plataforma/assistente-vinculos.ts | — | ~2442 |
+| 17:47 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1570 |
+| 17:47 | Created components/configuracoes/secao-mcp.tsx | — | ~2586 |
+| 17:47 | Created components/configuracoes/painel-configuracoes.tsx | — | ~1559 |
+| 17:47 | Created components/configuracoes/secao-mcp.tsx | — | ~2573 |
+| 17:47 | Created components/configuracoes/secao-mcp.tsx | — | ~2717 |
+| 17:48 | Created app/api/mcp/route.ts | — | ~668 |
+<!-- session:M2E2ZmEyNTctM2ZmNS00MDg2LTg5OWMtY2JhNzZiNWIxMDM1 -->
+| 2026-12-12T20:49:23.867Z | Implementou #187+#188: MCP nativo com TokenAssistente, /api/mcp, 9 tools read-only, tela Conectar IA, ADR 0090 e docs RF-1301/1302 | app/api/mcp/route.ts,lib/auth/mcp.ts,lib/mcp/tools.ts,prisma/schema.prisma,components/configuracoes/secao-mcp.tsx,docs/decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md | typecheck+build+unit+isolamento mcp-api ok |

@@ -126,7 +126,7 @@ export async function consumirCodigoDeVinculo(entrada: {
 
 export async function listarVinculosDoTenant(tenantId: string) {
   const itens = await prismaDoTenant(tenantId).vinculoCanal.findMany({
-    where: { revogadoEm: null },
+    where: { revogadoEm: null, canal: { in: ["TELEGRAM", "WHATSAPP"] } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: {
       id: true,
@@ -147,6 +147,7 @@ export async function listarVinculosDoTenant(tenantId: string) {
   return {
     itens: itens.map((item) => ({
       ...item,
+      canal: item.canal as "TELEGRAM" | "WHATSAPP",
       createdAt: item.createdAt.toISOString(),
       usuario: porId.get(item.userId) ?? { id: item.userId, nome: "Membro", email: "" },
     })),

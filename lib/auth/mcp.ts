@@ -1,0 +1,248 @@
+import { AsyncLocalStorage } from "node:async_hooks"
+import { randomBytes } from "node:crypto"
+import * as Sentry from "@sentry/nextjs"
+
+import type { ContextoConsultaAssistente } from "@/lib/auth/assistente"
+import { hashToken } from "@/lib/auth/tokens"
+import { env } from "@/lib/config/env"
+import { podeGerenciarTokensMcp } from "@/lib/domain/permissoes"
+import { ErroDeNegocio } from "@/lib/http/erros"
+import { verificarRateLimitOuLancar } from "@/lib/http/rate-limit-postgres-helper"
+import { ipDaRequisicao } from "@/lib/http/rota"
+import { prisma } from "@/lib/prisma"
+import { registrarAuditoria } from "@/lib/services/auditoria"
+
+export const PREFIXO_TOKEN_MCP = "prt_mcp_"
+export const ESCOPO_LEITURA_MCP = "leitura"
+
+const LIMITE_POR_IP = { limite: 120, janelaSegundos: 60 }
+const LIMITE_POR_TOKEN = { limite: 60, janelaSegundos: 60 }
+
+export type ContextoMcp = {
+  tokenId: string
+  tenantId: string
+  userId: string
+  papel: ContextoConsultaAssistente["papel"]
+  nomeUsuario: string
+  timezone: string
+  origemCliente: string
+  escopos: string[]
+}
+
+const armazenamento = new AsyncLocalStorage<ContextoMcp>()
+
+export function tentarContextoMcp(): ContextoMcp | undefined {
+  return armazenamento.getStore()
+}
+
+export function contextoMcpAtual(): ContextoMcp {
+  const ctx = tentarContextoMcp()
+  if (!ctx) {
+    throw new ErroDeNegocio(500, "CONTEXTO_MCP_AUSENTE", "Contexto MCP indisponível nesta chamada.")
+  }
+  return ctx
+}
+
+export function comoContextoConsulta(ctx: ContextoMcp): ContextoConsultaAssistente {
+  return {
+    tenantId: ctx.tenantId,
+    userId: ctx.userId,
+    papel: ctx.papel,
+    canal: "MCP",
+    nomeUsuario: ctx.nomeUsuario,
+    timezone: ctx.timezone,
+    tokenId: ctx.tokenId,
+  }
+}
+
+export async function comContextoMcp<T>(ctx: ContextoMcp, executar: () => Promise<T>): Promise<T> {
+  return armazenamento.run(ctx, executar)
+}
+
+export function gerarTokenMcpEmClaro(): { token: string; tokenHash: string; prefixo: string } {
+  const token = `${PREFIXO_TOKEN_MCP}${randomBytes(32).toString("base64url")}`
+  return {
+    token,
+    tokenHash: hashToken(token),
+    prefixo: token.slice(0, 12),
+  }
+}
+
+export function truncarOrigemCliente(valor: string): string {
+  return valor.trim().slice(0, 200) || "desconhecida"
+}
+
+export function origemClienteDaRequisicao(request: Request, clientInfo?: { name?: string; version?: string } | null): string {
+  if (clientInfo?.name) {
+    const versao = clientInfo.version ? `/${clientInfo.version}` : ""
+    return truncarOrigemCliente(`${clientInfo.name}${versao}`)
+  }
+  const userAgent = request.headers.get("user-agent")
+  if (userAgent) return truncarOrigemCliente(userAgent)
+  return "desconhecida"
+}
+
+/** Proteção DNS rebinding da spec MCP: quando Origin está presente, precisa ser o APP_URL. */
+export function validarOrigemMcp(request: Request): void {
+  const origem = request.headers.get("origin")
+  if (!origem) return
+  const esperado = new URL(env().APP_URL).origin
+  if (origem !== esperado) {
+    throw new ErroDeNegocio(403, "ORIGEM_INVALIDA", "Requisição de origem não permitida.")
+  }
+}
+
+function respostaNaoAutorizado(): never {
+  throw new ErroDeNegocio(401, "NAO_AUTENTICADO", "Token MCP inválido ou ausente.", {
+    headers: { "WWW-Authenticate": "Bearer" },
+  })
+}
+
+function registrarFalhaSemTenant(request: Request, motivo: string): void {
+  const ip = ipDaRequisicao(request)
+  const userAgent = request.headers.get("user-agent") ?? "desconhecida"
+  console.warn(JSON.stringify({ evento: "mcp_auth_falhou", motivo, ip, userAgent }))
+  Sentry.captureMessage(`MCP auth falhou: ${motivo}`, {
+    level: "warning",
+    extra: { ip, userAgent, motivo },
+  })
+}
+
+/**
+ * Resolve Bearer → TokenAssistente + Membership.
+ * Token desconhecido: 401 sem AuditLog.
+ * Revogado/expirado: 401 + AuditLog nao_autorizado no tenant.
+ * Papel sem permissão MCP: 403.
+ */
+export async function autenticarRequisicaoMcp(request: Request): Promise<ContextoMcp> {
+  const autorizacao = request.headers.get("authorization") ?? ""
+  const match = /^Bearer\s+(.+)$/i.exec(autorizacao.trim())
+  if (!match?.[1]) {
+    registrarFalhaSemTenant(request, "ausente")
+    respostaNaoAutorizado()
+  }
+
+  const tokenHash = hashToken(match[1].trim())
+  const registro = await prisma.tokenAssistente.findUnique({
+    where: { tokenHash },
+    select: {
+      id: true,
+      tenantId: true,
+      userId: true,
+      escopos: true,
+      revogadoEm: true,
+      expiraEm: true,
+      tenant: { select: { timezone: true, status: true } },
+    },
+  })
+
+  if (!registro) {
+    registrarFalhaSemTenant(request, "desconhecido")
+    respostaNaoAutorizado()
+  }
+
+  const origemCliente = origemClienteDaRequisicao(request)
+  const agora = new Date()
+  const invalido =
+    Boolean(registro.revogadoEm) ||
+    (registro.expiraEm !== null && registro.expiraEm <= agora) ||
+    registro.tenant.status === "CANCELADO"
+
+  if (invalido) {
+    await registrarAuditoria({
+      tenantId: registro.tenantId,
+      userId: registro.userId,
+      entidade: "AssistenteMcp",
+      entidadeId: registro.id,
+      acao: "CONSULTAR",
+      depois: {
+        tokenId: registro.id,
+        canal: "MCP",
+        origem: "assistente_mcp",
+        origemCliente,
+        tool: "auth",
+        duracaoMs: 0,
+        status: "nao_autorizado",
+      },
+    })
+    respostaNaoAutorizado()
+  }
+
+  const membership = await prisma.membership.findFirst({
+    where: { userId: registro.userId, tenantId: registro.tenantId, ativo: true },
+    select: { papel: true, user: { select: { nome: true, ativo: true } } },
+  })
+  if (!membership || !membership.user.ativo) {
+    await registrarAuditoria({
+      tenantId: registro.tenantId,
+      userId: registro.userId,
+      entidade: "AssistenteMcp",
+      entidadeId: registro.id,
+      acao: "CONSULTAR",
+      depois: {
+        tokenId: registro.id,
+        canal: "MCP",
+        origem: "assistente_mcp",
+        origemCliente,
+        tool: "auth",
+        duracaoMs: 0,
+        status: "nao_autorizado",
+      },
+    })
+    respostaNaoAutorizado()
+  }
+
+  if (!podeGerenciarTokensMcp(membership.papel)) {
+    throw new ErroDeNegocio(403, "SEM_PERMISSAO", "Seu papel não permite usar o MCP.")
+  }
+
+  return {
+    tokenId: registro.id,
+    tenantId: registro.tenantId,
+    userId: registro.userId,
+    papel: membership.papel,
+    nomeUsuario: membership.user.nome,
+    timezone: registro.tenant.timezone,
+    origemCliente,
+    escopos: registro.escopos,
+  }
+}
+
+export async function aplicarRateLimitMcp(request: Request, tokenId?: string): Promise<void> {
+  const ip = ipDaRequisicao(request)
+  await verificarRateLimitOuLancar({ chave: `mcp-ip:${ip}`, ...LIMITE_POR_IP })
+  if (tokenId) {
+    await verificarRateLimitOuLancar({ chave: `mcp-token:${tokenId}`, ...LIMITE_POR_TOKEN })
+  }
+}
+
+export async function marcarUsoDoTokenMcp(tokenId: string, tenantId: string, origemCliente: string): Promise<void> {
+  await prisma.tokenAssistente.updateMany({
+    where: { id: tokenId, tenantId },
+    data: { ultimoUsoEm: new Date(), ultimaOrigemCliente: origemCliente },
+  })
+}
+
+export async function auditarChamadaMcp(entrada: {
+  ctx: ContextoMcp
+  tool: string
+  duracaoMs: number
+  status: "sucesso" | "erro" | "nao_autorizado"
+}): Promise<void> {
+  await registrarAuditoria({
+    tenantId: entrada.ctx.tenantId,
+    userId: entrada.ctx.userId,
+    entidade: "AssistenteMcp",
+    entidadeId: entrada.ctx.tokenId,
+    acao: "CONSULTAR",
+    depois: {
+      tokenId: entrada.ctx.tokenId,
+      canal: "MCP",
+      origem: "assistente_mcp",
+      origemCliente: entrada.ctx.origemCliente,
+      tool: entrada.tool,
+      duracaoMs: entrada.duracaoMs,
+      status: entrada.status,
+    },
+  })
+}

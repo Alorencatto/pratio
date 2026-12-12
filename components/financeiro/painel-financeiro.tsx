@@ -12,15 +12,19 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import { CmvDoPeriodo } from "@/components/financeiro/cmv-do-periodo"
 import { FechamentoDoPeriodo } from "@/components/financeiro/fechamento-do-periodo"
+import { primeiroDiaDoMes } from "@/lib/domain/fechamento"
 import { dataBrasileira } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 import { esquemaPeriodoFinanceiro } from "@/lib/schemas/financeiro"
+import type { ResultadoCmv } from "@/lib/services/cmv"
 import type {
   obterFechamentoFinanceiro,
   obterMargensFinanceiras,
   obterResumoFinanceiro,
 } from "@/lib/services/financeiro"
+import { somarDias, type ISODateString } from "@/lib/domain/datas"
 
 type Resumo = Awaited<ReturnType<typeof obterResumoFinanceiro>>
 type Margens = Awaited<ReturnType<typeof obterMargensFinanceiras>>
@@ -66,14 +70,22 @@ function TabelaDeMargens({ titulo, linhas, colunas }: { titulo: string; linhas: 
   </VStack>
 }
 
+function irParaPeriodo(router: ReturnType<typeof useRouter>, de: string, ate: string) {
+  router.push(`/financeiro?${new URLSearchParams({ de, ate })}`)
+}
+
 export function PainelFinanceiro({
   resumo,
   margens,
   fechamento,
+  cmv,
+  hoje,
 }: {
   resumo: Resumo
   margens: Margens
   fechamento: Fechamento
+  cmv: ResultadoCmv
+  hoje: ISODateString
 }) {
   const router = useRouter()
   const [de, setDe] = useState<DataAstryx | undefined>(resumo.periodo.de as DataAstryx)
@@ -94,8 +106,26 @@ export function PainelFinanceiro({
       return
     }
     setErro("")
-    router.push(`/financeiro?${new URLSearchParams(periodo.data)}`)
+    irParaPeriodo(router, periodo.data.de, periodo.data.ate)
   }
+
+  const atalhos = [
+    {
+      label: "7 dias",
+      de: somarDias(hoje, -6),
+      ate: hoje,
+    },
+    {
+      label: "30 dias",
+      de: somarDias(hoje, -29),
+      ate: hoje,
+    },
+    {
+      label: "Mês atual",
+      de: primeiroDiaDoMes(hoje),
+      ate: hoje,
+    },
+  ] as const
 
   return <Layout
     contentWidth={1120}
@@ -113,6 +143,21 @@ export function PainelFinanceiro({
             <DateInput label="Até" value={ate} onChange={(valor) => setAte(valor ?? undefined)} presentation="adaptive-bottom-sheet" />
             <Button label="Aplicar período" variant="primary" onClick={aplicar} />
           </HStack>
+          <HStack gap={2} wrap="wrap">
+            {atalhos.map((atalho) => (
+              <Button
+                key={atalho.label}
+                label={atalho.label}
+                variant="secondary"
+                onClick={() => irParaPeriodo(router, atalho.de, atalho.ate)}
+              />
+            ))}
+            <Button
+              label="Personalizado"
+              variant="secondary"
+              onClick={() => setErro("")}
+            />
+          </HStack>
           {erro ? <Banner title={erro} status="error" collapsible={false} /> : null}
           <HStack gap={2} wrap="wrap">
             {indicadores.map(([nome, valor]) => <Card key={nome}><VStack gap={1}>
@@ -122,6 +167,7 @@ export function PainelFinanceiro({
           </HStack>
         </VStack>
         <FechamentoDoPeriodo fechamento={fechamento} />
+        <CmvDoPeriodo cmv={cmv} />
         <VStack gap={6}>
           <Text color="secondary">Margem pelo custo do pedido (com descontos e taxas). Entrega fica fora da receita de produtos.</Text>
           <TabelaDeMargens titulo="Margem por pedido" linhas={margens.porPedido} colunas={colunasPedidos} />

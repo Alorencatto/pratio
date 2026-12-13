@@ -1,0 +1,75 @@
+/* Fonte dos tokens dos dois sistemas. light-dark segue o color-scheme do documento. */
+:root {
+  color-scheme: light dark;
+  --pratio-background: light-dark(oklch(0.977294 0.010209 81.7952), oklch(0.218492 0.014770 66.9230)); /* #FBF7F0 / #1F1913 */
+  --pratio-surface: light-dark(oklch(0.994470 0.005693 84.5658), oklch(0.257975 0.021506 72.8474)); /* #FFFDF9 / #2A2218 */
+  --pratio-foreground: light-dark(oklch(0.256656 0.022256 63.5675), oklch(0.942548 0.020527 81.7811)); /* #2B2118 / #F3EBDD */
+  --pratio-muted: light-dark(oklch(0.942273 0.017682 81.3310), oklch(0.296815 0.023986 69.3682)); /* #F2EBDF / #352B20 */
+  --pratio-secondary-text: light-dark(oklch(0.487794 0.028263 67.0817), oklch(0.813970 0.031615 76.9198)); /* #6B5D4F / #CEC0AC */
+  --pratio-olive: light-dark(oklch(0.487619 0.095580 132.7908), oklch(0.758177 0.097425 129.2449)); /* #4A6B2F / #9DBD7A */
+  --pratio-on-olive: light-dark(oklch(1.000000 0.000000 0.0000), oklch(0.218492 0.014770 66.9230)); /* #FFFFFF / #1F1913 */
+  --pratio-olive-hover: light-dark(oklch(0.431506 0.085515 133.0643), oklch(0.812935 0.083947 129.0625)); /* #3D5A26 / #B1CD93 */
+  --pratio-highlight: light-dark(oklch(0.518444 0.139058 40.4353), oklch(0.786036 0.107407 47.8357)); /* #A8461F / #F2A47C */
+  --pratio-on-highlight: light-dark(oklch(1.000000 0.000000 0.0000), oklch(0.218492 0.014770 66.9230)); /* #FFFFFF / #1F1913 */
+  --pratio-border: light-dark(oklch(0.897870 0.025309 81.1197), oklch(0.359614 0.029136 64.5704)); /* #E6DCCB / #483A2D */
+  --pratio-control-border: light-dark(oklch(0.593236 0.034903 70.1844), oklch(0.679061 0.036066 72.9958)); /* #8C7B68 / #A69580 */
+  --pratio-focus: light-dark(oklch(0.490599 0.128305 258.6607), oklch(0.817044 0.092015 258.6844)); /* #2F5FA8 / #9FC5FF */
+  --pratio-success: light-dark(oklch(0.475587 0.094441 150.1321), oklch(0.835457 0.080085 148.0281)); /* #2F6B3F / #A6D8AC */
+  --pratio-success-bg: light-dark(oklch(0.948321 0.022498 141.2336), oklch(0.313941 0.038023 152.7780)); /* #E6F2E4 / #223728 */
+  --pratio-warning: light-dark(oklch(0.462430 0.098904 72.2154), oklch(0.885147 0.102678 77.6817)); /* #7A4E00 / #FFD18A */
+  --pratio-warning-bg: light-dark(oklch(0.962205 0.038443 83.8316), oklch(0.334432 0.042480 72.6760)); /* #FFF1D6 / #44331D */
+  --pratio-danger: light-dark(oklch(0.501282 0.178318 28.7047), oklch(0.838068 0.089317 27.5880)); /* #B3261E / #FFB4AA */
+  --pratio-danger-bg: light-dark(oklch(0.956016 0.018725 25.6037), oklch(0.316486 0.049684 31.4043)); /* #FDECEA / #482822 */
+  --pratio-info: light-dark(oklch(0.463214 0.092082 249.1708), oklch(0.857650 0.069050 247.9841)); /* #2B5C8A / #ADD5FC */
+  --pratio-info-bg: light-dark(oklch(0.947242 0.016188 245.0878), oklch(0.328054 0.035538 244.3167)); /* #E5EFF8 / #253746 */
+  --pratio-radius-panel: 0.75rem;
+  --pratio-radius-control: 0.625rem;
+  --pratio-radius-pill: 9999px;
+  --pratio-shadow-raised: 0 1px 2px rgb(60 40 20 / 6%), 0 4px 12px rgb(60 40 20 / 6%);
+  --pratio-control-height: 2.5rem;
+  --pratio-focus-width: 0.125rem;
+  --pratio-focus-offset: 0.125rem;
+  --pratio-panel-padding: 1rem;
+  --pratio-density: 0.25rem;
+}
+
+@media (pointer: coarse) {
+  :root { --pratio-control-height: 2.75rem; }
+}
+
+@media (width >= 48rem) {
+  :root { --pratio-panel-padding: 1.5rem; }
+}
+
+[data-astryx-theme="pratio"] {
+  --color-background-body: var(--pratio-background);
+  --color-background-surface: var(--pratio-surface);
+  --color-background-card: var(--pratio-surface);
+  --color-background-popover: var(--pratio-surface);
+  --color-background-muted: var(--pratio-muted);
+  --color-text-primary: var(--pratio-foreground);
+  --color-text-secondary: var(--pratio-secondary-text);
+  --color-accent: var(--pratio-olive);
+  --color-on-accent: var(--pratio-on-olive);
+  --color-border: var(--pratio-border);
+  --color-border-emphasized: var(--pratio-control-border);
+  --color-text-success: var(--pratio-success);
+  --color-success-muted: var(--pratio-success-bg);
+  --color-on-success-muted: var(--pratio-success);
+  --color-text-warning: var(--pratio-warning);
+  --color-warning-muted: var(--pratio-warning-bg);
+  --color-on-warning-muted: var(--pratio-warning);
+  --color-text-error: var(--pratio-danger);
+  --color-error-muted: var(--pratio-danger-bg);
+  --color-on-error-muted: var(--pratio-danger);
+  --color-text-info: var(--pratio-info);
+  --color-info-muted: var(--pratio-info-bg);
+  --color-on-info-muted: var(--pratio-info);
+  --focus-outline-color: var(--pratio-focus);
+  --font-family-heading: var(--font-fraunces), Georgia, serif;
+  --radius-element: var(--pratio-radius-control);
+  --radius-container: var(--pratio-radius-panel);
+  --radius-full: var(--pratio-radius-pill);
+  --shadow-low: var(--pratio-shadow-raised);
+  --shadow-med: var(--pratio-shadow-raised);
+}

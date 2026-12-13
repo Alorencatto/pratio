@@ -722,3 +722,7 @@ CODE QUALITY:
 - TypeScript throughout; Astryx components are fully typed
 - Accessibility is built in — don't undo it with overrides; test keyboard paths
 ```
+
+## Pratio
+
+Siga o ADR 0091 e `LEGADO_ASTRYX` no ESLint. Migre a rota completa, incluindo loading, error e filhos. Use `components/ui` e `components/comuns-v2` nas rotas migradas. Mantenha os primitivos encapsulados em `components/ui`.

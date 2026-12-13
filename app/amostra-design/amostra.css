@@ -1,0 +1,95 @@
+.amostra-design, .amostra-painel {
+  padding: var(--pratio-panel-padding);
+}
+
+.amostra-design h1, .amostra-painel h1 {
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.amostra-design h2, .amostra-painel h2 {
+  font-size: 1.25rem;
+}
+
+.amostra-comparacao {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+
+.amostra-comparacao iframe {
+  border: 1px solid var(--pratio-border);
+  border-radius: var(--pratio-radius-panel);
+  width: 100%;
+  min-height: 36rem;
+}
+
+@media (width >= 64rem) {
+  .amostra-comparacao { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.amostra-shadcn {
+  display: grid;
+  gap: 1rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.amostra-cartao, .amostra-aviso {
+  padding: var(--pratio-panel-padding);
+  border-radius: var(--pratio-radius-panel);
+}
+
+.amostra-cartao {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--pratio-shadow-raised);
+}
+
+.amostra-cartao li {
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.amostra-aviso {
+  background: var(--pratio-warning-bg);
+  color: var(--pratio-warning);
+  border-inline-start: var(--pratio-density) solid var(--pratio-highlight);
+}
+
+.amostra-shadcn .amostra-acao {
+  border-radius: var(--pratio-radius-control);
+  min-height: var(--pratio-control-height);
+  margin-block: 0.75rem;
+}
+
+.amostra-shadcn .amostra-acao:hover {
+  background: var(--pratio-olive-hover);
+}
+
+.amostra-shadcn .amostra-acao:focus-visible {
+  outline: var(--pratio-focus-width) solid var(--ring);
+  outline-offset: var(--pratio-focus-offset);
+}
+
+/* A amostra força o modo escolhido no comparador. */
+html:has(.amostra-painel) { color-scheme: light; }
+html:has(.amostra-painel:target) { color-scheme: dark; }
+
+.amostra-design h1, .amostra-design h2,
+.amostra-painel h1, .amostra-painel h2 {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.amostra-painel li {
+  padding-block: 0.5rem;
+}
+
+.amostra-design select {
+  border: 1px solid var(--pratio-control-border);
+  border-radius: var(--pratio-radius-control);
+  min-height: var(--pratio-control-height);
+  padding-inline: 0.5rem;
+}
+
+html:has(.amostra-painel, .amostra-design) nextjs-portal { display: none; }

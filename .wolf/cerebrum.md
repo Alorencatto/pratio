@@ -16,7 +16,7 @@ budget_tokens: 2000
 
 - **Project:** pratio
 - Responder sempre em português. Fonte de verdade: `docs/produto-saas.md` (seção 22 = guia de execução).
-- UI só com Astryx (ESLint barra tags cruas e `style` em DOM). Dinheiro em centavos; datas `@db.Date`.
+- UI em shadcn/ui com Base UI nas rotas migradas (ADR 0091); Astryx nas entradas de LEGADO_ASTRYX. ESLint bloqueia mistura e style em DOM. Dinheiro em centavos; datas `@db.Date`.
 - Dados de negócio só via `prismaDoTenant`; model novo com `tenantId` entra em `MODELOS_COM_TENANT`.
 - Divergências do documento vão para `docs/decisoes/` antes de seguir.
 - E2E: Astryx duplica texto em região aria-live e no dialog mobile; use `exact: true` e roles específicas. No celular o menu do usuário é uma folha (itens `button`, não `menuitem`).
@@ -54,3 +54,5 @@ budget_tokens: 2000
 - [2026-12-04] ADR 0050: receitas como padrão de CRUD do backoffice; D74 na seção 19.
 - [2026-11-30] ADRs 0001-0005 em `docs/decisoes/` (bootstrap, Prisma 7, Sentry 11, auth S0, isolamento de tenant).
 - [2026-11-30] ADR 0006 (S1): onboarding marcado no AuditLog (sem coluna); configurações em duas chamadas PUT; RF-003 parcial; slug só no onboarding.
+
+- [2026-12-13] O Tailwind 4 no Pratio usa o loader do Turbopack. O dev em Webpack não gera as classes do kit shadcn. O CLI shadcn detecta a folha pela importação direta de tailwindcss; declare a ordem das camadas antes dela.

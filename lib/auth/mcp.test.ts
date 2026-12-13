@@ -2,11 +2,16 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import { canalParaOrigem } from "@/lib/auth/assistente"
 import {
+  chatIdMcp,
+  comoContextoAssistenteMcp,
+  ESCOPO_ESCRITA_MCP,
+  exigirEscopoEscrita,
   gerarTokenMcpEmClaro,
   origemClienteDaRequisicao,
   PREFIXO_TOKEN_MCP,
   truncarOrigemCliente,
   validarOrigemMcp,
+  type ContextoMcp,
 } from "@/lib/auth/mcp"
 import { hashToken } from "@/lib/auth/tokens"
 import { reiniciarEnvParaTestes } from "@/lib/config/env"
@@ -58,5 +63,27 @@ describe("auth MCP", () => {
       headers: { origin: "https://evil.example" },
     })
     expect(() => validarOrigemMcp(req)).toThrow(ErroDeNegocio)
+  })
+
+  it("monta contexto sintético de escrita e exige escopo escrita", () => {
+    const ctx: ContextoMcp = {
+      tokenId: "tok_1",
+      tenantId: "t1",
+      userId: "u1",
+      papel: "DONO",
+      nomeUsuario: "Ana",
+      timezone: "America/Sao_Paulo",
+      origemCliente: "teste",
+      escopos: ["leitura", ESCOPO_ESCRITA_MCP],
+    }
+    expect(comoContextoAssistenteMcp(ctx)).toMatchObject({
+      canal: "MCP",
+      vinculoId: "tok_1",
+      usuarioCanal: "tok_1",
+      chatId: chatIdMcp("tok_1"),
+      tokenId: "tok_1",
+    })
+    expect(() => exigirEscopoEscrita(ctx)).not.toThrow()
+    expect(() => exigirEscopoEscrita({ ...ctx, escopos: ["leitura"] })).toThrow(ErroDeNegocio)
   })
 })

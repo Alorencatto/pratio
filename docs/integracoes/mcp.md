@@ -1,6 +1,6 @@
 # Integração MCP nativa do Pratio
 
-Servidor MCP remoto do Pratio para clientes de IA (Claude, ChatGPT com MCP personalizado, etc.).
+Servidor MCP remoto do Pratio para clientes de IA (Claude, Codex, ChatGPT com MCP personalizado, etc.).
 
 ## Endpoint
 
@@ -9,8 +9,20 @@ Servidor MCP remoto do Pratio para clientes de IA (Claude, ChatGPT com MCP perso
 - Auth: `Authorization: Bearer <token>`
 - Token: gerado em **Configurações → Assistente → Conectar IA (MCP)** (só Dono/Gerente)
 - O valor em claro aparece **uma única vez** na criação; no banco só há o hash SHA-256
+- Escopos padrão: `leitura` + `escrita`
 
-## Tools (somente leitura)
+## Setup rápido
+
+**Codex**
+
+```bash
+export PRATIO_MCP_TOKEN='prt_mcp_…'
+codex mcp add pratio --url https://<domínio>/api/mcp --bearer-token-env-var PRATIO_MCP_TOKEN
+```
+
+**Claude / HTTP:** URL do servidor + Bearer com o token.
+
+## Tools de leitura
 
 | Tool | Descrição |
 | --- | --- |
@@ -23,12 +35,28 @@ Servidor MCP remoto do Pratio para clientes de IA (Claude, ChatGPT com MCP perso
 | `pratio_estoque` | Estoque (`busca?`, `abaixoDoMinimo?`) |
 | `pratio_alertas` | Alertas do negócio |
 | `pratio_margens` | Margens (`inicio`, `fim?`, `produto?`) |
+| `pratio_agenda` | Agenda do dia (`data?`) ou do mês (`mes` AAAA-MM); sem ambos usa hoje. O resumo curto do dia já vem em `pratio_resumo_hoje` |
+
+## Tools de escrita (escopo `escrita`)
+
+Fluxo em dois passos: **preparar** → **confirmar** (ou cancelar). Desfazer segue o prazo de 5 minutos do assistente.
+
+| Tool | Descrição |
+| --- | --- |
+| `pratio_pedido_mudar_status` | Prévia de mudança de status (`numero`, `status`, `idempotencyKey?`) |
+| `pratio_pedido_registrar_pagamento` | Prévia de pagamento (`numero`, `metodo`, `valorReais`, `idempotencyKey?`) |
+| `pratio_lista_marcar_comprado` | Prévia de marcação na lista (`itens`, `listaId?`) |
+| `pratio_compra_ler_itens` | Cria rascunho a partir de itens JSON (sem foto) |
+| `pratio_compra_preparar` | Prévia `COMPRA_REGISTRAR` (`rascunhoId`, …) |
+| `pratio_acao_confirmar` | Confirma ação (`acaoId` ou `"ultima"`) |
+| `pratio_acao_cancelar` | Cancela pendente |
+| `pratio_acao_desfazer` | Desfaz executada (destrutiva) |
 
 Datas no fuso do negócio (padrão `America/Sao_Paulo`). Isolamento: `tenantId` e papel vêm só do token.
 
 ## Auditoria
 
-Cada chamada autenticada grava `AuditLog` com entidade `AssistenteMcp`, `canal: "MCP"`, `origemCliente`, `tool`, `duracaoMs` e `status`. Leituras MCP não consomem créditos do assistente.
+Cada chamada autenticada grava `AuditLog` com entidade `AssistenteMcp`, `canal: "MCP"`, `origemCliente`, `tool`, `duracaoMs` e `status`. Leituras MCP não consomem créditos do assistente. Ações confirmadas também geram auditoria de domínio e marca “via MCP” na timeline quando aplicável.
 
 ## Dois MCPs (não confundir)
 
@@ -37,10 +65,10 @@ Cada chamada autenticada grava `AuditLog` com entidade `AssistenteMcp`, `canal: 
 | URL | `https://pratio.vercel.app/api/mcp` | webhook do workflow **Pratio · MCP Server (protótipo)** |
 | Auth | Token por usuário (`prt_mcp_…`) | Um Bearer estático no workflow |
 | Tenant | Vem do token | Conta única / vínculo Telegram |
-| Status | Produção (#187/#188) | Piloto; não desligado ainda |
+| Status | Produção (RF-1301–1306) | Piloto; não desligado ainda |
 
 ## Fora deste documento
 
 - OAuth 2.1 + PKCE (M0b)
-- Tools de escrita (M2)
+- Foto/OCR e NFC-e no MCP
 - Desligar o protótipo MCP do n8n

@@ -95,3 +95,71 @@ export const esquemaMcpMargens = z.object({
   fim: data.optional(),
   produto: z.string().trim().max(120).optional(),
 })
+
+const mes = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Informe o mês no formato AAAA-MM.")
+
+const idempotencyKey = z.string().trim().min(1).max(128).optional()
+
+const STATUS_DESTINO = [
+  "PENDENTE",
+  "CONFIRMADO",
+  "EM_PRODUCAO",
+  "PRONTO",
+  "SAIU_PARA_ENTREGA",
+  "ENTREGUE",
+] as const
+
+export const esquemaMcpAgenda = z
+  .object({
+    data: data.optional(),
+    mes: mes.optional(),
+  })
+  .refine((query) => !(query.data && query.mes), "Informe data ou mes, nunca os dois.")
+
+export const esquemaMcpPedidoMudarStatus = z.object({
+  numero: z.coerce.number().int().positive().max(1_000_000),
+  status: z.enum(STATUS_DESTINO),
+  idempotencyKey,
+})
+
+export const esquemaMcpPedidoRegistrarPagamento = z.object({
+  numero: z.coerce.number().int().positive().max(1_000_000),
+  metodo: z.enum(["PIX", "DINHEIRO", "CARTAO", "TRANSFERENCIA", "OUTRO"]),
+  valorReais: z.number().positive().max(1_000_000),
+  idempotencyKey,
+})
+
+export const esquemaMcpListaMarcarComprado = z.object({
+  listaId: z.string().trim().min(1).max(64).optional(),
+  itens: z
+    .array(z.object({
+      insumo: z.string().trim().min(1).max(150),
+      comprado: z.boolean(),
+    }))
+    .min(1)
+    .max(100),
+  idempotencyKey,
+})
+
+export const esquemaMcpAcaoId = z.object({
+  acaoId: z.string().trim().min(1).max(64),
+})
+
+export { esquemaItensLeituraCompra as esquemaMcpCompraLerItens } from "@/lib/schemas/assistente"
+
+export const esquemaMcpCompraPreparar = z.object({
+  rascunhoId: z.string().trim().min(1).max(64),
+  itens: z
+    .array(z.object({
+      chave: z.string().trim().min(1).max(64),
+      insumoId: z.string().trim().min(1).max(64).optional(),
+    }))
+    .max(50)
+    .optional(),
+  fornecedorId: z.string().trim().min(1).max(64).nullable().optional(),
+  data: data.optional(),
+  idempotencyKey,
+})

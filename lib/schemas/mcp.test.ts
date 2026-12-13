@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  esquemaMcpAgenda,
+  esquemaMcpCompraLerItens,
   esquemaMcpListaCompras,
+  esquemaMcpPedidoMudarStatus,
   esquemaMcpPedidos,
   esquemaMcpPedidoDetalhe,
   esquemaMcpProducao,
@@ -25,5 +28,22 @@ describe("schemas MCP", () => {
     expect(esquemaMcpListaCompras.safeParse({ dias: 7, ate: "2026-12-20" }).success).toBe(false)
     expect(esquemaMcpListaCompras.parse({ dias: 7 }).dias).toBe(7)
     expect(esquemaMcpListaCompras.parse({ incluirPendentes: true }).incluirPendentes).toBe(true)
+  })
+
+  it("agenda aceita data ou mes, nunca os dois", () => {
+    expect(esquemaMcpAgenda.safeParse({}).success).toBe(true)
+    expect(esquemaMcpAgenda.safeParse({ data: "2026-12-12" }).success).toBe(true)
+    expect(esquemaMcpAgenda.safeParse({ mes: "2026-12" }).success).toBe(true)
+    expect(esquemaMcpAgenda.safeParse({ data: "2026-12-12", mes: "2026-12" }).success).toBe(false)
+    expect(esquemaMcpAgenda.safeParse({ mes: "2026-13" }).success).toBe(false)
+  })
+
+  it("status de escrita e itens de compra validam campos", () => {
+    expect(esquemaMcpPedidoMudarStatus.parse({ numero: 1, status: "PRONTO" }).status).toBe("PRONTO")
+    expect(esquemaMcpPedidoMudarStatus.safeParse({ numero: 1, status: "CANCELADO" }).success).toBe(false)
+    const compra = esquemaMcpCompraLerItens.parse({
+      itens: [{ descricao: "Farinha", quantidade: 2, unidade: "KG", precoTotal: 18.9 }],
+    })
+    expect(compra.itens[0]?.precoTotalCentavos).toBe(1890)
   })
 })

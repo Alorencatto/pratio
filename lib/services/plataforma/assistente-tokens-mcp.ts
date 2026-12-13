@@ -80,7 +80,7 @@ export async function criarTokenMcp(
       nome: nomeLimpo,
       tokenHash: gerado.tokenHash,
       prefixo: gerado.prefixo,
-      escopos: ["leitura"],
+      escopos: ["leitura", "escrita"],
     },
     select: { id: true, nome: true, prefixo: true, criadoEm: true },
   })
@@ -102,6 +102,62 @@ export async function criarTokenMcp(
     criadoEm: registro.criadoEm.toISOString(),
     url: "/api/mcp",
   }
+}
+
+export type ChamadaMcpRecente = {
+  id: string
+  tool: string
+  status: string
+  origemCliente: string | null
+  quando: string
+  tokenId: string
+}
+
+/** Últimas chamadas AssistenteMcp do tenant (Dono: todas; Gerente: só dos próprios tokens). Sem payload sensível. */
+export async function listarUsoRecenteMcp(
+  tenantId: string,
+  userId: string,
+  papel: PapelMembro,
+  limite = 15,
+) {
+  exigirPermissao(papel)
+  const take = Math.min(Math.max(limite, 1), 30)
+  const tokensProprios =
+    papel === "DONO"
+      ? null
+      : await prismaDoTenant(tenantId).tokenAssistente.findMany({
+          where: { userId },
+          select: { id: true },
+        })
+  const idsPermitidos = tokensProprios ? new Set(tokensProprios.map((t) => t.id)) : null
+
+  const logs = await prismaDoTenant(tenantId).auditLog.findMany({
+    where: { entidade: "AssistenteMcp" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: idsPermitidos ? take * 3 : take,
+    select: { id: true, entidadeId: true, depois: true, createdAt: true },
+  })
+
+  const itens: ChamadaMcpRecente[] = []
+  for (const log of logs) {
+    if (idsPermitidos && !idsPermitidos.has(log.entidadeId)) continue
+    const depois = log.depois && typeof log.depois === "object" && !Array.isArray(log.depois)
+      ? log.depois as Record<string, unknown>
+      : {}
+    const tool = typeof depois.tool === "string" ? depois.tool : "—"
+    const status = typeof depois.status === "string" ? depois.status : "—"
+    const origemCliente = typeof depois.origemCliente === "string" ? depois.origemCliente : null
+    itens.push({
+      id: log.id,
+      tool,
+      status,
+      origemCliente,
+      quando: log.createdAt.toISOString(),
+      tokenId: log.entidadeId,
+    })
+    if (itens.length >= take) break
+  }
+  return { itens }
 }
 
 export async function revogarTokenMcp(

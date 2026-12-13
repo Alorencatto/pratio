@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks"
 import { randomBytes } from "node:crypto"
 import * as Sentry from "@sentry/nextjs"
 
-import type { ContextoConsultaAssistente } from "@/lib/auth/assistente"
+import type { ContextoAssistente, ContextoConsultaAssistente } from "@/lib/auth/assistente"
 import { hashToken } from "@/lib/auth/tokens"
 import { env } from "@/lib/config/env"
 import { podeGerenciarTokensMcp } from "@/lib/domain/permissoes"
@@ -14,6 +14,11 @@ import { registrarAuditoria } from "@/lib/services/auditoria"
 
 export const PREFIXO_TOKEN_MCP = "prt_mcp_"
 export const ESCOPO_LEITURA_MCP = "leitura"
+export const ESCOPO_ESCRITA_MCP = "escrita"
+
+export function chatIdMcp(tokenId: string): string {
+  return `mcp:${tokenId}`
+}
 
 const LIMITE_POR_IP = { limite: 120, janelaSegundos: 60 }
 const LIMITE_POR_TOKEN = { limite: 60, janelaSegundos: 60 }
@@ -52,6 +57,25 @@ export function comoContextoConsulta(ctx: ContextoMcp): ContextoConsultaAssisten
     nomeUsuario: ctx.nomeUsuario,
     timezone: ctx.timezone,
     tokenId: ctx.tokenId,
+  }
+}
+
+/**
+ * Contexto sintético para escrita M2: sem VinculoCanal.
+ * `vinculoId` = tokenId; `chatId` = `mcp:${tokenId}`; `usuarioCanal` = tokenId.
+ */
+export function comoContextoAssistenteMcp(ctx: ContextoMcp): ContextoAssistente {
+  return {
+    ...comoContextoConsulta(ctx),
+    usuarioCanal: ctx.tokenId,
+    chatId: chatIdMcp(ctx.tokenId),
+    vinculoId: ctx.tokenId,
+  }
+}
+
+export function exigirEscopoEscrita(ctx: ContextoMcp): void {
+  if (!ctx.escopos.includes(ESCOPO_ESCRITA_MCP)) {
+    throw new ErroDeNegocio(403, "SEM_PERMISSAO", "Este token MCP não tem permissão de escrita.")
   }
 }
 

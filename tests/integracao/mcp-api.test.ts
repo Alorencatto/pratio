@@ -6,6 +6,7 @@ import { reiniciarEnvParaTestes } from "@/lib/config/env"
 import { paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
 import { prisma } from "@/lib/prisma"
 import {
+  consultaAgenda,
   consultaAlertas,
   consultaEntregas,
   consultaEstoque,
@@ -99,9 +100,12 @@ describe("API MCP (#187, #188)", () => {
     expect(hoje.texto).toBeTruthy()
   })
 
-  it("token válido lista as 9 tools no MCP", async () => {
+  it("token válido lista tools de leitura, escrita, agenda e compra", async () => {
     const a = await criarTenantDeTeste("MCP Tools")
     const criado = await criarTokenMcp(a.tenant.id, a.user.id, "DONO", "Claude Tools")
+    expect(criado).toMatchObject({ token: expect.stringContaining("prt_mcp_") })
+    const noBanco = await prisma.tokenAssistente.findUniqueOrThrow({ where: { id: criado.id } })
+    expect(noBanco.escopos).toEqual(expect.arrayContaining(["leitura", "escrita"]))
 
     const resposta = await chamadaMcp(criado.token, {
       jsonrpc: "2.0",
@@ -121,6 +125,15 @@ describe("API MCP (#187, #188)", () => {
       "pratio_estoque",
       "pratio_alertas",
       "pratio_margens",
+      "pratio_agenda",
+      "pratio_pedido_mudar_status",
+      "pratio_pedido_registrar_pagamento",
+      "pratio_lista_marcar_comprado",
+      "pratio_acao_confirmar",
+      "pratio_acao_cancelar",
+      "pratio_acao_desfazer",
+      "pratio_compra_ler_itens",
+      "pratio_compra_preparar",
     ]) {
       expect(texto).toContain(tool)
     }
@@ -204,6 +217,9 @@ describe("API MCP (#187, #188)", () => {
 
       const hoje = await consultaHoje(consulta, data)
       expect(hoje.dados).toBeTruthy()
+
+      const agenda = await consultaAgenda(consulta, { data })
+      expect(agenda.dados).toMatchObject({ data })
     })
   })
 })

@@ -2770,6 +2770,8 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 
 ## 19. Decisões em aberto
 
+- **Design system.** A migração para shadcn/ui e a convivência por rota seguem o [ADR 0092](decisoes/0092-migracao-do-design-system.md).
+
 | # | Decisão | Opções | Recomendação inicial |
 | --- | --- | --- | --- |
 | D1 | Segmento inicial | Marmita fit · marmita tradicional · doces | **A definir na Fase 0.** Fit tem maior valor de nutrição e recorrência; doces têm maior dor de custo por unidade |
@@ -2912,11 +2914,18 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 
 ---
 
-## 21. Design System (Astryx)
+## 21. Design System
+
+O [ADR 0092](decisoes/0092-migracao-do-design-system.md) substitui a adoção exclusiva de Astryx. O padrão para rotas novas e migradas é shadcn/ui sobre Base UI, Tailwind CSS 4 e React 19. As subseções abaixo são referência do Astryx nas rotas legadas até o corte final.
+
+- `styles/tokens-pratio.css` fornece os tokens do tema para os dois sistemas.
+- Cada onda migra página, loading, error e componentes da rota e remove suas entradas de `LEGADO_ASTRYX`.
+- A moldura compartilhada pode envolver rotas legadas durante a Onda 1.
+- O kit fica em `components/ui`. Wrappers de domínio ficam em `components/comuns-v2`. Primitivos Base UI, Sonner, cmdk e react-day-picker ficam encapsulados no kit.
 
 **Pedidos (RF-402):** lista e kanban usam Astryx, como o restante do painel ([ADR 0053](decisoes/0053-pedidos-no-padrao-do-painel.md)). A exceção shadcn do ADR 0049 não vale mais.
 
-> **Obrigatório para toda UI do projeto.** Fonte: [astryx.atmeta.com](https://astryx.atmeta.com/components) e a CLI oficial `@astryxdesign/cli` (versão verificada na criação deste documento: **0.7.17**). A documentação do site é renderizada no cliente; **a fonte confiável para o agente é a CLI** (`npx @astryxdesign/cli ...`) ou o servidor MCP oficial, que respondem para a versão instalada.
+> **Referência para UI legada.** Fonte: [astryx.atmeta.com](https://astryx.atmeta.com/components) e a CLI oficial `@astryxdesign/cli` (versão verificada na criação deste documento: **0.7.17**). A documentação do site é renderizada no cliente; **a fonte confiável para o agente é a CLI** (`npx @astryxdesign/cli ...`) ou o servidor MCP oficial, que respondem para a versão instalada.
 
 ### 21.1 O que é e por que usar
 
@@ -3273,7 +3282,7 @@ Consequências para o projeto:
 3. **Decisões.** Siga as recomendações da seção 19 quando aplicáveis. Resolva detalhes técnicos reversíveis pelos padrões do projeto. Consulte o dono do produto quando uma decisão indispensável impedir o avanço e prossiga nas partes independentes.
 4. **Tenant primeiro.** Nenhuma query de negócio sem `tenantId` vindo da sessão (seção 8). Em endpoint novo, verifique em teste unitário que o serviço recebe o tenant da sessão.
 5. **Cálculos puros e testados** em `lib/domain/` (seção 10), sem acesso a banco.
-6. **UI só com Astryx** e seguindo a seção 21. Nunca inventar props: ler `astryx component <Nome>`.
+6. **UI em shadcn/ui** nas rotas novas e migradas. Siga as fronteiras da seção 21 e consulte `astryx component <Nome>` ao editar componentes legados.
 7. **Português do Brasil** em UI, mensagens de erro, commits de documentação e nomes de domínio. Código em inglês ou português seguindo a convenção abaixo.
 8. **Dinheiro em centavos (inteiro)**; datas de calendário em `@db.Date`/`ISODateString`; instantes em UTC.
 9. **Nenhuma credencial em código.** Segredos só em variáveis de ambiente.

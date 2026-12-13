@@ -7,7 +7,7 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 # Pratio — instruções para agentes
 
 `docs/produto-saas.md` define as regras do produto. A issue indicada pelo usuário define o escopo da entrega. Cite os RFs existentes quando aplicáveis.
-Ordem de leitura antes de codar: seção 22 (guia de execução), 21 (Astryx), 8 e 9 (multi-tenancy e schema), 10 (regras de negócio).
+Ordem de leitura antes de codar: seção 22 (guia de execução), 21 (design system), 8 e 9 (multi-tenancy e schema), 10 (regras de negócio).
 CRUD de lista/formulário do painel: espelhe **receitas** ([ADR 0050](docs/decisoes/0050-receitas-como-padrao-do-backoffice.md), checklist [`docs/padroes/backoffice-crud.md`](docs/padroes/backoffice-crud.md)).
 
 ## Regras de ouro (seção 22.1)
@@ -16,7 +16,7 @@ CRUD de lista/formulário do painel: espelhe **receitas** ([ADR 0050](docs/decis
 3. Resolva detalhes técnicos reversíveis com os padrões do projeto e informe as premissas relevantes. Pergunte quando houver uma decisão de produto indispensável, uma ação irreversível ou um bloqueio que impeça avançar. Em caso de bloqueio parcial, prossiga nas partes independentes.
 4. Tenant primeiro: nenhuma query de negócio sem `tenantId` da sessão. Para endpoints novos, cubra em teste unitário o uso do tenant da sessão.
 5. Cálculos puros e testados em `lib/domain/` (sem banco).
-6. UI só com Astryx (seção 21). Nunca inventar props: ler `pnpm astryx component <Nome>`.
+6. UI nova em shadcn/ui sobre Base UI e Tailwind 4 (ADR 0091). Migre a rota inteira e remova suas entradas de `LEGADO_ASTRYX`. Consulte a CLI Astryx para componentes das rotas legadas.
 7. Português do Brasil em UI, mensagens de erro, commits de documentação e nomes de domínio.
 8. Dinheiro em centavos (inteiro); datas de calendário em `@db.Date`/`ISODateString`; instantes em UTC.
 9. Nenhuma credencial em código; segredos só em variáveis de ambiente.
@@ -46,12 +46,12 @@ Na validação local, rode apenas os testes unitários dos arquivos afetados, co
 | Commits | Conventional Commits (`feat(pedidos): RF-403 máquina de estados`) |
 | Branches | `feat/rf-403-maquina-estados`, `fix/...`, `chore/...` |
 | PR | IDs `RF-xxx`, o que mudou, como testar, prints (mobile e desktop) |
-| Imports de UI | Sempre por caminho do componente: `@astryxdesign/core/Button` |
+| Imports de UI | Kit novo em `@/components/ui`, wrappers em `@/components/comuns-v2`. No legado, importe por caminho, como `@astryxdesign/core/Button`. |
 
 ## Regras do repositório
 - Toda query de negócio usa o client com tenant (`prismaDoTenant(tenantId)`); `tenantId` só da sessão. O client bruto (`@/lib/prisma`) só é importável em `lib/tenant`, `lib/auth`, `lib/services/plataforma`, `prisma/` e testes (imposto por ESLint).
-- Antes de uma tela nova: `pnpm astryx build "<ideia>"` e `pnpm astryx template <id> <caminho>`.
-- Sem shadcn/Radix/Sonner. Sem cores/pixels fixos. Sem `<a>`, `<div>`, `<button>` crus (ESLint bloqueia).
+- `LEGADO_ASTRYX` em `eslint.config.mjs` registra rotas, arquivos e módulos legados. Cada rota inclui página, loading, error e componentes. A moldura compartilhada é a exceção durante a Onda 1.
+- Importe Base UI, Sonner, cmdk e react-day-picker somente de dentro de `components/ui`. Use tokens do Pratio para cores e medidas e `next/link` para navegação interna.
 - Datas de calendário: `@db.Date`/ISODateString; nunca `new Date("YYYY-MM-DD")`.
 - Next.js 16 com Cache Components: leitura de cookies/headers/banco em páginas exige `<Suspense>`; veja `node_modules/next/dist/docs/`.
 - `docs/rastreabilidade.md` é atualizado a cada PR (`RF-xxx → arquivos → testes`).
@@ -61,7 +61,8 @@ Na validação local, rode apenas os testes unitários dos arquivos afetados, co
 pnpm dev | build | lint | typecheck | test | test:unit | test:isolamento
 # E2E sob demanda: pnpm test:e2e
 pnpm db:migrate | db:deploy | db:seed
-pnpm astryx ...
+pnpm exec shadcn info          # Configuração do kit Base UI
+pnpm astryx component <Nome>   # Consulta de componentes legados
 docker compose up -d    # Postgres 16 + Mailpit (http://localhost:8025)
 ```
 
@@ -74,6 +75,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+> O guia gerado abaixo se aplica às rotas em `LEGADO_ASTRYX`. Para UI migrada, siga o ADR 0091 e use o kit novo.
 
 <!-- ASTRYX:START -->
 Astryx v0.7.17 · 174 components

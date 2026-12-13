@@ -82,7 +82,6 @@ export function OcrRotuloInsumo({ onAplicarProposta }: OcrRotuloInsumoProps) {
           MB). Campos ausentes permanecem desconhecidos.
         </Text>
 
-        {/* eslint-disable-next-line react/forbid-elements -- upload nativo de imagem para OCR */}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"

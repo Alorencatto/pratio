@@ -1,38 +1,26 @@
 import { describe, expect, it } from "vitest"
 
+import { razaoDeContraste } from "./cor"
 import { cssDaMarca } from "./marca"
 
 describe("tokens de marca", () => {
-  it("produz apenas tokens semânticos de uma cor normalizada", () => {
-    expect(cssDaMarca("#16a34a")).toContain("--color-accent: light-dark(#16A34A, #16A34A)")
-    expect(cssDaMarca("#16a34a")).toContain("--color-on-accent: light-dark(#000000, #000000)")
+  it.each(["#16a34a", "#ffeb3b"])("aplica %s com texto contrastante nos dois sistemas", (cor) => {
+    const css = cssDaMarca(cor)
+    expect(css).toContain(`--primary: ${cor.toUpperCase()};`)
+    expect(css).toContain("--primary-foreground: #000000;")
+    expect(css).toContain("--color-accent: var(--primary);")
+    expect(css).toContain("--color-on-accent: var(--primary-foreground);")
+    expect(razaoDeContraste(cor, "#000000")).toBeGreaterThanOrEqual(4.5)
   })
 
-  it("não usa entrada inválida como CSS", () => {
-    expect(cssDaMarca("red; color: black")).not.toContain("red;")
-    expect(cssDaMarca("red; color: black")).toContain("#16A34A")
+  it("preserva a paleta quando a marca está ausente ou é inválida", () => {
+    expect(cssDaMarca(null)).toBe("")
+    expect(cssDaMarca("red; color: black")).toBe("")
   })
 
-  it("usa a cor padrão para uma cor legada sem contraste", () => {
-    expect(cssDaMarca("#F0F0F0")).toContain("--color-accent: light-dark(#16A34A, #16A34A)")
-  })
-
-  it("usa o token de foco do Astryx", () => {
-    expect(cssDaMarca("#16A34A")).toContain("--focus-outline-color: light-dark(")
-  })
-
-  it("sobrescreve os tokens que o painel usa em superfícies, seleção, ícones e texto", () => {
-    const css = cssDaMarca("#16A34A")
-    expect(css).toContain("--color-background-body:")
-    expect(css).toContain("--color-background-surface:")
-    expect(css).toContain("--color-background-card:")
-    expect(css).toContain("--color-neutral:")
-    expect(css).toContain("--color-accent-muted:")
-    expect(css).toContain("--color-text-accent:")
-    expect(css).toContain("--color-icon-accent:")
-  })
-
-  it("permite limitar os tokens a uma superfície da marca", () => {
-    expect(cssDaMarca("#16A34A", "[data-marca-tenant='doces']")).toMatch(/^\[data-marca-tenant='doces'\] \{/)
+  it("limita a marca ao seletor recebido e preserva superfícies e foco", () => {
+    const css = cssDaMarca("#16A34A", ".pratio-marca-autenticada")
+    expect(css).toMatch(/^\.pratio-marca-autenticada \{/)
+    expect(css).not.toMatch(/--color-background|--focus-outline/)
   })
 })

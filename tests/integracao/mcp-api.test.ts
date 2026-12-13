@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 
-import { POST as POST_MCP } from "@/app/api/mcp/route"
 import { comContextoMcp, comoContextoConsulta } from "@/lib/auth/mcp"
 import { reiniciarEnvParaTestes } from "@/lib/config/env"
 import { paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
@@ -25,21 +24,7 @@ import {
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
-
-function chamadaMcp(token: string | null, body: unknown) {
-  const headers: Record<string, string> = {
-    "content-type": "application/json",
-    accept: "application/json, text/event-stream",
-  }
-  if (token) headers.authorization = `Bearer ${token}`
-  return POST_MCP(
-    new Request("http://localhost/api/mcp", {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-    }),
-  )
-}
+import { chamadaMcp } from "./mcp-ajudantes"
 
 describe("API MCP (#187, #188)", () => {
   beforeAll(async () => {

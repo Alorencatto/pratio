@@ -53,9 +53,13 @@ async function tratar(request: Request): Promise<Response> {
       if (erro.status === 401) {
         return NextResponse.json(
           { error: erro.message, code: erro.code },
-          { status: 401, headers: { "WWW-Authenticate": "Bearer", ...(erro.headers ?? {}) } },
+          {
+            status: 401,
+            headers: { "WWW-Authenticate": "Bearer", ...(erro.headers ?? {}) },
+          },
         )
       }
+      // 403/429 (Retry-After) e demais erros de negócio no formato padrão.
       return respostaDeErro(erro)
     }
     Sentry.captureException(erro)

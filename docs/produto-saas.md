@@ -286,6 +286,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-904 | Ranking de produtos e de clientes | F2 |
 | RF-905 | Exportação CSV | F2 |
 | RF-906 | Fechamento do período: receita líquida, custo direto, margem de contribuição, custos indiretos e resultado (#165) | F2 |
+| RF-908 | CMV real × teórico no período, desvio e causas (perdas, saídas, ajustes) (#189) | F2 |
 
 ### 5.11 M10 — Nutrição (módulo opcional)
 
@@ -2769,7 +2770,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 
 ## 19. Decisões em aberto
 
-- **Design system.** A migração para shadcn/ui e a convivência por rota seguem o [ADR 0091](decisoes/0091-migracao-do-design-system.md).
+- **Design system.** A migração para shadcn/ui e a convivência por rota seguem o [ADR 0092](decisoes/0092-migracao-do-design-system.md).
 
 | # | Decisão | Opções | Recomendação inicial |
 | --- | --- | --- | --- |
@@ -2883,6 +2884,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D104 | Limite do assistente por plano (#180) | Sem limite · créditos · custo em R$ | **Créditos mensais (1 msg / 5 foto); Grátis 50, Essencial 300, Pro 1.500; esgotado bloqueia IA mas não confirmar/desfazer; teto de custo unificado; extras via backoffice** ([ADR 0085](decisoes/0085-creditos-do-assistente-por-plano.md)). |
 | D105 | Detalhe do negócio no backoffice (RF-010) | Só lista · detalhe com ações | **`/admin/negocios/[id]` com uso, módulos, saúde e timeline; admin pode Pro/trial/overrides; módulos só com “Aplicar módulos do plano”; catálogo editável em `/admin/planos`** ([ADR 0086](decisoes/0086-detalhe-negocio-e-gestao-assinatura.md)). |
 | D106 | OCR da nota no assistente Telegram (RF-806) | OpenRouter visão · Somark + SEFAZ | **Somark `/parse/sync` + agente que lê a NFC-e no portal SEFAZ-SP (QR); Pratio só casa insumos** ([ADR 0087](decisoes/0087-ocr-somark-e-agente-nfce-sefaz.md)). |
+| D107 | CMV real × teórico (#189, RF-908) | Estoque inicial+compras−final · consumo por movimentação | **CMV teórico = custo direto dos pedidos; CMV real = saídas de insumo valoradas pelo mesmo `c_i` implícito; compras só informativas; sem ESTOQUE → real null** ([ADR 0091](decisoes/0091-cmv-real-vs-teorico.md)). |
 | D100 | Etiqueta marca, prazo e porções (#160, #162, #163) | Térmica padrão · marca opcional | **Marca como padrão com logo**; Fab/Val em destaque; porções = peso ÷ porção (RF-1006); P&B e prévia no painel ([ADR 0079](decisoes/0079-etiqueta-marca-e-prazo.md); atualiza ADR 0051). |
 
 ---
@@ -2914,7 +2916,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 
 ## 21. Design System
 
-O [ADR 0091](decisoes/0091-migracao-do-design-system.md) substitui a adoção exclusiva de Astryx. O padrão para rotas novas e migradas é shadcn/ui sobre Base UI, Tailwind CSS 4 e React 19. As subseções abaixo são referência do Astryx nas rotas legadas até o corte final.
+O [ADR 0092](decisoes/0092-migracao-do-design-system.md) substitui a adoção exclusiva de Astryx. O padrão para rotas novas e migradas é shadcn/ui sobre Base UI, Tailwind CSS 4 e React 19. As subseções abaixo são referência do Astryx nas rotas legadas até o corte final.
 
 - `styles/tokens-pratio.css` fornece os tokens experimentais para os dois sistemas na amostra. A plataforma mantém o tema Pratio original em claro e escuro.
 - Cada onda migra página, loading, error e componentes da rota e remove suas entradas de `LEGADO_ASTRYX`.

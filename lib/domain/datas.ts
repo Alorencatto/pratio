@@ -16,3 +16,29 @@ export function somarDias(iso: ISODateString, dias: number): ISODateString {
   base.setUTCDate(base.getUTCDate() + dias)
   return daDataDoBanco(base)
 }
+
+/** Meia-noite local do dia civil `iso` no fuso, como instante UTC. */
+export function meiaNoiteNoFuso(iso: ISODateString, timezone: string): Date {
+  const [ano, mes, dia] = iso.split("-").map(Number) as [number, number, number]
+  return new Date(new TZDate(ano, mes - 1, dia, timezone).getTime())
+}
+
+/**
+ * Intervalo inclusivo `[de, ate]` em datas civis do tenant → instantes UTC
+ * (`gte` = 00:00:00.000 local de `de`, `lt` = 00:00 do dia seguinte a `ate`).
+ */
+export function intervaloCivilNoFuso(
+  de: ISODateString,
+  ate: ISODateString,
+  timezone: string,
+): { gte: Date; lt: Date } {
+  return {
+    gte: meiaNoiteNoFuso(de, timezone),
+    lt: meiaNoiteNoFuso(somarDias(ate, 1), timezone),
+  }
+}
+
+/** Dias civis inclusivos entre `de` e `ate` (mesmo calendário ISO). */
+export function diasCivisInclusivos(de: ISODateString, ate: ISODateString): number {
+  return Math.round((paraDataDoBanco(ate).getTime() - paraDataDoBanco(de).getTime()) / 86_400_000) + 1
+}

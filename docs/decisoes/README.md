@@ -98,4 +98,5 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0088](0088-integracao-ifood-app-centralizado.md) | Integração iFood como app centralizado (#128) | aceita |
 | [0089](0089-whatsapp-como-canal-do-assistente.md) | WhatsApp como segundo canal do assistente (#130) | aceita |
 | [0090](0090-mcp-nativo-token-e-auditoria-de-origem.md) | MCP nativo: token por usuário e auditoria de origem (#187, #188) | aceita |
-| [0091](0091-migracao-do-design-system.md) | Migração do design system para shadcn/ui e Base UI | proposta |
+| [0091](0091-cmv-real-vs-teorico.md) | CMV real × teórico no período (#189, RF-908) | aceita |
+| [0092](0092-migracao-do-design-system.md) | Migração do design system para shadcn/ui e Base UI | proposta |

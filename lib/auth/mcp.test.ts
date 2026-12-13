@@ -7,6 +7,7 @@ import {
   ESCOPO_ESCRITA_MCP,
   exigirEscopoEscrita,
   gerarTokenMcpEmClaro,
+  lerClientInfoDoCorpo,
   origemClienteDaRequisicao,
   PREFIXO_TOKEN_MCP,
   truncarOrigemCliente,
@@ -37,6 +38,25 @@ describe("auth MCP", () => {
     expect(origemClienteDaRequisicao(req, { name: "Claude", version: "1.2" })).toBe("Claude/1.2")
     expect(origemClienteDaRequisicao(req)).toBe("Cliente/1.0")
     expect(origemClienteDaRequisicao(new Request("http://localhost/api/mcp"))).toBe("desconhecida")
+  })
+
+  it("lê clientInfo do corpo initialize sem consumir a requisição original", async () => {
+    const req = new Request("http://localhost/api/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", "user-agent": "fallback" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: { clientInfo: { name: "Claude", version: "4.0" }, protocolVersion: "2024-11-05" },
+      }),
+    })
+    const info = await lerClientInfoDoCorpo(req)
+    expect(info).toEqual({ name: "Claude", version: "4.0" })
+    // Clone não consome o original: ainda dá para ler o body.
+    const corpo = await req.json()
+    expect(corpo.method).toBe("initialize")
+    expect(await lerClientInfoDoCorpo(new Request("http://localhost/api/mcp", { method: "GET" }))).toBeNull()
   })
 
   it("trunca origem em 200 caracteres", () => {

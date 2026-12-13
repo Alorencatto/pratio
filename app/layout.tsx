@@ -2,12 +2,9 @@
 import "./globals.css"
 
 import type { Metadata } from "next"
-import { Fraunces } from "next/font/google"
 
 import { defaultThemeSlug } from "@/astryx-themes"
 import { Providers } from "@/providers"
-
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" })
 
 const iniciarTema = `try {
   var modo = localStorage.getItem("pratio:modo-tema");
@@ -23,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   // O Theme só grava data-astryx-theme no <html> após hidratar; marcamos no SSR
   // para o body já nascer com os tokens (sem flash de fonte/fundo). Ver ADR do spike.
   return (
-    <html lang="pt-BR" data-astryx-theme={defaultThemeSlug} className={fraunces.variable} suppressHydrationWarning>
+    <html lang="pt-BR" data-astryx-theme={defaultThemeSlug} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: iniciarTema }} />
       </head>

@@ -1,3 +1,4 @@
+import { fraunces } from "./fonte"
 import "./amostra.css"
 import { Comparacao } from "./comparacao"
 
@@ -8,7 +9,7 @@ export const metadata = {
 
 export default function AmostraDesign() {
   return (
-    <main className="amostra-design">
+    <main className={`amostra-design ${fraunces.variable}`}>
       <h1>Hoje e Produção</h1>
       <Comparacao />
     </main>

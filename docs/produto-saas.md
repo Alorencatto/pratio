@@ -2916,7 +2916,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 
 O [ADR 0091](decisoes/0091-migracao-do-design-system.md) substitui a adoção exclusiva de Astryx. O padrão para rotas novas e migradas é shadcn/ui sobre Base UI, Tailwind CSS 4 e React 19. As subseções abaixo são referência do Astryx nas rotas legadas até o corte final.
 
-- `styles/tokens-pratio.css` fornece os tokens do tema para os dois sistemas.
+- `styles/tokens-pratio.css` fornece os tokens experimentais para os dois sistemas na amostra. A plataforma mantém o tema Pratio original em claro e escuro.
 - Cada onda migra página, loading, error e componentes da rota e remove suas entradas de `LEGADO_ASTRYX`.
 - A moldura compartilhada pode envolver rotas legadas durante a Onda 1.
 - O kit fica em `components/ui`. Wrappers de domínio ficam em `components/comuns-v2`. Primitivos Base UI, Sonner, cmdk e react-day-picker ficam encapsulados no kit.

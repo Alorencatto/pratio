@@ -1,5 +1,5 @@
-/* Fonte dos tokens dos dois sistemas. light-dark segue o color-scheme do documento. */
-:root {
+/* Paleta experimental compartilhada pelos dois sistemas na amostra. */
+html:has(.amostra-design, .amostra-painel) {
   color-scheme: light dark;
   --pratio-background: light-dark(oklch(0.977294 0.010209 81.7952), oklch(0.218492 0.014770 66.9230)); /* #FBF7F0 / #1F1913 */
   --pratio-surface: light-dark(oklch(0.994470 0.005693 84.5658), oklch(0.257975 0.021506 72.8474)); /* #FFFDF9 / #2A2218 */
@@ -34,14 +34,15 @@
 }
 
 @media (pointer: coarse) {
-  :root { --pratio-control-height: 2.75rem; }
+  html:has(.amostra-design, .amostra-painel) { --pratio-control-height: 2.75rem; }
 }
 
 @media (width >= 48rem) {
-  :root { --pratio-panel-padding: 1.5rem; }
+  html:has(.amostra-design, .amostra-painel) { --pratio-panel-padding: 1.5rem; }
 }
 
-[data-astryx-theme="pratio"] {
+html:has(.amostra-design, .amostra-painel)[data-astryx-theme="pratio"],
+html:has(.amostra-design, .amostra-painel) [data-astryx-theme="pratio"] {
   --color-background-body: var(--pratio-background);
   --color-background-surface: var(--pratio-surface);
   --color-background-card: var(--pratio-surface);
@@ -66,7 +67,6 @@
   --color-info-muted: var(--pratio-info-bg);
   --color-on-info-muted: var(--pratio-info);
   --focus-outline-color: var(--pratio-focus);
-  --font-family-heading: var(--font-fraunces), Georgia, serif;
   --radius-element: var(--pratio-radius-control);
   --radius-container: var(--pratio-radius-panel);
   --radius-full: var(--pratio-radius-pill);

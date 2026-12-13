@@ -4,6 +4,7 @@
 **Focus:** Design system — fases 0 e 1, ADR 0091 e amostra de Hoje/Produção.
 
 ## Done
+- Tema Pratio claro e escuro original restaurado na plataforma. Paleta quente e Fraunces restritas a /amostra-design.
 - shadcn/ui Base UI, fronteiras ESLint, paleta Pratio compartilhada, marca RF-005 e amostra em /amostra-design. Lint, tipagem, 35 testes afetados e amostra 1280/390 px conferidos.
 - Implemented RF-1301/RF-1302: `TokenAssistente`, canal `MCP`, `/api/mcp` (mcp-handler), auth Bearer + Origin + rate limit Postgres, auditoria `AssistenteMcp`, tela Conectar IA (MCP), 9 tools read-only reusing assistente consultas.
 - ADR 0090, docs RF-1301/1302, `docs/integracoes/mcp.md`, rastreabilidade.

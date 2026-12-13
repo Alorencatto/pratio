@@ -1,3 +1,4 @@
+import { fraunces } from "../fonte"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
@@ -11,7 +12,7 @@ export const metadata = { robots: { index: false, follow: false } }
 
 export default function AmostraAstryx() {
   return (
-    <main id="escuro" className="amostra-painel">
+    <main id="escuro" className={`amostra-painel ${fraunces.variable}`}>
       <VStack gap={4}>
         <h1>Hoje</h1>
         <Text>Bom dia, Cozinha Demo</Text>

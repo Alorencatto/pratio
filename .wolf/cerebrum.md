@@ -56,3 +56,5 @@ budget_tokens: 2000
 - [2026-11-30] ADR 0006 (S1): onboarding marcado no AuditLog (sem coluna); configurações em duas chamadas PUT; RF-003 parcial; slug só no onboarding.
 
 - [2026-12-13] O Tailwind 4 no Pratio usa o loader do Turbopack. O dev em Webpack não gera as classes do kit shadcn. O CLI shadcn detecta a folha pela importação direta de tailwindcss; declare a ordem das camadas antes dela.
+
+- A plataforma mantém o tema Pratio claro e escuro original. Paletas experimentais e tipografia da amostra devem ter escopo de rota.

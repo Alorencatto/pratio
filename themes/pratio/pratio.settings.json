@@ -9,21 +9,21 @@
       "source": "dial"
     },
     {
-      "thing": "surfaces",
-      "value": "outlined",
-      "source": "dial"
-    },
-    {
       "thing": "accent",
-      "value": "#4A6B2F",
+      "value": "#286449",
       "source": "dial"
     },
     {
       "thing": "neutral",
-      "value": "#6B5D4F",
+      "value": "#54665b",
+      "source": "dial"
+    },
+    {
+      "thing": "surfaces",
+      "value": "outlined",
       "source": "dial"
     }
   ],
-  "palette": "f50daa4ae762c943b4345bcc7cd3b7168ab29fea415bba6a9a58e05ad44f07ec",
+  "palette": "b349fb38c593cfb007a4bb17f01f5a4ea1471958e04f554e4da745fd5523f1fa",
   "lifted": []
 }

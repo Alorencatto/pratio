@@ -1,3 +1,4 @@
+import { fraunces } from "../fonte"
 import { Button } from "@/components/ui/button"
 
 import { pedidos, producao } from "../conteudo"
@@ -7,7 +8,7 @@ export const metadata = { robots: { index: false, follow: false } }
 
 export default function AmostraShadcn() {
   return (
-    <main id="escuro" className="amostra-painel amostra-shadcn">
+    <main id="escuro" className={`amostra-painel amostra-shadcn ${fraunces.variable}`}>
       <header>
         <h1>Hoje</h1>
         <p>Bom dia, Cozinha Demo</p>

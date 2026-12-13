@@ -31,7 +31,7 @@ export function veTodasAsAcoesDoAssistente(papel: PapelMembro) {
   return papel === "DONO" || papel === "GERENTE"
 }
 
-/** Telegram: from.id numérico e igual ao chat privado. WhatsApp: BSUID e wa_id podem diferir. */
+/** Telegram: from.id numérico e igual ao chat privado. WhatsApp: BSUID e wa_id podem diferir. MCP: chatId = mcp:tokenId. */
 export function identidadeDoCanalValida(
   canal: ContextoAssistente["canal"],
   usuarioCanal: string,
@@ -42,6 +42,9 @@ export function identidadeDoCanalValida(
   }
   if (canal === "WHATSAPP") {
     return identidadeWhatsAppValida(usuarioCanal) && identidadeWhatsAppValida(chatId)
+  }
+  if (canal === "MCP") {
+    return usuarioCanal.length > 0 && usuarioCanal.length <= 64 && chatId === `mcp:${usuarioCanal}`
   }
   return false
 }
@@ -54,6 +57,28 @@ export async function validarAcessoDaAcao(tx: TransacaoDoTenant, ctx: ContextoAs
   if (!identidadeDoCanalValida(ctx.canal, ctx.usuarioCanal, ctx.chatId)) {
     throw semPermissao()
   }
+
+  if (ctx.canal === "MCP") {
+    const agora = new Date()
+    const [token, membro] = await Promise.all([
+      tx.tokenAssistente.findFirst({
+        where: {
+          id: ctx.vinculoId,
+          userId: ctx.userId,
+          revogadoEm: null,
+          OR: [{ expiraEm: null }, { expiraEm: { gt: agora } }],
+        },
+        select: { id: true },
+      }),
+      tx.membership.findFirst({
+        where: { userId: ctx.userId, ativo: true, user: { ativo: true } },
+        select: { papel: true },
+      }),
+    ])
+    if (!token || !membro || ctx.vinculoId !== ctx.usuarioCanal) throw semPermissao()
+    return { userId: ctx.userId, papel: membro.papel }
+  }
+
   const [vinculo, membro] = await Promise.all([
     tx.vinculoCanal.findFirst({
       where: { id: ctx.vinculoId, userId: ctx.userId, canal: ctx.canal, usuarioCanal: ctx.usuarioCanal, revogadoEm: null },
@@ -113,7 +138,11 @@ export function podeDesfazerAcaoDoAssistente(
 }
 
 export function marcaViaCanal(canal: string | null | undefined, nome: string) {
-  const rotulo = canal === "WHATSAPP" ? "WhatsApp" : canal === "TELEGRAM" ? "Telegram" : null
+  const rotulo =
+    canal === "WHATSAPP" ? "WhatsApp"
+      : canal === "TELEGRAM" ? "Telegram"
+        : canal === "MCP" ? "MCP"
+          : null
   if (!rotulo) return undefined
   return `via ${rotulo} (${nome})`
 }

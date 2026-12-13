@@ -7,9 +7,10 @@ import { Suspense } from "react"
 
 import { Carregando } from "@/components/shell/carregando"
 import { PainelFinanceiro } from "@/components/financeiro/painel-financeiro"
-import { hojeNoFuso } from "@/lib/domain/datas"
+import { hojeNoFuso, type ISODateString } from "@/lib/domain/datas"
 import { podeVerCusto } from "@/lib/domain/permissoes"
 import { esquemaPeriodoFinanceiro } from "@/lib/schemas/financeiro"
+import { calcularCmv } from "@/lib/services/cmv"
 import { obterFechamentoFinanceiro, obterPainelFinanceiro } from "@/lib/services/financeiro"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -39,9 +40,10 @@ async function Conteudo({ searchParams }: { searchParams: Consulta }) {
       <Button label="Voltar ao mês atual" href="/financeiro" variant="secondary" />
     </VStack>
   }
-  const [{ resumo, margens }, fechamento] = await Promise.all([
+  const [{ resumo, margens }, fechamento, cmv] = await Promise.all([
     obterPainelFinanceiro(contexto.tenantId, periodo.data),
     obterFechamentoFinanceiro(contexto.tenantId, periodo.data),
+    calcularCmv(contexto.tenantId, periodo.data),
   ])
   return (
     <PainelFinanceiro
@@ -49,6 +51,8 @@ async function Conteudo({ searchParams }: { searchParams: Consulta }) {
       resumo={resumo}
       margens={margens}
       fechamento={fechamento}
+      cmv={cmv}
+      hoje={hoje as ISODateString}
     />
   )
 }

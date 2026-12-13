@@ -42,6 +42,7 @@ describe("regras de ações do assistente no painel", () => {
   it("formata a marca do canal", () => {
     expect(marcaViaCanal("TELEGRAM", "Ana")).toBe("via Telegram (Ana)")
     expect(marcaViaCanal("WHATSAPP", "Bia")).toBe("via WhatsApp (Bia)")
+    expect(marcaViaCanal("MCP", "Ana")).toBe("via MCP (Ana)")
     expect(marcaViaCanal(null, "Ana")).toBeUndefined()
   })
 
@@ -54,5 +55,9 @@ describe("regras de ações do assistente no painel", () => {
     expect(identidadeDoCanalValida("WHATSAPP", "", "5511999990001")).toBe(false)
     expect(identidadeDoCanalValida("WHATSAPP", "bsuid abc", "5511999990001")).toBe(false)
     expect(identidadeDoCanalValida("WHATSAPP", "x".repeat(129), "5511999990001")).toBe(false)
+    expect(identidadeDoCanalValida("MCP", "tok_abc", "mcp:tok_abc")).toBe(true)
+    expect(identidadeDoCanalValida("MCP", "tok_abc", "tok_abc")).toBe(false)
+    expect(identidadeDoCanalValida("MCP", "tok_abc", "mcp:outro")).toBe(false)
+    expect(identidadeDoCanalValida("MCP", "", "mcp:")).toBe(false)
   })
 })

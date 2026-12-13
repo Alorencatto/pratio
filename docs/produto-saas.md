@@ -286,6 +286,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-904 | Ranking de produtos e de clientes | F2 |
 | RF-905 | Exportação CSV | F2 |
 | RF-906 | Fechamento do período: receita líquida, custo direto, margem de contribuição, custos indiretos e resultado (#165) | F2 |
+| RF-908 | CMV real × teórico no período, desvio e causas (perdas, saídas, ajustes) (#189) | F2 |
 
 ### 5.11 M10 — Nutrição (módulo opcional)
 
@@ -320,6 +321,10 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | --- | --- | :---: |
 | RF-1301 | Camada MCP nativa: servidor MCP (`/api/mcp`) com token por usuário e auditoria de origem (cliente de IA, token, tool) | F2 |
 | RF-1302 | Camada MCP nativa: catálogo completo de consultas somente leitura (pedidos, detalhe do pedido, entregas, produção, lista de compras, estoque, alertas, margens) | F2 |
+| RF-1303 | Camada MCP nativa: escrita M2 (preparar/confirmar/cancelar/desfazer status, pagamento e lista; escopo `escrita`; contexto sintético sem VinculoCanal) | F2 |
+| RF-1304 | Camada MCP nativa: tool `pratio_agenda` (dia ou mês) | F2 |
+| RF-1305 | Camada MCP nativa: compra assistida por itens JSON (`pratio_compra_ler_itens` + `pratio_compra_preparar` → confirmar) | F2 |
+| RF-1306 | UX de adesão MCP: snippets Codex/Claude, prompts de exemplo, lista de tools e últimas chamadas | F2 |
 
 ---
 
@@ -2851,7 +2856,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D82 | Canal de venda próprio | Vitrine pública · só gestão interna | **Sem vitrine/checkout público.** Pedidos entram por canais externos ou cadastro manual; `CanalPedido.VITRINE` permanece só para histórico ([ADR 0059](decisoes/0059-remocao-da-vitrine-publica.md)). Extensível para iFood (#128). |
 | D107 | Integração iFood (#128) | App distribuído · centralizado PDV | **App centralizado** (CNPJ Pratio); webhook HMAC + polling 5 min; vínculo `merchantId`→tenant; taxas discriminadas no pedido; Fase 1+2 juntas para homologação ([ADR 0088](decisoes/0088-integracao-ifood-app-centralizado.md)). |
 | D108 | WhatsApp no assistente (#130) | Só Telegram · segundo canal no n8n · Chat SDK | **Segundo canal no protótipo n8n**; identidade estável = BSUID; mesma API e confirmação do Telegram; sem áudio/foto/templates nesta fatia ([ADR 0089](decisoes/0089-whatsapp-como-canal-do-assistente.md)). |
-| D109 | MCP nativo (#187, #188) | Só n8n · OAuth primeiro · Bearer por usuário | **`/api/mcp` com token por usuário** (`TokenAssistente`), canal `MCP`, auditoria de origem e 9 tools read-only; OAuth fica para M0b; leituras não consomem créditos ([ADR 0090](decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md)). |
+| D109 | MCP nativo (#187, #188) | Só n8n · OAuth primeiro · Bearer por usuário | **`/api/mcp` com token por usuário** (`TokenAssistente`), canal `MCP`, auditoria de origem; M1 read-only + M2 escrita/agenda/compra JSON + UX adesão (RF-1303–1306); OAuth fica para M0b; leituras não consomem créditos ([ADR 0090](decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md)). |
 | D83 | Assistente por chat (Fase 0/1) | Só painel · API + n8n | **API `/api/assistente/v1`** com segredo de servidor + vínculo canal→usuário/tenant; n8n só como protótipo de canal; só leitura nesta fase ([ADR 0060](decisoes/0060-assistente-api-prototipo-n8n.md); #130). |
 | D84 | Lotes de estoque (RF-807) | Saldo agregado e lotes · controle de vencimento | **Primeiro lote a vencer é baixado primeiro. Lotes vencidos ficam fora das baixas automáticas. Estoque e Hoje alertam até sete dias antes da validade.** ([ADR 0061](decisoes/0061-lotes-e-validade-no-estoque.md)). |
 | D85 | Recebimento de compras (RF-808) | Entrada no lançamento · conferência antes da entrada | Uma confirmação por compra, com motivos de divergência e movimentação apenas das quantidades recebidas ([ADR 0062](decisoes/0062-conferencia-no-recebimento-de-compras.md)). |
@@ -2877,6 +2882,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D104 | Limite do assistente por plano (#180) | Sem limite · créditos · custo em R$ | **Créditos mensais (1 msg / 5 foto); Grátis 50, Essencial 300, Pro 1.500; esgotado bloqueia IA mas não confirmar/desfazer; teto de custo unificado; extras via backoffice** ([ADR 0085](decisoes/0085-creditos-do-assistente-por-plano.md)). |
 | D105 | Detalhe do negócio no backoffice (RF-010) | Só lista · detalhe com ações | **`/admin/negocios/[id]` com uso, módulos, saúde e timeline; admin pode Pro/trial/overrides; módulos só com “Aplicar módulos do plano”; catálogo editável em `/admin/planos`** ([ADR 0086](decisoes/0086-detalhe-negocio-e-gestao-assinatura.md)). |
 | D106 | OCR da nota no assistente Telegram (RF-806) | OpenRouter visão · Somark + SEFAZ | **Somark `/parse/sync` + agente que lê a NFC-e no portal SEFAZ-SP (QR); Pratio só casa insumos** ([ADR 0087](decisoes/0087-ocr-somark-e-agente-nfce-sefaz.md)). |
+| D107 | CMV real × teórico (#189, RF-908) | Estoque inicial+compras−final · consumo por movimentação | **CMV teórico = custo direto dos pedidos; CMV real = saídas de insumo valoradas pelo mesmo `c_i` implícito; compras só informativas; sem ESTOQUE → real null** ([ADR 0091](decisoes/0091-cmv-real-vs-teorico.md)). |
 | D100 | Etiqueta marca, prazo e porções (#160, #162, #163) | Térmica padrão · marca opcional | **Marca como padrão com logo**; Fab/Val em destaque; porções = peso ÷ porção (RF-1006); P&B e prévia no painel ([ADR 0079](decisoes/0079-etiqueta-marca-e-prazo.md); atualiza ADR 0051). |
 
 ---

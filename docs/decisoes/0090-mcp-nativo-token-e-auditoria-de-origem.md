@@ -34,3 +34,14 @@ O protótipo MCP no n8n usa um Bearer estático por workflow e não distingue te
 Validação de `Origin` só em **localhost** (DNS rebinding). Em `pratio.vercel.app` e outros hosts públicos, Origin estranho (Codex/Claude/ChatGPT) **não** gera 403 — a autenticação é o Bearer.
 
 `origemCliente` prioriza `params.clientInfo` do JSON-RPC `initialize` (lido via `request.clone()`), depois `User-Agent`, depois `"desconhecida"`.
+
+## Complemento M2 / agenda / compra / UX (2026-12-12)
+
+| Tema | Escolha |
+| --- | --- |
+| Escrita | Contexto sintético: `vinculoId`/`usuarioCanal` = `tokenId`, `chatId` = `mcp:${tokenId}`; **sem** `VinculoCanal` e **sem** migration (`AcaoAssistente.vinculoId` já é string livre) |
+| Escopos | Tokens novos nascem com `["leitura","escrita"]`; tools de escrita chamam `exigirEscopoEscrita` |
+| Identidade | `acoes-nucleo` valida MCP e exige `TokenAssistente` ativo + membership (pula lookup de vínculo) |
+| Agenda | `pratio_agenda` → `consultaAgenda` (dia ou mês); `pratio_resumo_hoje` continua sendo o resumo |
+| Compra | JSON → `lerCompraPorItens` → `COMPRA_REGISTRAR` → `pratio_acao_confirmar` (sem foto/NFC-e nesta fatia) |
+| UX | Snippets Codex/Claude, prompts, lista de tools e GET `tokens-mcp/uso` (AuditLog `AssistenteMcp`) |

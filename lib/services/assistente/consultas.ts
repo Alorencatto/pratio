@@ -15,7 +15,8 @@ import { registrarAuditoria } from "@/lib/services/auditoria"
 import { listarEstoqueDeInsumos } from "@/lib/services/estoque-insumos"
 import { listarEntregasDoDia } from "@/lib/services/entregas"
 import { obterMargensFinanceiras } from "@/lib/services/financeiro"
-import { obterDiaDaAgenda } from "@/lib/services/agenda"
+import { obterAgendaDoMes, obterDiaDaAgenda } from "@/lib/services/agenda"
+import { formatarReais } from "@/lib/domain/rotulos"
 import { obterPainelDeHoje } from "@/lib/services/hoje"
 import { podeAcessarAgenda } from "@/lib/domain/permissoes"
 import { rotuloDaSituacao } from "@/lib/domain/agenda"
@@ -61,6 +62,42 @@ export async function consultaHoje(ctx: ContextoConsultaAssistente, dataInformad
   const texto = textoDoPainelDeHoje(dados, ctx.nomeUsuario)
   const situacao = agenda ? ` Agenda: ${rotuloDaSituacao(agenda.situacao, agenda.motivoBloqueio)}, ${agenda.pedidos} pedido${agenda.pedidos === 1 ? "" : "s"} e ${agenda.unidades} unidade${agenda.unidades === 1 ? "" : "s"}.` : ""
   return { dados: { ...dados, agenda }, texto: `${texto}${situacao}` }
+}
+
+/** Detalhe da agenda: um dia (`data`) ou o calendário do mês (`mes` AAAA-MM). Sem ambos, usa hoje. */
+export async function consultaAgenda(
+  ctx: ContextoConsultaAssistente,
+  filtros: { data?: ISODateString; mes?: string } = {},
+) {
+  if (!podeAcessarAgenda(ctx.papel)) throw semPermissao()
+  if (filtros.mes) {
+    const dados = await obterAgendaDoMes(ctx.tenantId, ctx.papel, { mes: filtros.mes })
+    await auditarLeitura(ctx, "agenda", { mes: filtros.mes })
+    const comMovimento = dados.dias.filter(
+      (dia) => dia.pedidos > 0 || (dia.situacao !== "LIVRE" && dia.situacao !== "FECHADO"),
+    )
+    const linhas = comMovimento.slice(0, 15).map((dia) => {
+      const fat = dia.faturamentoCentavos !== null ? ` · ${formatarReais(dia.faturamentoCentavos)}` : ""
+      return `${dia.data}: ${rotuloDaSituacao(dia.situacao, dia.motivoBloqueio)} · ${dia.pedidos} pedido(s) · ${dia.unidades} un.${fat}`
+    })
+    const texto = [
+      `Agenda de ${filtros.mes}: ${dados.dias.length} dias.`,
+      linhas.length ? linhas.join("\n") : "Sem dias com movimento relevante no mês.",
+    ].join("\n")
+    return { dados, texto }
+  }
+  const data = filtros.data ?? hojeNoFuso(ctx.timezone)
+  const dados = await obterDiaDaAgenda(ctx.tenantId, ctx.papel, data)
+  await auditarLeitura(ctx, "agenda", { data })
+  const fat = dados.faturamentoCentavos !== null ? ` · ${formatarReais(dados.faturamentoCentavos)}` : ""
+  const encomendas = dados.encomendas
+    .slice(0, 10)
+    .map((e) => `#${e.numero} ${e.cliente} · ${e.status} · ${e.unidades} un.`)
+  const texto = [
+    `Agenda de ${data}: ${rotuloDaSituacao(dados.situacao, dados.motivoBloqueio)} · ${dados.pedidos} pedido(s) · ${dados.unidades} un.${fat}`,
+    encomendas.length ? encomendas.join("\n") : "Nenhuma encomenda neste dia.",
+  ].join("\n")
+  return { dados, texto }
 }
 
 export async function consultaPedidos(

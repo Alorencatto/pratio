@@ -93,8 +93,28 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, perm
           },
         ]
       : []),
+    ...(permiteNutricao
+      ? [
+          {
+            key: "alergenicos",
+            header: "Alergênicos",
+            renderCell: (item: LinhaDaTabela) => (item.alergenicosInformados ? "Informado" : "Não informado"),
+          },
+        ]
+      : []),
     { key: "situacao", header: "Situação", renderCell: (item) => (item.ativo ? "Ativo" : "Inativo") },
   ]
+
+  function descricaoDoCartao(item: ItemDeInsumo) {
+    const partes: string[] = []
+    if (verCusto) {
+      const preco = item.embalagemPrecoCentavos === null ? "—" : formatarReais(item.embalagemPrecoCentavos)
+      const custo = item.custoPorUnidadeBaseCentavos === null ? "—" : textoDoCusto(item.custoPorUnidadeBaseCentavos, item.unidadeBase)
+      partes.push(`Preço: ${preco} · Custo: ${custo}`)
+    }
+    if (permiteNutricao) partes.push(`Alergênicos: ${item.alergenicosInformados ? "informado" : "não informado"}`)
+    return partes.length ? partes.join(" · ") : undefined
+  }
 
   return (
     <Layout
@@ -154,6 +174,12 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, perm
                   />
                 </HStack>
 
+                {permiteNutricao && itens.some((item) => !item.alergenicosInformados) ? (
+                  <Text type="supporting">
+                    Insumos com “Alergênicos: não informado” impedem que a etiqueta fique pronta. Abra o insumo para declarar.
+                  </Text>
+                ) : null}
+
                 {paginacao.erro !== null ? (
                   <Banner
                     status="error"
@@ -185,7 +211,7 @@ export function ListaDeInsumos({ inicial, categorias, podeEditar, verCusto, perm
                     />
                   )
                 ) : (
-                  isMobile ? <VStack gap={2}>{itens.map((item) => <CartaoDeLista key={item.id} titulo={item.nome} subtitulo={`${item.categoria?.nome ?? "Sem categoria"} · ${formatarQuantidade(item.embalagemQtde)} ${ROTULO_UNIDADE_BASE[item.unidadeBase]}`} descricao={verCusto ? `Preço: ${item.embalagemPrecoCentavos === null ? "—" : formatarReais(item.embalagemPrecoCentavos)} · Custo: ${item.custoPorUnidadeBaseCentavos === null ? "—" : textoDoCusto(item.custoPorUnidadeBaseCentavos, item.unidadeBase)}` : undefined} status={item.ativo ? undefined : { variant: "neutral", label: "Inativo" }} href={podeEditar ? `/insumos/${item.id}` : undefined} />)}</VStack> : <Table data={itens as LinhaDaTabela[]} columns={colunas} idKey="id" density="balanced" hasHover />
+                  isMobile ? <VStack gap={2}>{itens.map((item) => <CartaoDeLista key={item.id} titulo={item.nome} subtitulo={`${item.categoria?.nome ?? "Sem categoria"} · ${formatarQuantidade(item.embalagemQtde)} ${ROTULO_UNIDADE_BASE[item.unidadeBase]}`} descricao={descricaoDoCartao(item)} status={item.ativo ? undefined : { variant: "neutral", label: "Inativo" }} href={podeEditar ? `/insumos/${item.id}` : undefined} />)}</VStack> : <Table data={itens as LinhaDaTabela[]} columns={colunas} idKey="id" density="balanced" hasHover />
                 )}
 
                 <PaginacaoDeLista paginaAtual={paginacao.paginaAtual} temAnterior={paginacao.temAnterior} temProxima={paginacao.temProxima} aoMudarPagina={paginacao.irParaPagina} desabilitada={paginacao.carregando} rotulo="Páginas de insumos" />

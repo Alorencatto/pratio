@@ -111,6 +111,37 @@ export function assinaturaDaComposicaoComQuantidades(
   )
 }
 
+/**
+ * Diz se a revisão manual gravada ainda cobre a composição derivada dos insumos (R2/R4/#159).
+ * Conservador de propósito: sem declaração em algum insumo ou com estado `DESCONHECIDO`,
+ * exige nova revisão (fail-safe; nunca vira "Não contém" por falta de dado).
+ * "Pode conter" manual é preservado; só um "Contém" que sumiu do derivado invalida.
+ */
+export function revisaoContinuaValida(
+  revisado: ReadonlyArray<Pick<RegistroAlergenico, "chave" | "estado">>,
+  derivado: ReadonlyArray<Pick<RegistroAlergenico, "chave" | "estado">>,
+  temComponenteSemDeclaracao: boolean,
+): boolean {
+  if (temComponenteSemDeclaracao) return false
+  const revisadoPorChave = new Map(revisado.map((item) => [item.chave, item.estado]))
+  for (const item of derivado) {
+    if (item.estado === "DESCONHECIDO") return false
+    if (item.estado === "NAO_CONTEM") continue
+    const estadoRevisado = revisadoPorChave.get(item.chave)
+    if (item.estado === "CONTEM") {
+      if (estadoRevisado !== "CONTEM") return false
+    } else if (estadoRevisado !== "CONTEM" && estadoRevisado !== "PODE_CONTER") {
+      return false
+    }
+  }
+  for (const item of revisado) {
+    if (item.estado !== "CONTEM") continue
+    const noDerivado = derivado.find((outro) => outro.chave === item.chave)
+    if (!noDerivado || noDerivado.estado === "NAO_CONTEM" || noDerivado.estado === "DESCONHECIDO") return false
+  }
+  return true
+}
+
 /** Identidade dos itens de uma receita (insumo/sub-receita), sem quantidade — dispara R5. */
 export function assinaturaDosItensDaReceita(
   itens: ReadonlyArray<{ insumoId?: string | null; subReceitaId?: string | null }>,

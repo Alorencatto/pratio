@@ -6,6 +6,7 @@ import {
   assinaturaDosItensDaReceita,
   derivarAlergenicos,
   ordenarIngredientesPorQuantidade,
+  revisaoContinuaValida,
   type ComponenteAlergenico,
   type RegistroAlergenico,
 } from "./alergenicos"
@@ -86,5 +87,32 @@ describe("derivação de ingredientes e alergênicos (RF-212)", () => {
   it("mantém revisão manual do produto como fonte de precedência", () => {
     const manual = { estado: "REVISADO" as const, ingredientes: ["Farinha especial"], alergenicos: [{ chave: "TRIGO" as const, estado: "NAO_CONTEM" as const, origem: "MANUAL" as const }], componentesSemRegistro: [] }
     expect(derivarAlergenicos({ componentes: [componente("a", "Farinha", [{ chave: "TRIGO", estado: "CONTEM", origem: "DECLARACAO" }])], revisaoManual: manual })).toEqual(manual)
+  })
+})
+
+describe("revisão de alergênicos continua válida (#159 R2/R5 / #161)", () => {
+  const R = (chave: string, estado: string) => ({ chave: chave as RegistroAlergenico["chave"], estado: estado as RegistroAlergenico["estado"] })
+
+  it("mantém quando o derivado está coberto e preserva 'Pode conter' manual", () => {
+    const revisado = [R("LEITE", "CONTEM"), R("AMENDOIM", "PODE_CONTER"), R("TRIGO", "NAO_CONTEM")]
+    const derivado = [R("LEITE", "CONTEM")]
+    expect(revisaoContinuaValida(revisado, derivado, false)).toBe(true)
+  })
+
+  it("invalida quando aparece um alergênico novo no derivado", () => {
+    expect(revisaoContinuaValida([R("TRIGO", "CONTEM")], [R("TRIGO", "CONTEM"), R("LEITE", "CONTEM")], false)).toBe(false)
+  })
+
+  it("invalida quando um 'Contém' revisado some do derivado", () => {
+    expect(revisaoContinuaValida([R("TRIGO", "CONTEM"), R("LEITE", "CONTEM")], [R("TRIGO", "CONTEM")], false)).toBe(false)
+  })
+
+  it("invalida quando o derivado sobe para Contém um que estava Pode conter", () => {
+    expect(revisaoContinuaValida([R("LEITE", "PODE_CONTER")], [R("LEITE", "CONTEM")], false)).toBe(false)
+  })
+
+  it("é fail-safe sem declaração ou com estado desconhecido", () => {
+    expect(revisaoContinuaValida([R("TRIGO", "CONTEM")], [R("TRIGO", "CONTEM")], true)).toBe(false)
+    expect(revisaoContinuaValida([R("TRIGO", "CONTEM")], [R("TRIGO", "CONTEM"), R("LEITE", "DESCONHECIDO")], false)).toBe(false)
   })
 })

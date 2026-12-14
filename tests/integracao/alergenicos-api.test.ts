@@ -4,6 +4,7 @@ import { PATCH as PATCH_INSUMO } from "@/app/api/v1/insumos/[id]/alergenicos/rou
 import { GET, PATCH, POST } from "@/app/api/v1/produtos/[id]/alergenicos/route"
 import { env } from "@/lib/config/env"
 import { prisma } from "@/lib/prisma"
+import { listarInsumos } from "@/lib/services/insumos"
 
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 
@@ -78,6 +79,25 @@ describe("API de ingredientes e alergênicos (RF-212)", () => {
     const corpo = await derivado.json()
     expect(corpo.ingredientes).toEqual(["Açúcar", "Farinha"])
     expect(corpo.ingredientes).not.toContain("Caixa de bolo")
+  })
+
+  it("mantém a revisão quando a declaração muda sem alterar o conjunto derivado", async () => {
+    const insumoParams = { params: Promise.resolve({ id: insumoA }) }
+    const produtoParams = { params: Promise.resolve({ id: produtoA }) }
+    await PATCH_INSUMO(requisicao("PATCH", `/api/v1/insumos/${insumoA}/alergenicos`, { alergenicos: [{ chave: "TRIGO", estado: "CONTEM" }] }), insumoParams)
+    await POST(requisicao("POST", `/api/v1/produtos/${produtoA}/alergenicos`), produtoParams)
+    await PATCH(requisicao("PATCH", `/api/v1/produtos/${produtoA}/alergenicos`, { ingredientes: ["Farinha"], alergenicos: [{ chave: "TRIGO", estado: "CONTEM" }] }), produtoParams)
+    // Re-salvar a mesma declaração não muda o derivado: continua REVISADO (não só "marcar pendente").
+    await PATCH_INSUMO(requisicao("PATCH", `/api/v1/insumos/${insumoA}/alergenicos`, { alergenicos: [{ chave: "TRIGO", estado: "CONTEM" }] }), insumoParams)
+    await expect((await GET(requisicao("GET", `/api/v1/produtos/${produtoA}/alergenicos`), produtoParams)).json()).resolves.toMatchObject({ estado: "REVISADO" })
+  })
+
+  it("sinaliza insumo sem declaração como não informado na listagem", async () => {
+    const antes = await listarInsumos(tenantA, { ativo: "true", limite: 50 }, false)
+    expect(antes.itens.find((item) => item.id === insumoA)?.alergenicosInformados).toBe(false)
+    await PATCH_INSUMO(requisicao("PATCH", `/api/v1/insumos/${insumoA}/alergenicos`, { alergenicos: [{ chave: "LEITE", estado: "CONTEM" }] }), { params: Promise.resolve({ id: insumoA }) })
+    const depois = await listarInsumos(tenantA, { ativo: "true", limite: 50 }, false)
+    expect(depois.itens.find((item) => item.id === insumoA)?.alergenicosInformados).toBe(true)
   })
 
   it("isola tenant e bloqueia mutação para papel sem edição", async () => {

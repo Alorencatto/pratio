@@ -42,7 +42,11 @@ export function LotesDeEstoque({ lotes, doItem, podeImprimir, podeRegistrarPerda
     try {
       await postar(rota, {
         ...(perda.produtoId ? { produtoId: perda.produtoId } : { insumoId: perda.insumoId }),
-        loteId: perda.id, tipo: "PERDA", quantidade: perda.quantidade, motivo: "Lote vencido",
+        loteId: perda.id,
+        tipo: "PERDA",
+        quantidade: perda.quantidade,
+        motivo: "Lote vencido",
+        motivoPadrao: "VENCIDO",
       })
       setPerda(undefined)
       aoRegistrarPerda?.()

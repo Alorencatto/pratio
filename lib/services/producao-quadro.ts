@@ -22,10 +22,19 @@ export interface InsumoDaFichaTecnica {
   quantidadePorUnidade: number
 }
 
+/** Modo/tempo de uma receita (ou sub-receita) ligada ao produto; só entra se houver conteúdo. */
+export interface PreparoDaFicha {
+  receitaId: string
+  nome: string
+  modoPreparo: string | null
+  tempoPreparoMin: number | null
+}
+
 export interface FichaTecnicaDoProduto {
   produtoId: string
   itens: ItemDaFichaTecnica[]
   insumos: InsumoDaFichaTecnica[]
+  preparos: PreparoDaFicha[]
 }
 
 /** Lê as ordens de produção existentes no período para compor o progresso quando Estoque está ativo (RF-505). */
@@ -47,6 +56,41 @@ export async function obterOrdensDoPeriodo(
     mapa.set(data, itens)
   }
   return mapa
+}
+
+function coletarPreparosDoProduto(
+  produtoId: string,
+  catalogo: PlanoCalculado["catalogo"],
+): PreparoDaFicha[] {
+  const produto = catalogo.produtos.get(produtoId)
+  if (!produto) return []
+  const vistos = new Set<string>()
+  const preparos: PreparoDaFicha[] = []
+
+  function adicionar(receitaId: string) {
+    if (vistos.has(receitaId)) return
+    vistos.add(receitaId)
+    const receita = catalogo.receitas.get(receitaId)
+    if (!receita) return
+    const modoPreparo = receita.modoPreparo?.trim() || null
+    const tempoPreparoMin = receita.tempoPreparoMin ?? null
+    if (modoPreparo || tempoPreparoMin !== null) {
+      preparos.push({
+        receitaId,
+        nome: receita.nome ?? "Receita",
+        modoPreparo,
+        tempoPreparoMin,
+      })
+    }
+    for (const item of receita.itens) {
+      if (item.subReceitaId) adicionar(item.subReceitaId)
+    }
+  }
+
+  for (const item of produto.itens) {
+    if (item.receitaId) adicionar(item.receitaId)
+  }
+  return preparos
 }
 
 /** Projeta ficha técnica e insumos por unidade sem campos financeiros (seguro para todos os papéis de produção). */
@@ -80,7 +124,12 @@ export function projetarFichasTecnicas(calculado: PlanoCalculado): Record<string
         quantidadePorUnidade: Number(item.quantidade),
       }),
     )
-    fichas[total.produtoId] = { produtoId: total.produtoId, itens, insumos }
+    fichas[total.produtoId] = {
+      produtoId: total.produtoId,
+      itens,
+      insumos,
+      preparos: coletarPreparosDoProduto(total.produtoId, calculado.catalogo),
+    }
   }
   return fichas
 }

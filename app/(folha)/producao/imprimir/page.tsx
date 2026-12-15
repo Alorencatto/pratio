@@ -69,13 +69,21 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   }
 
   const periodo = analise.data
+  const incluirPreparo = primeiro(consulta.incluirPreparo) === "true"
   const voltar = hrefProducao(periodo)
 
   let folha: ReturnType<typeof montarFolhaDeProducao> | null = null
+  let preparosPorReceita: Awaited<ReturnType<typeof obterProducaoCompleta>>["preparosPorReceita"] = []
   let falhou = false
   try {
-    const { quadro } = await obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo, hoje)
-    folha = montarFolhaDeProducao(quadro)
+    const producao = await obterProducaoCompleta(
+      contexto.tenantId,
+      contexto.papel,
+      periodo,
+      hoje,
+    )
+    preparosPorReceita = producao.preparosPorReceita
+    folha = montarFolhaDeProducao(producao.quadro, { fichas: producao.fichasTecnicas, incluirPreparo })
   } catch {
     falhou = true
   }
@@ -98,12 +106,13 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
 
   return (
     <VStack gap={4} padding={4}>
-      <AcoesDaFolha voltarHref={voltar} />
+      <AcoesDaFolha voltarHref={voltar} incluirPreparo={incluirPreparo} />
       <FolhaDeProducaoView
         folha={folha}
         periodo={periodo}
         hoje={hoje}
         incluirPendentes={periodo.incluirPendentes}
+        preparosPorReceita={preparosPorReceita}
       />
     </VStack>
   )

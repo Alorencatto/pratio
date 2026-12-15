@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest"
 
 import {
   agruparPorCategoria,
+  agruparPorFornecedor,
   descreverEmbalagens,
   descreverPeriodo,
   formatarQuantidade,
   montarTextoDaLista,
+  SEM_FORNECEDOR,
   type ListaParaExportar,
 } from "@/lib/domain/lista-compras-texto"
 
@@ -17,8 +19,9 @@ const comCusto: ListaParaExportar = {
   geradaEm: "2026-12-01T12:00:00.000Z",
   custoEstimadoCentavos: 2500,
   itens: [
-    { nome: "Farinha", categoria: "Secos", unidade: "G", quantidadeNecessaria: 1600, embalagem: { quantidade: 1000, precoCentavos: 500 }, embalagens: 2, comprado: true, custoEstimadoCentavos: 1000 },
-    { nome: "Caixa", categoria: null, unidade: "UN", quantidadeNecessaria: 5, embalagem: { quantidade: 10, precoCentavos: 1500 }, embalagens: 1, comprado: false, custoEstimadoCentavos: 1500 },
+    { nome: "Farinha", categoria: "Secos", fornecedor: "Moinho Sul", unidade: "G", quantidadeNecessaria: 1600, embalagem: { quantidade: 1000, precoCentavos: 500 }, embalagens: 2, comprado: true, custoEstimadoCentavos: 1000 },
+    { nome: "Caixa", categoria: null, fornecedor: null, unidade: "UN", quantidadeNecessaria: 5, embalagem: { quantidade: 10, precoCentavos: 1500 }, embalagens: 1, comprado: false, custoEstimadoCentavos: 1500 },
+    { nome: "Açúcar", categoria: "Secos", fornecedor: "Moinho Sul", unidade: "G", quantidadeNecessaria: 500, embalagem: { quantidade: 1000, precoCentavos: 400 }, embalagens: 1, comprado: false, custoEstimadoCentavos: 400 },
   ],
 }
 
@@ -50,7 +53,17 @@ describe("formatação da lista de compras RF-508", () => {
   })
 
   it("agrupa por categoria e põe itens sem categoria em um grupo próprio", () => {
-    expect(agruparPorCategoria(comCusto.itens).map((g) => [g.categoria, g.itens.length])).toEqual([["Secos", 1], ["Sem categoria", 1]])
+    expect(agruparPorCategoria(comCusto.itens).map((g) => [g.categoria, g.itens.length])).toEqual([
+      ["Secos", 2],
+      ["Sem categoria", 1],
+    ])
+  })
+
+  it("agrupa por fornecedor e deixa Sem fornecedor por último (#199)", () => {
+    expect(agruparPorFornecedor(comCusto.itens).map((g) => [g.fornecedor, g.itens.map((i) => i.nome)])).toEqual([
+      ["Moinho Sul", ["Açúcar", "Farinha"]],
+      [SEM_FORNECEDOR, ["Caixa"]],
+    ])
   })
 })
 
@@ -62,8 +75,15 @@ describe("texto da lista de compras RF-508", () => {
     expect(texto).toContain("Pedidos pendentes: incluídos")
     expect(texto).toContain("[x] Farinha: 1,6 kg (2 embalagens de 1 kg) · R$ 10,00")
     expect(texto).toContain("[ ] Caixa: 5 un (1 embalagem de 10 un) · R$ 15,00")
-    expect(texto).toContain("1 de 2 itens comprados")
+    expect(texto).toContain("1 de 3 itens comprados")
     expect(texto).toContain("Custo estimado: R$ 25,00")
+  })
+
+  it("agrupa o texto por fornecedor sem mudar a versão (#199)", () => {
+    const texto = montarTextoDaLista(comCusto, "fornecedor")
+    expect(texto).toContain("versão 2")
+    expect(texto.indexOf("*Moinho Sul*")).toBeLessThan(texto.indexOf(`*${SEM_FORNECEDOR}*`))
+    expect(texto).toContain("[ ] Açúcar: 500 g (1 embalagem de 1 kg) · R$ 4,00")
   })
 
   it("sem custo na entrada não há R$ em lugar nenhum do texto (D50)", () => {

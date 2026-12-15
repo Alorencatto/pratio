@@ -62,6 +62,7 @@ export function totalPrecisaDeVoce(contagens: {
   nutricao: number
   inflacao: number
   validade: number
+  divergencias?: number
 }): number {
-  return contagens.pedidos + contagens.nutricao + contagens.inflacao + contagens.validade
+  return contagens.pedidos + contagens.nutricao + contagens.inflacao + contagens.validade + (contagens.divergencias ?? 0)
 }

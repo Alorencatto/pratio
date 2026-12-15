@@ -13,7 +13,7 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import type { ISODateString } from "@/lib/domain/datas"
-import { tituloCurtoDaProducao } from "@/lib/domain/producao-compras"
+import { periodoDoAtalho, tituloCurtoDaProducao } from "@/lib/domain/producao-compras"
 import type { CartaoDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import { formatarReais } from "@/lib/domain/rotulos"
 
@@ -24,6 +24,7 @@ import { AcaoModoFoco } from "./acao-modo-foco"
 import { FiltrosDeProducao } from "./filtros-de-producao"
 import { NecessidadesPorCategoria } from "./necessidades-por-categoria"
 import { PainelDetalheProduto } from "./painel-detalhe-produto"
+import { PreparoPorReceita } from "./preparo-por-receita"
 import { ProdutosPlanejados } from "./produtos-planejados"
 import { QuadroPorDia } from "./quadro-por-dia"
 import type { DadosDeProducao } from "./tipos"
@@ -44,7 +45,7 @@ export function TelaDeProducao({
   ordem?: ReactNode
 }) {
   const celular = useMediaQuery("(max-width: 768px)", false)
-  const [visao, setVisao] = useState<"dia" | "produto">("dia")
+  const [visao, setVisao] = useState<"dia" | "produto" | "receita">("dia")
   const [cartaoSelecionado, setCartaoSelecionado] = useState<CartaoDoQuadroDeProducao | null>(null)
   const { periodo } = dados
   const semPedidos = dados.produtos.length === 0 && dados.necessidades.length === 0
@@ -83,6 +84,12 @@ export function TelaDeProducao({
               ) : null}
               <AcaoImprimirProducao periodo={periodo} desabilitado={semProducao} />
               <AcaoGerarLista periodo={periodo} desabilitado={semPedidos} />
+              <AcaoGerarLista
+                periodo={{ ...periodoDoAtalho("semana", hoje), incluirPendentes: periodo.incluirPendentes }}
+                desabilitado={semPedidos}
+                variant="secondary"
+                rotulo="Gerar lista da semana"
+              />
             </HStack>
           </HStack>
         </LayoutHeader>
@@ -118,11 +125,12 @@ export function TelaDeProducao({
                     <SegmentedControl
                       label="Visão de produção"
                       value={visao}
-                      onChange={(valor) => setVisao(valor as "dia" | "produto")}
+                      onChange={(valor) => setVisao(valor as "dia" | "produto" | "receita")}
                       size="sm"
                     >
                       <SegmentedControlItem value="dia" label="Por dia" />
                       <SegmentedControlItem value="produto" label="Por produto" />
+                      <SegmentedControlItem value="receita" label="Por receita" />
                     </SegmentedControl>
                   </HStack>
 
@@ -134,12 +142,14 @@ export function TelaDeProducao({
                       incluirPendentes={periodo.incluirPendentes}
                       onSelecionarCartao={setCartaoSelecionado}
                     />
-                  ) : (
+                  ) : visao === "produto" ? (
                     <ProdutosPlanejados
                       produtos={dados.produtos}
                       datas={dados.quadro.map((c) => c.data)}
                       celular={celular}
                     />
+                  ) : (
+                    <PreparoPorReceita preparos={dados.preparosPorReceita} />
                   )}
                 </VStack>
                 <VStack gap={3} className="pratio-producao-compras">

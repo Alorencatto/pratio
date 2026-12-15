@@ -9,6 +9,8 @@ export type UnidadeDaLista = "G" | "ML" | "UN"
 export interface ItemParaExportar {
   nome: string
   categoria: string | null
+  /** Nome congelado do fornecedor (snapshot); null = Sem fornecedor (#199). */
+  fornecedor?: string | null
   unidade: UnidadeDaLista
   quantidadeNecessaria: number
   quantidadeAComprar?: number
@@ -76,6 +78,9 @@ export function descreverPendentes(lista: Pick<ListaParaExportar, "incluirPenden
 }
 
 export const SEM_CATEGORIA = "Sem categoria"
+export const SEM_FORNECEDOR = "Sem fornecedor"
+
+export type AgrupamentoDaLista = "categoria" | "fornecedor"
 
 /** Agrupa mantendo a ordem de entrada (a lista já vem ordenada por categoria e nome). */
 export function agruparPorCategoria<T extends { categoria: string | null }>(itens: readonly T[]): { categoria: string; itens: T[] }[] {
@@ -87,16 +92,44 @@ export function agruparPorCategoria<T extends { categoria: string | null }>(iten
   return [...grupos].map(([categoria, itensDoGrupo]) => ({ categoria, itens: itensDoGrupo }))
 }
 
+/** Agrupa por fornecedor do snapshot; Sem fornecedor fica por último (#199). */
+export function agruparPorFornecedor<T extends { fornecedor?: string | null; nome: string }>(
+  itens: readonly T[],
+): { fornecedor: string; itens: T[] }[] {
+  const grupos = new Map<string, T[]>()
+  for (const item of itens) {
+    const chave = item.fornecedor?.trim() || SEM_FORNECEDOR
+    grupos.set(chave, [...(grupos.get(chave) ?? []), item])
+  }
+  return [...grupos]
+    .sort(([a], [b]) => {
+      if (a === SEM_FORNECEDOR) return 1
+      if (b === SEM_FORNECEDOR) return -1
+      return a.localeCompare(b, "pt-BR")
+    })
+    .map(([fornecedor, itensDoGrupo]) => ({
+      fornecedor,
+      itens: [...itensDoGrupo].sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR")),
+    }))
+}
+
 /** Texto pronto para copiar ou enviar pelo WhatsApp (compartilhamento assistido, sem envio automático). */
-export function montarTextoDaLista(lista: ListaParaExportar): string {
+export function montarTextoDaLista(
+  lista: ListaParaExportar,
+  agrupamento: AgrupamentoDaLista = "categoria",
+): string {
   const linhas: string[] = [
     `*${lista.titulo}*`,
     `Período: ${descreverPeriodo(lista)} · versão ${lista.versao}`,
     descreverPendentes(lista),
     "",
   ]
-  for (const grupo of agruparPorCategoria(lista.itens)) {
-    linhas.push(`*${grupo.categoria}*`)
+  const grupos =
+    agrupamento === "fornecedor"
+      ? agruparPorFornecedor(lista.itens).map((g) => ({ titulo: g.fornecedor, itens: g.itens }))
+      : agruparPorCategoria(lista.itens).map((g) => ({ titulo: g.categoria, itens: g.itens }))
+  for (const grupo of grupos) {
+    linhas.push(`*${grupo.titulo}*`)
     for (const item of grupo.itens) {
       const custo = item.custoEstimadoCentavos === undefined ? "" : ` · ${dinheiro(item.custoEstimadoCentavos)}`
       linhas.push(

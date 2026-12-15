@@ -41,21 +41,32 @@ function badgeDoPedido(motivo: string): { label: string; variant: "warning" | "e
  * Caixa única de urgências do Hoje (RF-501 / RF-807).
  * Nesta fatia os botões só navegam; não mudam estado.
  */
+type DivergenciaEstoque = {
+  id: string
+  insumoId: string
+  nome: string
+  unidade: string
+  quantidade: string
+}
+
 export function PrecisaDeVoce({
   pedidos,
   nutricao,
   alertasInflacao,
   lotes,
+  divergenciasEstoque,
   hoje,
 }: {
   pedidos: PedidoQueExigeAcao[]
   nutricao?: PendenciaNutricional[] | null
   alertasInflacao?: AlertaInflacao[]
   lotes: LoteAlerta[]
+  divergenciasEstoque?: DivergenciaEstoque[]
   hoje: ISODateString
 }) {
   const pendencias = nutricao ?? []
   const alertas = alertasInflacao ?? []
+  const divergencias = divergenciasEstoque ?? []
   const lotesComAlerta = lotes.filter((lote) => lote.alerta === "vencidos" || lote.alerta === "vencendo")
   const totalInflacao = alertas.reduce(
     (soma, alerta) => soma + alerta.dados.insumos.length + alerta.dados.produtos.length,
@@ -66,6 +77,7 @@ export function PrecisaDeVoce({
     nutricao: pendencias.length,
     inflacao: totalInflacao,
     validade: lotesComAlerta.length,
+    divergencias: divergencias.length,
   })
 
   return (
@@ -192,6 +204,22 @@ export function PrecisaDeVoce({
                 />
               )
             })}
+            {divergencias.map((item) => (
+              <ListItem
+                key={item.id}
+                label={item.nome}
+                description={`Saldo não registrado · ${item.quantidade} ${item.unidade.toLowerCase()}`}
+                startContent={<Badge label="Divergência" variant="warning" />}
+                endContent={
+                  <Button
+                    label="Conferir"
+                    href={`/estoque?tipo=INSUMOS&item=${item.insumoId}`}
+                    variant="secondary"
+                    size="sm"
+                  />
+                }
+              />
+            ))}
           </List>
         )}
         {total === 0 ? <Text color="secondary">Quando algo precisar de ação, aparece aqui.</Text> : null}

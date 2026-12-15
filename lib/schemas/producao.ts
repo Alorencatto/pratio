@@ -71,6 +71,8 @@ export const esquemaOrdensDoPeriodo = z
 
 export const esquemaAtualizarOrdem = z.object({
   concluir: z.boolean().default(false),
+  /** Com true, baixa só o saldo e registra a falta como AJUSTE (#196). */
+  registrarDivergencia: z.boolean().default(false),
   itens: z.array(z.object({
     id: z.string().min(1),
     quantidade: z.number().int().min(0).max(2147483647),

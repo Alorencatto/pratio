@@ -32,18 +32,21 @@ export async function onboardingConcluido(tenantId: string): Promise<boolean> {
   return Boolean(tenant?.nome?.trim() && enderecoPreenchido(tenant.endereco))
 }
 
-/** Progresso real do checklist de ativação (RF-003), sempre isolado pelo tenant da sessão. */
+/** Progresso real do checklist de ativação (RF-003 / #197), sempre isolado pelo tenant da sessão. */
 export async function progressoDeAtivacao(tenantId: string) {
   const db = prismaDoTenant(tenantId)
-  const [insumos, receitas, produtos] = await Promise.all([
+  const [insumos, receitas, produtos, estoque] = await Promise.all([
     db.insumo.count({ where: { ativo: true } }),
     db.receita.count(),
     db.produto.count(),
+    db.tenantModulo.findFirst({ where: { modulo: "ESTOQUE", ativo: true }, select: { id: true } }),
   ])
   return {
     insumo: insumos > 0,
     receita: receitas > 0,
     produto: produtos > 0,
+    /** Passo opcional: conta como feito quando o módulo Estoque está ligado. */
+    estoque: estoque !== null,
   }
 }
 
@@ -55,6 +58,7 @@ export function faltasDoProgresso(progresso: ProgressoDeAtivacao): string[] {
     { chave: "insumo", rotulo: "cadastrar o primeiro insumo" },
     { chave: "receita", rotulo: "criar a primeira receita" },
     { chave: "produto", rotulo: "criar o primeiro produto" },
+    { chave: "estoque", rotulo: "contar o estoque inicial" },
   ]
   return rotulos.filter((item) => !progresso[item.chave]).map((item) => item.rotulo)
 }

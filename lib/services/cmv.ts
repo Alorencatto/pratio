@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- CMV agrega perdas (#200) e custo realizado (#205) no mesmo serviço */
 import {
   AVISO_PERIODO_CURTO,
   AVISO_SEM_COMPRAS,
@@ -7,11 +8,21 @@ import {
   avisoInsumoSemSaidaReal,
   avisoProdutoSemFicha,
   calcularCmvDominio,
+  quantidadeConsumidaDaLinha,
   type CompraItemParaVariacao,
   type InsumoParaValoracao,
   type MovimentacaoParaCmv,
   type ResultadoCmvDominio,
 } from "@/lib/domain/cmv"
+import {
+  montarRelatorioDePerdas,
+  type MotivoPadraoPerda,
+  type RelatorioDePerdas,
+} from "@/lib/domain/perda-estoque"
+import {
+  custosFechamComTolerancia,
+  somarConsumoPorCustoUnitario,
+} from "@/lib/domain/custo-realizado"
 import {
   diasCivisInclusivos,
   intervaloCivilNoFuso,
@@ -24,6 +35,10 @@ import {
   explodirTeoricoDoPeriodo,
   soUnicos,
 } from "@/lib/services/cmv-catalogo"
+import {
+  calcularCustoRealizadoDoPeriodo,
+  type ResultadoCustoRealizado,
+} from "@/lib/services/custo-realizado"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 export interface ResultadoCmv {
@@ -37,6 +52,12 @@ export interface ResultadoCmv {
   comprasRecebidasCentavos: number
   mensagemCompras: string | null
   causas: ResultadoCmvDominio["causas"] | null
+  /** Relatório de desperdício (#200); null se CMV real indisponível ou papel sem custo. */
+  perdas: RelatorioDePerdas | null
+  /** Custo/margem realizados por ordem e produto (#205). */
+  custoRealizado: ResultadoCustoRealizado | null
+  /** Soma das ordens (c_i do CMV) fecha com o CMV real (±1¢), incluindo residual sem ordem. */
+  fechaComCmvReal: boolean | null
   porInsumo: ResultadoCmvDominio["porInsumo"]
   avisos: string[]
   estoqueAtivo: boolean
@@ -69,6 +90,9 @@ function respostaSemReal(
     comprasRecebidasCentavos,
     mensagemCompras,
     causas: null,
+    perdas: null,
+    custoRealizado: null,
+    fechaComCmvReal: null,
     porInsumo: [],
     avisos,
     estoqueAtivo,
@@ -185,7 +209,16 @@ export async function calcularCmv(
       createdAt: { gte: intervalo.gte, lt: intervalo.lt },
       tipo: { in: ["PRODUCAO", "SAIDA", "PERDA", "AJUSTE"] },
     },
-    select: { insumoId: true, tipoItem: true, tipo: true, saldoAnterior: true, saldoAtual: true },
+    select: {
+      insumoId: true,
+      tipoItem: true,
+      tipo: true,
+      saldoAnterior: true,
+      saldoAtual: true,
+      motivoPadrao: true,
+      loteId: true,
+      ordemProducaoId: true,
+    },
   })
   const movimentacoes: MovimentacaoParaCmv[] = movimentacoesDb.map((m) => ({
     insumoId: m.insumoId,
@@ -260,6 +293,50 @@ export async function calcularCmv(
     }
   }
 
+  const nomes = new Map(insumos.map((i) => [i.insumoId, i.nome]))
+  const linhasPerda = movimentacoesDb
+    .filter((m) => m.tipo === "PERDA" && m.insumoId)
+    .map((m) => {
+      const quantidade = quantidadeConsumidaDaLinha({
+        insumoId: m.insumoId,
+        tipoItem: m.tipoItem,
+        tipo: m.tipo,
+        saldoAnterior: m.saldoAnterior,
+        saldoAtual: m.saldoAtual,
+      })
+      return {
+        insumoId: m.insumoId!,
+        nome: nomes.get(m.insumoId!) ?? m.insumoId!,
+        quantidade,
+        custoUnitarioCentavos: resultado.custosUnitarios[m.insumoId!] ?? "0",
+        motivoPadrao: (m.motivoPadrao as MotivoPadraoPerda | null) ?? null,
+      }
+    })
+    .filter((l) => Number(l.quantidade.toString()) > 0)
+
+  const custoRealizado = await calcularCustoRealizadoDoPeriodo(tenantId, periodo)
+  const custosCi = new Map(
+    Object.entries(resultado.custosUnitarios).map(([id, c]) => [id, c] as const),
+  )
+  const movsParaFecha = movimentacoesDb
+    .filter((m): m is typeof m & { insumoId: string } => m.insumoId !== null)
+    .map((m) => ({
+      ordemProducaoId: m.ordemProducaoId,
+      insumoId: m.insumoId,
+      tipo: m.tipo as "PRODUCAO" | "PERDA" | "AJUSTE" | "SAIDA",
+      saldoAnterior: m.saldoAnterior,
+      saldoAtual: m.saldoAtual,
+      loteId: m.loteId,
+    }))
+  // Aceite #205: consumo das ordens + residual sem ordem, no mesmo c_i, fecha com o CMV real (±1¢).
+  const somaOrdensCi = somarConsumoPorCustoUnitario(movsParaFecha, custosCi, true)
+  const residualCi = somarConsumoPorCustoUnitario(
+    movsParaFecha.filter((m) => !m.ordemProducaoId),
+    custosCi,
+    false,
+  )
+  const fechaComCmvReal = custosFechamComTolerancia(somaOrdensCi + residualCi, resultado.cmvRealCentavos)
+
   return {
     periodo,
     teorico: { centavos: resultado.cmvTeoricoCentavos, percentualReceita: resultado.cmvTeoricoPercentual },
@@ -271,6 +348,9 @@ export async function calcularCmv(
     comprasRecebidasCentavos,
     mensagemCompras,
     causas: resultado.causas,
+    perdas: montarRelatorioDePerdas(linhasPerda, comprasRecebidasCentavos),
+    custoRealizado,
+    fechaComCmvReal,
     porInsumo: resultado.porInsumo,
     avisos,
     estoqueAtivo,

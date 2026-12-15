@@ -70,6 +70,7 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "RascunhoCompra",
   "Receita",
   "ReceitaItem",
+  "RendimentoRegistrado",
   "TenantModulo",
   "TokenAssistente",
   "VinculoCanal",

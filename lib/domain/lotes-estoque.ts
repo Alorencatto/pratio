@@ -8,6 +8,25 @@ interface LoteDisponivel {
   quantidade: string
 }
 
+/** Código legível do lote de produção, ex.: OP-20261215-1 (#195). */
+export function codigoDeLoteDaProducao(data: ISODateString, sequencia: number): string {
+  return `OP-${data.replaceAll("-", "")}-${sequencia}`
+}
+
+/** Sugestão de validade e código ao concluir a ordem (#195). */
+export function sugestaoDeLoteDaProducao(entrada: {
+  data: ISODateString
+  sequencia: number
+  validadeDias: number | null
+}): { validade?: ISODateString; codigoLote: string } {
+  return {
+    codigoLote: codigoDeLoteDaProducao(entrada.data, entrada.sequencia),
+    ...(entrada.validadeDias === null
+      ? {}
+      : { validade: somarDias(entrada.data, entrada.validadeDias) }),
+  }
+}
+
 export function alocarBaixa(lotes: LoteDisponivel[], quantidade: string, hoje?: string) {
   const ordenados = lotes.filter((lote) => !hoje || !lote.validade || lote.validade >= hoje)
     .sort((a, b) => Number(!a.validade) - Number(!b.validade) || (a.validade ?? "").localeCompare(b.validade ?? "")

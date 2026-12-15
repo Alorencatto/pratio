@@ -120,6 +120,23 @@ export function PainelDetalheProduto({
             )}
           </VStack>
 
+          {fichaTecnica && fichaTecnica.preparos.length > 0 ? (
+            <VStack gap={2}>
+              <Heading level={3}>Preparo</Heading>
+              {fichaTecnica.preparos.map((preparo) => (
+                <VStack key={preparo.receitaId} gap={1}>
+                  <Text weight="semibold">
+                    {preparo.nome}
+                    {preparo.tempoPreparoMin !== null
+                      ? ` · ${QUANTIDADE.format(preparo.tempoPreparoMin)} min`
+                      : ""}
+                  </Text>
+                  {preparo.modoPreparo ? <Text color="secondary">{preparo.modoPreparo}</Text> : null}
+                </VStack>
+              ))}
+            </VStack>
+          ) : null}
+
           <HStack>
             <Button label="Fechar" variant="secondary" onClick={onFechar} />
           </HStack>

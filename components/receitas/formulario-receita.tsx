@@ -18,6 +18,7 @@ import type { Unidade } from "@/components/produtos/composicao"
 import type { CalculoNutricionalProduto, ExplicacaoNutricional } from "@/components/produtos/resumo-nutricional-produto"
 import { ErroApi, excluir } from "@/lib/http/cliente"
 
+import { AvisoRendimentoReal } from "./aviso-rendimento-real"
 import { estimarCustoDaReceita, estimarRendimentoDosItens, type ItemDaReceita } from "./custo-da-receita"
 import {
   ehEtapaDaReceita,
@@ -195,6 +196,7 @@ export function FormularioReceita({
 
   return (
     <>
+    {id ? <AvisoRendimentoReal receitaId={id} podeAtualizar={podeVerCusto} /> : null}
     <ConfirmacaoDestrutiva
       aberta={confirmandoExclusao}
       aoFechar={() => setConfirmandoExclusao(false)}

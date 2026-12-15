@@ -1,6 +1,8 @@
+/* eslint-disable max-lines -- listagem inclui margem realizada dos últimos 30 dias (#205) */
 import { exigirCriacaoNoPlano, travarCriacaoNoPlano } from "@/lib/services/uso-do-plano"
 import { ratearCustoIndireto } from "@/lib/domain/insumos-avancados"
-import { hojeNoFuso } from "@/lib/domain/datas"
+import { hojeNoFuso, somarDias } from "@/lib/domain/datas"
+import { margensRealizadasPorProdutoIds } from "@/lib/services/custo-realizado"
 import type { Prisma } from "@/lib/generated/prisma/client"
 import { custoDoProduto, escopoDeNomeDoProduto } from "@/lib/domain/produto"
 import { margemReal, lucroUnitario, precoSugerido, alertaDeMargem } from "@/lib/domain/preco"
@@ -104,7 +106,7 @@ export async function listarProdutos(tenantId: string, filtros: FiltrosProdutos,
     ...(filtros.busca ? { nome: { contains: filtros.busca, mode: "insensitive" as const } } : {}),
     ...(filtros.semCliente === "true" ? { clienteId: null } : filtros.clienteId ? { clienteId: filtros.clienteId } : {}),
   }
-  const [linhas, config, total] = await Promise.all([
+  const [linhas, config, total, tenant] = await Promise.all([
     db.produto.findMany({
       where,
       orderBy: [{ nome: "asc" }, { id: "asc" }],
@@ -117,11 +119,26 @@ export async function listarProdutos(tenantId: string, filtros: FiltrosProdutos,
     }),
     verCusto ? obterConfigFinanceira(tenantId) : Promise.resolve(null),
     db.produto.count({ where }),
+    verCusto ? db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } }) : Promise.resolve(null),
   ])
   const hasMore = linhas.length > filtros.limite
-  const itens = linhas.slice(0, filtros.limite).map((p) => {
+  const pagina = linhas.slice(0, filtros.limite)
+
+  let realizadas = new Map<string, { margemRealizadaPercent: number; usouCustoCadastro: boolean; causas: string[] }>()
+  if (verCusto && tenant && pagina.length > 0) {
+    const ate = hojeNoFuso(tenant.timezone || "America/Sao_Paulo")
+    const de = somarDias(ate, -29)
+    realizadas = await margensRealizadasPorProdutoIds(
+      tenantId,
+      pagina.map((p) => p.id),
+      { de, ate },
+    )
+  }
+
+  const itens = pagina.map((p) => {
     const taxa = config ? Math.max(config.taxaPixPercent, config.taxaCartaoPercent) : 0
     const alvo = p.margemAlvoPercent?.toNumber() ?? config?.margemPadraoPercent ?? 0
+    const realizada = realizadas.get(p.id)
     return {
       id: p.id,
       nome: p.nome,
@@ -133,7 +150,12 @@ export async function listarProdutos(tenantId: string, filtros: FiltrosProdutos,
       custoTotalCentavos: verCusto ? n(p.custoTotalCentavos) : null,
       precoSugeridoCentavos: verCusto ? p.precoSugeridoCentavos : null,
       margemAlvoPercent: verCusto ? alvo : null,
+      /** Margem planejada (ficha × preço). */
       margemRealPercent: verCusto ? margemReal(p.precoVendaCentavos, n(p.custoTotalCentavos), taxa, config?.impostoPercent ?? 0) : null,
+      /** Margem realizada na produção (últimos 30 dias); null se sem ordem. */
+      margemRealizadaPercent: verCusto ? realizada?.margemRealizadaPercent ?? null : null,
+      usouCustoCadastro: verCusto ? realizada?.usouCustoCadastro ?? false : false,
+      causasDesvio: verCusto ? realizada?.causas ?? [] : [],
       ativo: p.ativo,
     }
   })

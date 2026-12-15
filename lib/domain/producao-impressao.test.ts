@@ -47,9 +47,92 @@ describe("producao-impressao", () => {
     expect(folha.totalUnidades).toBe(4)
     expect(folha.pedidosDistintos).toBe(2)
     expect(folha.custoEstimadoCentavos).toBeUndefined()
-    expect(folha.dias[0]?.produtos[0]?.pedidos).toEqual([
-      { id: "a", numero: 1, clienteNome: "Ana", quantidade: 2 },
-      { id: "b", numero: 2, clienteNome: "Bia", quantidade: 2 },
+    expect(folha.dias[0]?.produtos[0]).toMatchObject({
+      pedidos: [
+        { id: "a", numero: 1, clienteNome: "Ana", quantidade: 2 },
+        { id: "b", numero: 2, clienteNome: "Bia", quantidade: 2 },
+      ],
+      insumos: [],
+      preparos: [],
+    })
+    expect(folha.dias[0]?.produtos[0]).not.toHaveProperty("custoEstimadoCentavos")
+  })
+
+  it("escala insumos da ficha e só inclui preparo quando pedido; nunca inventa custo", () => {
+    const folha = montarFolhaDeProducao(
+      [
+        coluna({
+          data: "2026-12-07",
+          cartoes: [
+            {
+              produtoId: "p1",
+              nome: "Bolo",
+              data: "2026-12-07",
+              quantidadePlanejada: 3,
+              quantidadeConcluida: 0,
+              unidadesEmPedidosProntos: 0,
+              fonteProgresso: "pedidos",
+              divergente: false,
+              textoProgresso: "",
+              pedidos: [{ id: "a", numero: 1, status: "CONFIRMADO", clienteNome: null, quantidade: 3 }],
+            },
+          ],
+        }),
+      ],
+      {
+        incluirPreparo: true,
+        fichas: {
+          p1: {
+            insumos: [{ nome: "Farinha", unidade: "G", quantidadePorUnidade: 100 }],
+            preparos: [
+              { nome: "Massa", modoPreparo: "Misturar e assar.", tempoPreparoMin: 40 },
+            ],
+          },
+        },
+      },
+    )
+
+    const produto = folha.dias[0]?.produtos[0]
+    expect(produto?.insumos).toEqual([{ nome: "Farinha", unidade: "G", quantidade: 300 }])
+    expect(produto?.preparos).toEqual([
+      { nome: "Massa", modoPreparo: "Misturar e assar.", tempoPreparoMin: 40 },
+    ])
+    expect(produto).not.toHaveProperty("custoEstimadoCentavos")
+    expect(folha.custoEstimadoCentavos).toBeUndefined()
+    expect(JSON.stringify(folha)).not.toMatch(/custo/i)
+
+    const semPreparo = montarFolhaDeProducao(
+      [
+        coluna({
+          data: "2026-12-07",
+          cartoes: [
+            {
+              produtoId: "p1",
+              nome: "Bolo",
+              data: "2026-12-07",
+              quantidadePlanejada: 3,
+              quantidadeConcluida: 0,
+              unidadesEmPedidosProntos: 0,
+              fonteProgresso: "pedidos",
+              divergente: false,
+              textoProgresso: "",
+              pedidos: [],
+            },
+          ],
+        }),
+      ],
+      {
+        fichas: {
+          p1: {
+            insumos: [{ nome: "Farinha", unidade: "G", quantidadePorUnidade: 100 }],
+            preparos: [{ nome: "Massa", modoPreparo: "Misturar.", tempoPreparoMin: 40 }],
+          },
+        },
+      },
+    )
+    expect(semPreparo.dias[0]?.produtos[0]?.preparos).toEqual([])
+    expect(semPreparo.dias[0]?.produtos[0]?.insumos).toEqual([
+      { nome: "Farinha", unidade: "G", quantidade: 300 },
     ])
   })
 
@@ -102,5 +185,13 @@ describe("producao-impressao", () => {
     expect(
       urlDaFolhaDeProducao({ de: "2026-12-07", ate: "2026-12-09", incluirPendentes: true }),
     ).toBe("/producao/imprimir?de=2026-12-07&ate=2026-12-09&incluirPendentes=true")
+    expect(
+      urlDaFolhaDeProducao({
+        de: "2026-12-07",
+        ate: "2026-12-09",
+        incluirPendentes: false,
+        incluirPreparo: true,
+      }),
+    ).toBe("/producao/imprimir?de=2026-12-07&ate=2026-12-09&incluirPendentes=false&incluirPreparo=true")
   })
 })

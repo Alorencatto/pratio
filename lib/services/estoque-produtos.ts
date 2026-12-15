@@ -83,7 +83,7 @@ export async function listarHistoricoDeProduto(tenantId: string, produtoId: stri
   const linhas = await db.movimentacaoEstoque.findMany({
     where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: limite + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    select: { id: true, tipo: true, motivo: true, quantidade: true, saldoAnterior: true, saldoAtual: true, createdAt: true, loteId: true },
+    select: { id: true, tipo: true, motivo: true, motivoPadrao: true, quantidade: true, saldoAnterior: true, saldoAtual: true, createdAt: true, loteId: true },
   })
   const itens = linhas.slice(0, limite).map((m) => ({
     ...m, quantidade: m.quantidade.toString(), saldoAnterior: m.saldoAnterior.toString(),
@@ -98,6 +98,7 @@ interface Movimento {
   produtoId: string
   tipo: "ENTRADA" | "SAIDA" | "PERDA" | "AJUSTE" | "PRODUCAO"
   motivo: string
+  motivoPadrao?: "ERRO_PREPARO" | "SOBRA_DIA" | "VENCIDO" | "ARMAZENAMENTO" | "OUTRO"
   pedidoId?: string
   ordemProducaoId?: string
 }
@@ -133,13 +134,27 @@ export async function salvarMinimoDeProduto(tenantId: string, produtoId: string,
 
 export async function movimentarProduto(tenantId: string, userId: string, dados: z.infer<typeof esquemaMovimentacaoProduto>) {
   return prismaDoTenant(tenantId).$transaction(async (tx) => {
-    const { produtoId, tipo, quantidade, motivo } = dados
+    const { produtoId, tipo, quantidade, motivo, motivoPadrao } = dados
     const { nome, exigeValidade } = await exigirProduto(tx, produtoId)
     await tx.estoqueProduto.createMany({ data: [{ tenantId, produtoId }], skipDuplicates: true })
     const { qtdeAtual } = await tx.estoqueProduto.findUniqueOrThrow({ where: { produtoId } })
     const { saldoAtual } = calcularMovimentacaoEstoque(String(qtdeAtual), tipo, quantidade)
     if (saldoAtual.eq(qtdeAtual) && tipo !== "AJUSTE") throw conflito("SALDO_INALTERADO", "O saldo informado já corresponde ao estoque.")
-    return registrarSaldo(tx, { tenantId, userId, produtoId, tipo, motivo }, qtdeAtual, saldoAtual.toNumber(), nome, { ...dados, exigeValidade })
+    return registrarSaldo(
+      tx,
+      {
+        tenantId,
+        userId,
+        produtoId,
+        tipo,
+        motivo,
+        ...(tipo === "PERDA" && motivoPadrao ? { motivoPadrao } : {}),
+      },
+      qtdeAtual,
+      saldoAtual.toNumber(),
+      nome,
+      { ...dados, exigeValidade },
+    )
   })
 }
 

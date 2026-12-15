@@ -13,6 +13,12 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 import { PainelDeFormulario } from "@/components/comuns/painel-de-formulario"
+import {
+  MOTIVO_TEXTO_PADRAO,
+  MOTIVOS_PADRAO_PERDA,
+  ROTULO_MOTIVO_PERDA,
+  type MotivoPadraoPerda,
+} from "@/lib/domain/perda-estoque"
 import { aplicarParcial, postar } from "@/lib/http/cliente"
 import type { listarMovimentacoesDeInsumo } from "@/lib/services/estoque-insumos"
 import { ListaDoEstoque } from "./lista-do-estoque"
@@ -66,6 +72,7 @@ export function GerenciarItemDeEstoque({
   const router = useRouter()
   const [lote, setLote] = useState<DadosDoLote>({})
   const [motivo, setMotivo] = useState("")
+  const [motivoPadrao, setMotivoPadrao] = useState<MotivoPadraoPerda>("ERRO_PREPARO")
   const [minimo, setMinimo] = useState(itemInicial.minimo)
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState("")
@@ -101,11 +108,13 @@ export function GerenciarItemDeEstoque({
   }
 
   async function movimentar() {
+    const perda = tipoMovimento === "PERDA"
     const resposta = await postar<{ saldoAtual: string }>(movimentos, {
       [chave]: selecionado.id,
       tipo: tipoMovimento,
       quantidade: normalizar(quantidade),
-      motivo,
+      motivo: perda ? (motivo.trim() || MOTIVO_TEXTO_PADRAO[motivoPadrao]) : motivo,
+      ...(perda ? { motivoPadrao } : {}),
       ...(entrada ? lote : {}),
     })
     atualizarLinha(selecionado, resposta.saldoAtual, selecionado.minimo)
@@ -220,10 +229,22 @@ export function GerenciarItemDeEstoque({
                   {entrada
                     ? <CamposDoLote dados={lote} aoAlterar={(dados) => setLote((atual) => ({ ...atual, ...dados }))} ocupado={ocupado} />
                     : null}
-                  <TextInput label="Motivo" value={motivo} onChange={setMotivo} />
+                  {tipoMovimento === "PERDA" ? (
+                    <Selector
+                      label="Motivo da perda"
+                      value={motivoPadrao}
+                      onChange={(valor) => valor && setMotivoPadrao(valor as MotivoPadraoPerda)}
+                      options={MOTIVOS_PADRAO_PERDA.map((m) => ({ value: m, label: ROTULO_MOTIVO_PERDA[m] }))}
+                    />
+                  ) : null}
+                  <TextInput
+                    label={tipoMovimento === "PERDA" ? "Detalhe (opcional)" : "Motivo"}
+                    value={motivo}
+                    onChange={setMotivo}
+                  />
                   <Button
                     label="Registrar movimentação"
-                    isDisabled={ocupado || !quantidade || !motivo.trim()}
+                    isDisabled={ocupado || !quantidade || (tipoMovimento !== "PERDA" && !motivo.trim())}
                     variant={sensivel ? "destructive" : "primary"}
                     onClick={() => (sensivel ? setConfirmarMovimento(true) : void executar(movimentar))}
                   />

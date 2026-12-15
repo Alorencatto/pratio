@@ -19,11 +19,16 @@ describe("prazo da etiqueta RF-211 / #160", () => {
     })
   })
 
-  it("com lote usa validade e código, sem pedir fabricação", () => {
+  it("com lote usa validade e código; Fab entra quando a data da ordem veio junto (#195)", () => {
     expect(montarPrazoDaEtiqueta({
       validadeDoLote: "2026-12-15",
       codigoLote: "OP-42",
     }).destaque).toBe("Val: 15/12/2026 · Lote: OP-42")
+    expect(montarPrazoDaEtiqueta({
+      dataFabricacao: "2026-12-12",
+      validadeDoLote: "2026-12-15",
+      codigoLote: "OP-20261212-1",
+    }).destaque).toBe("Fab: 12/12/2026 · Val: 15/12/2026 · Lote: OP-20261212-1")
   })
 
   it("valida data de fabricação", () => {

@@ -22,10 +22,12 @@ export function AcaoGerarLista({
   periodo,
   desabilitado,
   variant = "primary",
+  rotulo = "Gerar lista de compras",
 }: {
   periodo: { de: ISODateString; ate: ISODateString; incluirPendentes: boolean }
   desabilitado: boolean
   variant?: "primary" | "secondary"
+  rotulo?: string
 }) {
   const router = useRouter()
   const [enviando, setEnviando] = useState(false)
@@ -46,7 +48,7 @@ export function AcaoGerarLista({
   return (
     <VStack gap={2}>
       <Button
-        label="Gerar lista de compras"
+        label={rotulo}
         variant={variant}
         size="lg"
         isLoading={enviando}

@@ -235,6 +235,15 @@ enum TipoMovimentacao {
   PRODUCAO
 }
 
+/** Motivo padronizado de perda (#200). Texto livre permanece em `motivo`. */
+enum MotivoPadraoPerda {
+  ERRO_PREPARO
+  SOBRA_DIA
+  VENCIDO
+  ARMAZENAMENTO
+  OUTRO
+}
+
 enum TipoLancamento {
   RECEITA
   DESPESA
@@ -375,6 +384,7 @@ model Tenant {
   alertasInflacaoInsumo  AlertaInflacaoInsumo[]
   receitas               Receita[]
   receitaItens           ReceitaItem[]
+  rendimentosRegistrados RendimentoRegistrado[]
   produtos               Produto[]
   produtoItens           ProdutoItem[]
   produtosAlergenicos    ProdutoAlergenico[]
@@ -966,12 +976,32 @@ model Receita {
   usadaEmReceitas    ReceitaItem[]       @relation("SubReceita")
   produtoItens       ProdutoItem[]
   calculoNutricional CalculoNutricional?
+  rendimentosRegistrados RendimentoRegistrado[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, nome])
   @@index([tenantId, ativo])
   @@map("receitas")
+}
+
+/** Rendimento real medido na cozinha (#204). */
+model RendimentoRegistrado {
+  id              String   @id @default(cuid())
+  tenantId        String
+  receitaId       String
+  ordemProducaoId String?
+  data            DateTime @db.Date
+  qtdeEsperada    Decimal  @db.Decimal(12, 3)
+  qtdeReal        Decimal  @db.Decimal(12, 3)
+  userId          String?
+  createdAt       DateTime @default(now())
+
+  receita Receita @relation(fields: [receitaId], references: [id], onDelete: Cascade)
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, receitaId, createdAt])
+  @@map("rendimentos_registrados")
 }
 
 model ReceitaItem {
@@ -1927,6 +1957,8 @@ model MovimentacaoEstoque {
   saldoAnterior   Decimal          @db.Decimal(12, 3)
   saldoAtual      Decimal          @db.Decimal(12, 3)
   motivo          String?
+  /** Motivo padronizado quando tipo = PERDA (#200). */
+  motivoPadrao    MotivoPadraoPerda?
   pedidoId        String?
   compraId        String?
   ordemProducaoId String?

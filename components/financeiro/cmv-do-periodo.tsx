@@ -12,8 +12,9 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
 import { useState } from "react"
 
+import { ROTULO_CAUSA } from "@/lib/domain/custo-realizado"
 import { formatarNumero } from "@/lib/domain/formatacao"
-import { formatarReais } from "@/lib/domain/rotulos"
+import { formatarPercentual, formatarReais } from "@/lib/domain/rotulos"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import type { ResultadoCmv } from "@/lib/services/cmv"
 
@@ -127,6 +128,69 @@ export function CmvDoPeriodo({ cmv }: { cmv: ResultadoCmv }) {
                 .map((v) => `${v.nome} (+${formatarReais(Math.round(v.diferencaUnitariaCentavos))}/un)`)
                 .join("; ")}
             </Text>
+          ) : null}
+        </VStack>
+      ) : null}
+
+      {cmv.custoRealizado && cmv.custoRealizado.porProduto.length > 0 ? (
+        <VStack gap={2}>
+          <Heading level={3}>Margem realizada por produto</Heading>
+          <Text color="secondary">
+            Custo pelo lote da compra (ou cadastro, sinalizado). Soma das ordens:{" "}
+            {formatarReais(cmv.custoRealizado.somaOrdensCentavos)}
+            {cmv.custoRealizado.fechaComTotal
+              ? " · fecha com o total valorizado por lote (±1¢)"
+              : cmv.custoRealizado.residualSemOrdemCentavos !== 0
+                ? ` · residual sem ordem: ${formatarReais(cmv.custoRealizado.residualSemOrdemCentavos)}`
+                : ""}
+            {cmv.fechaComCmvReal
+              ? " · consumo das ordens (c_i do CMV) fecha com o CMV real (±1¢)"
+              : ""}
+          </Text>
+          <List density="compact" hasDividers>
+            {cmv.custoRealizado.porProduto.slice(0, LIMITE_PADRAO_LISTA).map((p) => (
+              <ListItem
+                key={p.produtoId}
+                label={p.nome}
+                description={[
+                  `Planejada ${formatarPercentual(p.margemPlanejadaPercent)} · realizada ${formatarPercentual(p.margemRealizadaPercent)}`,
+                  p.causas.length ? p.causas.map((c) => ROTULO_CAUSA[c]).join(", ") : null,
+                  p.usouCustoCadastro ? "Sem compra (cadastro)" : null,
+                ].filter(Boolean).join(" · ")}
+                endContent={
+                  <Text weight="semibold">{formatarReais(p.custoRealizadoCentavos)}</Text>
+                }
+              />
+            ))}
+          </List>
+        </VStack>
+      ) : null}
+
+      {cmv.perdas && cmv.perdas.totalCentavos > 0 ? (
+        <VStack gap={2}>
+          <Heading level={3}>Perdas do período</Heading>
+          <Text color="secondary">
+            Total perdido: {formatarReais(cmv.perdas.totalCentavos)}
+            {cmv.perdas.percentualSobreCompras
+              ? ` · ${cmv.perdas.percentualSobreCompras} das compras recebidas`
+              : ""}
+          </Text>
+          {cmv.perdas.porMotivo.map((m) => (
+            <Text key={m.motivo} color="secondary">
+              {m.rotulo}: {formatarReais(m.centavos)}
+            </Text>
+          ))}
+          {cmv.perdas.porItem.length > 0 ? (
+            <List density="compact" hasDividers>
+              {cmv.perdas.porItem.slice(0, LIMITE_PADRAO_LISTA).map((item) => (
+                <ListItem
+                  key={item.insumoId}
+                  label={item.nome}
+                  description={`${formatarNumero(item.quantidade, { max: 3 })}`}
+                  endContent={<Text weight="semibold">{formatarReais(item.centavos)}</Text>}
+                />
+              ))}
+            </List>
           ) : null}
         </VStack>
       ) : null}

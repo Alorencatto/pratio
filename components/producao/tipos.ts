@@ -1,6 +1,7 @@
 import type { MotivoDaCompra } from "@/lib/domain/lista-compras"
 import type { ISODateString } from "@/lib/domain/datas"
 import type { UnidadeDaLista } from "@/lib/domain/lista-compras-texto"
+import type { PreparoConsolidado } from "@/lib/domain/preparo-consolidado"
 import type { ColunaDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import type { FichaTecnicaDoProduto } from "@/lib/services/producao"
 
@@ -35,6 +36,7 @@ export interface DadosDeProducao {
   produtos: ProdutoPlanejado[]
   quadro: ColunaDoQuadroDeProducao[]
   fichasTecnicas: Record<string, FichaTecnicaDoProduto>
+  preparosPorReceita: PreparoConsolidado[]
   necessidades: NecessidadePlanejada[]
   /** Custo proporcional ao que será produzido (Dono e Gerente). */
   custoEstimadoCentavos?: number

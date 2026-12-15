@@ -25,6 +25,7 @@ export function CartaoFocoProduto({
   erro,
   onAlterar,
   onFicha,
+  onPerda,
   onTentarDeNovo,
 }: {
   nome: string
@@ -35,6 +36,7 @@ export function CartaoFocoProduto({
   erro: string | null
   onAlterar: (proxima: number) => void
   onFicha: () => void
+  onPerda?: () => void
   onTentarDeNovo: () => void
 }) {
   const pronto = quantidadeProduzida >= quantidadePlanejada && quantidadePlanejada > 0
@@ -99,6 +101,9 @@ export function CartaoFocoProduto({
             variant="ghost"
             onClick={onFicha}
           />
+          {onPerda ? (
+            <Button label="Registrar perda" size="lg" variant="secondary" onClick={onPerda} />
+          ) : null}
         </HStack>
 
         {erro ? (

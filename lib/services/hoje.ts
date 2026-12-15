@@ -1,4 +1,6 @@
+/* eslint-disable max-lines -- Hoje agrega divergência e avisos de estoque do lote #196–#197 */
 import { daDataDoBanco, paraDataDoBanco, somarDias, type ISODateString } from "@/lib/domain/datas"
+import { MOTIVO_SALDO_NAO_REGISTRADO } from "@/lib/domain/divergencia-estoque"
 import type { MotivoDaCompra } from "@/lib/domain/lista-compras"
 import type { UnidadeDaLista } from "@/lib/domain/lista-compras-texto"
 import { podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
@@ -101,6 +103,15 @@ export interface PainelDeHoje {
   /** Dono e Gerente, com o módulo Nutrição ativo. */
   pendenciasNutricionais?: PendenciaNutricional[] | null
   alertasInflacao?: { id: string; criadoEm: string; dados: DadosDoAlertaDeInflacao }[]
+  /** Dono e Gerente: ajustes de “saldo não registrado” na conclusão (#196). */
+  divergenciasEstoque?: {
+    id: string
+    insumoId: string
+    nome: string
+    unidade: string
+    quantidade: string
+    criadoEm: string
+  }[]
   previsaoProducao?: { data: ISODateString; producao: PainelDeProducao }[]
 }
 
@@ -311,6 +322,31 @@ export async function obterPainelDeHoje(tenantId: string, papel: PapelMembro, da
       id: item.id,
       criadoEm: item.criadoEm.toISOString(),
       dados: item.dados as DadosDoAlertaDeInflacao,
+    })))
+    const desde = somarDias(data, -14)
+    painel.divergenciasEstoque = await prismaDoTenant(tenantId).movimentacaoEstoque.findMany({
+      where: {
+        tipo: "AJUSTE",
+        motivo: MOTIVO_SALDO_NAO_REGISTRADO,
+        createdAt: { gte: new Date(`${desde}T00:00:00.000Z`) },
+        insumoId: { not: null },
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 15,
+      select: {
+        id: true,
+        insumoId: true,
+        quantidade: true,
+        createdAt: true,
+        insumo: { select: { nome: true, unidadeBase: true } },
+      },
+    }).then((itens) => itens.map((item) => ({
+      id: item.id,
+      insumoId: item.insumoId!,
+      nome: item.insumo?.nome ?? "Insumo",
+      unidade: item.insumo?.unidadeBase ?? "UN",
+      quantidade: item.quantidade.toString(),
+      criadoEm: item.createdAt.toISOString(),
     })))
   }
   return painel

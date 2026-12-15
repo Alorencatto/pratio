@@ -28,6 +28,9 @@ export function montarPrazoDaEtiqueta(entrada: {
 
   if (entrada.validadeDoLote && ehDataValida(entrada.validadeDoLote)) {
     validade = formatarDataBr(entrada.validadeDoLote)
+    if (entrada.dataFabricacao && ehDataValida(entrada.dataFabricacao)) {
+      fabricacao = formatarDataBr(entrada.dataFabricacao)
+    }
   } else if (
     entrada.dataFabricacao
     && ehDataValida(entrada.dataFabricacao)

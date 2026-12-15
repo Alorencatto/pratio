@@ -8,6 +8,7 @@ import { HStack } from "@astryxdesign/core/HStack"
 import { Heading, Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
+import { sugestaoDeLoteDaProducao } from "@/lib/domain/lotes-estoque"
 import { aplicarParcial, postar } from "@/lib/http/cliente"
 import type { PeriodoDaRequisicao } from "@/lib/schemas/producao"
 import type { OrdemDeProducaoData } from "@/lib/services/ordens-producao"
@@ -15,13 +16,28 @@ import type { OrdemDeProducaoData } from "@/lib/services/ordens-producao"
 const ROTA = "/api/v1/producao/ordens"
 const ROTULOS = { ABERTA: "Aberta", EM_ANDAMENTO: "Em andamento", CONCLUIDA: "Concluída" }
 
+function lotesSugeridos(ordem: OrdemDeProducaoData): Record<string, DadosDoLote> {
+  let sequencia = 0
+  const sugeridos: Record<string, DadosDoLote> = {}
+  for (const item of ordem.itens) {
+    if (!item.estocavel) continue
+    sequencia += 1
+    sugeridos[item.id] = sugestaoDeLoteDaProducao({
+      data: ordem.data,
+      sequencia,
+      validadeDias: item.validadeDias,
+    })
+  }
+  return sugeridos
+}
+
 export function OrdemDoDia({ inicial, periodo, podeGerar }: {
   inicial: OrdemDeProducaoData | null
   periodo: PeriodoDaRequisicao
   podeGerar: boolean
 }) {
   const [ordem, setOrdem] = useState(inicial)
-  const [lotes, setLotes] = useState<Record<string, DadosDoLote>>({})
+  const [lotes, setLotes] = useState<Record<string, DadosDoLote>>(() => (inicial ? lotesSugeridos(inicial) : {}))
   const [edicoes, setEdicoes] = useState<Record<string, string>>({})
   const [ocupado, setOcupado] = useState(false)
   const [confirmando, setConfirmando] = useState(false)
@@ -29,12 +45,21 @@ export function OrdemDoDia({ inicial, periodo, podeGerar }: {
   const encerrada = ordem?.status === "CONCLUIDA"
   const quantidade = (item: OrdemDeProducaoData["itens"][number]) => edicoes[item.id] ?? String(item.qtdeProduzida)
   const valido = ordem?.itens.every((item) => /^\d+$/.test(quantidade(item)) && Number(quantidade(item)) <= 2147483647)
+  const validadeFaltando = ordem?.itens.some(
+    (item) =>
+      item.estocavel
+      && item.exigeValidade
+      && Number(quantidade(item)) > 0
+      && !lotes[item.id]?.validade,
+  )
 
   async function executar(acao: () => Promise<OrdemDeProducaoData>) {
     setOcupado(true)
     setErro("")
     try {
-      setOrdem(await acao())
+      const atualizada = await acao()
+      setOrdem(atualizada)
+      setLotes(lotesSugeridos(atualizada))
       setEdicoes({})
       setConfirmando(false)
     } catch (falha) {
@@ -46,6 +71,10 @@ export function OrdemDoDia({ inicial, periodo, podeGerar }: {
 
   function salvar(concluir: boolean) {
     if (!ordem || !valido || ocupado) return
+    if (concluir && validadeFaltando) {
+      setErro("Informe a validade dos produtos que exigem lote com validade.")
+      return
+    }
     return executar(() => aplicarParcial(`${ROTA}/${ordem.id}/itens`, {
       concluir, itens: ordem.itens.map((item) => ({ id: item.id, quantidade: Number(quantidade(item)), ...(concluir && item.estocavel && Number(quantidade(item)) > 0 ? lotes[item.id] : {}) })),
     }))

@@ -169,9 +169,9 @@ export function PainelFinanceiro({
         <FechamentoDoPeriodo fechamento={fechamento} />
         <CmvDoPeriodo cmv={cmv} />
         <VStack gap={6}>
-          <Text color="secondary">Margem pelo custo do pedido (com descontos e taxas). Entrega fica fora da receita de produtos.</Text>
+          <Text color="secondary">Margem pelo custo do pedido (com descontos e taxas). Entrega fica fora da receita de produtos. A margem realizada da produção aparece no bloco CMV acima.</Text>
           <TabelaDeMargens titulo="Margem por pedido" linhas={margens.porPedido} colunas={colunasPedidos} />
-          <TabelaDeMargens titulo="Margem por produto" linhas={margens.porProduto} colunas={colunasProdutos} />
+          <TabelaDeMargens titulo="Margem por produto (venda)" linhas={margens.porProduto} colunas={colunasProdutos} />
         </VStack>
       </VStack>
     </LayoutContent>}

@@ -5,6 +5,7 @@ import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl"
 import { Selector } from "@astryxdesign/core/Selector"
 import { StackItem } from "@astryxdesign/core/Stack"
 import { StatusDot } from "@astryxdesign/core/StatusDot"
@@ -14,7 +15,11 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import type { ISODateString } from "@/lib/domain/datas"
-import { descreverPendentes, descreverPeriodo } from "@/lib/domain/lista-compras-texto"
+import {
+  descreverPendentes,
+  descreverPeriodo,
+  type AgrupamentoDaLista,
+} from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 import { ErroApi, atualizar } from "@/lib/http/cliente"
 
@@ -52,6 +57,7 @@ export function TelaDaLista({ lista, fuso, hojeRecebimento }: { lista: DadosDaLi
   )
   const [emEnvio, setEmEnvio] = useState<ReadonlySet<string>>(new Set())
   const [erro, setErro] = useState<string | null>(null)
+  const [agrupamento, setAgrupamento] = useState<AgrupamentoDaLista>("categoria")
 
   const itens = lista.itens.map((item) => ({ ...item, comprado: marcados[item.id] ?? item.comprado }))
   const aComprar = itens.filter((item) => item.embalagens > 0)
@@ -122,7 +128,17 @@ export function TelaDaLista({ lista, fuso, hojeRecebimento }: { lista: DadosDaLi
 
       {erro ? <Banner status="error" title="Marcação não salva" description={erro} collapsible={false} /> : null}
 
-      <AcoesDeCompartilhamento listaId={lista.id} />
+      <SegmentedControl
+        label="Agrupar por"
+        value={agrupamento}
+        onChange={(valor) => setAgrupamento(valor as AgrupamentoDaLista)}
+        size="sm"
+      >
+        <SegmentedControlItem value="categoria" label="Categoria" />
+        <SegmentedControlItem value="fornecedor" label="Fornecedor" />
+      </SegmentedControl>
+
+      <AcoesDeCompartilhamento listaId={lista.id} agrupamento={agrupamento} />
       {hojeRecebimento && aComprar.length > 0
         ? <ReceberItensDaLista listaId={lista.id} itens={aComprar} hoje={hojeRecebimento} />
         : null}
@@ -130,7 +146,13 @@ export function TelaDaLista({ lista, fuso, hojeRecebimento }: { lista: DadosDaLi
       {itens.length === 0 ? (
         <EmptyState isCompact title="Lista sem itens" description="Esta versão não tem insumos para comprar." />
       ) : (
-        <ItensDaLista itens={itens} celular={celular} emEnvio={emEnvio} onMarcar={marcar} />
+        <ItensDaLista
+          itens={itens}
+          celular={celular}
+          emEnvio={emEnvio}
+          onMarcar={marcar}
+          agrupamento={agrupamento}
+        />
       )}
 
       <Text color="secondary">{lista.observacao}</Text>

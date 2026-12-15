@@ -33,11 +33,16 @@ interface Produto {
   precoVendaCentavos: number
   custoTotalCentavos: number | null
   margemAlvoPercent: number | null
+  /** Margem planejada (ficha × preço). */
   margemRealPercent: number | null
+  /** Margem realizada na produção (30 dias). */
+  margemRealizadaPercent: number | null
+  usouCustoCadastro?: boolean
+  causasDesvio?: string[]
   ativo: boolean
 }
 type Linha = Produto & Record<string, unknown>
-type SortKey = "nome" | "categoria" | "cliente" | "preco" | "custo" | "margem"
+type SortKey = "nome" | "categoria" | "cliente" | "preco" | "custo" | "margem" | "realizada"
 
 export function ListaDeProdutos({
   inicial,
@@ -85,6 +90,7 @@ export function ListaDeProdutos({
       preco: (a, b) => a.precoVendaCentavos - b.precoVendaCentavos,
       custo: (a, b) => (a.custoTotalCentavos ?? 0) - (b.custoTotalCentavos ?? 0),
       margem: (a, b) => (a.margemRealPercent ?? -999) - (b.margemRealPercent ?? -999),
+      realizada: (a, b) => (a.margemRealizadaPercent ?? -999) - (b.margemRealizadaPercent ?? -999),
     },
   })
   const sortablePlugin = useTableSortable<Linha, SortKey>(sortConfig)
@@ -96,7 +102,18 @@ export function ListaDeProdutos({
     { key: "preco", header: "Preço", renderCell: (p) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.precoVendaCentavos / 100), sortable: true },
     ...(verCusto ? [
       { key: "custo", header: "Custo", renderCell: (p: Linha) => p.custoTotalCentavos === null ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.custoTotalCentavos / 100), sortable: true },
-      { key: "margem", header: "Margem real", renderCell: (p: Linha) => { const margem = p.margemRealPercent ?? 0; const variant = margem < 0 ? "error" : margem < (p.margemAlvoPercent ?? 40) / 2 ? "warning" : "success"; return <HStack gap={2} vAlign="center"><StatusDot variant={variant} label={margem < 0 ? "Negativa" : variant === "warning" ? "Atenção" : "OK"} /><Text>{formatarPercentual(margem)}</Text></HStack> }, sortable: true },
+      { key: "margem", header: "Margem planejada", renderCell: (p: Linha) => { const margem = p.margemRealPercent ?? 0; const variant = margem < 0 ? "error" : margem < (p.margemAlvoPercent ?? 40) / 2 ? "warning" : "success"; return <HStack gap={2} vAlign="center"><StatusDot variant={variant} label={margem < 0 ? "Negativa" : variant === "warning" ? "Atenção" : "OK"} /><Text>{formatarPercentual(margem)}</Text></HStack> }, sortable: true },
+      { key: "realizada", header: "Margem realizada", renderCell: (p: Linha) => {
+        if (p.margemRealizadaPercent === null || p.margemRealizadaPercent === undefined) return <Text color="secondary">—</Text>
+        const margem = p.margemRealizadaPercent
+        const variant = margem < 0 ? "error" : margem < (p.margemAlvoPercent ?? 40) / 2 ? "warning" : "success"
+        return (
+          <HStack gap={2} vAlign="center">
+            <StatusDot variant={variant} label={margem < 0 ? "Negativa" : variant === "warning" ? "Atenção" : "OK"} />
+            <Text>{formatarPercentual(margem)}{p.usouCustoCadastro ? " *" : ""}</Text>
+          </HStack>
+        )
+      }, sortable: true },
     ] : []),
     { key: "situacao", header: "Situação", renderCell: (p) => p.ativo ? "Ativo" : "Inativo" },
     ...(podeEditar ? [{ key: "duplicar", header: "Ações", renderCell: (p: Linha) => <Button label="Duplicar" variant="secondary" size="sm" onClick={() => void duplicar(p.id)} /> }] : []),
@@ -170,7 +187,7 @@ export function ListaDeProdutos({
                       key={p.id}
                       titulo={p.nome}
                       subtitulo={[p.cliente?.nome, p.categoria?.nome].filter(Boolean).join(" · ") || undefined}
-                      descricao={verCusto ? `Custo: ${p.custoTotalCentavos === null ? "—" : formatarDinheiro(p.custoTotalCentavos)} · Margem real: ${p.margemRealPercent === null ? "—" : formatarPercentual(p.margemRealPercent)}` : undefined}
+                      descricao={verCusto ? `Custo: ${p.custoTotalCentavos === null ? "—" : formatarDinheiro(p.custoTotalCentavos)} · Planejada: ${p.margemRealPercent === null ? "—" : formatarPercentual(p.margemRealPercent)} · Realizada: ${p.margemRealizadaPercent === null || p.margemRealizadaPercent === undefined ? "—" : formatarPercentual(p.margemRealizadaPercent)}` : undefined}
                       valor={formatarDinheiro(p.precoVendaCentavos)}
                       status={p.ativo ? undefined : { variant: "neutral", label: "Inativo" }}
                       href={podeEditar ? `/produtos/${p.id}` : undefined}

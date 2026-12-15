@@ -1,5 +1,10 @@
 import { expect, it } from "vitest"
-import { alertaDeValidade, alocarBaixa } from "./lotes-estoque"
+import {
+  alertaDeValidade,
+  alocarBaixa,
+  codigoDeLoteDaProducao,
+  sugestaoDeLoteDaProducao,
+} from "./lotes-estoque"
 
 it("prioriza validade e antiguidade e preserva o saldo quando falta quantidade utilizável", () => {
   const lotes = [
@@ -18,4 +23,16 @@ it("inclui hoje e o sétimo dia na janela de vencimento", () => {
   expect(alertaDeValidade("2026-12-04", "2026-12-04")).toBe("vencendo")
   expect(alertaDeValidade("2026-12-11", "2026-12-04")).toBe("vencendo")
   expect(alertaDeValidade("2026-12-12", "2026-12-04")).toBeNull()
+})
+
+it("monta código legível e validade sugerida do lote de produção (#195)", () => {
+  expect(codigoDeLoteDaProducao("2026-12-15", 1)).toBe("OP-20261215-1")
+  expect(codigoDeLoteDaProducao("2026-12-15", 3)).toBe("OP-20261215-3")
+  expect(sugestaoDeLoteDaProducao({ data: "2026-12-15", sequencia: 1, validadeDias: 3 })).toEqual({
+    codigoLote: "OP-20261215-1",
+    validade: "2026-12-18",
+  })
+  expect(sugestaoDeLoteDaProducao({ data: "2026-12-15", sequencia: 2, validadeDias: null })).toEqual({
+    codigoLote: "OP-20261215-2",
+  })
 })

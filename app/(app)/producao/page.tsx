@@ -77,7 +77,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   const exibirOrdem = periodo.de === periodo.ate && comEstoque
   const podeGerarOrdensDoPeriodo =
     comEstoque && periodo.de !== periodo.ate && diasDoPeriodo <= PERIODO_MAXIMO_ORDENS_EM_LOTE
-  const [{ producao, necessidades, quadro, fichasTecnicas }, ordem] = await Promise.all([
+  const [{ producao, necessidades, quadro, fichasTecnicas, preparosPorReceita }, ordem] = await Promise.all([
     obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo, hoje),
     exibirOrdem ? obterOrdemDoDia(contexto.tenantId, periodo.de) : null,
   ])
@@ -94,6 +94,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         produtos: producao.produtos,
         quadro,
         fichasTecnicas,
+        preparosPorReceita,
         necessidades: necessidades.necessidades,
         podeMarcarProducao: !comEstoque,
         podeGerarOrdensDoPeriodo,

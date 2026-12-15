@@ -77,8 +77,9 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
 
   const periodo = analise.data
   const comEstoque = contexto.modulos.includes("ESTOQUE")
+  const comNutricao = contexto.modulos.includes("NUTRICAO")
   const voltarHref = hrefVoltarDaProducaoFoco({ data, incluirPendentes: periodo.incluirPendentes })
-  const [{ quadro, fichasTecnicas }, ordem] = await Promise.all([
+  const [{ quadro, fichasTecnicas, preparosPorReceita }, ordem] = await Promise.all([
     obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo, hoje),
     comEstoque ? obterOrdemDoDia(contexto.tenantId, data) : null,
   ])
@@ -93,7 +94,12 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
       quantidadePlanejada: cartao.quantidadePlanejada,
       quantidadeProduzida: daOrdem?.qtdeProduzida ?? cartao.quantidadeConcluida,
       ...(daOrdem
-        ? { itemOrdemId: daOrdem.id, estocavel: daOrdem.estocavel }
+        ? {
+            itemOrdemId: daOrdem.id,
+            estocavel: daOrdem.estocavel,
+            validadeDias: daOrdem.validadeDias,
+            exigeValidade: daOrdem.exigeValidade,
+          }
         : {}),
     }
   })
@@ -104,10 +110,12 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         data,
         incluirPendentes: periodo.incluirPendentes,
         comEstoque,
+        comNutricao,
         ordemId: ordem?.id ?? null,
         ordemConcluida: ordem?.status === "CONCLUIDA",
         itens,
         fichasTecnicas,
+        preparosPorReceita,
         voltarHref,
       }}
     />

@@ -10,26 +10,32 @@ import type { ProgressoDeAtivacao } from "@/lib/services/onboarding"
 
 const ITENS = [
   {
-    chave: "insumo",
+    chave: "insumo" as const,
     rotulo: "Cadastrar o primeiro insumo",
     descricao: "Ingredientes e embalagens, com o preço de compra.",
     href: "/insumos/novo",
   },
   {
-    chave: "receita",
+    chave: "receita" as const,
     rotulo: "Criar a primeira receita",
     descricao: "Rendimento, ingredientes e preparo.",
     href: "/receitas/nova",
   },
   {
-    chave: "produto",
+    chave: "produto" as const,
     rotulo: "Criar o primeiro produto",
     descricao: "Custo calculado e preço sugerido.",
     href: "/produtos/novo",
   },
-] as const
+  {
+    chave: "estoque" as const,
+    rotulo: "Contar o estoque",
+    descricao: "Saldo inicial dos insumos das receitas. Opcional: pode pular e retomar depois.",
+    href: "/estoque/contagem-inicial",
+  },
+]
 
-/** Checklist de ativação com progresso real do catálogo (RF-003). */
+/** Checklist de ativação com progresso real do catálogo (RF-003 / #197). */
 export function ChecklistDeAtivacao({ progresso }: { progresso: ProgressoDeAtivacao }) {
   const feitos = ITENS.filter((item) => progresso[item.chave]).length
   return (

@@ -32,7 +32,16 @@ function req(method: string, path: string, dados?: unknown) {
 }
 const params = { params: Promise.resolve({}) }
 const movimentar = (insumoId: string, tipo: string, quantidade: string) =>
-  POST(req("POST", "/api/v1/estoque/movimentacoes", { insumoId, tipo, quantidade, motivo: "Contagem da cozinha" }), params)
+  POST(
+    req("POST", "/api/v1/estoque/movimentacoes", {
+      insumoId,
+      tipo,
+      quantidade,
+      motivo: "Contagem da cozinha",
+      ...(tipo === "PERDA" ? { motivoPadrao: "OUTRO" } : {}),
+    }),
+    params,
+  )
 
 describe("RF-801/RF-802 estoque de insumos", () => {
   beforeEach(limparBanco)
@@ -54,10 +63,10 @@ describe("RF-801/RF-802 estoque de insumos", () => {
     Object.assign(sessao, { tenantId: outro.tenant.id, userId: outro.user.id })
     expect(await listarLotesDeEstoque(outro.tenant.id, "2026-12-04")).toEqual([])
     expect((await movimentar(outroId, "ENTRADA", "4")).status).toBe(201)
-    expect((await registrar({ insumoId: outroId, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte" })).status).toBe(409)
+    expect((await registrar({ insumoId: outroId, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte", motivoPadrao: "VENCIDO" })).status).toBe(409)
     expect((await db.loteEstoque.findUniqueOrThrow({ where: { id: lote!.id } })).quantidade.toNumber()).toBe(4)
     Object.assign(sessao, { tenantId: tenant.id })
-    expect((await registrar({ insumoId: id, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte" })).status).toBe(201)
+    expect((await registrar({ insumoId: id, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte", motivoPadrao: "VENCIDO" })).status).toBe(201)
     expect((await db.estoqueInsumo.findUniqueOrThrow({ where: { insumoId: id } })).qtdeAtual.toNumber()).toBe(0)
     expect(await listarLotesDeEstoque(tenant.id, "2026-12-04")).toEqual([])
   })

@@ -32,6 +32,10 @@ export interface ReceitaParaExplosao {
   rendimentoQtde: EntradaDecimal
   rendimentoUnidade: UnidadeDeEntrada
   perdaPercent: EntradaDecimal
+  /** Texto de preparo (só leitura na bancada; a explosão ignora). */
+  modoPreparo?: string | null
+  /** Tempo em minutos (só leitura na bancada; a explosão ignora). */
+  tempoPreparoMin?: number | null
   itens: readonly ItemDeReceitaParaExplosao[]
 }
 

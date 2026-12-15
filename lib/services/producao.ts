@@ -17,6 +17,7 @@ import type { PeriodoDaRequisicao } from "@/lib/schemas/producao"
 import { prismaDoTenant, type PrismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import { obterMarcacoesDoPeriodo } from "./marcacoes-producao"
+import { consolidarPreparosPorReceita, type PreparoConsolidado } from "@/lib/domain/preparo-consolidado"
 import { obterOrdensDoPeriodo, projetarFichasTecnicas, type FichaTecnicaDoProduto } from "./producao-quadro"
 
 /**
@@ -92,6 +93,8 @@ async function carregarCatalogo(db: PrismaDoTenant, produtoIds: string[], consid
     rendimentoQtde: true,
     rendimentoUnidade: true,
     perdaPercent: true,
+    modoPreparo: true,
+    tempoPreparoMin: true,
     itens: { select: { insumoId: true, subReceitaId: true, quantidade: true, unidade: true, quantidadeEhBruta: true } },
   } as const
   const nivel1 = await db.receita.findMany({
@@ -304,12 +307,16 @@ export async function obterProducaoCompleta(
   necessidades: ReturnType<typeof projetarNecessidades>
   quadro: ColunaDoQuadroDeProducao[]
   fichasTecnicas: Record<string, FichaTecnicaDoProduto>
+  preparosPorReceita: PreparoConsolidado[]
 }> {
   const verCusto = exigirAcessoAProducao(papel)
   const calculado = await calcularPlanoDoPeriodo(tenantId, periodo)
   const ordensPorData = calculado.estoqueAtivo ? await obterOrdensDoPeriodo(tenantId, periodo) : undefined
   const marcacoesPorData = calculado.estoqueAtivo ? undefined : await obterMarcacoesDoPeriodo(tenantId, periodo)
   const dataHoje = hoje ?? hojeNoFuso(calculado.fuso)
+  const totais = calculado.plano.totaisPorProduto
+    .filter((t) => t.quantidade > 0)
+    .map((t) => ({ produtoId: t.produtoId, quantidade: t.quantidade }))
   return {
     producao: projetarProducao(calculado, verCusto),
     necessidades: projetarNecessidades(calculado, verCusto),
@@ -323,5 +330,6 @@ export async function obterProducaoCompleta(
       verCusto,
     }),
     fichasTecnicas: projetarFichasTecnicas(calculado),
+    preparosPorReceita: totais.length === 0 ? [] : consolidarPreparosPorReceita(totais, calculado.catalogo),
   }
 }

@@ -3,6 +3,7 @@ import autoTable, { type CellDef } from "jspdf-autotable"
 
 import {
   agruparPorCategoria,
+  agruparPorFornecedor,
   dataBrasileira,
   descreverEmbalagens,
   descreverPendentes,
@@ -10,6 +11,7 @@ import {
   dinheiro,
   formatarQuantidade,
   montarTextoDaLista,
+  type AgrupamentoDaLista,
   type ListaParaExportar,
 } from "@/lib/domain/lista-compras-texto"
 import type { PapelMembro } from "@/lib/generated/prisma/enums"
@@ -17,8 +19,8 @@ import { obterLista, type ListaDeCompras } from "@/lib/services/listas-compras"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 /**
- * Compartilhamento da lista de compras (RF-508): texto para WhatsApp e PDF monocromático. A fonte é
- * sempre o snapshot persistido, já projetado por papel em `obterLista` (D50): quem não vê custo nunca
+ * Compartilhamento da lista de compras (RF-508 / #199): texto para WhatsApp e PDF monocromático. A fonte
+ * é sempre o snapshot persistido, já projetado por papel em `obterLista` (D50): quem não vê custo nunca
  * recebe texto nem bytes com custo. Nenhum envio automático e nenhum endpoint público.
  */
 
@@ -29,14 +31,32 @@ function paraExportar(lista: ListaDeCompras): ListaParaExportar {
     periodo: lista.periodo,
     incluirPendentes: lista.incluirPendentes,
     geradaEm: lista.geradaEm,
-    itens: lista.itens.filter((item) => item.embalagens > 0).map((item) => ({ ...item, unidade: item.unidade as "G" | "ML" | "UN" })),
+    itens: lista.itens
+      .filter((item) => item.embalagens > 0)
+      .map((item) => ({
+        nome: item.nome,
+        categoria: item.categoria,
+        fornecedor: item.fornecedorPadrao,
+        unidade: item.unidade as "G" | "ML" | "UN",
+        quantidadeNecessaria: item.quantidadeNecessaria,
+        quantidadeAComprar: item.quantidadeAComprar,
+        embalagem: item.embalagem,
+        embalagens: item.embalagens,
+        comprado: item.comprado,
+        ...("custoEstimadoCentavos" in item ? { custoEstimadoCentavos: item.custoEstimadoCentavos } : {}),
+      })),
     ...("custoEstimadoCentavos" in lista ? { custoEstimadoCentavos: lista.custoEstimadoCentavos } : {}),
   }
 }
 
-export async function gerarTextoDaLista(tenantId: string, papel: PapelMembro, listaId: string) {
+export async function gerarTextoDaLista(
+  tenantId: string,
+  papel: PapelMembro,
+  listaId: string,
+  agrupamento: AgrupamentoDaLista = "categoria",
+) {
   const lista = await obterLista(tenantId, papel, listaId)
-  return { titulo: lista.titulo, texto: montarTextoDaLista(paraExportar(lista)) }
+  return { titulo: lista.titulo, texto: montarTextoDaLista(paraExportar(lista), agrupamento) }
 }
 
 const PRETO = 0
@@ -44,7 +64,12 @@ const CINZA_CLARO = 235
 const BRANCO = 255
 
 /** PDF só em preto, branco e cinza claro, legível em impressora comum (padrão do recibo). */
-export async function gerarPdfDaLista(tenantId: string, papel: PapelMembro, listaId: string): Promise<{ nomeDoArquivo: string; pdf: Uint8Array }> {
+export async function gerarPdfDaLista(
+  tenantId: string,
+  papel: PapelMembro,
+  listaId: string,
+  agrupamento: AgrupamentoDaLista = "categoria",
+): Promise<{ nomeDoArquivo: string; pdf: Uint8Array }> {
   const lista = await obterLista(tenantId, papel, listaId)
   const negocio = await prismaDoTenant(tenantId).tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { nome: true } })
   const dados = paraExportar(lista)
@@ -61,8 +86,12 @@ export async function gerarPdfDaLista(tenantId: string, papel: PapelMembro, list
 
   const colunas = ["Comprado", "Insumo", "Falta comprar", "Embalagens", ...(comCusto ? ["Custo"] : [])]
   const corpo: (string | CellDef)[][] = []
-  for (const grupo of agruparPorCategoria(dados.itens)) {
-    corpo.push([{ content: grupo.categoria, colSpan: colunas.length, styles: { fontStyle: "bold", fillColor: CINZA_CLARO } }])
+  const grupos =
+    agrupamento === "fornecedor"
+      ? agruparPorFornecedor(dados.itens).map((g) => ({ titulo: g.fornecedor, itens: g.itens }))
+      : agruparPorCategoria(dados.itens).map((g) => ({ titulo: g.categoria, itens: g.itens }))
+  for (const grupo of grupos) {
+    corpo.push([{ content: grupo.titulo, colSpan: colunas.length, styles: { fontStyle: "bold", fillColor: CINZA_CLARO } }])
     for (const item of grupo.itens) {
       corpo.push([
         item.comprado ? "[x] comprado" : "[ ] pendente",

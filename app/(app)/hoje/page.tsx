@@ -9,6 +9,7 @@ import { PainelDeHojeTela } from "@/components/hoje/painel-de-hoje"
 import { ehDataValida, hojeNoFuso, type ISODateString } from "@/lib/domain/datas"
 import { podeAcessarEstoque } from "@/lib/domain/permissoes"
 import { listarLotesDeEstoque } from "@/lib/services/consulta-de-lotes"
+import { diasComMarcacaoLeveRecente } from "@/lib/services/contagem-inicial-estoque"
 import { obterPainelDeHoje } from "@/lib/services/hoje"
 import { obterNegocio } from "@/lib/services/negocio"
 import { faltasDoProgresso, onboardingConcluido, progressoDeAtivacao } from "@/lib/services/onboarding"
@@ -39,16 +40,21 @@ async function Conteudo({ searchParams }: { searchParams: Promise<{ data?: strin
   const hoje = hojeNoFuso(timezone)
   const pedida = Array.isArray(parametros.data) ? parametros.data[0] : parametros.data
   const data = pedida && ehDataValida(pedida) ? (pedida as ISODateString) : hoje
-  const [painel, lotes] = await Promise.all([
+  const comEstoque = contexto.modulos.includes("ESTOQUE")
+  const [painel, lotes, diasComMarcacao] = await Promise.all([
     obterPainelDeHoje(contexto.tenantId, contexto.papel, data),
-    contexto.modulos.includes("ESTOQUE") && podeAcessarEstoque(contexto.papel)
+    comEstoque && podeAcessarEstoque(contexto.papel)
       ? listarLotesDeEstoque(contexto.tenantId, hoje)
       : Promise.resolve([]),
+    !comEstoque && (contexto.papel === "DONO" || contexto.papel === "GERENTE")
+      ? diasComMarcacaoLeveRecente(contexto.tenantId, hoje)
+      : Promise.resolve(0),
   ])
   const faltas = faltasDoProgresso(progresso)
   const descricaoBanner = faltas.length
     ? `Ainda falta ${faltas.join(", ")}.`
     : "Termine a configuração inicial para liberar os próximos passos."
+  const sugerirEstoque = !comEstoque && diasComMarcacao >= 3
 
   return (
     <VStack gap={5}>
@@ -61,6 +67,15 @@ async function Conteudo({ searchParams }: { searchParams: Promise<{ data?: strin
           endContent={<Button label="Continuar configuração" href="/onboarding" variant="primary" size="sm" />}
         />
       )}
+      {sugerirEstoque ? (
+        <Banner
+          status="warning"
+          title="Estoque ainda desligado"
+          description="A cozinha já marca o produzido há alguns dias só no caderno. Conte o saldo inicial para liberar lote, validade e baixa automática."
+          collapsible={false}
+          endContent={<Button label="Contar o estoque" href="/estoque/contagem-inicial" variant="primary" size="sm" />}
+        />
+      ) : null}
       <PainelDeHojeTela
         painel={painel}
         hoje={hoje}

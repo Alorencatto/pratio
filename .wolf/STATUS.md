@@ -1,7 +1,12 @@
 # Session Status
 
 **Updated:** 2026-12-17
-**Focus:** Backlog de produção — #194 F1, #195 F2 e #196 F3 entregues.
+**Focus:** #207 / RF-1307 — investigação e correção parcial, ainda não concluída.
+
+## Em andamento — #207
+- Na preparação, `transacaoDaAcao` reserva conexão enquanto `conferirAgendaDoPedido` solicitava outra; `lib/prisma.ts` limita a uma conexão por instância em produção. Isso pode impedir a agenda de avançar até expirar a transação. A correção parcial passa a transação à agenda; o teste unitário valida o encaminhamento, mas não reproduz o incidente em banco.
+- Confirmação ainda não é atômica: `concluirCriacaoPedidoStandalone` grava pedido antes de marcar ação executada. Falha entre essas etapas ou confirmações concorrentes podem duplicar pedido. Não considerar a issue concluída; faltam correção, testes com efeitos persistidos e diagnóstico/reprodução controlada do timeout.
+- Não testar com pedidos reais. Não foi verificado o banco de produção nem a causa específica do incidente.
 
 ## Done
 - Design system — fases 0 e 1, ADR 0092 e amostra de Hoje/Produção (sessão 13/12).

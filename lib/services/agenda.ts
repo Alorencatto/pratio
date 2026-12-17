@@ -16,7 +16,7 @@ import type { PapelMembro } from "@/lib/generated/prisma/enums"
 import { conflito, naoEncontrado } from "@/lib/http/erros"
 import type { DadosBloqueioAgenda, DadosConferirAgenda, DadosFuncionamento } from "@/lib/schemas/agenda"
 import { registrarAuditoria } from "@/lib/services/auditoria"
-import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
 const SELECT_CONFIG = {
   timezone: true,
@@ -47,8 +47,7 @@ function configDe(tenant: ConfigAgenda): ConfigAgenda {
   }
 }
 
-async function carregarContexto(tenantId: string) {
-  const db = prismaDoTenant(tenantId)
+async function carregarContexto(tenantId: string, db: TransacaoDoTenant = prismaDoTenant(tenantId)) {
   const [tenant, bloqueios] = await Promise.all([
     db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: SELECT_CONFIG }),
     db.bloqueioAgenda.findMany({ orderBy: { inicio: "asc" } }),
@@ -64,8 +63,8 @@ async function carregarContexto(tenantId: string) {
   }
 }
 
-async function pedidosDoIntervalo(tenantId: string, de: ISODateString, ate: ISODateString, excluirPedidoId?: string) {
-  return prismaDoTenant(tenantId).pedido.findMany({
+async function pedidosDoIntervalo(tenantId: string, de: ISODateString, ate: ISODateString, excluirPedidoId?: string, db: TransacaoDoTenant = prismaDoTenant(tenantId)) {
+  return db.pedido.findMany({
     where: {
       dataEntrega: { gte: paraDataDoBanco(de), lte: paraDataDoBanco(ate) },
       status: { not: "CANCELADO" },
@@ -169,13 +168,13 @@ export async function obterDiaDaAgenda(tenantId: string, papel: PapelMembro, dat
   }
 }
 
-export async function conferirAgendaDoPedido(tenantId: string, dados: DadosConferirAgenda, agora = new Date()): Promise<AvisoDaAgenda[]> {
-  const { config, bloqueios } = await carregarContexto(tenantId)
-  const pedidos = await pedidosDoIntervalo(tenantId, dados.data as ISODateString, dados.data as ISODateString, dados.pedidoId)
+export async function conferirAgendaDoPedido(tenantId: string, dados: DadosConferirAgenda, agora = new Date(), db: TransacaoDoTenant = prismaDoTenant(tenantId)): Promise<AvisoDaAgenda[]> {
+  const { config, bloqueios } = await carregarContexto(tenantId, db)
+  const pedidos = await pedidosDoIntervalo(tenantId, dados.data as ISODateString, dados.data as ISODateString, dados.pedidoId, db)
   const ocupacao = ocupacaoDosPedidos(pedidos)
   const ids = [...new Set(dados.itens.map((item) => item.produtoId))]
   const produtos = ids.length
-    ? await prismaDoTenant(tenantId).produto.findMany({
+    ? await db.produto.findMany({
         where: { id: { in: ids } },
         select: { id: true, nome: true, capacidadeDiaria: true },
       })

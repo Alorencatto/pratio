@@ -89,7 +89,7 @@ export async function prepararCriacaoPedido(
   const avisos = await conferirAgendaDoPedido(ctx.tenantId, {
     data: dados.dataEntrega,
     itens: dados.itens.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade })),
-  })
+  }, agora, tx)
 
   const linhasItens = itens.map(
     (i) => `· ${i.quantidade}× ${i.nome} (${formatarReais(i.precoUnitarioCentavos * i.quantidade)})`,

@@ -71,6 +71,18 @@ export const esquemaOrdensDoPeriodo = z
 
 export const esquemaAtualizarOrdem = z.object({
   concluir: z.boolean().default(false),
+  /** F3 (#196): permite concluir mesmo sem saldo suficiente, registrando a diferença como AJUSTE. */
+  registrarDivergencia: z.boolean().default(false),
+  /** Entrada rápida aplicada junto da conclusão, na mesma transação da baixa. */
+  entradasRapidas: z.array(z.object({
+    insumoId: z.string().min(1),
+    quantidade: z.string().regex(/^\d{1,9}(\.\d{1,3})?$/, "Informe uma quantidade com até três casas decimais."),
+    ...camposDoLote,
+  })).max(100).optional()
+    .refine((entradas) => !entradas || new Set(entradas.map(({ insumoId }) => insumoId)).size === entradas.length,
+      "Cada insumo deve aparecer uma única vez.")
+    .refine((entradas) => !entradas || entradas.every(({ quantidade }) => Number(quantidade) > 0),
+      "Informe uma quantidade maior que zero."),
   itens: z.array(z.object({
     id: z.string().min(1),
     quantidade: z.number().int().min(0).max(2147483647),

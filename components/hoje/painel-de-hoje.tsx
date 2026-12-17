@@ -98,6 +98,7 @@ export function PainelDeHojeTela({
             nutricao={painel.pendenciasNutricionais}
             alertasInflacao={painel.alertasInflacao}
             lotes={lotes}
+            divergencias={painel.divergenciasEstoque}
             hoje={hoje}
           />
         )}

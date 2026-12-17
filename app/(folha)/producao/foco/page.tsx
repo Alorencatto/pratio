@@ -93,7 +93,12 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
       quantidadePlanejada: cartao.quantidadePlanejada,
       quantidadeProduzida: daOrdem?.qtdeProduzida ?? cartao.quantidadeConcluida,
       ...(daOrdem
-        ? { itemOrdemId: daOrdem.id, estocavel: daOrdem.estocavel }
+        ? {
+            itemOrdemId: daOrdem.id,
+            estocavel: daOrdem.estocavel,
+            exigeValidade: daOrdem.exigeValidade,
+            validadeDias: daOrdem.validadeDias,
+          }
         : {}),
     }
   })
@@ -108,6 +113,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         ordemConcluida: ordem?.status === "CONCLUIDA",
         itens,
         fichasTecnicas,
+        lotesIniciais: ordem?.lotes ?? [],
         voltarHref,
       }}
     />

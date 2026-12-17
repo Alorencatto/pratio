@@ -89,7 +89,7 @@ export function FormularioCustoIndireto({
       router.refresh()
     } catch (falha) {
       if (falha instanceof ErroApi) {
-        const detalhe = falha.details?.[0]?.mensagem
+        const detalhe = falha.errosDeCampo[0]?.mensagem
         setErro(detalhe ? `${falha.message} ${detalhe}` : falha.message)
       } else {
         setErro("Não foi possível salvar. Tente de novo.")

@@ -92,6 +92,43 @@ describe("producao-impressao", () => {
     expect(folha.pedidosDistintos).toBe(1)
   })
 
+  it("leva insumos do dia e só inclui preparo quando pedido", () => {
+    const colunas = [
+      coluna({
+        data: "2026-12-07",
+        cartoes: [
+          {
+            produtoId: "p1",
+            nome: "Bolo",
+            data: "2026-12-07",
+            quantidadePlanejada: 2,
+            quantidadeConcluida: 0,
+            unidadesEmPedidosProntos: 0,
+            fonteProgresso: "pedidos",
+            divergente: false,
+            textoProgresso: "",
+            pedidos: [],
+          },
+        ],
+      }),
+    ]
+    const fichas = {
+      p1: {
+        insumos: [{ nome: "Farinha", unidade: "G" as const, quantidadePorUnidade: 250 }],
+        preparos: [{ nome: "Massa", modoPreparo: "Misture e asse.", tempoPreparoMin: 30 }],
+      },
+    }
+
+    const semPreparo = montarFolhaDeProducao(colunas, fichas)
+    expect(semPreparo.dias[0]?.produtos[0]?.insumos).toEqual([{ nome: "Farinha", unidade: "G", quantidade: 500 }])
+    expect(semPreparo.dias[0]?.produtos[0]?.preparos).toEqual([])
+
+    const comPreparo = montarFolhaDeProducao(colunas, fichas, { incluirPreparo: true })
+    expect(comPreparo.dias[0]?.produtos[0]?.preparos).toEqual([
+      { nome: "Massa", modoPreparo: "Misture e asse.", tempoPreparoMin: 30 },
+    ])
+  })
+
   it("descreve pedido e monta a URL da folha", () => {
     expect(descreverPedidoNaFolha({ id: "a", numero: 12, clienteNome: " Ana ", quantidade: 4 })).toBe(
       "#12 · Ana (4)",
@@ -102,5 +139,13 @@ describe("producao-impressao", () => {
     expect(
       urlDaFolhaDeProducao({ de: "2026-12-07", ate: "2026-12-09", incluirPendentes: true }),
     ).toBe("/producao/imprimir?de=2026-12-07&ate=2026-12-09&incluirPendentes=true")
+    expect(
+      urlDaFolhaDeProducao({
+        de: "2026-12-07",
+        ate: "2026-12-09",
+        incluirPendentes: false,
+        incluirPreparo: true,
+      }),
+    ).toBe("/producao/imprimir?de=2026-12-07&ate=2026-12-09&incluirPendentes=false&incluirPreparo=true")
   })
 })

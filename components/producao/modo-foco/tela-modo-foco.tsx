@@ -1,41 +1,31 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
-import { StackItem } from "@astryxdesign/core/Stack"
-import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRouter } from "next/navigation"
 
-import { ConfirmacaoDestrutiva } from "@/components/comuns/confirmacao-destrutiva"
-import { dataBrasileira } from "@/lib/domain/lista-compras-texto"
+import type { DadosDoLote } from "@/components/estoque/campos-do-lote"
+import { detalhesDeDivergencia, type DetalheDivergencia } from "@/lib/domain/divergencia-de-estoque"
+import { sugerirLotesDosItens } from "@/lib/domain/lote-producao"
 import { ErroApi, atualizar, aplicarParcial, postar } from "@/lib/http/cliente"
-import type { OrdemDeProducaoData } from "@/lib/services/ordens-producao"
+import type { LoteDaOrdem, OrdemDeProducaoData } from "@/lib/services/ordens-producao"
 
+import { AtalhoSair } from "./atalho-sair"
+import { CabecalhoModoFoco } from "./cabecalho-modo-foco"
 import { CartaoFocoProduto } from "./cartao-foco-produto"
-import { FichaNoFoco } from "./ficha-no-foco"
+import { DialogosDoModoFoco } from "./dialogos-do-modo-foco"
+import type { EntradaRapidaDeSaldo } from "./dialogo-divergencia"
+import { aplicarQuantidades, fundirComOrdem, mensagemDeFalha } from "./utilitarios-tela-modo-foco"
 import type { DadosDoModoFoco, ItemDoModoFoco } from "./tipos"
 
 type MarcacaoSalva = { quantidadeProduzida: number }
 
-function fundirComOrdem(itens: ItemDoModoFoco[], ordem: OrdemDeProducaoData): ItemDoModoFoco[] {
-  return itens.map((item) => {
-    const daOrdem = ordem.itens.find((o) => o.produtoId === item.produtoId)
-    if (!daOrdem) return item
-    return {
-      ...item,
-      itemOrdemId: daOrdem.id,
-      estocavel: daOrdem.estocavel,
-      quantidadeProduzida: daOrdem.qtdeProduzida,
-    }
-  })
-}
-
 /**
- * Modo foco de um dia: cartões grandes, −/+, ficha e conclusão com baixa (#150).
+ * Modo foco de um dia: cartões grandes, −/+, ficha e conclusão com baixa (#150, #195, #196).
  * Esc e "Sair" voltam à Produção no mesmo dia.
  */
 export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
@@ -48,25 +38,21 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
   const [tentativas, setTentativas] = useState<Record<string, number>>({})
   const [fichaProdutoId, setFichaProdutoId] = useState<string | null>(null)
   const [confirmandoBaixa, setConfirmandoBaixa] = useState(false)
+  const [preparando, setPreparando] = useState(false)
   const [baixando, setBaixando] = useState(false)
   const [erroGeral, setErroGeral] = useState<string | null>(null)
-
-  useEffect(() => {
-    function aoTecla(evento: KeyboardEvent) {
-      if (evento.key !== "Escape") return
-      evento.preventDefault()
-      router.push(dados.voltarHref)
-    }
-    window.addEventListener("keydown", aoTecla)
-    return () => window.removeEventListener("keydown", aoTecla)
-  }, [dados.voltarHref, router])
+  const [lotesPorProduto, setLotesPorProduto] = useState<Record<string, DadosDoLote>>({})
+  const [divergencias, setDivergencias] = useState<DetalheDivergencia[]>([])
+  const [erroDivergencia, setErroDivergencia] = useState<string | null>(null)
+  const [lotesDoDia, setLotesDoDia] = useState<LoteDaOrdem[]>(dados.lotesIniciais ?? [])
+  const [etiquetasAbertas, setEtiquetasAbertas] = useState(false)
 
   const diaLivre = itens.length === 0
   const itemDaFicha = itens.find((item) => item.produtoId === fichaProdutoId)
 
-  async function obterOrdemAtual(quantidades: Map<string, number>): Promise<{
+  async function garantirOrdem(quantidades: ReadonlyMap<string, number>): Promise<{
     id: string
-    itens: { id: string; quantidade: number }[]
+    itens: ItemDoModoFoco[]
   }> {
     let id = ordemId
     let atuais = itens
@@ -76,35 +62,51 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
         incluirPendentes: dados.incluirPendentes,
       })
       id = ordem.id
-      atuais = fundirComOrdem(atuais, ordem).map((item) => ({
-        ...item,
-        quantidadeProduzida: quantidades.get(item.produtoId) ?? item.quantidadeProduzida,
-      }))
+      atuais = aplicarQuantidades(fundirComOrdem(atuais, ordem), quantidades)
       setOrdemId(id)
       setItens(atuais)
     }
-    return {
-      id,
-      itens: atuais
-        .filter((item) => item.itemOrdemId)
-        .map((item) => ({
-          id: item.itemOrdemId!,
-          quantidade: quantidades.get(item.produtoId) ?? item.quantidadeProduzida,
-        })),
-    }
+    return { id: id!, itens: atuais }
   }
 
-  async function salvarComEstoque(quantidades: Map<string, number>, concluir: boolean) {
-    const ordem = await obterOrdemAtual(quantidades)
+  async function salvarComEstoque(
+    quantidades: ReadonlyMap<string, number>,
+    concluir: boolean,
+    opcoes: {
+      lotes?: Record<string, DadosDoLote>
+      registrarDivergencia?: boolean
+      entradasRapidas?: EntradaRapidaDeSaldo[]
+    } = {},
+  ) {
+    const { id, itens: atuais } = await garantirOrdem(quantidades)
+    const itensDoCorpo = atuais
+      .filter((item) => item.itemOrdemId)
+      .map((item) => {
+        const quantidade = quantidades.get(item.produtoId) ?? item.quantidadeProduzida
+        const lote = opcoes.lotes?.[item.produtoId]
+        return {
+          id: item.itemOrdemId!,
+          quantidade,
+          ...(concluir && item.estocavel && quantidade > 0 && lote
+            ? {
+                ...(lote.validade ? { validade: lote.validade } : {}),
+                ...(lote.codigoLote ? { codigoLote: lote.codigoLote } : {}),
+              }
+            : {}),
+        }
+      })
     const atualizada = await aplicarParcial<OrdemDeProducaoData>(
-      `/api/v1/producao/ordens/${ordem.id}/itens`,
-      { concluir, itens: ordem.itens },
+      `/api/v1/producao/ordens/${id}/itens`,
+      {
+        concluir,
+        ...(concluir && opcoes.registrarDivergencia ? { registrarDivergencia: true } : {}),
+        ...(concluir && opcoes.entradasRapidas?.length ? { entradasRapidas: opcoes.entradasRapidas } : {}),
+        itens: itensDoCorpo,
+      },
     )
-    setItens((anteriores) => fundirComOrdem(anteriores, atualizada).map((item) => ({
-      ...item,
-      quantidadeProduzida: quantidades.get(item.produtoId) ?? item.quantidadeProduzida,
-    })))
+    setItens((anteriores) => aplicarQuantidades(fundirComOrdem(anteriores, atualizada), quantidades))
     if (atualizada.status === "CONCLUIDA") setOrdemConcluida(true)
+    return atualizada
   }
 
   async function aplicarQuantidade(produtoId: string, proxima: number) {
@@ -138,23 +140,90 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
       )
       setErros((e) => ({
         ...e,
-        [produtoId]: falha instanceof ErroApi ? falha.message : "Não foi possível salvar. Tente de novo.",
+        [produtoId]: mensagemDeFalha(falha, "Não foi possível salvar. Tente de novo."),
       }))
     } finally {
       setOcupados((o) => ({ ...o, [produtoId]: false }))
     }
   }
 
-  async function concluirDia() {
+  async function abrirConclusao() {
+    setErroGeral(null)
+    setPreparando(true)
+    try {
+      const quantidades = new Map(itens.map((item) => [item.produtoId, item.quantidadeProduzida]))
+      const { itens: atuais } = await garantirOrdem(quantidades)
+      setLotesPorProduto(sugerirLotesDosItens(dados.data, atuais))
+      setConfirmandoBaixa(true)
+    } catch (falha) {
+      setErroGeral(mensagemDeFalha(falha, "Não foi possível preparar a conclusão. Tente de novo."))
+    } finally {
+      setPreparando(false)
+    }
+  }
+
+  function finalizarConclusao(atualizada: OrdemDeProducaoData) {
+    setConfirmandoBaixa(false)
+    setDivergencias([])
+    setErroDivergencia(null)
+    if (atualizada.lotes?.length) {
+      setLotesDoDia(atualizada.lotes)
+      setEtiquetasAbertas(true)
+    }
+  }
+
+  async function tratarFalhaDeConclusao(falha: unknown) {
+    if (falha instanceof ErroApi && falha.code === "SALDO_INSUFICIENTE") {
+      const detalhes = detalhesDeDivergencia(falha.details)
+      if (detalhes.length) {
+        setDivergencias(detalhes)
+        setErroDivergencia(null)
+        setConfirmandoBaixa(false)
+        return
+      }
+    }
+    setErroGeral(mensagemDeFalha(falha, "Não foi possível concluir o dia. Tente de novo."))
+  }
+
+  async function concluirDia(registrarDivergencia = false) {
     setBaixando(true)
     setErroGeral(null)
     try {
       const mapa = new Map(itens.map((item) => [item.produtoId, item.quantidadeProduzida]))
-      await salvarComEstoque(mapa, true)
-      setConfirmandoBaixa(false)
+      const atualizada = await salvarComEstoque(mapa, true, {
+        lotes: lotesPorProduto,
+        registrarDivergencia,
+      })
+      finalizarConclusao(atualizada)
       router.refresh()
     } catch (falha) {
-      setErroGeral(falha instanceof ErroApi ? falha.message : "Não foi possível concluir o dia. Tente de novo.")
+      await tratarFalhaDeConclusao(falha)
+    } finally {
+      setBaixando(false)
+    }
+  }
+
+  async function corrigirSaldo(entradas: EntradaRapidaDeSaldo[]) {
+    setBaixando(true)
+    setErroDivergencia(null)
+    try {
+      const mapa = new Map(itens.map((item) => [item.produtoId, item.quantidadeProduzida]))
+      const atualizada = await salvarComEstoque(mapa, true, {
+        lotes: lotesPorProduto,
+        entradasRapidas: entradas,
+      })
+      finalizarConclusao(atualizada)
+      router.refresh()
+    } catch (falha) {
+      if (falha instanceof ErroApi && falha.code === "SALDO_INSUFICIENTE") {
+        const detalhes = detalhesDeDivergencia(falha.details)
+        if (detalhes.length) {
+          setDivergencias(detalhes)
+          setErroDivergencia(falha.message)
+          return
+        }
+      }
+      setErroDivergencia(mensagemDeFalha(falha, "Não foi possível corrigir o saldo. Tente de novo."))
     } finally {
       setBaixando(false)
     }
@@ -163,6 +232,7 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
   if (diaLivre) {
     return (
       <VStack gap={5} padding={5} className="pratio-modo-foco">
+        <AtalhoSair href={dados.voltarHref} />
         <EmptyState
           title="Dia livre"
           description="Não há produtos planejados para este dia."
@@ -174,19 +244,8 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
 
   return (
     <VStack gap={5} padding={5} className="pratio-modo-foco">
-      <HStack gap={3} vAlign="center" wrap="wrap">
-        <StackItem size="fill">
-          <VStack gap={1}>
-            <Heading level={1}>Modo foco · {dataBrasileira(dados.data)}</Heading>
-            <Text color="secondary">
-              {dados.comEstoque
-                ? "Marque o produzido; a baixa de insumos só acontece ao concluir o dia."
-                : "Marque o produzido. Sem Estoque, não há baixa de insumos."}
-            </Text>
-          </VStack>
-        </StackItem>
-        <Button label="Sair" variant="secondary" size="lg" href={dados.voltarHref} />
-      </HStack>
+      <AtalhoSair href={dados.voltarHref} />
+      <CabecalhoModoFoco data={dados.data} comEstoque={dados.comEstoque} voltarHref={dados.voltarHref} />
 
       {erroGeral ? <Banner status="error" title={erroGeral} collapsible={false} /> : null}
       {ordemConcluida ? (
@@ -195,6 +254,9 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
           title="Dia concluído"
           description="A ordem deste dia já foi baixada no estoque."
           collapsible={false}
+          endContent={lotesDoDia.length > 0 ? (
+            <Button label="Etiquetas do dia" variant="secondary" size="sm" onClick={() => setEtiquetasAbertas(true)} />
+          ) : undefined}
         />
       ) : null}
 
@@ -223,28 +285,38 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
             label="Concluir o dia e dar baixa no estoque"
             variant="primary"
             size="lg"
-            isDisabled={baixando}
-            onClick={() => setConfirmandoBaixa(true)}
+            isDisabled={baixando || preparando}
+            isLoading={preparando}
+            onClick={() => void abrirConclusao()}
           />
         </HStack>
       ) : null}
 
-      <FichaNoFoco
-        nome={itemDaFicha?.nome ?? ""}
+      <DialogosDoModoFoco
+        itemDaFicha={itemDaFicha}
         ficha={fichaProdutoId ? dados.fichasTecnicas[fichaProdutoId] : undefined}
-        aberta={Boolean(fichaProdutoId)}
-        aoFechar={() => setFichaProdutoId(null)}
-      />
-
-      <ConfirmacaoDestrutiva
-        aberta={confirmandoBaixa}
-        aoFechar={() => setConfirmandoBaixa(false)}
-        titulo="Concluir o dia e dar baixa?"
-        descricao="A conclusão encerra a edição e desconta os insumos das quantidades produzidas."
-        rotuloAcao="Confirmar baixa"
-        varianteAcao="primary"
-        carregando={baixando}
-        aoConfirmar={concluirDia}
+        fichaAberta={Boolean(fichaProdutoId)}
+        aoFecharFicha={() => setFichaProdutoId(null)}
+        confirmandoBaixa={confirmandoBaixa}
+        itens={itens}
+        lotesPorProduto={lotesPorProduto}
+        alterarLote={(produtoId, novo) => setLotesPorProduto((atuais) => ({
+          ...atuais,
+          [produtoId]: { ...(atuais[produtoId] ?? {}), ...novo },
+        }))}
+        fecharConclusao={() => setConfirmandoBaixa(false)}
+        confirmarConclusao={() => concluirDia(false)}
+        baixando={baixando}
+        divergencias={divergencias}
+        fecharDivergencias={() => {
+          if (!baixando) setDivergencias([])
+        }}
+        registrarDivergencia={() => concluirDia(true)}
+        corrigirSaldo={corrigirSaldo}
+        erroDivergencia={erroDivergencia}
+        lotesDoDia={lotesDoDia}
+        etiquetasAbertas={etiquetasAbertas}
+        fecharEtiquetas={() => setEtiquetasAbertas(false)}
       />
     </VStack>
   )

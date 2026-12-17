@@ -25,18 +25,23 @@ export function montarPrazoDaEtiqueta(entrada: {
   const codigoLote = entrada.codigoLote?.trim() || null
   let fabricacao: string | null = null
   let validade: string | null = null
+  const dataFabricacao = entrada.dataFabricacao && ehDataValida(entrada.dataFabricacao)
+    ? entrada.dataFabricacao
+    : null
 
   if (entrada.validadeDoLote && ehDataValida(entrada.validadeDoLote)) {
+    // Lote do estoque: a etiqueta repete a validade e o código do lote e mostra a fabricação da produção.
     validade = formatarDataBr(entrada.validadeDoLote)
+    if (dataFabricacao) fabricacao = formatarDataBr(dataFabricacao)
   } else if (
-    entrada.dataFabricacao
-    && ehDataValida(entrada.dataFabricacao)
+    dataFabricacao
     && entrada.validadeDias !== null && entrada.validadeDias !== undefined
     && entrada.validadeDias >= 0
   ) {
-    fabricacao = formatarDataBr(entrada.dataFabricacao)
-    validade = formatarDataBr(somarDias(entrada.dataFabricacao as ISODateString, entrada.validadeDias))
+    fabricacao = formatarDataBr(dataFabricacao)
+    validade = formatarDataBr(somarDias(dataFabricacao as ISODateString, entrada.validadeDias))
   }
+  if (!fabricacao && dataFabricacao && codigoLote) fabricacao = formatarDataBr(dataFabricacao)
 
   const partes: string[] = []
   if (fabricacao) partes.push(`Fab: ${fabricacao}`)

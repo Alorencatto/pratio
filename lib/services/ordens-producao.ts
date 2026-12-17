@@ -1,7 +1,6 @@
 import { movimentarLotes } from "./lotes-estoque"
-import { z } from "zod"
+import { type z } from "zod"
 import { daDataDoBanco, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
-import { calcularBaixasDaProducao } from "@/lib/domain/consumo-da-producao"
 import { paraDecimal } from "@/lib/domain/decimal"
 import { explodirInsumos } from "@/lib/domain/explosao-insumos"
 import {
@@ -12,9 +11,10 @@ import {
 import { listarDatasDoPeriodo } from "@/lib/domain/producao-quadro"
 import { ErroDeNegocio, conflito, naoEncontrado } from "@/lib/http/erros"
 import type { PeriodoDaRequisicao, esquemaAtualizarOrdem } from "@/lib/schemas/producao"
-import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 import { creditarProdutoDaOrdem } from "./estoque-produtos"
 import { calcularPlanoDoPeriodo } from "./producao"
+import { aplicarEntradasRapidas, consumoDaOrdem, prepararBaixas, registrarDivergenciaDaProducao } from "./ordens-producao-estoque"
 
 const selecao = {
   id: true, data: true, status: true,
@@ -22,7 +22,7 @@ const selecao = {
     orderBy: { id: "asc" },
     select: {
       id: true, produtoId: true, qtdePlanejada: true, qtdeProduzida: true, consumoUnitario: true,
-      produto: { select: { nome: true, estoque: { select: { id: true } } } },
+      produto: { select: { nome: true, exigeValidade: true, validadeDias: true, estoque: { select: { id: true } } } },
     },
   },
 } as const
@@ -38,15 +38,57 @@ function projetarOrdem(ordem: Ordem) {
     id: ordem.id, data: daDataDoBanco(ordem.data), status: ordem.status,
     itens: ordem.itens.map(({ id, produtoId, produto, qtdePlanejada, qtdeProduzida }) => ({
       id, produtoId, nome: produto.nome, qtdePlanejada, qtdeProduzida, estocavel: Boolean(produto.estoque),
+      exigeValidade: produto.exigeValidade, validadeDias: produto.validadeDias,
     })),
   }
 }
 
-export type OrdemDeProducaoData = ReturnType<typeof projetarOrdem>
+export type OrdemDeProducaoData = ReturnType<typeof projetarOrdem> & { lotes?: LoteDaOrdem[] }
 
-export async function obterOrdemDoDia(tenantId: string, data: ISODateString) {
+/** Lote de produto criado ao concluir a ordem, usado nas etiquetas do dia (#195). */
+export interface LoteDaOrdem {
+  id: string
+  produtoId: string
+  nome: string
+  codigo: string
+  validade: ISODateString | null
+  quantidade: number
+}
+
+export type OrdemAtualizadaData = OrdemDeProducaoData
+
+type LeitorDeLotes = Pick<TransacaoDoTenant, "loteEstoque">
+
+async function lotesDaOrdem(db: LeitorDeLotes, ordemProducaoId: string): Promise<LoteDaOrdem[]> {
+  const lotes = await db.loteEstoque.findMany({
+    where: { ordemProducaoId, tipoItem: "PRODUTO" },
+    orderBy: [{ criadoEm: "asc" }, { id: "asc" }],
+    select: { id: true, produtoId: true, codigo: true, validade: true, quantidade: true, produto: { select: { nome: true } } },
+  })
+  return lotes.map((lote) => ({
+    id: lote.id,
+    produtoId: lote.produtoId!,
+    nome: lote.produto?.nome ?? "Produto",
+    codigo: lote.codigo,
+    validade: lote.validade ? daDataDoBanco(lote.validade) : null,
+    quantidade: lote.quantidade.toNumber(),
+  }))
+}
+
+function comLotes(ordem: OrdemDeProducaoData, lotes: LoteDaOrdem[]): OrdemDeProducaoData {
+  return lotes.length > 0 ? { ...ordem, lotes } : ordem
+}
+
+export async function obterOrdemDoDia(
+  tenantId: string,
+  data: ISODateString,
+): Promise<OrdemDeProducaoData | null> {
+  const db = prismaDoTenant(tenantId)
   const ordem = await buscarOrdem(tenantId, data)
-  return ordem ? projetarOrdem(ordem) : null
+  if (!ordem) return null
+  const base = projetarOrdem(ordem)
+  if (ordem.status !== "CONCLUIDA") return base
+  return comLotes(base, await lotesDaOrdem(db, ordem.id))
 }
 
 function erroPrisma(erro: unknown, codigo: string) {
@@ -106,20 +148,13 @@ export async function gerarOrdensDoPeriodo(tenantId: string, periodo: PeriodoDaR
   return montarResumoDasOrdensDoPeriodo(resultados)
 }
 
-const esquemaConsumo = z.array(z.object({
-  insumoId: z.string(), quantidade: z.string(), unidade: z.enum(["G", "ML", "UN"]),
-}))
-
-function consumoDaOrdem(ordem: Ordem, produzidas: ReadonlyMap<string, { quantidade: number }>) {
-  return calcularBaixasDaProducao(ordem.itens.map((item) => {
-    const consumo = esquemaConsumo.safeParse(item.consumoUnitario)
-    if (!consumo.success) throw conflito("ORDEM_SEM_FICHA", "A ordem não tem uma ficha de consumo registrada.")
-    return { produzida: produzidas.get(item.id)!.quantidade, insumos: consumo.data }
-  }))
-}
-
 /** RF-505/803. Quantidades, baixa e conclusão são confirmadas na mesma transação. */
-export async function atualizarOrdem(tenantId: string, userId: string, id: string, dados: z.infer<typeof esquemaAtualizarOrdem>) {
+export async function atualizarOrdem(
+  tenantId: string,
+  userId: string,
+  id: string,
+  dados: z.infer<typeof esquemaAtualizarOrdem>,
+): Promise<OrdemAtualizadaData> {
   const db = prismaDoTenant(tenantId)
   const itensEnviados = new Map(dados.itens.map((item) => [item.id, item]))
   for (let tentativa = 0; tentativa < 4; tentativa++) {
@@ -131,23 +166,32 @@ export async function atualizarOrdem(tenantId: string, userId: string, id: strin
           throw conflito("ITENS_DA_ORDEM_INVALIDOS", "Informe a quantidade produzida de todos os itens da ordem.")
         }
         if (ordem.status === "CONCLUIDA") {
-          if (dados.concluir && ordem.itens.every((item) => itensEnviados.get(item.id)?.quantidade === item.qtdeProduzida)) return projetarOrdem(ordem)
+          if (dados.concluir && ordem.itens.every((item) => itensEnviados.get(item.id)?.quantidade === item.qtdeProduzida)) {
+            return comLotes(projetarOrdem(ordem), await lotesDaOrdem(tx, id))
+          }
           throw conflito("ORDEM_CONCLUIDA", "Esta ordem já foi concluída.")
         }
 
         if (dados.concluir) {
-          for (const { insumoId, unidade, baixa } of consumoDaOrdem(ordem, itensEnviados)) {
-            const insumo = await tx.insumo.findFirst({ where: { id: insumoId }, select: { nome: true, unidadeBase: true, estoque: { select: { qtdeAtual: true } } } })
-            if (!insumo || insumo.unidadeBase !== unidade) {
-              throw conflito("UNIDADE_DA_ORDEM_ALTERADA", "A unidade de um insumo mudou após a geração da ordem.")
+          const consumos = consumoDaOrdem(ordem, itensEnviados)
+          await aplicarEntradasRapidas(tx, tenantId, userId, dados.entradasRapidas, consumos)
+          const preparadas = await prepararBaixas(tx, consumos, dados.registrarDivergencia)
+          for (const preparada of preparadas) {
+            const { insumoId, saldoAnterior, saldoExistente, faltante, nome, unidade } = preparada
+            const saldoAtual = saldoExistente.gt(0)
+              ? paraDecimal(saldoAnterior, "Saldo de estoque").minus(saldoExistente)
+              : paraDecimal(0, "Saldo de estoque")
+            if (saldoExistente.gt(0)) {
+              await tx.estoqueInsumo.update({ where: { insumoId }, data: { qtdeAtual: saldoAtual.toFixed(3) } })
+              await movimentarLotes(tx, {
+                tenantId, userId, insumoId, tipoItem: "INSUMO", tipo: "PRODUCAO", ordemProducaoId: id,
+              }, saldoAnterior, saldoAtual.toFixed(3), { somenteVigentes: true, quantidadeNegativa: true })
             }
-            const saldoAnterior = insumo.estoque?.qtdeAtual.toString() ?? "0"
-            const saldoAtual = paraDecimal(saldoAnterior, "Saldo de estoque").minus(baixa)
-            if (saldoAtual.lt(0)) throw conflito("SALDO_INSUFICIENTE", `Estoque insuficiente para ${insumo.nome}. Registre a entrada antes de concluir.`)
-            await tx.estoqueInsumo.update({ where: { insumoId }, data: { qtdeAtual: saldoAtual.toFixed(3) } })
-            await movimentarLotes(tx, {
-              tenantId, userId, insumoId, tipoItem: "INSUMO", tipo: "PRODUCAO", ordemProducaoId: id,
-            }, saldoAnterior, saldoAtual.toFixed(3), { somenteVigentes: true, quantidadeNegativa: true })
+            if (faltante.gt(0)) {
+              await registrarDivergenciaDaProducao(tx, {
+                tenantId, userId, ordemProducaoId: id, insumoId, nome, unidade, quantidade: faltante,
+              })
+            }
           }
         }
 
@@ -159,9 +203,11 @@ export async function atualizarOrdem(tenantId: string, userId: string, id: strin
           }
           await tx.ordemProducaoItem.update({ where: { id: itemId }, data: { qtdeProduzida } })
         }
-        return projetarOrdem(await tx.ordemProducao.update({
+        const atualizada = projetarOrdem(await tx.ordemProducao.update({
           where: { id }, data: { status: dados.concluir ? "CONCLUIDA" : "EM_ANDAMENTO" }, select: selecao,
         }))
+        if (!dados.concluir) return atualizada
+        return comLotes(atualizada, await lotesDaOrdem(tx, id))
       }, { isolationLevel: "Serializable" })
     } catch (erro) {
       if (!erroPrisma(erro, "P2034")) throw erro

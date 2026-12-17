@@ -29,9 +29,10 @@ export function errosDaApi(
   codigos: Record<string, string> = {},
 ): { erros: ErroDeCampo[]; geral: string } {
   if (!(erro instanceof ErroApi)) return { erros: [], geral: "Não foi possível salvar. Verifique a conexão e tente de novo." }
-  if (erro.status === 422 && erro.details?.length) {
+  const detalhes = erro.errosDeCampo
+  if (erro.status === 422 && detalhes.length) {
     const erros: ErroDeCampo[] = []
-    for (const d of erro.details) {
+    for (const d of detalhes) {
       if (erros.some((e) => e.campo === d.campo)) continue
       erros.push({ campo: d.campo, mensagem: traduzir(d.campo) ?? d.mensagem })
     }

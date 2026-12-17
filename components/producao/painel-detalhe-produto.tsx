@@ -15,6 +15,8 @@ import type { CartaoDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import { ROTULO_STATUS_PEDIDO, formatarReais } from "@/lib/domain/rotulos"
 import type { FichaTecnicaDoProduto } from "@/lib/services/producao"
 
+import { PreparoDaFichaView } from "./preparo-da-ficha"
+
 const QUANTIDADE = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 })
 
 /** Painel lateral com pedidos de origem, ficha técnica e insumos do cartão selecionado (RF-502/RF-505, #145). */
@@ -119,6 +121,8 @@ export function PainelDetalheProduto({
               <Text color="secondary">Nenhum insumo calculado para este produto.</Text>
             )}
           </VStack>
+
+          {fichaTecnica ? <PreparoDaFichaView preparos={fichaTecnica.preparos} /> : null}
 
           <HStack>
             <Button label="Fechar" variant="secondary" onClick={onFechar} />

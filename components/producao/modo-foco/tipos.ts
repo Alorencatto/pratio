@@ -1,5 +1,6 @@
 import type { ISODateString } from "@/lib/domain/datas"
 import type { FichaTecnicaDoProduto } from "@/lib/services/producao"
+import type { LoteDaOrdem } from "@/lib/services/ordens-producao"
 
 export type ItemDoModoFoco = {
   produtoId: string
@@ -9,6 +10,8 @@ export type ItemDoModoFoco = {
   /** Presente quando há ordem do dia (Estoque). */
   itemOrdemId?: string
   estocavel?: boolean
+  exigeValidade?: boolean
+  validadeDias?: number | null
 }
 
 export type DadosDoModoFoco = {
@@ -19,5 +22,7 @@ export type DadosDoModoFoco = {
   ordemConcluida: boolean
   itens: ItemDoModoFoco[]
   fichasTecnicas: Record<string, FichaTecnicaDoProduto>
+  /** Lotes já criados quando o dia aberto já estava concluído (#195). */
+  lotesIniciais?: LoteDaOrdem[]
   voltarHref: string
 }

@@ -54,7 +54,7 @@ describe("hoje-resumo", () => {
     expect(resumoDoDia({ totalDePedidos: 0, pendentes: 0, entregas: 0 })).toBe("Nenhum pedido nesta data.")
   })
 
-  it("soma os itens de Precisa de você", () => {
-    expect(totalPrecisaDeVoce({ pedidos: 2, nutricao: 1, inflacao: 0, validade: 3 })).toBe(6)
+  it("soma os itens de Precisa de você, incluindo divergências de estoque", () => {
+    expect(totalPrecisaDeVoce({ pedidos: 2, nutricao: 1, inflacao: 0, validade: 3, divergencias: 2 })).toBe(8)
   })
 })

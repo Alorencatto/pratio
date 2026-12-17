@@ -1,10 +1,11 @@
+import type { UnidadeBase } from "@/lib/domain/conversao-unidades"
 import type { ISODateString } from "@/lib/domain/datas"
 import type { ColunaDoQuadroDeProducao, PedidoOrigemDoCartao } from "@/lib/domain/producao-quadro"
 
 /**
  * Folha de impressão da produção (RF-511 / D93): só o necessário para a cozinha
- * trabalhar de pé — produtos, quantidades e pedidos de origem. Custo só entra
- * quando já veio no quadro (Dono/Gerente, D50); a Cozinha nunca o recebe.
+ * trabalhar de pé — produtos, quantidades, insumos do dia e pedidos de origem.
+ * Custo só entra quando já veio no quadro (Dono/Gerente, D50); a Cozinha nunca o recebe.
  */
 
 export interface PedidoNaFolha {
@@ -14,12 +15,32 @@ export interface PedidoNaFolha {
   quantidade: number
 }
 
+export interface InsumoNaFolha {
+  nome: string
+  unidade: UnidadeBase
+  quantidade: number
+}
+
+export interface PreparoNaFolha {
+  nome: string
+  modoPreparo: string | null
+  tempoPreparoMin: number | null
+}
+
+/** Ficha técnica já projetada sem custo (a mesma que alimenta o painel e o modo foco). */
+export interface FichaParaFolha {
+  insumos: readonly { nome: string; unidade: UnidadeBase; quantidadePorUnidade: number }[]
+  preparos: readonly PreparoNaFolha[]
+}
+
 export interface ProdutoNaFolha {
   produtoId: string
   nome: string
   quantidade: number
   custoEstimadoCentavos?: number
   pedidos: PedidoNaFolha[]
+  insumos: InsumoNaFolha[]
+  preparos: PreparoNaFolha[]
 }
 
 export interface DiaNaFolha {
@@ -44,8 +65,29 @@ function projetarPedido(pedido: PedidoOrigemDoCartao): PedidoNaFolha {
   }
 }
 
+function projetarInsumos(ficha: FichaParaFolha | undefined, quantidade: number): InsumoNaFolha[] {
+  return (ficha?.insumos ?? []).map((insumo) => ({
+    nome: insumo.nome,
+    unidade: insumo.unidade,
+    quantidade: insumo.quantidadePorUnidade * quantidade,
+  }))
+}
+
+function projetarPreparos(ficha: FichaParaFolha | undefined): PreparoNaFolha[] {
+  return (ficha?.preparos ?? []).map((preparo) => ({
+    nome: preparo.nome,
+    modoPreparo: preparo.modoPreparo,
+    tempoPreparoMin: preparo.tempoPreparoMin,
+  }))
+}
+
 /** Monta a folha a partir do quadro por dia (já projetado por papel). Dias livres saem fora. */
-export function montarFolhaDeProducao(colunas: readonly ColunaDoQuadroDeProducao[]): FolhaDeProducao {
+export function montarFolhaDeProducao(
+  colunas: readonly ColunaDoQuadroDeProducao[],
+  fichas: Readonly<Record<string, FichaParaFolha>> = {},
+  opcoes: { incluirPreparo?: boolean } = {},
+): FolhaDeProducao {
+  const incluirPreparo = opcoes.incluirPreparo ?? false
   const dias: DiaNaFolha[] = []
   const pedidosVistos = new Set<string>()
   let totalUnidades = 0
@@ -56,11 +98,14 @@ export function montarFolhaDeProducao(colunas: readonly ColunaDoQuadroDeProducao
 
     const produtos: ProdutoNaFolha[] = coluna.cartoes.map((cartao) => {
       for (const pedido of cartao.pedidos) pedidosVistos.add(pedido.id)
+      const ficha = fichas[cartao.produtoId]
       const base: ProdutoNaFolha = {
         produtoId: cartao.produtoId,
         nome: cartao.nome,
         quantidade: cartao.quantidadePlanejada,
         pedidos: cartao.pedidos.map(projetarPedido),
+        insumos: projetarInsumos(ficha, cartao.quantidadePlanejada),
+        preparos: incluirPreparo ? projetarPreparos(ficha) : [],
       }
       if (cartao.custoEstimadoCentavos !== undefined) {
         base.custoEstimadoCentavos = cartao.custoEstimadoCentavos
@@ -96,11 +141,13 @@ export function urlDaFolhaDeProducao(periodo: {
   de: ISODateString
   ate: ISODateString
   incluirPendentes: boolean
+  incluirPreparo?: boolean
 }): string {
   const consulta = new URLSearchParams({
     de: periodo.de,
     ate: periodo.ate,
     incluirPendentes: String(periodo.incluirPendentes),
   })
+  if (periodo.incluirPreparo) consulta.set("incluirPreparo", "true")
   return `/producao/imprimir?${consulta}`
 }

@@ -5,8 +5,9 @@ import { ErroApi } from "@/lib/http/cliente"
 /** Aplica no RHF os erros de campo devolvidos pela API (422) e devolve o texto geral, se houver. */
 export function mensagemGeralDoErro(erro: unknown, aplicarCampo: (campo: string, mensagem: string) => void): string {
   if (erro instanceof ErroApi) {
-    if (erro.status === 422 && erro.details?.length) {
-      for (const d of erro.details) aplicarCampo(d.campo, d.mensagem)
+    const detalhes = erro.errosDeCampo
+    if (erro.status === 422 && detalhes.length) {
+      for (const d of detalhes) aplicarCampo(d.campo, d.mensagem)
       return ""
     }
     return erro.message

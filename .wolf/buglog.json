@@ -232,6 +232,24 @@
       ],
       "occurrences": 1,
       "updated_at": "2026-12-04"
+    },
+    {
+      "id": "bug-016",
+      "timestamp": "2026-12-17T10:43:00-03:00",
+      "error_message": "Entrada rápida podia duplicar saldo ao repetir ou reenviar a conclusão da produção",
+      "file": "components/producao/modo-foco/tela-modo-foco.tsx",
+      "root_cause": "As entradas eram POSTadas separadamente antes do PATCH de conclusão; não havia idempotência ou transação conjunta.",
+      "fix": "Adicionar entradasRapidas ao PATCH da ordem e aplicá-las antes da baixa dentro da transação Serializable; o retorno CONCLUIDA torna o retry seguro.",
+      "tags": [
+        "producao",
+        "estoque",
+        "transacao",
+        "idempotencia",
+        "rf-505",
+        "rf-196"
+      ],
+      "occurrences": 1,
+      "updated_at": "2026-12-17"
     }
   ]
 }

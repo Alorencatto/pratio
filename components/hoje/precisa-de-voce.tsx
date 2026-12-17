@@ -8,8 +8,9 @@ import { VStack } from "@astryxdesign/core/VStack"
 
 import { dataAmigavel, formatarPercentual, formatarReais } from "@/lib/domain/rotulos"
 import type { ISODateString } from "@/lib/domain/datas"
+import { formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { totalPrecisaDeVoce } from "@/lib/domain/hoje-resumo"
-import type { DadosDoAlertaDeInflacao, PedidoQueExigeAcao } from "@/lib/services/hoje"
+import type { DadosDoAlertaDeInflacao, DivergenciaDeEstoqueDoDia, PedidoQueExigeAcao } from "@/lib/services/hoje"
 import type { PendenciaNutricional } from "@/lib/services/pendencias-nutricionais"
 
 type LoteAlerta = {
@@ -46,12 +47,14 @@ export function PrecisaDeVoce({
   nutricao,
   alertasInflacao,
   lotes,
+  divergencias = [],
   hoje,
 }: {
   pedidos: PedidoQueExigeAcao[]
   nutricao?: PendenciaNutricional[] | null
   alertasInflacao?: AlertaInflacao[]
   lotes: LoteAlerta[]
+  divergencias?: DivergenciaDeEstoqueDoDia[]
   hoje: ISODateString
 }) {
   const pendencias = nutricao ?? []
@@ -66,6 +69,7 @@ export function PrecisaDeVoce({
     nutricao: pendencias.length,
     inflacao: totalInflacao,
     validade: lotesComAlerta.length,
+    divergencias: divergencias.length,
   })
 
   return (
@@ -192,6 +196,22 @@ export function PrecisaDeVoce({
                 />
               )
             })}
+            {divergencias.map((item) => (
+              <ListItem
+                key={item.id}
+                label={item.nome}
+                description={`${item.motivo} · ${formatarQuantidade(Number(item.quantidade), item.unidade)}`}
+                startContent={<Badge label="Divergência" variant="warning" />}
+                endContent={
+                  <Button
+                    label="Ver estoque"
+                    href={`/estoque?tipo=INSUMOS&item=${item.insumoId}`}
+                    variant="secondary"
+                    size="sm"
+                  />
+                }
+              />
+            ))}
           </List>
         )}
         {total === 0 ? <Text color="secondary">Quando algo precisar de ação, aparece aqui.</Text> : null}

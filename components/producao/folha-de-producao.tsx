@@ -4,7 +4,7 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import type { ISODateString } from "@/lib/domain/datas"
-import { dataBrasileira, descreverPeriodo } from "@/lib/domain/lista-compras-texto"
+import { dataBrasileira, descreverPeriodo, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { tituloCurtoDaProducao } from "@/lib/domain/producao-compras"
 import {
   descreverPedidoNaFolha,
@@ -74,6 +74,30 @@ export function FolhaDeProducaoView({
                     ? ""
                     : ` · ${formatarReais(produto.custoEstimadoCentavos)}`}
                 </Heading>
+                {produto.insumos.length > 0 ? (
+                  <Text>
+                    Insumos:{" "}
+                    {produto.insumos
+                      .map((insumo) => `${formatarQuantidade(insumo.quantidade, insumo.unidade)} ${insumo.nome}`)
+                      .join(" · ")}
+                  </Text>
+                ) : null}
+                {produto.preparos.length > 0 ? (
+                  <VStack gap={1}>
+                    <Text weight="semibold">Modo de preparo</Text>
+                    {produto.preparos.map((preparo, indice) => (
+                      <VStack key={`${preparo.nome}-${indice}`} gap={0}>
+                        <Text weight="semibold">
+                          {preparo.nome}
+                          {preparo.tempoPreparoMin === null ? "" : ` · ${preparo.tempoPreparoMin} min`}
+                        </Text>
+                        {preparo.modoPreparo ? (
+                          <Text className="whitespace-pre-line">{preparo.modoPreparo}</Text>
+                        ) : null}
+                      </VStack>
+                    ))}
+                  </VStack>
+                ) : null}
                 {produto.pedidos.length > 0 ? (
                   <List hasDividers density="compact">
                     {produto.pedidos.map((pedido) => (

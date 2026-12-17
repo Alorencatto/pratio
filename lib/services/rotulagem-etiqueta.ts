@@ -132,7 +132,11 @@ async function resolverPrazoDaEtiqueta(
   }
   const hoje = hojeNoFuso(dados.produto.tenant.timezone)
   if (lote) {
-    return montarPrazoDaEtiqueta({ validadeDoLote: lote.validade, codigoLote: lote.codigo })
+    return montarPrazoDaEtiqueta({
+      validadeDoLote: lote.validade,
+      codigoLote: lote.codigo,
+      dataFabricacao: lote.fabricacao,
+    })
   }
   const fab = validarDataFabricacao(dataFabricacao ?? hoje, hoje)
   if (!fab.ok) throw new ErroDeNegocio(422, "FABRICACAO_INVALIDA", fab.mensagem)

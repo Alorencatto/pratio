@@ -1,4 +1,5 @@
 import { daDataDoBanco, paraDataDoBanco, somarDias, type ISODateString } from "@/lib/domain/datas"
+import type { UnidadeBase } from "@/lib/domain/conversao-unidades"
 import type { MotivoDaCompra } from "@/lib/domain/lista-compras"
 import type { UnidadeDaLista } from "@/lib/domain/lista-compras-texto"
 import { podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
@@ -7,6 +8,7 @@ import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import { obterMarcacoesDoPeriodo } from "./marcacoes-producao"
+import { listarDivergenciasDeEstoqueDoHoje } from "./hoje-divergencias-estoque"
 import { listarPendenciasDeHoje, type PendenciaNutricional } from "./pendencias-nutricionais"
 import { calcularPlanoDoPeriodo, projetarNecessidades, projetarProducao, type PlanoCalculado } from "./producao"
 
@@ -87,6 +89,17 @@ export interface PainelFinanceiro {
   criterio: string
 }
 
+/** #196: baixa de produção com diferença registrada como AJUSTE, para Dono e Gerente conferirem. */
+export interface DivergenciaDeEstoqueDoDia {
+  id: string
+  insumoId: string
+  nome: string
+  unidade: UnidadeBase
+  quantidade: string
+  motivo: string
+  criadoEm: string
+}
+
 export interface PainelDeHoje {
   data: ISODateString
   papel: PapelMembro
@@ -101,6 +114,8 @@ export interface PainelDeHoje {
   /** Dono e Gerente, com o módulo Nutrição ativo. */
   pendenciasNutricionais?: PendenciaNutricional[] | null
   alertasInflacao?: { id: string; criadoEm: string; dados: DadosDoAlertaDeInflacao }[]
+  /** Dono e Gerente (#196). */
+  divergenciasEstoque?: DivergenciaDeEstoqueDoDia[]
   previsaoProducao?: { data: ISODateString; producao: PainelDeProducao }[]
 }
 
@@ -312,6 +327,9 @@ export async function obterPainelDeHoje(tenantId: string, papel: PapelMembro, da
       criadoEm: item.criadoEm.toISOString(),
       dados: item.dados as DadosDoAlertaDeInflacao,
     })))
+  }
+  if (papel === "DONO" || papel === "GERENTE") {
+    painel.divergenciasEstoque = await listarDivergenciasDeEstoqueDoHoje(tenantId)
   }
   return painel
 }

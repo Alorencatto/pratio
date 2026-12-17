@@ -33,6 +33,9 @@ export interface ReceitaParaExplosao {
   rendimentoUnidade: UnidadeDeEntrada
   perdaPercent: EntradaDecimal
   itens: readonly ItemDeReceitaParaExplosao[]
+  /** Texto e tempo de preparo só alimentam a ficha na produção; não entram no cálculo. */
+  modoPreparo?: string | null
+  tempoPreparoMin?: number | null
 }
 
 export interface ItemDeProdutoParaExplosao {

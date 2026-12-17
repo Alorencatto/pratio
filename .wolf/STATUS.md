@@ -1,20 +1,21 @@
 # Session Status
 
-**Updated:** 2026-12-13
-**Focus:** Design system — fases 0 e 1, ADR 0092 e amostra de Hoje/Produção.
+**Updated:** 2026-12-17
+**Focus:** Backlog de produção — #194 F1, #195 F2 e #196 F3 entregues.
 
 ## Done
-- Tema Pratio claro e escuro original restaurado na plataforma. Paleta quente e Fraunces restritas a /amostra-design.
-- shadcn/ui Base UI, fronteiras ESLint, paleta Pratio compartilhada, marca RF-005 e amostra em /amostra-design. Lint, tipagem, 35 testes afetados e amostra 1280/390 px conferidos.
-- Implemented RF-1301/RF-1302: `TokenAssistente`, canal `MCP`, `/api/mcp` (mcp-handler), auth Bearer + Origin + rate limit Postgres, auditoria `AssistenteMcp`, tela Conectar IA (MCP), 9 tools read-only reusing assistente consultas.
-- ADR 0090, docs RF-1301/1302, `docs/integracoes/mcp.md`, rastreabilidade.
-- Unit + isolation tests green; `pnpm typecheck` and `pnpm build` green.
+- Design system — fases 0 e 1, ADR 0092 e amostra de Hoje/Produção (sessão 13/12).
+- RF-1301/RF-1302 MCP nativo entregue (sessão anterior).
+- **#194 (F1):** ficha escalada na gaveta do modo foco, painel do quadro e folha impressa; totais de insumo para a quantidade planejada; tempo e modo de preparo das receitas/sub-receitas (ADR 0093); folha com switch "Incluir preparo" (`?incluirPreparo=true`). Testes de projeção (sem custo à Cozinha), domínio da folha e e2e do fluxo. tsc, eslint e 31 testes verdes.
+- **#195 (F2) + #196 (F3):** conclusão do dia com validade/código de lote sugeridos (`OP-AAAAMMDD-N`), etiquetas do dia por lote (PDF térmico/colorido/P&B) e etiqueta de lote com Fab/Val/Lote; divergência de saldo vira AJUSTE com motivo fixo + auditoria, entrada rápida opcional e item em "Precisa de você" (ADR 0094). Testes de domínio, schema, integração e e2e adicionados.
+- Correção pós-revisão: entradas rápidas agora entram na mesma transação serializável da conclusão da ordem, evitando dupla entrada em retry. Normalizado o `saldo` do 409 para 3 casas.
+- Pre-commit ajustado para executar ESLint e typecheck em série; trechos coesos foram extraídos para manter os arquivos abaixo do limite de `max-lines`.
 
 ## Next
-- Augusto valida ADR 0092, paleta, Fraunces e densidade antes da Fase 2.
-- Open PR for #187/#188 (no agent merge); manual smoke with a real MCP client (Claude/ChatGPT) calling ≥3 tools.
-- Optional later: Resources `pratio://…`, OAuth M0b, write tools M2.
-- #178 n8n workflow acceptance and #172 package E2E remain open from prior sessions.
+- #197–#205 (fases 2–4) e #206 (backlog sem data).
+- Pendências antigas: #178, #172, PR #187/#188 sem merge.
 
 ## Notes
-- Resources MCP not shipped (tools cover the cases); lista de compras keeps bot behavior (may create list); canal da lista gerada still `ASSISTENTE`.
+- Ficha técnica projetada em `lib/services/producao-quadro.ts` agora traz `preparos`; catálogo de produção lê `modoPreparo`/`tempoPreparoMin` sem mudar schema.
+- Cozinha nunca recebe custo na ficha; teste garante.
+- Integração de ordens: 8 testes verdes com Postgres local. E2E não reexecutado nesta correção.

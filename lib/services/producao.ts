@@ -60,7 +60,7 @@ export interface PlanoCalculado {
   insumos: Map<string, InsumoDoPlano>
 }
 
-export type { FichaTecnicaDoProduto } from "./producao-quadro"
+export type { FichaTecnicaDoProduto, PreparoDaFicha } from "./producao-quadro"
 
 /** Necessidade de um insumo já arredondada para embalagens inteiras (campos de custo só para quem pode ver). */
 export interface CompraCalculada {
@@ -92,6 +92,8 @@ async function carregarCatalogo(db: PrismaDoTenant, produtoIds: string[], consid
     rendimentoQtde: true,
     rendimentoUnidade: true,
     perdaPercent: true,
+    modoPreparo: true,
+    tempoPreparoMin: true,
     itens: { select: { insumoId: true, subReceitaId: true, quantidade: true, unidade: true, quantidadeEhBruta: true } },
   } as const
   const nivel1 = await db.receita.findMany({

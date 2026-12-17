@@ -1,5 +1,5 @@
 import { daDataDoBanco, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
-import { explodirInsumos } from "@/lib/domain/explosao-insumos"
+import { explodirInsumos, type CatalogoDeProducao } from "@/lib/domain/explosao-insumos"
 import type { OrdemPorProdutoNoDia } from "@/lib/domain/producao-quadro"
 import type { PeriodoDaRequisicao } from "@/lib/schemas/producao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
@@ -22,10 +22,19 @@ export interface InsumoDaFichaTecnica {
   quantidadePorUnidade: number
 }
 
+/** Tempo e modo de preparo de uma receita (ou sub-receita) usada pelo produto. */
+export interface PreparoDaFicha {
+  receitaId: string
+  nome: string
+  modoPreparo: string | null
+  tempoPreparoMin: number | null
+}
+
 export interface FichaTecnicaDoProduto {
   produtoId: string
   itens: ItemDaFichaTecnica[]
   insumos: InsumoDaFichaTecnica[]
+  preparos: PreparoDaFicha[]
 }
 
 /** Lê as ordens de produção existentes no período para compor o progresso quando Estoque está ativo (RF-505). */
@@ -47,6 +56,30 @@ export async function obterOrdensDoPeriodo(
     mapa.set(data, itens)
   }
   return mapa
+}
+
+/** Prepara o modo de preparo das receitas e sub-receitas do produto, uma vez cada, só quando preenchido. */
+function preparosDoProduto(produtoId: string, catalogo: CatalogoDeProducao): PreparoDaFicha[] {
+  const preparos: PreparoDaFicha[] = []
+  const vistos = new Set<string>()
+  const visitar = (receitaId: string) => {
+    if (vistos.has(receitaId)) return
+    vistos.add(receitaId)
+    const receita = catalogo.receitas.get(receitaId)
+    if (!receita) return
+    const modoPreparo = receita.modoPreparo?.trim() || null
+    const tempoPreparoMin = receita.tempoPreparoMin ?? null
+    if (modoPreparo || tempoPreparoMin !== null) {
+      preparos.push({ receitaId, nome: receita.nome ?? "Receita", modoPreparo, tempoPreparoMin })
+    }
+    for (const item of receita.itens) {
+      if (item.subReceitaId) visitar(item.subReceitaId)
+    }
+  }
+  for (const item of catalogo.produtos.get(produtoId)?.itens ?? []) {
+    if (item.receitaId) visitar(item.receitaId)
+  }
+  return preparos
 }
 
 /** Projeta ficha técnica e insumos por unidade sem campos financeiros (seguro para todos os papéis de produção). */
@@ -80,7 +113,12 @@ export function projetarFichasTecnicas(calculado: PlanoCalculado): Record<string
         quantidadePorUnidade: Number(item.quantidade),
       }),
     )
-    fichas[total.produtoId] = { produtoId: total.produtoId, itens, insumos }
+    fichas[total.produtoId] = {
+      produtoId: total.produtoId,
+      itens,
+      insumos,
+      preparos: preparosDoProduto(total.produtoId, calculado.catalogo),
+    }
   }
   return fichas
 }

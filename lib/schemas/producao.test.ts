@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { esquemaGerarListaCompras, esquemaMarcarComprados } from "@/lib/schemas/lista-compras"
-import { esquemaOrdensDoPeriodo, esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
+import { esquemaAtualizarOrdem, esquemaOrdensDoPeriodo, esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
 
 describe("período de produção RF-502/RF-503", () => {
   it("usa o mesmo dia como fim e não inclui pendentes por padrão", () => {
@@ -41,6 +41,23 @@ describe("schema de ordens em lote RF-510", () => {
       incluirPendentes: false,
     })
     expect(esquemaOrdensDoPeriodo.safeParse({ de: "2026-12-01", ate: "2026-12-08" }).success).toBe(false)
+  })
+})
+
+describe("conclusão da ordem com lote e divergência (#195/#196)", () => {
+  it("aceita validade e código por item e só registra divergência quando pedido", () => {
+    const base = esquemaAtualizarOrdem.parse({
+      concluir: true,
+      itens: [{ id: "a", quantidade: 2, validade: "2026-12-18", codigoLote: "OP-20261215-1" }],
+    })
+    expect(base.registrarDivergencia).toBe(false)
+    expect(base.itens[0]).toMatchObject({ validade: "2026-12-18", codigoLote: "OP-20261215-1" })
+    expect(esquemaAtualizarOrdem.parse({
+      concluir: true, registrarDivergencia: true, itens: [{ id: "a", quantidade: 2 }],
+    }).registrarDivergencia).toBe(true)
+    expect(esquemaAtualizarOrdem.safeParse({
+      concluir: true, itens: [{ id: "a", quantidade: 2, validade: "18/12/2026" }],
+    }).success).toBe(false)
   })
 })
 

@@ -4,9 +4,14 @@ import { GET as GET_ETIQUETA } from "@/app/api/v1/produtos/[id]/etiqueta-pdf/rou
 import { GET as GET_FICHA } from "@/app/api/v1/produtos/[id]/ficha-pdf/route"
 import { GET as GET_ROTULAGEM } from "@/app/api/v1/produtos/[id]/rotulagem/route"
 import { env } from "@/lib/config/env"
+import { paraDataDoBanco } from "@/lib/domain/datas"
 import { prisma } from "@/lib/prisma"
 import { revisarAlergenicosDoProduto } from "@/lib/services/alergenicos"
+import { registrarMovimentacaoManual } from "@/lib/services/estoque-insumos"
 import { recalcularProdutoNutricional } from "@/lib/services/nutricao"
+import { atualizarOrdem } from "@/lib/services/ordens-producao"
+import { esquemaAtualizarOrdem } from "@/lib/schemas/producao"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 
@@ -48,7 +53,7 @@ async function criarProdutoCompleto() {
   await recalcularProdutoNutricional(tenant.id, produto.id)
   await revisarAlergenicosDoProduto(tenant.id, user.id, produto.id, { ingredientes: ["Ingrediente completo"], alergenicos: [{ chave: "TRIGO", estado: "NAO_CONTEM" }] })
   Object.assign(sessao, { tenantId: tenant.id, userId: user.id, papel: "DONO", modulos: ["NUTRICAO"] })
-  return { tenant, user, produto }
+  return { tenant, user, produto, insumo }
 }
 
 describe("ficha técnica e etiqueta nutricional (RF-210/RF-211/RF-1002)", () => {
@@ -104,6 +109,50 @@ describe("ficha técnica e etiqueta nutricional (RF-210/RF-211/RF-1002)", () => 
     const etiqueta = await GET_ETIQUETA(requisicao(`/api/v1/produtos/${produto.id}/etiqueta-pdf`), { params: Promise.resolve({ id: produto.id }) })
     expect(etiqueta.status).toBe(422)
     expect(await etiqueta.json()).toMatchObject({ code: "ETIQUETA_NAO_PRONTA" })
+  })
+
+  it("etiqueta do lote da produção mostra fabricação, validade e código iguais ao lote (#195)", async () => {
+    const { tenant, user, produto, insumo } = await criarProdutoCompleto()
+    sessao.modulos = ["NUTRICAO", "ESTOQUE"]
+    const db = prismaDoTenant(tenant.id)
+    await db.estoqueProduto.create({ data: { tenantId: tenant.id, produtoId: produto.id } })
+    await registrarMovimentacaoManual(tenant.id, user.id, {
+      insumoId: insumo.id, tipo: "ENTRADA", quantidade: "1000", motivo: "Estoque inicial",
+    })
+    const ordem = await db.ordemProducao.create({
+      data: {
+        tenantId: tenant.id,
+        data: paraDataDoBanco("2026-12-15"),
+        itens: {
+          create: [{
+            tenantId: tenant.id, produtoId: produto.id, qtdePlanejada: 2,
+            consumoUnitario: [{ insumoId: insumo.id, quantidade: "100", unidade: "G" }],
+          }],
+        },
+      },
+      select: { id: true, itens: { select: { id: true } } },
+    })
+
+    const atualizada = await atualizarOrdem(tenant.id, user.id, ordem.id, esquemaAtualizarOrdem.parse({
+      concluir: true,
+      itens: [{ id: ordem.itens[0]!.id, quantidade: 2, validade: "2026-12-20", codigoLote: "OP-20261215-1" }],
+    }))
+    expect(atualizada.lotes).toMatchObject([
+      { produtoId: produto.id, codigo: "OP-20261215-1", validade: "2026-12-20", quantidade: 2 },
+    ])
+    const lote = await db.loteEstoque.findUniqueOrThrow({ where: { id: atualizada.lotes![0]!.id } })
+    expect(lote.ordemProducaoId).toBe(ordem.id)
+
+    const resposta = await GET_ETIQUETA(
+      requisicao(`/api/v1/produtos/${produto.id}/etiqueta-pdf?loteId=${lote.id}&formato=termica&quantidade=2`),
+      { params: Promise.resolve({ id: produto.id }) },
+    )
+    expect(resposta.status).toBe(200)
+    expect(resposta.headers.get("content-type")).toContain("application/pdf")
+    const textoDoPdf = new TextDecoder().decode(await resposta.arrayBuffer())
+    expect(textoDoPdf).toContain("15/12/2026")
+    expect(textoDoPdf).toContain("20/12/2026")
+    expect(textoDoPdf).toContain("OP-20261215-1")
   })
 
   it("isola tenant e respeita módulo e leitura da Cozinha", async () => {

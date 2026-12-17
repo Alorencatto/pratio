@@ -1,13 +1,29 @@
 /** Chamadas JSON do navegador para `app/api/**`. O cookie de sessão e o Origin vão automaticamente. */
+/** Detalhe de validação (422) por campo do formulário. */
+export type DetalheDeCampoDaApi = { campo: string; mensagem: string }
+
+function ehDetalheDeCampo(valor: unknown): valor is DetalheDeCampoDaApi {
+  return (
+    typeof valor === "object" && valor !== null && "campo" in valor && "mensagem" in valor
+    && typeof (valor as { campo: unknown }).campo === "string"
+    && typeof (valor as { mensagem: unknown }).mensagem === "string"
+  )
+}
+
 export class ErroApi extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
     mensagem: string,
-    readonly details?: { campo: string; mensagem: string }[],
+    readonly details?: unknown[],
   ) {
     super(mensagem)
     this.name = "ErroApi"
+  }
+
+  /** Campos do formulário quando a API responde 422 (ou quando o detalhe segue esse formato). */
+  get errosDeCampo(): DetalheDeCampoDaApi[] {
+    return (this.details ?? []).filter(ehDetalheDeCampo)
   }
 }
 

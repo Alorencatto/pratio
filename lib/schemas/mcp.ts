@@ -163,3 +163,65 @@ export const esquemaMcpCompraPreparar = z.object({
   data: data.optional(),
   idempotencyKey,
 })
+
+export const esquemaMcpClientes = z.object({
+  busca: z.string().trim().max(80).optional(),
+})
+
+export const esquemaMcpProdutos = z.object({
+  busca: z.string().trim().max(80).optional(),
+})
+
+const enderecoMcp = z.object({
+  logradouro: z.string().trim().min(2),
+  numero: z.string().trim().max(20).optional(),
+  complemento: z.string().trim().max(80).optional(),
+  bairro: z.string().trim().min(2),
+  cidade: z.string().trim().min(2),
+  uf: z.string().trim().length(2).transform((v) => v.toUpperCase()),
+  cep: z.string().trim().max(9).optional(),
+  referencia: z.string().trim().max(120).optional(),
+})
+
+const descontoMcp = z.discriminatedUnion("tipo", [
+  z.object({ tipo: z.literal("VALOR"), centavos: z.number().int().min(0) }),
+  z.object({ tipo: z.literal("PERCENTUAL"), percent: z.number().min(0).max(100) }),
+])
+
+export const esquemaMcpPedidoPreparar = z
+  .object({
+    clienteId: z.string().trim().min(1).max(64),
+    itens: z
+      .array(z.object({
+        produtoId: z.string().trim().min(1).max(64),
+        quantidade: z.coerce.number().int().min(1).max(999),
+        observacao: z.string().trim().max(200).optional(),
+      }))
+      .min(1)
+      .max(60),
+    tipoEntrega: z.enum(["RETIRADA", "ENTREGA"]),
+    dataEntrega: data,
+    taxaEntregaCentavos: z.coerce.number().int().min(0),
+    enderecoEntrega: enderecoMcp.nullable().optional(),
+    janelaInicio: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+    janelaFim: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+    desconto: descontoMcp.optional(),
+    descontoMotivo: z.string().trim().min(3).max(200).optional(),
+    observacoes: z.string().trim().max(500).optional(),
+    confirmarAoCriar: z.boolean().optional(),
+    idempotencyKey,
+  })
+  .superRefine((d, ctx) => {
+    if (d.tipoEntrega === "ENTREGA" && !d.enderecoEntrega) {
+      ctx.addIssue({ code: "custom", path: ["enderecoEntrega"], message: "Informe o endereço de entrega." })
+    }
+    if (d.tipoEntrega === "RETIRADA" && d.taxaEntregaCentavos !== 0) {
+      ctx.addIssue({ code: "custom", path: ["taxaEntregaCentavos"], message: "A retirada não tem taxa de entrega." })
+    }
+    if (d.janelaInicio && d.janelaFim && d.janelaInicio >= d.janelaFim) {
+      ctx.addIssue({ code: "custom", path: ["janelaFim"], message: "O fim da janela deve ser depois do início." })
+    }
+    if (d.desconto && (!d.descontoMotivo || d.descontoMotivo.length < 3)) {
+      ctx.addIssue({ code: "custom", path: ["descontoMotivo"], message: "Informe o motivo do desconto (mínimo 3 caracteres)." })
+    }
+  })

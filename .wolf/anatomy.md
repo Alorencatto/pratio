@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:40:20.891Z
-> Files: 873 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T15:04:43.992Z
+> Files: 876 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -1095,7 +1095,7 @@
 - `custos-indiretos.tsx` — Redirecionamento: custos indiretos saíram de Configurações para o Financeiro (RF-906 / ADR 0075). (~278 tok)
 - `formulario-configuracoes.tsx` — Seção que contém o campo com erro (para levar o produtor até ele). (~1696 tok)
 - `painel-configuracoes.tsx` — Só o Dono edita negócio e preços; os demais veem só o Assistente. (~1559 tok)
-- `partes-secao-mcp.tsx` — dataLocal — renders table (~1803 tok)
+- `partes-secao-mcp.tsx` — dataLocal — renders table (~1853 tok)
 - `partes-uso-assistente.tsx` — numero — renders table (~1965 tok)
 - `secao-assistente.tsx` — rotuloCanal — renders table (~1776 tok)
 - `secao-integracao-ifood.tsx` — rotuloStatus — renders table (~1779 tok)
@@ -1340,8 +1340,8 @@
 - `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~15597 tok)
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6838 tok)
 - `modulos-e-funcionalidades.md` — Pratio — Módulos e funcionalidades (~9267 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~55077 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~12191 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~55664 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~12755 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 - `revisao-m0-m7.md` — Revisão de implementação M0–M7 (~783 tok)
 
@@ -1437,7 +1437,7 @@
 - `0087-ocr-somark-e-agente-nfce-sefaz.md` — ADR 0087 — OCR Somark + agente NFC-e SEFAZ no assistente (~422 tok)
 - `0088-integracao-ifood-app-centralizado.md` — ADR 0088 — Integração iFood como app centralizado (~430 tok)
 - `0089-whatsapp-como-canal-do-assistente.md` — ADR 0089 — WhatsApp como segundo canal do assistente (~366 tok)
-- `0090-mcp-nativo-token-e-auditoria-de-origem.md` — ADR 0090 — MCP nativo: token por usuário e auditoria de origem (~676 tok)
+- `0090-mcp-nativo-token-e-auditoria-de-origem.md` — ADR 0090 — MCP nativo: token por usuário e auditoria de origem (~817 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
 - `README.md` — Project documentation (~2396 tok)
 
@@ -1446,7 +1446,7 @@
 - `assistente-whatsapp-n8n.md` — Assistente no WhatsApp via n8n (piloto) (~689 tok)
 - `ifood-polling-n8n.md` — Polling iFood via n8n (piloto) (~183 tok)
 - `ifood-sandbox.md` — Como obter sandbox / credenciais iFood (~278 tok)
-- `mcp.md` — Integração MCP nativa do Pratio (~809 tok)
+- `mcp.md` — Integração MCP nativa do Pratio (~906 tok)
 
 ## docs/padroes/
 
@@ -1570,8 +1570,8 @@
 ## lib/mcp/
 
 - `tools-comum.ts` — Exports ANOTACAO_LEITURA, ANOTACAO_ESCRITA, ANOTACAO_DESTRUTIVA, ResultadoConsulta + 3 more (~781 tok)
-- `tools-escrita.ts` — Tools de escrita M2 + compra JSON (RF-1303, RF-1305). (~2460 tok)
-- `tools-leitura.ts` — Tools de consulta read-only + agenda (RF-1301, RF-1302, RF-1304). (~1935 tok)
+- `tools-escrita.ts` — Tools de escrita M2 + compra JSON (RF-1303, RF-1305). (~2834 tok)
+- `tools-leitura.ts` — Tools de consulta read-only + agenda (RF-1301, RF-1302, RF-1304). (~2290 tok)
 - `tools.ts` — Registra tools de consulta e escrita MCP (RF-1301–1305). (~109 tok)
 
 ## lib/observabilidade/
@@ -1580,7 +1580,7 @@
 
 ## lib/schemas/
 
-- `assistente.ts` — POST /api/assistente/v1/compras/nfce — proxy da URL do QR SEFAZ-SP (n8n → Pratio). (~2332 tok)
+- `assistente.ts` — POST /api/assistente/v1/compras/nfce — proxy da URL do QR SEFAZ-SP (n8n → Pratio). (~3028 tok)
 - `cliente.ts` — Zod schemas: resultado, esquemaEnderecoCliente, esquemaCliente, esquemaAtualizarCliente + 2 more (~1486 tok)
 - `compra-por-nota.test.ts` — Declares base (~567 tok)
 - `compra.ts` — Confirmação da importação de nota (RF-806): vincula ou cria insumos e registra a compra. (~1010 tok)
@@ -1589,8 +1589,8 @@
 - `insumo.test.ts` — Declares base (~934 tok)
 - `insumo.ts` — Quantidade com no máximo 3 casas (o banco guarda Decimal(12,3)). Compara em milésimos para evitar ru (~1108 tok)
 - `marcacao-producao.ts` — Corpo de PUT /api/v1/producao/marcacoes (RF-509). (~218 tok)
-- `mcp.test.ts` — Declares compra (~653 tok)
-- `mcp.ts` — Zod schemas: esquemaMcpCriarToken, esquemaMcpHoje, esquemaMcpPedidos, esquemaMcpPedidoDetalhe + 11 m (~1275 tok)
+- `mcp.test.ts` — Declares compra (~830 tok)
+- `mcp.ts` — Zod schemas: esquemaMcpCriarToken, esquemaMcpHoje, esquemaMcpPedidos, esquemaMcpPedidoDetalhe + 15 m (~2004 tok)
 - `negocio.test.ts` — onboardingValido: mensagens (~1754 tok)
 - `negocio.ts` — Onboarding (RF-003): nome, endereço (slug) e tipo de operação. A unicidade do slug é checada no serv (~1469 tok)
 - `nutricao.ts` — Zod schemas: valorNutricional, itemDePrevia, esquemaPreviaNutricional (~621 tok)
@@ -1654,10 +1654,13 @@
 
 ## lib/services/assistente/
 
-- `acoes-nucleo.test.ts` — Declares agora (~784 tok)
-- `acoes-nucleo.ts` — Mesmos papéis de `POST /api/v1/pedidos/[id]/status`. (~2337 tok)
+- `acoes-finalizar.ts` — Exports ContextoDeEfeito, finalizarResultado (~896 tok)
+- `acoes-nucleo.test.ts` — Declares agora (~859 tok)
+- `acoes-nucleo.ts` — Mesmos papéis de `POST /api/v1/pedidos/[id]/status`. (~2520 tok)
+- `acoes-pedido-criar.ts` — Confirma fora da tx da ação: `criarPedido` abre transação própria. (~1516 tok)
 - `acoes-pedido.ts` — Exports prepararStatus, prepararPagamento, concluirStatus, concluirPagamento (~2523 tok)
-- `acoes.ts` — Exports prepararAcao, resolverAcao (~2193 tok)
+- `acoes.ts` — Desfaz pelo painel com as mesmas regras/prazo do chat (ADR 0084 / #179). (~3128 tok)
+- `consultas-catalogo.ts` — Busca clientes ativos por nome/telefone (IDs para criar pedido via MCP). (~803 tok)
 - `consultas.ts` — Detalhe da agenda: um dia (`data`) ou o calendário do mês (`mes` AAAA-MM). Sem ambos, usa hoje. (~3565 tok)
 - `nfce-sefaz.ts` — Busca a página pública da NFC-e SP a partir da URL do QR. (~896 tok)
 - `textos.test.ts` — Declares base (~546 tok)
@@ -1786,8 +1789,8 @@
 - `isolamento-de-tenant.test.ts` — Teste de vazamento entre tenants (seção 8.3). É a garantia real do isolamento; a extension é a (~2503 tok)
 - `listas-compras-assistente.test.ts` — gerar: cenarioComLista (~1499 tok)
 - `listas-compras.test.ts` — gerar: cenarioComLista (~4820 tok)
-- `mcp-api.test.ts` — API routes: GET (1 endpoints) (~2305 tok)
-- `mcp-escrita-api.test.ts` — Declares c (~1616 tok)
+- `mcp-api.test.ts` — API routes: GET (1 endpoints) (~2210 tok)
+- `mcp-escrita-api.test.ts` — Declares c (~2560 tok)
 - `negocio.test.ts` — RF-003, RF-004 e RF-005: onboarding, configuração do negócio e módulos. (~3308 tok)
 - `nutricao-usavel.test.ts` — sessao: requisicao (~3241 tok)
 - `ordens-producao.test.ts` — sessao: req, cenario, atualizar (~2374 tok)

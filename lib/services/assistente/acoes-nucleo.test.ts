@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  exigirPapelParaDesfazer,
   identidadeDoCanalValida,
   marcaViaCanal,
   podeDesfazerAcaoDoAssistente,
@@ -37,6 +38,12 @@ describe("regras de ações do assistente no painel", () => {
       "DONO",
       agora,
     )).toBe(false)
+    expect(podeDesfazerAcaoDoAssistente(
+      { tipo: "PEDIDO_CRIAR", status: "EXECUTADA", executadaEm },
+      "DONO",
+      agora,
+    )).toBe(false)
+    expect(() => exigirPapelParaDesfazer("PEDIDO_CRIAR", "DONO")).toThrow(/painel/)
   })
 
   it("formata a marca do canal", () => {

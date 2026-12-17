@@ -11,6 +11,7 @@ import {
   esquemaMcpCompraPreparar,
   esquemaMcpListaMarcarComprado,
   esquemaMcpPedidoMudarStatus,
+  esquemaMcpPedidoPreparar,
   esquemaMcpPedidoRegistrarPagamento,
 } from "@/lib/schemas/mcp"
 import { prepararAcao, resolverAcao } from "@/lib/services/assistente/acoes"
@@ -26,6 +27,36 @@ import {
 
 /** Tools de escrita M2 + compra JSON (RF-1303, RF-1305). */
 export function registrarToolsEscritaMcp(server: McpServer): void {
+  server.registerTool(
+    "pratio_pedido_preparar",
+    {
+      title: "Preparar criação de pedido",
+      description:
+        "Prepara criação de pedido (não grava ainda). Use pratio_clientes e pratio_produtos para obter IDs. Parâmetros: clienteId, itens[{produtoId,quantidade,observacao?}], tipoEntrega (RETIRADA|ENTREGA), dataEntrega (AAAA-MM-DD), taxaEntregaCentavos, enderecoEntrega? (obrigatório se ENTREGA), confirmarAoCriar?, idempotencyKey?. Confirme com pratio_acao_confirmar.",
+      inputSchema: esquemaMcpPedidoPreparar,
+      annotations: ANOTACAO_ESCRITA,
+    },
+    async (args) =>
+      executarTool("pratio_pedido_preparar", async () => {
+        const mcp = contextoMcpAtual()
+        exigirEscopoEscrita(mcp)
+        const entrada = esquemaMcpPedidoPreparar.parse(args)
+        const { idempotencyKey: chave, ...parametros } = entrada
+        const resultado = await prepararAcao(
+          comoContextoAssistenteMcp(mcp),
+          {
+            tipo: "PEDIDO_CRIAR",
+            parametros: {
+              ...parametros,
+              confirmarAoCriar: parametros.confirmarAoCriar ?? false,
+            },
+          },
+          chavePreparo(mcp.tokenId, chave),
+        )
+        return { dados: resultado, texto: textoDaPrevia(resultado) }
+      }),
+  )
+
   server.registerTool(
     "pratio_pedido_mudar_status",
     {

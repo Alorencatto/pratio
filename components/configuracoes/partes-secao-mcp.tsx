@@ -54,6 +54,9 @@ export const TOOLS_DOCUMENTADAS = [
   "pratio_alertas",
   "pratio_margens",
   "pratio_agenda",
+  "pratio_clientes",
+  "pratio_produtos",
+  "pratio_pedido_preparar",
   "pratio_pedido_mudar_status",
   "pratio_pedido_registrar_pagamento",
   "pratio_lista_marcar_comprado",
@@ -70,6 +73,7 @@ const PROMPTS_EXEMPLO = [
   "Quais insumos estão abaixo do mínimo?",
   "Mude o pedido 42 para EM_PRODUCAO (prepare e confirme).",
   "Registre uma compra: 2 kg de farinha a R$ 18,90.",
+  "Busque o cliente Ana, o produto Pão e prepare um pedido de retirada para amanhã (depois confirme).",
 ]
 
 function snippetCodex(url: string, token: string) {

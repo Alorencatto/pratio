@@ -36,13 +36,16 @@ codex mcp add pratio --url https://<domínio>/api/mcp --bearer-token-env-var PRA
 | `pratio_alertas` | Alertas do negócio |
 | `pratio_margens` | Margens (`inicio`, `fim?`, `produto?`) |
 | `pratio_agenda` | Agenda do dia (`data?`) ou do mês (`mes` AAAA-MM); sem ambos usa hoje. O resumo curto do dia já vem em `pratio_resumo_hoje` |
+| `pratio_clientes` | Busca clientes ativos (`busca?` nome/telefone) — IDs para criar pedido |
+| `pratio_produtos` | Busca produtos ativos (`busca?` nome) — IDs para criar pedido |
 
 ## Tools de escrita (escopo `escrita`)
 
-Fluxo em dois passos: **preparar** → **confirmar** (ou cancelar). Desfazer segue o prazo de 5 minutos do assistente.
+Fluxo em dois passos: **preparar** → **confirmar** (ou cancelar). Desfazer segue o prazo de 5 minutos do assistente (exceto criação de pedido).
 
 | Tool | Descrição |
 | --- | --- |
+| `pratio_pedido_preparar` | Prévia de criação (`clienteId`, `itens[{produtoId,…}]`, `tipoEntrega`, `dataEntrega`, …). Sem desfazer após confirmar |
 | `pratio_pedido_mudar_status` | Prévia de mudança de status (`numero`, `status`, `idempotencyKey?`) |
 | `pratio_pedido_registrar_pagamento` | Prévia de pagamento (`numero`, `metodo`, `valorReais`, `idempotencyKey?`) |
 | `pratio_lista_marcar_comprado` | Prévia de marcação na lista (`itens`, `listaId?`) |
@@ -50,7 +53,7 @@ Fluxo em dois passos: **preparar** → **confirmar** (ou cancelar). Desfazer seg
 | `pratio_compra_preparar` | Prévia `COMPRA_REGISTRAR` (`rascunhoId`, …) |
 | `pratio_acao_confirmar` | Confirma ação (`acaoId` ou `"ultima"`) |
 | `pratio_acao_cancelar` | Cancela pendente |
-| `pratio_acao_desfazer` | Desfaz executada (destrutiva) |
+| `pratio_acao_desfazer` | Desfaz executada (destrutiva; não vale para criação de pedido) |
 
 Datas no fuso do negócio (padrão `America/Sao_Paulo`). Isolamento: `tenantId` e papel vêm só do token.
 

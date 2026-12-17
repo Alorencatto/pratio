@@ -4,6 +4,7 @@ import { comoContextoConsulta, contextoMcpAtual } from "@/lib/auth/mcp"
 import {
   esquemaMcpAgenda,
   esquemaMcpAlertas,
+  esquemaMcpClientes,
   esquemaMcpEntregas,
   esquemaMcpEstoque,
   esquemaMcpHoje,
@@ -12,6 +13,7 @@ import {
   esquemaMcpPedidoDetalhe,
   esquemaMcpPedidos,
   esquemaMcpProducao,
+  esquemaMcpProdutos,
 } from "@/lib/schemas/mcp"
 import {
   consultaAgenda,
@@ -24,6 +26,7 @@ import {
   consultaPedidos,
   consultaProducao,
 } from "@/lib/services/assistente/consultas"
+import { consultaClientes, consultaProdutos } from "@/lib/services/assistente/consultas-catalogo"
 import { consultarLista } from "@/lib/services/assistente/listas-compras"
 
 import { ANOTACAO_LEITURA, executarTool } from "./tools-comum"
@@ -198,6 +201,38 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
       executarTool("pratio_agenda", async () => {
         const entrada = esquemaMcpAgenda.parse(args ?? {})
         return consultaAgenda(comoContextoConsulta(contextoMcpAtual()), entrada)
+      }),
+  )
+
+  server.registerTool(
+    "pratio_clientes",
+    {
+      title: "Buscar clientes",
+      description:
+        "Lista até 15 clientes ativos. Parâmetro opcional busca (nome ou telefone, até 80). Use o id retornado em pratio_pedido_preparar.",
+      inputSchema: esquemaMcpClientes,
+      annotations: ANOTACAO_LEITURA,
+    },
+    async (args) =>
+      executarTool("pratio_clientes", async () => {
+        const entrada = esquemaMcpClientes.parse(args ?? {})
+        return consultaClientes(comoContextoConsulta(contextoMcpAtual()), entrada)
+      }),
+  )
+
+  server.registerTool(
+    "pratio_produtos",
+    {
+      title: "Buscar produtos",
+      description:
+        "Lista até 15 produtos ativos. Parâmetro opcional busca (nome, até 80). Use o id retornado em pratio_pedido_preparar.",
+      inputSchema: esquemaMcpProdutos,
+      annotations: ANOTACAO_LEITURA,
+    },
+    async (args) =>
+      executarTool("pratio_produtos", async () => {
+        const entrada = esquemaMcpProdutos.parse(args ?? {})
+        return consultaProdutos(comoContextoConsulta(contextoMcpAtual()), entrada)
       }),
   )
 }

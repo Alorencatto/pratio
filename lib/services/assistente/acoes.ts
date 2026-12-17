@@ -9,7 +9,6 @@ import {
   type AtorAcao,
   CINCO_MINUTOS,
   type EntradaAcao,
-  type OrigemResolucao,
   exigirPapelDaAcao,
   exigirPapelParaDesfazer,
   gravarAcao,
@@ -21,32 +20,10 @@ import {
   validarAcessoDaAcao,
   veTodasAsAcoesDoAssistente,
 } from "./acoes-nucleo"
-import { concluirCompraStandalone, prepararCompra } from "./acoes-compra"
+import { prepararCompra } from "./acoes-compra"
+import { type ContextoDeEfeito, finalizarResultado } from "./acoes-finalizar"
 import { concluirPagamento, concluirStatus, prepararPagamento, prepararStatus } from "./acoes-pedido"
-
-type SinalCompra = {
-  __compra: true
-  acao: {
-    id: string
-    status: string
-    previa: unknown
-    resultado: unknown
-    executadaEm: Date | null
-  }
-  ator: AtorAcao
-  desfazer: boolean
-  agora: Date
-  efeito: ContextoDeEfeito
-}
-
-type ContextoDeEfeito = {
-  tenantId: string
-  userId: string
-  nomeUsuario: string
-  canal?: string | null
-  vinculoId?: string | null
-  origem: OrigemResolucao
-}
+import { prepararCriacaoPedido, rejeitarDesfazerCriacaoPedido } from "./acoes-pedido-criar"
 
 type AcaoCarregada = {
   id: string
@@ -59,10 +36,6 @@ type AcaoCarregada = {
   vinculoId: string
   chatId: string
   userId: string
-}
-
-function ehSinalCompra(valor: unknown): valor is SinalCompra {
-  return Boolean(valor && typeof valor === "object" && "__compra" in valor && (valor as SinalCompra).__compra)
 }
 
 const normalizar = (valor: string) => valor.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR")
@@ -105,9 +78,12 @@ async function executarOperacaoDaAcao(
   }
   if (acao.tipo === "PEDIDO_MUDAR_STATUS") return concluirStatus(tx, efeito, ator, acao, desfazer, agora)
   if (acao.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return concluirPagamento(tx, efeito, ator, acao, desfazer, agora)
+  if (acao.tipo === "PEDIDO_CRIAR") {
+    if (desfazer) rejeitarDesfazerCriacaoPedido()
+    return { __criarPedido: true as const, acao, ator, agora, efeito }
+  }
   if (acao.tipo === "COMPRA_REGISTRAR") {
-    const sinal: SinalCompra = { __compra: true, acao, ator, desfazer, agora, efeito }
-    return sinal
+    return { __compra: true as const, acao, ator, desfazer, agora, efeito }
   }
   const previa = acao.previa as { listaId: string; antes: { id: string; comprado: boolean }[]; depois: { id: string; comprado: boolean }[] }
   const antes = desfazer ? previa.depois : previa.antes
@@ -159,52 +135,6 @@ async function executarOperacaoDaAcao(
   return resultadoLista
 }
 
-async function finalizarResultado(resultado: unknown, efeito?: ContextoDeEfeito) {
-  if (ehSinalCompra(resultado)) {
-    const ctxCompra = {
-      tenantId: resultado.efeito.tenantId,
-      userId: resultado.efeito.userId,
-      papel: resultado.ator.papel,
-      nomeUsuario: resultado.efeito.nomeUsuario,
-      canal: (resultado.efeito.canal ?? "TELEGRAM") as ContextoAssistente["canal"],
-      usuarioCanal: "",
-      chatId: "",
-      vinculoId: resultado.efeito.vinculoId ?? "",
-      timezone: "America/Sao_Paulo",
-    } satisfies ContextoAssistente
-    const saida = await concluirCompraStandalone(
-      ctxCompra,
-      resultado.ator,
-      resultado.acao,
-      resultado.desfazer,
-      resultado.agora,
-    )
-    if (resultado.desfazer && resultado.efeito.origem === "PAINEL" && saida && typeof saida === "object") {
-      const comMarca = { ...saida, desfeitaVia: "painel" as const }
-      await prismaDoTenant(resultado.efeito.tenantId).acaoAssistente.update({
-        where: { id: resultado.acao.id },
-        data: { resultado: comMarca },
-      })
-      return comMarca
-    }
-    return saida
-  }
-  if (
-    resultado === "PREVIA_DESATUALIZADA"
-    || resultado === "PREVIA_DESATUALIZADA_PEDIDO"
-    || resultado === "PREVIA_DESATUALIZADA_PAGAMENTO"
-  ) {
-    throw conflito(
-      "PREVIA_DESATUALIZADA",
-      resultado === "PREVIA_DESATUALIZADA_PEDIDO" || resultado === "PREVIA_DESATUALIZADA_PAGAMENTO"
-        ? "O pedido mudou. Solicite uma nova prévia."
-        : "A lista mudou. Solicite uma nova prévia.",
-    )
-  }
-  void efeito
-  return resultado
-}
-
 export async function prepararAcao(ctx: ContextoAssistente, entrada: EntradaAcao, chavePreparo: string) {
   return transacaoDaAcao(ctx, async (tx) => {
     const ator = await validarAcessoDaAcao(tx, ctx)
@@ -221,6 +151,7 @@ export async function prepararAcao(ctx: ContextoAssistente, entrada: EntradaAcao
     if (recentes >= 20) throw new ErroDeNegocio(429, "MUITAS_TENTATIVAS", "Aguarde um minuto e tente novamente.")
     if (entrada.tipo === "PEDIDO_MUDAR_STATUS") return prepararStatus(tx, ctx, entrada, ator, chavePreparo, agora)
     if (entrada.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return prepararPagamento(tx, ctx, entrada, chavePreparo, agora)
+    if (entrada.tipo === "PEDIDO_CRIAR") return prepararCriacaoPedido(tx, ctx, entrada, chavePreparo, agora)
     if (entrada.tipo === "COMPRA_REGISTRAR") return prepararCompra(tx, ctx, entrada, ator, chavePreparo, agora)
     const hoje = paraDataDoBanco(hojeNoFuso(ctx.timezone, agora))
     const lista = await tx.listaCompras.findFirst({

@@ -45,3 +45,12 @@ Validação de `Origin` só em **localhost** (DNS rebinding). Em `pratio.vercel.
 | Agenda | `pratio_agenda` → `consultaAgenda` (dia ou mês); `pratio_resumo_hoje` continua sendo o resumo |
 | Compra | JSON → `lerCompraPorItens` → `COMPRA_REGISTRAR` → `pratio_acao_confirmar` (sem foto/NFC-e nesta fatia) |
 | UX | Snippets Codex/Claude, prompts, lista de tools e GET `tokens-mcp/uso` (AuditLog `AssistenteMcp`) |
+
+## Complemento criar pedido (RF-1307)
+
+| Tema | Escolha |
+| --- | --- |
+| Identificação | Só `clienteId` / `produtoId`; busca via `pratio_clientes` e `pratio_produtos` |
+| Fluxo | `pratio_pedido_preparar` → `PEDIDO_CRIAR` → `pratio_acao_confirmar` (mesmo padrão M2) |
+| Desfazer | Não; cancelamento com motivo permanece no painel |
+| Canal do pedido | `MANUAL` (igual painel); marca “via MCP” no resultado da ação |

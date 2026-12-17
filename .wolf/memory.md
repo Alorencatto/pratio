@@ -1872,3 +1872,39 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 12:02 | Created lib/schemas/mcp.ts | — | ~2004 |
+| 12:02 | Created lib/services/assistente/consultas-catalogo.ts | — | ~803 |
+| 12:02 | Created lib/mcp/tools-leitura.ts | — | ~1975 |
+| 12:02 | Created lib/mcp/tools-leitura.ts | — | ~2290 |
+| 12:02 | Created lib/schemas/assistente.ts | — | ~3020 |
+| 12:02 | Created lib/schemas/assistente.ts | — | ~3028 |
+| 12:02 | Created lib/services/assistente/acoes-nucleo.ts | — | ~2380 |
+| 12:02 | Created lib/services/assistente/acoes-nucleo.ts | — | ~2482 |
+| 12:02 | Created lib/services/assistente/acoes-nucleo.ts | — | ~2520 |
+| 12:02 | Created lib/services/assistente/acoes-pedido-criar.ts | — | ~1630 |
+| 12:02 | Created lib/services/assistente/acoes-pedido-criar.ts | — | ~1516 |
+| 12:02 | Created lib/services/assistente/acoes.ts | — | ~3721 |
+| 12:02 | Created lib/services/assistente/acoes.ts | — | ~3781 |
+| 12:02 | Created lib/services/assistente/acoes.ts | — | ~3837 |
+| 12:02 | Created lib/services/assistente/acoes.ts | — | ~4004 |
+| 12:02 | Created lib/services/assistente/acoes.ts | — | ~4035 |
+| 12:03 | Created lib/mcp/tools-escrita.ts | — | ~2468 |
+| 12:03 | Created lib/mcp/tools-escrita.ts | — | ~2834 |
+| 12:03 | Created components/configuracoes/partes-secao-mcp.tsx | — | ~1853 |
+| 12:03 | Created docs/produto-saas.md | — | ~59382 |
+| 12:03 | Created docs/produto-saas.md | — | ~59375 |
+| 12:03 | Created docs/decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md | — | ~872 |
+| 12:03 | Created docs/integracoes/mcp.md | — | ~967 |
+| 12:03 | Created docs/rastreabilidade.md | — | ~13601 |
+| 12:03 | Created lib/schemas/mcp.test.ts | — | ~661 |
+| 12:03 | Created lib/schemas/mcp.test.ts | — | ~830 |
+| 12:03 | Created lib/services/assistente/acoes-nucleo.test.ts | — | ~792 |
+| 12:03 | Created lib/services/assistente/acoes-nucleo.test.ts | — | ~859 |
+| 12:03 | Created tests/integracao/mcp-api.test.ts | — | ~2210 |
+| 12:03 | Created tests/integracao/mcp-escrita-api.test.ts | — | ~1654 |
+| 12:03 | Created tests/integracao/mcp-escrita-api.test.ts | — | ~2560 |
+| 12:03 | Created lib/services/assistente/acoes-finalizar.ts | — | ~896 |
+| 12:03 | Created lib/services/assistente/acoes.ts | — | ~3762 |
+| 12:03 | Created lib/services/assistente/acoes.ts | — | ~3745 |
+| 12:04 | Created lib/services/assistente/acoes.ts | — | ~3128 |
+| 12:04 | Created docs/rastreabilidade.md | — | ~13605 |

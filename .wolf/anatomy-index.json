@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T08:40:20.891Z",
-    "fileCount": 873,
+    "lastScanned": "2026-12-17T15:04:43.992Z",
+    "fileCount": 876,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ed530549680e96e3acf2b2aa2d8dd7c1ace9ac669050a2e12f4b5c67b42f2a30",
-    "storeUpdatedAt": "2026-12-13T08:40:20.898Z",
-    "rootHash": "2cae38b8449396ba"
+    "renderedHash": "ef6e863e446c700a5a64eeab701ea486187bf9f83722139be034226e8b997a67",
+    "storeUpdatedAt": "2026-12-17T15:04:43.999Z",
+    "rootHash": "6ff3942ddba4ad9e"
   },
   "files": {
     "AGENTS.md": {
@@ -32,11 +32,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 55077,
-      "hash": "57ecfc2d85b3c69e",
-      "size": 225270,
-      "mtimeMs": 1797111160236.04,
-      "updatedAt": "2026-12-12T21:32:40.302Z",
+      "tokens": 55664,
+      "hash": "30fbcf1957db3c88",
+      "size": 227670,
+      "mtimeMs": 1797519791682.4766,
+      "updatedAt": "2026-12-17T15:03:11.745Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -387,11 +387,11 @@
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 12191,
-      "hash": "baed6e1c8aa83459",
-      "size": 49198,
-      "mtimeMs": 1797151220837.075,
-      "updatedAt": "2026-12-13T08:40:20.891Z",
+      "tokens": 12755,
+      "hash": "3e7515bec88b6419",
+      "size": 51468,
+      "mtimeMs": 1797519883923.8772,
+      "updatedAt": "2026-12-17T15:04:43.992Z",
       "source": "hook"
     },
     "README.md": {
@@ -13359,11 +13359,11 @@
     },
     "lib/schemas/assistente.ts": {
       "description": "POST /api/assistente/v1/compras/nfce — proxy da URL do QR SEFAZ-SP (n8n → Pratio).",
-      "tokens": 2332,
-      "hash": "da713d30febdf128",
-      "size": 8169,
-      "mtimeMs": 1796903734344.7136,
-      "updatedAt": "2026-12-10T11:55:34.418Z",
+      "tokens": 3028,
+      "hash": "ff5e484d3edf3f4f",
+      "size": 10610,
+      "mtimeMs": 1797519748896.0513,
+      "updatedAt": "2026-12-17T15:02:28.954Z",
       "source": "hook"
     },
     "lib/services/pagamentos-de-pedido.ts": {
@@ -13421,95 +13421,95 @@
     },
     "lib/services/assistente/acoes-nucleo.ts": {
       "description": "Mesmos papéis de `POST /api/v1/pedidos/[id]/status`.",
-      "tokens": 2337,
-      "hash": "0092f25323c6feee",
-      "size": 8191,
-      "mtimeMs": 1797111056628.6465,
-      "updatedAt": "2026-12-12T21:30:56.681Z",
+      "tokens": 2520,
+      "hash": "db6993fea8a26c1d",
+      "size": 8835,
+      "mtimeMs": 1797519755523.69,
+      "updatedAt": "2026-12-17T15:02:35.582Z",
       "source": "hook",
       "symbols": [
         {
           "name": "identidadeDaAcao",
           "kind": "fn",
-          "startLine": 26,
-          "endLine": 29,
+          "startLine": 28,
+          "endLine": 31,
           "tokens": 47
         },
         {
           "name": "veTodasAsAcoesDoAssistente",
           "kind": "fn",
-          "startLine": 30,
-          "endLine": 34,
+          "startLine": 32,
+          "endLine": 36,
           "tokens": 69
         },
         {
           "name": "identidadeDoCanalValida",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 51,
+          "startLine": 37,
+          "endLine": 53,
           "tokens": 143
         },
         {
           "name": "identidadeWhatsAppValida",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 55,
+          "startLine": 54,
+          "endLine": 57,
           "tokens": 44
         },
         {
           "name": "validarAcessoDaAcao",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 95,
+          "startLine": 58,
+          "endLine": 97,
           "tokens": 387
         },
         {
           "name": "exigirPapelDaAcao",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 116,
-          "tokens": 201
+          "startLine": 98,
+          "endLine": 122,
+          "tokens": 242
         },
         {
           "name": "exigirPapelParaDesfazer",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 124,
-          "tokens": 72
+          "startLine": 123,
+          "endLine": 133,
+          "tokens": 119
         },
         {
           "name": "podeDesfazerAcaoDoAssistente",
           "kind": "fn",
-          "startLine": 125,
-          "endLine": 139,
-          "tokens": 120
+          "startLine": 134,
+          "endLine": 149,
+          "tokens": 134
         },
         {
           "name": "marcaViaCanal",
           "kind": "fn",
-          "startLine": 140,
-          "endLine": 149,
+          "startLine": 150,
+          "endLine": 159,
           "tokens": 85
         },
         {
           "name": "mesmaIntencaoDaAcao",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 179,
-          "tokens": 481
+          "startLine": 160,
+          "endLine": 192,
+          "tokens": 519
         },
         {
           "name": "transacaoDaAcao",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 191,
+          "startLine": 193,
+          "endLine": 204,
           "tokens": 158
         },
         {
           "name": "gravarAcao",
           "kind": "fn",
-          "startLine": 192,
-          "endLine": 206,
+          "startLine": 205,
+          "endLine": 219,
           "tokens": 142
         }
       ]
@@ -13521,34 +13521,55 @@
       "source": "md-import"
     },
     "lib/services/assistente/acoes.ts": {
-      "description": "Exports prepararAcao, resolverAcao",
-      "tokens": 2193,
-      "hash": "841a7f0bba5dc981",
-      "size": 7692,
-      "mtimeMs": 1796563174622.1487,
-      "updatedAt": "2026-12-06T13:19:34.678Z",
+      "description": "Desfaz pelo painel com as mesmas regras/prazo do chat (ADR 0084 / #179).",
+      "tokens": 3128,
+      "hash": "ff71a55ad19ddcd6",
+      "size": 10966,
+      "mtimeMs": 1797519840231.004,
+      "updatedAt": "2026-12-17T15:04:00.289Z",
       "source": "hook",
       "symbols": [
         {
           "name": "normalizar",
           "kind": "fn",
-          "startLine": 18,
-          "endLine": 19,
+          "startLine": 41,
+          "endLine": 42,
           "tokens": 34
+        },
+        {
+          "name": "efeitoDoChat",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 53,
+          "tokens": 71
+        },
+        {
+          "name": "executarOperacaoDaAcao",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 137,
+          "tokens": 1048
         },
         {
           "name": "prepararAcao",
           "kind": "fn",
-          "startLine": 20,
-          "endLine": 66,
-          "tokens": 886
+          "startLine": 138,
+          "endLine": 186,
+          "tokens": 949
         },
         {
           "name": "resolverAcao",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 140,
-          "tokens": 1109
+          "startLine": 187,
+          "endLine": 208,
+          "tokens": 269
+        },
+        {
+          "name": "desfazerAcaoPeloPainel",
+          "kind": "fn",
+          "startLine": 209,
+          "endLine": 244,
+          "tokens": 390
         }
       ]
     },
@@ -17878,11 +17899,11 @@
     },
     "lib/services/assistente/acoes-nucleo.test.ts": {
       "description": "Declares agora",
-      "tokens": 784,
-      "hash": "7b2913e4aab2103c",
-      "size": 2746,
-      "mtimeMs": 1797111058651.6963,
-      "updatedAt": "2026-12-12T21:30:58.721Z",
+      "tokens": 859,
+      "hash": "eeab32a7d17dc71c",
+      "size": 3010,
+      "mtimeMs": 1797519805127.8784,
+      "updatedAt": "2026-12-17T15:03:25.183Z",
       "source": "hook"
     },
     "docs/integracoes/assistente-whatsapp-n8n.md": {
@@ -18149,12 +18170,12 @@
       ]
     },
     "lib/schemas/mcp.ts": {
-      "description": "Zod schemas: esquemaMcpCriarToken, esquemaMcpHoje, esquemaMcpPedidos, esquemaMcpPedidoDetalhe + 11 m",
-      "tokens": 1275,
-      "hash": "2b42e4dd0ad30bd3",
-      "size": 4465,
-      "mtimeMs": 1797111081007.4136,
-      "updatedAt": "2026-12-12T21:31:21.059Z",
+      "description": "Zod schemas: esquemaMcpCriarToken, esquemaMcpHoje, esquemaMcpPedidos, esquemaMcpPedidoDetalhe + 15 m",
+      "tokens": 2004,
+      "hash": "134e2ee40b5e3eba",
+      "size": 7022,
+      "mtimeMs": 1797519736756.551,
+      "updatedAt": "2026-12-17T15:02:16.814Z",
       "source": "hook"
     },
     "lib/mcp/tools.ts": {
@@ -18243,20 +18264,20 @@
     },
     "docs/decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md": {
       "description": "ADR 0090 — MCP nativo: token por usuário e auditoria de origem",
-      "tokens": 676,
-      "hash": "aab793b8ecfa0be6",
-      "size": 2768,
-      "mtimeMs": 1797111159601.912,
-      "updatedAt": "2026-12-12T21:32:39.659Z",
+      "tokens": 817,
+      "hash": "c25c0b6e1cf1ceac",
+      "size": 3347,
+      "mtimeMs": 1797519792728.5457,
+      "updatedAt": "2026-12-17T15:03:12.785Z",
       "source": "hook"
     },
     "docs/integracoes/mcp.md": {
       "description": "Integração MCP nativa do Pratio",
-      "tokens": 809,
-      "hash": "55236b5e0f9d5c48",
-      "size": 3309,
-      "mtimeMs": 1797111161668.1438,
-      "updatedAt": "2026-12-12T21:32:41.723Z",
+      "tokens": 906,
+      "hash": "e43b4dbadc5b8207",
+      "size": 3716,
+      "mtimeMs": 1797519795620.527,
+      "updatedAt": "2026-12-17T15:03:15.687Z",
       "source": "hook"
     },
     "lib/auth/mcp.test.ts": {
@@ -18270,30 +18291,21 @@
     },
     "lib/schemas/mcp.test.ts": {
       "description": "Declares compra",
-      "tokens": 653,
-      "hash": "ddeed20f849cf0b4",
-      "size": 2291,
-      "mtimeMs": 1797111171361.2124,
-      "updatedAt": "2026-12-12T21:32:51.416Z",
+      "tokens": 830,
+      "hash": "ba9d5b3d16d978b6",
+      "size": 2911,
+      "mtimeMs": 1797519802261.9849,
+      "updatedAt": "2026-12-17T15:03:22.317Z",
       "source": "hook"
     },
     "tests/integracao/mcp-api.test.ts": {
       "description": "API routes: GET (1 endpoints)",
-      "tokens": 2305,
-      "hash": "09f9107710c60183",
-      "size": 8080,
-      "mtimeMs": 1797151216349.0525,
-      "updatedAt": "2026-12-13T08:40:16.406Z",
-      "source": "hook",
-      "symbols": [
-        {
-          "name": "chamadaMcp",
-          "kind": "fn",
-          "startLine": 29,
-          "endLine": 226,
-          "tokens": 2042
-        }
-      ]
+      "tokens": 2210,
+      "hash": "b4048f6d10823b18",
+      "size": 7748,
+      "mtimeMs": 1797519806121.8618,
+      "updatedAt": "2026-12-17T15:03:26.190Z",
+      "source": "hook"
     },
     "lib/services/plataforma/assistente-vinculos.ts": {
       "description": "Gera um código de vínculo de uso único para o usuário logado.",
@@ -18426,101 +18438,218 @@
     },
     "lib/mcp/tools-leitura.ts": {
       "description": "Tools de consulta read-only + agenda (RF-1301, RF-1302, RF-1304).",
-      "tokens": 1935,
-      "hash": "db165218710359d9",
-      "size": 6813,
-      "mtimeMs": 1797151193108.009,
-      "updatedAt": "2026-12-13T08:39:53.159Z",
+      "tokens": 2290,
+      "hash": "02620e59cefd99cf",
+      "size": 8063,
+      "mtimeMs": 1797519743468.6375,
+      "updatedAt": "2026-12-17T15:02:23.527Z",
       "source": "hook",
       "symbols": [
         {
           "name": "registrarToolsLeituraMcp",
           "kind": "fn",
-          "startLine": 32,
-          "endLine": 204,
-          "tokens": 1697
+          "startLine": 35,
+          "endLine": 239,
+          "tokens": 2012
         }
       ]
     },
     "lib/mcp/tools-escrita.ts": {
       "description": "Tools de escrita M2 + compra JSON (RF-1303, RF-1305).",
-      "tokens": 2460,
-      "hash": "25cf9458ac2a98c1",
-      "size": 8644,
-      "mtimeMs": 1797151198096.789,
-      "updatedAt": "2026-12-13T08:39:58.151Z",
+      "tokens": 2834,
+      "hash": "176e2aa910556c76",
+      "size": 9961,
+      "mtimeMs": 1797519783245.4307,
+      "updatedAt": "2026-12-17T15:03:03.300Z",
       "source": "hook",
       "symbols": [
         {
           "name": "registrarToolsEscritaMcp",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 230,
-          "tokens": 2253
+          "startLine": 29,
+          "endLine": 261,
+          "tokens": 2619
         }
       ]
     },
     "components/configuracoes/partes-secao-mcp.tsx": {
       "description": "dataLocal — renders table",
-      "tokens": 1803,
-      "hash": "16fe49133cf90d67",
-      "size": 6323,
-      "mtimeMs": 1797151203739.4219,
-      "updatedAt": "2026-12-13T08:40:03.793Z",
+      "tokens": 1853,
+      "hash": "ce3266d2ce0e689e",
+      "size": 6499,
+      "mtimeMs": 1797519789886.8486,
+      "updatedAt": "2026-12-17T15:03:09.977Z",
       "source": "hook",
       "symbols": [
         {
           "name": "dataLocal",
           "kind": "fn",
           "startLine": 42,
-          "endLine": 74,
-          "tokens": 262
+          "endLine": 78,
+          "tokens": 312
         },
         {
           "name": "snippetCodex",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 81,
+          "startLine": 79,
+          "endLine": 85,
           "tokens": 58
         },
         {
           "name": "snippetClaude",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 89,
+          "startLine": 86,
+          "endLine": 93,
           "tokens": 44
         },
         {
           "name": "CardTokenCriadoMcp",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 158,
+          "startLine": 94,
+          "endLine": 162,
           "tokens": 688
         },
         {
           "name": "CardPromptsMcp",
           "kind": "fn",
-          "startLine": 159,
-          "endLine": 183,
+          "startLine": 163,
+          "endLine": 187,
           "tokens": 232
         },
         {
           "name": "TabelaChamadasMcp",
           "kind": "fn",
-          "startLine": 184,
-          "endLine": 204,
+          "startLine": 188,
+          "endLine": 208,
           "tokens": 223
         }
       ]
     },
     "tests/integracao/mcp-escrita-api.test.ts": {
       "description": "Declares c",
-      "tokens": 1616,
-      "hash": "bba9c9bb6a3fd545",
-      "size": 5664,
-      "mtimeMs": 1797151219732.6062,
-      "updatedAt": "2026-12-13T08:40:19.790Z",
+      "tokens": 2560,
+      "hash": "3e4b3d7f9d769c8c",
+      "size": 8976,
+      "mtimeMs": 1797519815932.798,
+      "updatedAt": "2026-12-17T15:03:35.991Z",
       "source": "hook"
+    },
+    "lib/services/assistente/consultas-catalogo.ts": {
+      "description": "Busca clientes ativos por nome/telefone (IDs para criar pedido via MCP).",
+      "tokens": 803,
+      "hash": "8c5d852dd996f0ac",
+      "size": 2827,
+      "mtimeMs": 1797519739923.1877,
+      "updatedAt": "2026-12-17T15:02:19.981Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "auditar",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 26,
+          "tokens": 148
+        },
+        {
+          "name": "consultaClientes",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 50,
+          "tokens": 224
+        },
+        {
+          "name": "consultaProdutos",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 81,
+          "tokens": 312
+        }
+      ]
+    },
+    "lib/services/assistente/acoes-pedido-criar.ts": {
+      "description": "Confirma fora da tx da ação: `criarPedido` abre transação própria.",
+      "tokens": 1516,
+      "hash": "12db0ed81a428186",
+      "size": 5319,
+      "mtimeMs": 1797519767699.9001,
+      "updatedAt": "2026-12-17T15:02:47.752Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "dadosDaEntrada",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 42,
+          "tokens": 212
+        },
+        {
+          "name": "descontoCentavos",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 51,
+          "tokens": 76
+        },
+        {
+          "name": "prepararCriacaoPedido",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 120,
+          "tokens": 713
+        },
+        {
+          "name": "concluirCriacaoPedidoStandalone",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 143,
+          "tokens": 223
+        },
+        {
+          "name": "rejeitarDesfazerCriacaoPedido",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 147,
+          "tokens": 53
+        }
+      ]
+    },
+    "lib/services/assistente/acoes-finalizar.ts": {
+      "description": "Exports ContextoDeEfeito, finalizarResultado",
+      "tokens": 896,
+      "hash": "4b6b71aa41f3bc03",
+      "size": 3137,
+      "mtimeMs": 1797519831997.717,
+      "updatedAt": "2026-12-17T15:03:52.057Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ehSinalCompra",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 44,
+          "tokens": 51
+        },
+        {
+          "name": "ehSinalCriarPedido",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 50,
+          "tokens": 60
+        },
+        {
+          "name": "contextoDoEfeito",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 64,
+          "tokens": 117
+        },
+        {
+          "name": "finalizarResultado",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 107,
+          "tokens": 405
+        }
+      ]
     }
   },
   "preamble": [

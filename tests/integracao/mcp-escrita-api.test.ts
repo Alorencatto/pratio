@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import {
   comContextoMcp,
   comoContextoAssistenteMcp,
+  comoContextoConsulta,
   exigirEscopoEscrita,
 } from "@/lib/auth/mcp"
 import { reiniciarEnvParaTestes } from "@/lib/config/env"
@@ -12,13 +13,14 @@ import { ErroDeNegocio } from "@/lib/http/erros"
 import { prisma } from "@/lib/prisma"
 import { prepararAcao, resolverAcao } from "@/lib/services/assistente/acoes"
 import { lerCompraPorItens } from "@/lib/services/assistente/compras-leitura"
+import { consultaClientes, consultaProdutos } from "@/lib/services/assistente/consultas-catalogo"
 import { criarTokenMcp } from "@/lib/services/plataforma/assistente-tokens-mcp"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 import { montarCenarioDeProducao } from "./ajudantes-producao"
 
-describe("API MCP escrita (RF-1303, RF-1305)", () => {
+describe("API MCP escrita (RF-1303, RF-1305, RF-1307)", () => {
   beforeAll(async () => {
     reiniciarEnvParaTestes()
     await limparBanco()
@@ -148,5 +150,86 @@ describe("API MCP escrita (RF-1303, RF-1305)", () => {
       expect(compra.status).toBe("LANCADA")
       expect(compra.totalCentavos).toBe(3600)
     })
+  })
+
+  it("busca clientes/produtos não vaza tenant B; criar pedido prepare+confirma só no A", async () => {
+    const c = await montarCenarioDeProducao("MCP Criar A")
+    const b = await criarTenantDeTeste("MCP Criar B")
+    await prismaDoTenant(b.tenant.id).cliente.create({
+      data: { tenantId: b.tenant.id, nome: "Só no B", telefone: "+5511999990077" },
+    })
+
+    const criado = await criarTokenMcp(c.tenant.id, c.ator.userId, "DONO", "Criar MCP")
+    const ctx = {
+      tokenId: criado.id,
+      tenantId: c.tenant.id,
+      userId: c.ator.userId,
+      papel: "DONO" as const,
+      nomeUsuario: "Ana",
+      timezone: "America/Sao_Paulo",
+      origemCliente: "teste",
+      escopos: ["leitura", "escrita"],
+    }
+    const assistente = comoContextoAssistenteMcp(ctx)
+    const consulta = comoContextoConsulta(ctx)
+
+    await comContextoMcp(ctx, async () => {
+      const clientes = await consultaClientes(consulta, { busca: "Só no B" })
+      expect(clientes.dados.itens).toHaveLength(0)
+      const produtos = await consultaProdutos(consulta, { busca: "Pão" })
+      expect(produtos.dados.itens.some((p) => p.id === c.produtoId)).toBe(true)
+
+      const preparo = await prepararAcao(
+        assistente,
+        {
+          tipo: "PEDIDO_CRIAR",
+          parametros: {
+            clienteId: c.cliente.id,
+            itens: [{ produtoId: c.produtoId, quantidade: 1 }],
+            tipoEntrega: "RETIRADA",
+            dataEntrega: "2099-01-15",
+            taxaEntregaCentavos: 0,
+            confirmarAoCriar: false,
+          },
+        },
+        `mcp:${criado.id}:criar-1`,
+      )
+      expect(preparo).toMatchObject({ acaoId: expect.any(String) })
+      if (!("acaoId" in preparo) || !preparo.acaoId) throw new Error("sem ação")
+
+      const cancelado = await prepararAcao(
+        assistente,
+        {
+          tipo: "PEDIDO_CRIAR",
+          parametros: {
+            clienteId: c.cliente.id,
+            itens: [{ produtoId: c.produtoId, quantidade: 3 }],
+            tipoEntrega: "RETIRADA",
+            dataEntrega: "2099-01-16",
+            taxaEntregaCentavos: 0,
+            confirmarAoCriar: false,
+          },
+        },
+        `mcp:${criado.id}:criar-cancel`,
+      )
+      if (!("acaoId" in cancelado) || !cancelado.acaoId) throw new Error("sem ação cancel")
+      await resolverAcao(assistente, cancelado.acaoId, "cancelar")
+      expect(await prismaDoTenant(c.tenant.id).pedido.count({ where: { dataEntrega: paraDataDoBanco("2099-01-16") } })).toBe(0)
+
+      const confirmado = await resolverAcao(assistente, preparo.acaoId, "confirmar") as {
+        status: string
+        numero: number
+        pedidoId: string
+      }
+      expect(confirmado.status).toBe("EXECUTADA")
+      const pedido = await prismaDoTenant(c.tenant.id).pedido.findUniqueOrThrow({ where: { id: confirmado.pedidoId } })
+      expect(pedido.status).toBe("PENDENTE")
+      expect(pedido.clienteId).toBe(c.cliente.id)
+      await expect(resolverAcao(assistente, preparo.acaoId, "desfazer")).rejects.toMatchObject({
+        code: "ACAO_SEM_DESFAZER",
+      })
+    })
+
+    expect(() => exigirEscopoEscrita({ ...ctx, escopos: ["leitura"] })).toThrow(ErroDeNegocio)
   })
 })

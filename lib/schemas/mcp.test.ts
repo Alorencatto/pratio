@@ -5,6 +5,7 @@ import {
   esquemaMcpCompraLerItens,
   esquemaMcpListaCompras,
   esquemaMcpPedidoMudarStatus,
+  esquemaMcpPedidoPreparar,
   esquemaMcpPedidos,
   esquemaMcpPedidoDetalhe,
   esquemaMcpProducao,
@@ -45,5 +46,23 @@ describe("schemas MCP", () => {
       itens: [{ descricao: "Farinha", quantidade: 2, unidade: "KG", precoTotal: 18.9 }],
     })
     expect(compra.itens[0]?.precoTotalCentavos).toBe(1890)
+  })
+
+  it("pedido preparar exige IDs e endereço em entrega", () => {
+    const ok = esquemaMcpPedidoPreparar.parse({
+      clienteId: "cli_1",
+      itens: [{ produtoId: "prod_1", quantidade: 2 }],
+      tipoEntrega: "RETIRADA",
+      dataEntrega: "2026-12-20",
+      taxaEntregaCentavos: 0,
+    })
+    expect(ok.clienteId).toBe("cli_1")
+    expect(esquemaMcpPedidoPreparar.safeParse({
+      clienteId: "cli_1",
+      itens: [{ produtoId: "prod_1", quantidade: 1 }],
+      tipoEntrega: "ENTREGA",
+      dataEntrega: "2026-12-20",
+      taxaEntregaCentavos: 500,
+    }).success).toBe(false)
   })
 })

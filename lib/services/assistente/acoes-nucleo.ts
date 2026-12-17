@@ -15,6 +15,8 @@ export type AtorAcao = { userId: string; papel: PapelMembro }
 export const PAPEIS_DE_STATUS: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE", "COZINHA", "ENTREGADOR"]
 /** Mesmos papéis de `POST /api/v1/pedidos/[id]/pagamentos`. */
 export const PAPEIS_DE_PAGAMENTO: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
+/** Mesmos papéis de `POST /api/v1/pedidos` (criar). */
+export const PAPEIS_DE_CRIAR_PEDIDO: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
 /** Compra por foto/texto no assistente: quem vê custo (Dono/Gerente). */
 export const PAPEIS_DE_COMPRA: readonly PapelMembro[] = ["DONO", "GERENTE"]
 /** Desfazer pagamento (ADR 0072): só Dono/Gerente, mesmo se Atendente confirmou. */
@@ -106,6 +108,10 @@ export function exigirPapelDaAcao(tipo: string, papel: PapelMembro) {
     if (!PAPEIS_DE_PAGAMENTO.includes(papel)) throw semPermissao()
     return
   }
+  if (tipo === "PEDIDO_CRIAR") {
+    if (!PAPEIS_DE_CRIAR_PEDIDO.includes(papel)) throw semPermissao()
+    return
+  }
   if (tipo === "COMPRA_REGISTRAR") {
     if (!PAPEIS_DE_COMPRA.includes(papel)) throw semPermissao()
     return
@@ -113,8 +119,11 @@ export function exigirPapelDaAcao(tipo: string, papel: PapelMembro) {
   throw conflito("ACAO_DESCONHECIDA", "Esta ação não é reconhecida.")
 }
 
-/** Papéis para desfazer: pagamento é mais restrito que confirmar (ADR 0072). */
+/** Papéis para desfazer: pagamento é mais restrito que confirmar (ADR 0072). Criar pedido não desfaz. */
 export function exigirPapelParaDesfazer(tipo: string, papel: PapelMembro) {
+  if (tipo === "PEDIDO_CRIAR") {
+    throw conflito("ACAO_SEM_DESFAZER", "Criação de pedido não pode ser desfeita pelo assistente. Cancele o pedido no painel.")
+  }
   if (tipo === "PEDIDO_REGISTRAR_PAGAMENTO") {
     if (!PAPEIS_DE_DESFAZER_PAGAMENTO.includes(papel)) throw semPermissao()
     return
@@ -127,6 +136,7 @@ export function podeDesfazerAcaoDoAssistente(
   papel: PapelMembro,
   agora = new Date(),
 ) {
+  if (acao.tipo === "PEDIDO_CRIAR") return false
   if (acao.status !== "EXECUTADA" || !acao.executadaEm) return false
   if (agora.getTime() - acao.executadaEm.getTime() >= CINCO_MINUTOS) return false
   try {
@@ -170,6 +180,9 @@ export function mesmaIntencaoDaAcao(anterior: { tipo: string; parametros: unknow
       && (parametros.fornecedorId ?? null) === (entrada.parametros.fornecedorId ?? null)
       && (parametros.data ?? null) === (entrada.parametros.data ?? null)
       && JSON.stringify(parametros.itens ?? []) === JSON.stringify(entrada.parametros.itens ?? [])
+  }
+  if (entrada.tipo === "PEDIDO_CRIAR") {
+    return JSON.stringify(anterior.parametros) === JSON.stringify(entrada.parametros)
   }
   const parametros = anterior.parametros as { listaId?: string; itens?: { insumo: string; comprado: boolean }[] }
   return parametros.listaId === entrada.parametros.listaId

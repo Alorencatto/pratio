@@ -1,0 +1,34 @@
+name: Projetos
+description: Registrar demanda de Projetos
+title: '[Projetos] '
+labels:
+- pilar:projetos
+body:
+- type: markdown
+  attributes:
+    value: Use dados anonimizados. Não inclua contatos, propostas sigilosas, logs
+      brutos, segredos ou dados de clientes.
+- type: textarea
+  id: campo0
+  attributes:
+    label: Objetivo, problema e RF
+  validations:
+    required: true
+- type: textarea
+  id: campo1
+  attributes:
+    label: Escopo e fora de escopo
+  validations:
+    required: true
+- type: textarea
+  id: campo2
+  attributes:
+    label: Critérios de aceite verificáveis
+  validations:
+    required: true
+- type: textarea
+  id: campo3
+  attributes:
+    label: Dependências, riscos e testes
+  validations:
+    required: false

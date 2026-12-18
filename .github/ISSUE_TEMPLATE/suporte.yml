@@ -1,0 +1,40 @@
+name: Suporte e operação
+description: Registrar demanda de Suporte e operação
+title: '[Suporte e operação] '
+labels:
+- pilar:suporte
+body:
+- type: markdown
+  attributes:
+    value: Use dados anonimizados. Não inclua contatos, propostas sigilosas, logs
+      brutos, segredos ou dados de clientes.
+- type: textarea
+  id: campo0
+  attributes:
+    label: Sintoma, impacto e severidade
+  validations:
+    required: true
+- type: textarea
+  id: campo1
+  attributes:
+    label: Ambiente e horário com fuso
+  validations:
+    required: true
+- type: textarea
+  id: campo2
+  attributes:
+    label: Reprodução e resultado esperado
+  validations:
+    required: true
+- type: textarea
+  id: campo3
+  attributes:
+    label: Trace ID e evidências sanitizadas
+  validations:
+    required: false
+- type: textarea
+  id: campo4
+  attributes:
+    label: Análise, hipótese e mitigação
+  validations:
+    required: false

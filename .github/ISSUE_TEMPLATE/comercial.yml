@@ -1,0 +1,34 @@
+name: Comercial
+description: Registrar demanda de Comercial
+title: '[Comercial] '
+labels:
+- pilar:comercial
+body:
+- type: markdown
+  attributes:
+    value: Use dados anonimizados. Não inclua contatos, propostas sigilosas, logs
+      brutos, segredos ou dados de clientes.
+- type: textarea
+  id: campo0
+  attributes:
+    label: Oportunidade e origem da prospecção
+  validations:
+    required: true
+- type: textarea
+  id: campo1
+  attributes:
+    label: Diagnóstico e impacto
+  validations:
+    required: true
+- type: textarea
+  id: campo2
+  attributes:
+    label: Proposta e limites de escopo
+  validations:
+    required: true
+- type: textarea
+  id: campo3
+  attributes:
+    label: Próximo follow-up, responsável e data
+  validations:
+    required: false

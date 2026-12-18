@@ -1,0 +1,41 @@
+name: Fábrica Pratio
+on:
+  issues:
+    types: [opened, edited, labeled]
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+jobs:
+  fabrica:
+    if: >-
+      github.repository == 'Alorencatto/pratio' && !github.event.issue.pull_request &&
+      (github.event_name == 'issues' && (github.event.action != 'labeled' || startsWith(github.event.label.name, 'pilar:')) ||
+      github.event_name == 'issue_comment' && (github.event.comment.user.id == 71663475 ||
+      (vars.PRATIO_OPENBOT_ID != '' && format('{0}', github.event.comment.user.id) == vars.PRATIO_OPENBOT_ID) ||
+      (vars.PRATIO_GROK_ID != '' && format('{0}', github.event.comment.user.id) == vars.PRATIO_GROK_ID) ||
+      (vars.PRATIO_HERMES_ID != '' && format('{0}', github.event.comment.user.id) == vars.PRATIO_HERMES_ID)) &&
+      startsWith(github.event.comment.body, '/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: fabrica-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .ai
+      - run: python3 -B .ai/fabrica.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLANNER: ${{ vars.PRATIO_PLANNER }}
+          OPENBOT_ID: ${{ vars.PRATIO_OPENBOT_ID }}
+          GROK_ID: ${{ vars.PRATIO_GROK_ID }}
+          HERMES_ID: ${{ vars.PRATIO_HERMES_ID }}
+          GROK_URL: ${{ (vars.PRATIO_PLANNER == 'grokbot' || vars.PRATIO_PLANNER == '') && secrets.PRATIO_GROK_URL || '' }}
+          GROK_TOKEN: ${{ (vars.PRATIO_PLANNER == 'grokbot' || vars.PRATIO_PLANNER == '') && secrets.PRATIO_GROK_TOKEN || '' }}
+          ENABLED: ${{ vars.PRATIO_CURSOR_ENABLED }}
+          CURSOR_KEY: ${{ github.event_name == 'issue_comment' && github.event.comment.user.id == 71663475 && startsWith(github.event.comment.body, '/aprovar ') && endsWith(github.event.comment.body, ' cloud') && secrets.CURSOR_API_KEY || '' }}

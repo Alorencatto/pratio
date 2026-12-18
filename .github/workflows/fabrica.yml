@@ -39,3 +39,6 @@ jobs:
           GROK_TOKEN: ${{ (vars.PRATIO_PLANNER == 'grokbot' || vars.PRATIO_PLANNER == '') && secrets.PRATIO_GROK_TOKEN || '' }}
           ENABLED: ${{ vars.PRATIO_CURSOR_ENABLED }}
           CURSOR_KEY: ${{ github.event_name == 'issue_comment' && github.event.comment.user.id == 71663475 && startsWith(github.event.comment.body, '/aprovar ') && endsWith(github.event.comment.body, ' cloud') && secrets.CURSOR_API_KEY || '' }}
+          ORCA_ENABLED: ${{ vars.PRATIO_ORCA_ENABLED }}
+          ORCA_WEBHOOK_URL: ${{ github.event_name == 'issue_comment' && github.event.comment.user.id == 71663475 && startsWith(github.event.comment.body, '/aprovar ') && (endsWith(github.event.comment.body, ' orca-claude') || endsWith(github.event.comment.body, ' orca-codex')) && secrets.PRATIO_ORCA_WEBHOOK_URL || '' }}
+          ORCA_WEBHOOK_SECRET: ${{ github.event_name == 'issue_comment' && github.event.comment.user.id == 71663475 && startsWith(github.event.comment.body, '/aprovar ') && (endsWith(github.event.comment.body, ' orca-claude') || endsWith(github.event.comment.body, ' orca-codex')) && secrets.PRATIO_ORCA_WEBHOOK_SECRET || '' }}

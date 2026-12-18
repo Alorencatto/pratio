@@ -24,11 +24,11 @@ flowchart TD
   R -->|Ajustar| W
   R -->|Aprovar| E{Executor}
   E --> X[Cursor Cloud]
-  E --> F[Worker no Mac]
-  F --> L[Cursor local]
-  F --> B[Orca com Claude Code ou Codex]
+  E --> B[Webhook do Orca]
+  E --> L[cursor-local legado]
+  B --> K[Claude Code ou Codex]
   L --> PR[Pull request]
-  B --> PR
+  K --> PR
   X --> PR
   PR --> CI[CI e preview isolado]
   CI --> U[Revisão humana e merge]
@@ -52,8 +52,8 @@ O proprietário ou Hermes publica /projeto seguido de nova linha e escopo autori
 | pilar:projetos | GitHub Actions | Ler a issue de origem confiável ou aguardar /planejar do dono |
 | ai:planning | Openbot ou Grok Bot | Publicar /proposta TICKET e plano completo em outra linha. Ticket contém revisão da issue e identificador aleatório. |
 | ai:review-plan | Augusto | Pedir revisão ou publicar /aprovar VERSAO EXECUTOR. A versão liga título, corpo e texto do plano. |
-| ai:local | Worker | Revalidar versão e autoria, reservar execução e iniciar no Mac |
-| ai:running | Executor | Acompanhar a sessão e o PR. Não equivale a sucesso. |
+| ai:local | GitHub Actions | Reservar a demanda aprovada. No Orca, enviar o webhook. O bot inicia o desenvolvimento. |
+| ai:running | Executor | Acompanhar a sessão e o PR. Não equivale a sucesso. O bot do Orca aplica esta label ao começar. |
 | ai:blocked ou ai:pause | Responsável humano | Investigar, verificar execução existente e liberar quando seguro |
 | PR e entrega | CI e Augusto | Conferir testes, preview e reversão. Fazer merge e verificar o deploy. Atualizar origem e limpar labels manualmente. |
 
@@ -61,7 +61,7 @@ O painel Hermes lê issues e PRs. O instalador cria campos e importa até 500 is
 
 ## Limites e próximos componentes
 
-- Execução local usa um Mac, reserva por issue e worktree. Não há limite global de custo ou de paralelismo. A sessão do Orca pode pedir confirmação. Nunca entregue segredos de produção aos workers. A API do Cursor Cloud usa um ID estável por issue. Consulte a sessão antes de repetir tentativas.
+- O despacho Orca usa webhook nativo, reserva por issue e worktree. Não há polling, limite global de custo ou de paralelismo. A sessão do Orca pode pedir confirmação. Nunca entregue segredos de produção aos workers. A API do Cursor Cloud usa um ID estável por issue. O webhook do Orca usa `execution_id` estável por aprovação. Consulte a sessão antes de repetir tentativas. `.ai/mac.py` é legado.
 - Regras no prompt são orientações. Proteja main, workflows, identidades e bancos por controles das plataformas. O GitHub valida a conta do aprovador. Um bot usando o token do proprietário contornaria essa separação.
 - O CI existente cobre lint, tipos, build, testes unitários e isolamento. Playwright é sob demanda. Não há merge automático, triagem contínua de CI, revisão automatizada independente nem retentativas de correção nesta versão.
 - Próximo adaptador de suporte proposto: receber um alerta de Sentry ou OpenTelemetry, validar origem, remover payloads, deduplicar por ambiente + serviço + fingerprint, abrir ou atualizar a issue pilar:suporte. Guardar somente horário UTC, severidade, impacto, link restrito e trace ID. Nunca disparar desenvolvimento diretamente do alerta.
@@ -73,10 +73,11 @@ O painel Hermes lê issues e PRs. O instalador cria campos e importa até 500 is
 |---|---|
 | .github/ISSUE_TEMPLATE/ e .github/pull_request_template.md | Formulários e evidências |
 | .github/workflows/fabrica.yml e .ai/fabrica.py | Eventos, validação da proposta, autorização e despacho |
+| .ai/orca.py | Cliente do webhook nativo do Orca |
 | .ai/configurar.sh e .ai/conectar.sh | Project, labels e seleção do planejador |
 | .ai/hermes/ | Skill e cliente de coordenação |
 | .ai/openbot.py e .ai/openbot.md | Cliente de fila e instruções |
 | .ai/grokbot.md | Rotina alternativa por webhook |
-| .ai/mac.py | Worker dos executores locais |
+| .ai/mac.py | Legado do executor cursor-local; sem polling obrigatório |
 
-[Ativação](hermes-grokbot.md) · [Execução](README.md) · [Aceite](PILOTO.md)
+[Ativação](hermes-grokbot.md) · [Execução](README.md) · [Orca](ORCA.md) · [Aceite](PILOTO.md)

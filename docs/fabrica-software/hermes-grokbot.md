@@ -32,6 +32,6 @@ Para trocar, pause a rotina antiga, finalize aprovações já em curso e execute
 
 ## 4. Operação
 
-Peça ao Hermes “Cadastre em Projetos uma revisão do manual de produção, sem mudar código, e exija que os exemplos de tela sejam conferidos”. Depois “Inclua um teste de leitura no plano da issue N”. Quando a nova proposta chegar, diga “Mostre o plano” e “Quero aprovar essa versão no Orca com Claude”. O Hermes prepara o comentário. Confira versão e destino e publique pessoalmente no GitHub. Dúvidas sobre o plano precisam ser resolvidas antes da aprovação. Para revisões na própria issue, /ajustar na primeira linha e o comentário de revisão abaixo.
+Peça ao Hermes “Cadastre em Projetos uma revisão do manual de produção, sem mudar código, e exija que os exemplos de tela sejam conferidos”. Depois “Inclua um teste de leitura no plano da issue N”. Quando a nova proposta chegar, diga “Mostre o plano” e “Quero aprovar essa versão no Orca com Claude”. O Hermes prepara o comentário. Confira versão e destino e publique pessoalmente no GitHub. O Actions encaminha ao webhook do Orca; não inicie `.ai/mac.py`. Dúvidas sobre o plano precisam ser resolvidas antes da aprovação. Para revisões na própria issue, /ajustar na primeira linha e o comentário de revisão abaixo. A configuração do bot e do webhook está em [ORCA.md](ORCA.md).
 
 Opcionalmente solicite ao Hermes um resumo privado às 7h de São Paulo nos dias úteis. O pacote não agenda nem envia mensagens automaticamente.

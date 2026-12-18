@@ -31,10 +31,15 @@ class Test(unittest.TestCase):
                     if dict(name=label) not in self.i['labels']:
                         self.i['labels'].append(dict(name=label))
             return self.i
-        for mock in [patch.object(f,'gh',gh),patch.dict(os.environ,PLANNER='',GROK_ID='',HERMES_ID='',OPENBOT_ID='',ENABLED='true',CURSOR_KEY='fake'),
-                     patch.object(f,'request')]:
-            self.api = mock.start()
+        for mock in [patch.object(f,'gh',gh),patch.dict(os.environ,PLANNER='',GROK_ID='',HERMES_ID='',OPENBOT_ID='',ENABLED='true',CURSOR_KEY='fake',
+                     ORCA_ENABLED='true',ORCA_WEBHOOK_URL='https://example.invalid/hook',ORCA_WEBHOOK_SECRET=''),
+                     patch.object(f,'request'), patch.object(f.orca,'despachar',return_value='exec')]:
+            started = mock.start()
             self.addCleanup(mock.stop)
+            if getattr(mock, 'attribute', None) == 'request':
+                self.api = started
+            if getattr(mock, 'attribute', None) == 'despachar':
+                self.orca = started
         self.go()
         self.cmd = self.messages[-1]['body'].split(chr(96))[-2]
 
@@ -119,6 +124,8 @@ class Test(unittest.TestCase):
         self.assertIn('isolamento',current['plano'])
         self.go('/aprovar '+current['versao']+' orca-claude')
         self.assertIn(dict(name='ai:local'),self.i['labels'])
+        self.orca.assert_called_once()
+        self.assertIn('encaminhada ao Orca', self.messages[-1]['body'])
 
     def test_late(self):
         old=self.enable()
@@ -155,6 +162,88 @@ class Test(unittest.TestCase):
         self.go(self.cmd.replace('cloud','orca-codex'))
         self.assertIn(dict(name='ai:local'),self.i['labels'])
         self.api.assert_not_called()
+        self.orca.assert_called_once()
+        self.assertEqual(self.orca.call_args.args[1], 'orca-codex')
+        self.assertIn('Executor: Codex', self.messages[-1]['body'])
+
+    def test_orca_claude(self):
+        self.go(self.cmd.replace('cloud','orca-claude'))
+        self.orca.assert_called_once()
+        self.assertEqual(self.orca.call_args.args[1], 'orca-claude')
+        self.assertIn('Executor: Claude Code', self.messages[-1]['body'])
+        self.assertIn('aguardando início do desenvolvimento', self.messages[-1]['body'])
+        self.api.assert_not_called()
+
+    def test_cursor_local(self):
+        self.go(self.cmd.replace('cloud','cursor-local'))
+        self.assertIn(dict(name='ai:local'),self.i['labels'])
+        self.orca.assert_not_called()
+        self.api.assert_not_called()
+        self.assertIn('Não há executor nativo configurado', self.messages[-1]['body'])
+
+    def test_orca_disabled(self):
+        os.environ['ORCA_ENABLED'] = 'false'
+        self.go(self.cmd.replace('cloud','orca-claude'))
+        self.orca.assert_not_called()
+        self.assertIn(dict(name='ai:review-plan'), self.i['labels'])
+        self.assertIn('PRATIO_ORCA_ENABLED', self.messages[-1]['body'])
+
+    def test_orca_unconfigured(self):
+        os.environ['ORCA_WEBHOOK_URL'] = ''
+        self.go(self.cmd.replace('cloud','orca-codex'))
+        self.orca.assert_not_called()
+        self.assertIn('PRATIO_ORCA_WEBHOOK_URL', self.messages[-1]['body'])
+
+    def test_orca_http_error(self):
+        self.orca.side_effect = f.orca.FalhaOrca('Webhook do Orca respondeu HTTP 500.', codigo=500)
+        with self.assertRaises(f.orca.FalhaOrca):
+            self.go(self.cmd.replace('cloud','orca-claude'))
+        self.assertIn(dict(name='ai:blocked'), self.i['labels'])
+        self.assertIn(dict(name='ai:local'), self.i['labels'])
+        self.assertNotIn('example.invalid', self.messages[-1]['body'])
+        self.api.assert_not_called()
+
+    def test_orca_timeout(self):
+        self.orca.side_effect = f.orca.FalhaOrca('Timeout ao acionar o webhook do Orca. Resultado incerto.', incerto=True)
+        with self.assertRaises(f.orca.FalhaOrca):
+            self.go(self.cmd.replace('cloud','orca-codex'))
+        self.assertIn('Resultado incerto', self.messages[-1]['body'])
+        self.assertIn(dict(name='ai:blocked'), self.i['labels'])
+
+    def test_orca_duplicate(self):
+        cmd = self.cmd.replace('cloud','orca-claude')
+        self.go(cmd)
+        self.go(cmd)
+        self.orca.assert_called_once()
+
+    def test_orca_unauthorized(self):
+        self.go(self.cmd.replace('cloud','orca-claude'), 2)
+        self.orca.assert_not_called()
+
+    def test_orca_bad_hash(self):
+        self.go('/aprovar 0000000000000000 orca-claude')
+        self.orca.assert_not_called()
+
+    def test_orca_stale(self):
+        self.i['body'] = 'nova versão'
+        self.go(self.cmd.replace('cloud','orca-claude'))
+        self.orca.assert_not_called()
+
+    def test_orca_closed(self):
+        self.i['state'] = 'closed'
+        self.go(self.cmd.replace('cloud','orca-claude'))
+        self.orca.assert_not_called()
+
+    def test_orca_pr(self):
+        self.pr.append(dict(source=dict(issue=dict(pull_request={'url':'x'},state='open'))))
+        self.go(self.cmd.replace('cloud','orca-claude'))
+        self.orca.assert_not_called()
+
+    def test_orca_bad_secret(self):
+        os.environ['ORCA_WEBHOOK_SECRET'] = 'nao-e-standard-webhooks'
+        self.go(self.cmd.replace('cloud','orca-claude'))
+        self.orca.assert_not_called()
+        self.assertIn('assinatura inválida', self.messages[-1]['body'])
 
     def test_unknown(self):
         self.go(self.cmd.replace('cloud','other'))

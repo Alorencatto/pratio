@@ -1,27 +1,28 @@
-Comece pela [arquitetura](ARQUITETURA.md) e pelo [guia de ativação](hermes-grokbot.md).
+Comece pela [arquitetura](ARQUITETURA.md), pelo [guia de ativação](hermes-grokbot.md) e pela [integração com o Orca](ORCA.md).
 
 # Escolha do executor
 
-Depois de instalar, revisar e integrar o PR, atualize seu clone local da main. Use uma cópia confiável do Pratio e GitHub CLI autenticado, com permissão para consultar e comentar issues e alterar labels. A conta do proprietário é a única autorizada a aprovar. Não dê aos agentes credenciais do proprietário. Use uma conta de desenvolvimento separada e limitada ao repositório, sem produção, em máquina ou perfil isolado. O worktree isola alterações de código, não credenciais nem o restante do Mac.
+A conta do proprietário é a única autorizada a aprovar. Não dê aos agentes credenciais do proprietário. Use uma conta de desenvolvimento separada e limitada ao repositório, sem produção. O worktree isola alterações de código, não credenciais.
 
-Na issue do GitHub, no campo de novo comentário, copie apenas uma das linhas sugeridas no plano. A barra é uma convenção do workflow. Não digite no terminal. Substitua o código de exemplo pelo exibido pelo bot.
+Na issue do GitHub, no campo de novo comentário, copie apenas uma das linhas sugeridas no plano. A barra é uma convenção do workflow. Não digite no terminal para iniciar a demanda. Substitua o código de exemplo pelo exibido pelo bot.
 
 - `/aprovar 0123456789abcdef cloud` chama a API do Cursor, dependendo da chave e da variável de ativação.
-- `/aprovar 0123456789abcdef cursor-local` inicia o CLI do agente no Mac em worktree próprio. A pasta pode ser aberta no editor. Não injeta mensagens no chat da IDE.
-- `/aprovar 0123456789abcdef orca-claude` abre um worktree no Orca com Claude Code.
-- `/aprovar 0123456789abcdef orca-codex` abre um worktree no Orca com Codex.
+- `/aprovar 0123456789abcdef orca-claude` reserva a issue e aciona o webhook do Orca com Claude Code.
+- `/aprovar 0123456789abcdef orca-codex` reserva a issue e aciona o webhook do Orca com Codex.
+- `/aprovar 0123456789abcdef cursor-local` permanece compatível. Não há executor nativo para essa opção. A issue informa isso. O script `.ai/mac.py` é legado.
 
-## Configurar o Mac
+## Configurar o Orca
 
-No Terminal, dentro do clone atualizado, execute `gh auth status`. Confira o CLI instalado com `agent --help` ou `cursor-agent --help` e a autenticação do agente. O script usa agent por padrão. Para outro executável compatível use `export PRATIO_CLI=cursor-agent` ou `export PRATIO_CLI=grok` conforme sua instalação. A interface esperada é -p PROMPT e opcionalmente --model ID. Defina `export PRATIO_MODEL='ID_REAL'` para trocar o modelo do CLI antes de iniciar. Para também abrir a pasta no editor instale o comando cursor e use `export PRATIO_OPEN_EDITOR=1`.
+Siga [ORCA.md](ORCA.md): bot Pratio Developer, automação por webhook, secrets `PRATIO_ORCA_WEBHOOK_URL` e `PRATIO_ORCA_WEBHOOK_SECRET`, e a variável `PRATIO_ORCA_ENABLED`. Depois da aprovação, o GitHub Actions valida autoria, hash, versão, status, execução duplicada e PR aberto. Em seguida reserva a demanda e envia o POST. O aceite HTTP não inicia o desenvolvimento. O bot do Orca marca `ai:running` quando começar.
 
-Com o Orca aberto e o Pratio cadastrado, rode `orca repo list --json`. Confira a pasta do Pratio e defina `export ORCA_REPO_ID='ID_REAL'`, sem o prefixo id:. Garanta que a base do projeto é main atualizada. Configure os modelos e autentique cada agente no próprio Orca. Confirme `orca worktree create --help` com suporte a --agent, --prompt e --setup. A criação pula hooks de setup, portanto instale dependências conforme o projeto. O ID é uma configuração de confiança. Usar o de outro projeto inicia o agente na pasta errada.
+Não execute `python3 -B .ai/mac.py --executar`. Esse monitoramento periódico foi descontinuado para as rotas Orca. A opção cloud continua independente. As rotas Orca funcionam mesmo com `PRATIO_CURSOR_ENABLED=false`. Não existe troca automática para cloud.
 
-Teste a fila sem iniciar agentes com `python3 -B .ai/mac.py`. Para consumir de fato execute `python3 -B .ai/mac.py --executar`. Deixe esse terminal ativo. Pare com Ctrl+C. O processamento é por consulta a cada 60 segundos, em um único Mac. A opção cloud é independente. As opções locais funcionam mesmo com PRATIO_CURSOR_ENABLED=false. Não existe troca automática para cloud. O Mac deve estar acordado, com rede. Ferramentas e modelos podem exigir permissões ou incorrer em custos de API. Não há autorização irrestrita de comandos.
+A label `ai:local` indica reserva para o executor local. Uma sessão iniciada não comprova entrega. Confira o agente e o PR no GitHub. Se ocorrer falha, cheque webhook, worktree, branch ou PR antes de recuperar. Não retire reservas de execuções ativas.
 
-A label ai:local indica espera. A reserva por issue fica em ~/.pratio-fabrica. Uma sessão iniciada não comprova entrega. Confira o agente e o PR no GitHub. Se ocorrer falha, cheque se existe execução, branch ou PR antes de recuperar manualmente. Não retire reservas de execuções ativas. O script não publica alterações por conta própria, solicita ao agente push e PR. Pode haver pedidos interativos. Use o piloto de documentação primeiro.
+## Legado: `.ai/mac.py`
 
-Esta versão substitui o pacote original ainda não instalado. Se já o instalou, aplique as diferenças em nova branch em vez de repetir instalar.sh. Rode bash .ai/configurar.sh para incluir ai:local.
+O arquivo permanece só por compatibilidade com `cursor-local` e com reservas antigas. Não é necessário para o Orca. Se ainda precisar do CLI local em ambiente isolado, use uma cópia confiável da main e autenticação própria. Não deixe um laço de consulta a cada 60 segundos como caminho oficial.
+
 # Pratio • Operação das fases 1 e 2
 
 ## Antes de ativar
@@ -30,14 +31,19 @@ O instalador externo publica um PR, cria as labels ausentes, vincula o Project p
 
 1. Revise o PR, o acesso do GitHub Actions e a proteção de main. Exija PR e CI. Proteja workflows e .ai contra alterações não revisadas. Se o PR for criado na sua própria identidade, valide quem poderá aprová-lo. Garanta que preview da Vercel use Postgres separado, inclusive para prisma migrate deploy. Não disponibilize segredos de produção ao agente.
 2. Após merge, no Project habilite Workflows → Auto-add para Alorencatto/pratio com filtro is:issue is:open. Crie três vistas por label pilar:comercial, pilar:projetos e pilar:suporte. Agrupe por Etapa. Os campos personalizados são manuais nestas fases. Issues antigas exigem uma label de pilar para entrar no fluxo.
-3. Teste com uma issue fictícia de documentação e sem chave. A aprovação deve registrar simulação. Verifique o histórico de Actions. Testes offline com `python3 -B .ai/test_fabrica.py`.
+3. Teste com uma issue fictícia de documentação e sem chave. A aprovação cloud deve registrar simulação. A aprovação Orca, sem webhook, deve informar a configuração faltante. Verifique o histórico de Actions. Testes offline: `python3 -B .ai/test_fabrica.py`, `python3 -B .ai/test_orca.py` e `python3 -B .ai/test_mac.py`.
 4. Conecte o Cursor Cloud ao repositório e configure ambiente Node 24 e pnpm. Confirme limites de cobrança e acesso à API. Não habilite um segundo gatilho por label ou comentário no Cursor. GitHub Actions chama diretamente POST https://api.cursor.com/v1/agents. Documentação em https://cursor.com/docs/cloud-agent/api/endpoints.
 5. No terminal autenticado, guarde a chave pelo prompt oculto. Depois habilite a execução. Nunca publique chaves em issues.
 
 ```bash
 gh secret set CURSOR_API_KEY -R Alorencatto/pratio
 gh variable set PRATIO_CURSOR_ENABLED --body true -R Alorencatto/pratio
+gh secret set PRATIO_ORCA_WEBHOOK_URL -R Alorencatto/pratio
+gh secret set PRATIO_ORCA_WEBHOOK_SECRET -R Alorencatto/pratio
+gh variable set PRATIO_ORCA_ENABLED --body true -R Alorencatto/pratio
 ```
+
+O secret de assinatura do Orca é opcional e, quando usado, deve ser Standard Webhooks. Detalhes em [ORCA.md](ORCA.md).
 
 ## Uso
 
@@ -66,9 +72,9 @@ Critérios de aceite e evidências ...
 
 Copie o comando /aprovar com o código do último plano. Apenas a conta GitHub Alorencatto (ID 71663475) pode converter, revisar e aprovar. Use essa conta exclusivamente para aprovações humanas, nunca empreste seu token aos bots. O fluxo identifica a conta, não distingue uma pessoa de uma automação usando o mesmo token. /planejar regenera o rascunho inicial. Editar título ou corpo invalida o código. Não edite o escopo após iniciar o agente, interrompa-o primeiro.
 
-**Desenvolvimento.** O Cursor recebe o plano aprovado, com solicitação de branch própria e PR. O aceite da API não confirma implementação nem abertura de PR. Verifique a execução no Cursor, o CI no GitHub e o preview. Aplique revisão humana e faça o merge apenas após validação. Remova ai:running ao encerrar. E2E continua manual. Não há monitor contínuo, retry automático ou limite global de paralelismo. Para o piloto aprove uma issue por vez.
+**Desenvolvimento.** O Cursor Cloud ou o bot do Orca recebe a demanda aprovada, em branch própria e com PR. O aceite HTTP da API ou do webhook não confirma implementação nem abertura de PR. No Orca, a issue registra o encaminhamento e o bot marca o início. Verifique a execução, o CI no GitHub e o preview. Aplique revisão humana e faça o merge apenas após validação. Remova ai:running ao encerrar. E2E continua manual. Não há monitor contínuo, retry automático ou limite global de paralelismo. Para o piloto aprove uma issue por vez.
 
-**Pausa.** Adicione ai:pause para bloquear novos disparos ou defina PRATIO_CURSOR_ENABLED como false. Isso não cancela agentes em andamento. Em falha, consulte o Cursor antes de remover ai:blocked e ai:running. O ID de agente é determinístico por issue. Um conflito 409 exige reconciliação manual. Continue no agente existente ou crie uma nova demanda vinculada. Não repita aprovações em sequência. A fila de concorrência do Actions pode substituir eventos pendentes.
+**Pausa.** Adicione ai:pause para bloquear novos disparos, defina PRATIO_CURSOR_ENABLED como false ou PRATIO_ORCA_ENABLED como false. Isso não cancela agentes em andamento. Em falha do Orca, consulte as chamadas do webhook e a sessão antes de remover ai:blocked, ai:local e ai:running. Em falha do Cursor, consulte o Cursor antes de remover as travas. O ID de agente cloud é determinístico por issue. O `execution_id` do Orca é estável por aprovação. Um conflito exige reconciliação manual. Continue no agente existente ou crie uma nova demanda vinculada. Não repita aprovações em sequência. A fila de concorrência do Actions pode substituir eventos pendentes. Resultado incerto de webhook não deve ser reenviado sem conferir a execução anterior.
 
 ## Prompt para o planejador
 

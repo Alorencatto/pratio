@@ -1,4 +1,9 @@
-"""Consumidor local. Use um único Mac e uma cópia confiável da main."""
+"""LEGADO: consumidor local por polling. O fluxo Orca usa o webhook em .ai/orca.py.
+
+Mantenha este arquivo só por compatibilidade com cursor-local e com aprovações
+antigas em ai:local. Não é necessário executá-lo para as rotas orca-claude e
+orca-codex. Não substitua este polling por outro monitoramento periódico.
+"""
 import hashlib
 import json
 import os

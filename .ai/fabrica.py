@@ -8,12 +8,14 @@ from urllib.parse import urlsplit
 import urllib.error
 import urllib.request
 import uuid
+import orca
 
 REPO = 'Alorencatto/pratio'
 OWNER = 71663475
 ROOT = 'https://api.github.com/repos/' + REPO
 PILLARS = {'pilar:comercial', 'pilar:projetos', 'pilar:suporte'}
 LOCAL = ('cursor-local', 'orca-claude', 'orca-codex')
+ORCA = tuple(orca.ROTAS)
 BOT = 'github-actions[bot]'
 
 
@@ -216,6 +218,10 @@ def run(e):
         return say('Versão inválida ou desatualizada. Confira o último plano ou use `/planejar`.')
     if route == 'cloud' and (os.getenv('ENABLED') != 'true' or not os.getenv('CURSOR_KEY')):
         return say('Simulação. Plano reconhecido, Cursor desativado ou sem chave. Reaprove após configurar.')
+    if route in ORCA:
+        falta = orca.pendencia()
+        if falta:
+            return say(falta + ' A demanda permanece em revisão. Reaprove após configurar.')
     for x in pages(path + '/timeline'):
         src = (x.get('source') or {}).get('issue') or {}
         if src.get('pull_request') and src.get('state') == 'open':
@@ -223,8 +229,27 @@ def run(e):
     fresh = gh(path)
     if fresh['state'] != 'open' or revision(fresh) != rev or labels != {x['name'] for x in fresh['labels']}:
         return say('Issue alterada durante a validação. Confira antes de aprovar novamente.')
-    if route in LOCAL:
-        say(f"<!-- pratio-local {c['id']} {key} {route} -->\nAguardando o Mac para iniciar {route}.")
+    if route in ORCA:
+        exec_id = orca.execution_id(n, c['id'], key)
+        say(f"<!-- pratio-local {c['id']} {key} {route} -->\n"
+            f"<!-- pratio-orca {exec_id} -->\n"
+            f'Demanda reservada para {route}. Encaminhando ao Orca.')
+        add('ai:local')
+        remove('ai:review-plan')
+        try:
+            orca.despachar(n, route, key, c['id'])
+        except Exception as err:
+            add('ai:blocked')
+            say(orca.mensagem_falha(err))
+            raise
+        say(orca.mensagem_sucesso(route, key))
+        return
+    if route == 'cursor-local':
+        say(f"<!-- pratio-local {c['id']} {key} {route} -->\n"
+            'Aprovação registrada para cursor-local.\n'
+            'Não há executor nativo configurado para esta opção. O monitoramento local '
+            '(.ai/mac.py) é legado e não inicia esta demanda automaticamente. '
+            'Use cloud, orca-claude ou orca-codex, ou trate a execução local de forma isolada.')
         add('ai:local')
         remove('ai:review-plan')
         return

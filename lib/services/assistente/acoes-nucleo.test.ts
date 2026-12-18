@@ -4,6 +4,7 @@ import {
   exigirPapelParaDesfazer,
   identidadeDoCanalValida,
   marcaViaCanal,
+  mesmaIntencaoDaAcao,
   podeDesfazerAcaoDoAssistente,
   veTodasAsAcoesDoAssistente,
 } from "./acoes-nucleo"
@@ -51,6 +52,36 @@ describe("regras de ações do assistente no painel", () => {
     expect(marcaViaCanal("WHATSAPP", "Bia")).toBe("via WhatsApp (Bia)")
     expect(marcaViaCanal("MCP", "Ana")).toBe("via MCP (Ana)")
     expect(marcaViaCanal(null, "Ana")).toBeUndefined()
+  })
+
+  it("reconhece a mesma intenção de PEDIDO_CRIAR mesmo com chaves JSON reordenadas", () => {
+    const entrada = {
+      tipo: "PEDIDO_CRIAR" as const,
+      parametros: {
+        clienteId: "c1",
+        itens: [{ produtoId: "p1", quantidade: 2 }],
+        tipoEntrega: "RETIRADA" as const,
+        dataEntrega: "2099-02-01" as `${number}-${number}-${number}`,
+        taxaEntregaCentavos: 0,
+        confirmarAoCriar: false,
+      },
+    }
+    const anterior = {
+      tipo: "PEDIDO_CRIAR",
+      parametros: {
+        itens: [{ produtoId: "p1", quantidade: 2 }],
+        clienteId: "c1",
+        dataEntrega: "2099-02-01",
+        tipoEntrega: "RETIRADA",
+        confirmarAoCriar: false,
+        taxaEntregaCentavos: 0,
+      },
+    }
+    expect(mesmaIntencaoDaAcao(anterior, entrada)).toBe(true)
+    expect(mesmaIntencaoDaAcao({
+      ...anterior,
+      parametros: { ...anterior.parametros, itens: [{ produtoId: "p1", quantidade: 3 }] },
+    }, entrada)).toBe(false)
   })
 
   it("valida a identidade do canal na escrita", () => {

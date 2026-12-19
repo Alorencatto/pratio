@@ -18,6 +18,8 @@ export const ROTULO_TIPO_ACAO_ASSISTENTE: Record<string, string> = {
   PEDIDO_MUDAR_STATUS: "Status do pedido",
   PEDIDO_REGISTRAR_PAGAMENTO: "Pagamento",
   COMPRA_REGISTRAR: "Compra",
+  PEDIDO_CRIAR: "Criação de pedido",
+  PEDIDO_CANCELAR: "Cancelamento de pedido",
 }
 
 export const ROTULO_STATUS_ACAO_ASSISTENTE: Record<string, string> = {

@@ -84,6 +84,14 @@ describe("regras de ações do assistente no painel", () => {
     }, entrada)).toBe(false)
   })
 
+  it("não permite desfazer cancelamento de pedido", () => {
+    expect(podeDesfazerAcaoDoAssistente(
+      { tipo: "PEDIDO_CANCELAR", status: "EXECUTADA", executadaEm: new Date() },
+      "DONO",
+    )).toBe(false)
+    expect(() => exigirPapelParaDesfazer("PEDIDO_CANCELAR", "DONO")).toThrow(/desfeito/)
+  })
+
   it("valida a identidade do canal na escrita", () => {
     expect(identidadeDoCanalValida("TELEGRAM", "401", "401")).toBe(true)
     expect(identidadeDoCanalValida("TELEGRAM", "401", "402")).toBe(false)

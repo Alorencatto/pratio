@@ -19,6 +19,8 @@ export const PAPEIS_DE_STATUS: readonly PapelMembro[] = ["DONO", "GERENTE", "ATE
 export const PAPEIS_DE_PAGAMENTO: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
 /** Mesmos papéis de `POST /api/v1/pedidos` (criar). */
 export const PAPEIS_DE_CRIAR_PEDIDO: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
+/** Mesmos papéis de `POST /api/v1/pedidos/[id]/cancelar`. */
+export const PAPEIS_DE_CANCELAR_PEDIDO: readonly PapelMembro[] = ["DONO", "GERENTE", "ATENDENTE"]
 /** Compra por foto/texto no assistente: quem vê custo (Dono/Gerente). */
 export const PAPEIS_DE_COMPRA: readonly PapelMembro[] = ["DONO", "GERENTE"]
 /** Desfazer pagamento (ADR 0072): só Dono/Gerente, mesmo se Atendente confirmou. */
@@ -114,6 +116,10 @@ export function exigirPapelDaAcao(tipo: string, papel: PapelMembro) {
     if (!PAPEIS_DE_CRIAR_PEDIDO.includes(papel)) throw semPermissao()
     return
   }
+  if (tipo === "PEDIDO_CANCELAR") {
+    if (!PAPEIS_DE_CANCELAR_PEDIDO.includes(papel)) throw semPermissao()
+    return
+  }
   if (tipo === "COMPRA_REGISTRAR") {
     if (!PAPEIS_DE_COMPRA.includes(papel)) throw semPermissao()
     return
@@ -125,6 +131,9 @@ export function exigirPapelDaAcao(tipo: string, papel: PapelMembro) {
 export function exigirPapelParaDesfazer(tipo: string, papel: PapelMembro) {
   if (tipo === "PEDIDO_CRIAR") {
     throw conflito("ACAO_SEM_DESFAZER", "Criação de pedido não pode ser desfeita pelo assistente. Cancele o pedido no painel.")
+  }
+  if (tipo === "PEDIDO_CANCELAR") {
+    throw conflito("ACAO_SEM_DESFAZER", "Cancelamento de pedido não pode ser desfeito pelo assistente.")
   }
   if (tipo === "PEDIDO_REGISTRAR_PAGAMENTO") {
     if (!PAPEIS_DE_DESFAZER_PAGAMENTO.includes(papel)) throw semPermissao()
@@ -138,7 +147,7 @@ export function podeDesfazerAcaoDoAssistente(
   papel: PapelMembro,
   agora = new Date(),
 ) {
-  if (acao.tipo === "PEDIDO_CRIAR") return false
+  if (acao.tipo === "PEDIDO_CRIAR" || acao.tipo === "PEDIDO_CANCELAR") return false
   if (acao.status !== "EXECUTADA" || !acao.executadaEm) return false
   if (agora.getTime() - acao.executadaEm.getTime() >= CINCO_MINUTOS) return false
   try {
@@ -182,6 +191,10 @@ export function mesmaIntencaoDaAcao(anterior: { tipo: string; parametros: unknow
       && (parametros.fornecedorId ?? null) === (entrada.parametros.fornecedorId ?? null)
       && (parametros.data ?? null) === (entrada.parametros.data ?? null)
       && JSON.stringify(parametros.itens ?? []) === JSON.stringify(entrada.parametros.itens ?? [])
+  }
+  if (entrada.tipo === "PEDIDO_CANCELAR") {
+    const parametros = anterior.parametros as { numero?: number; motivo?: string }
+    return parametros.numero === entrada.parametros.numero && parametros.motivo === entrada.parametros.motivo
   }
   if (entrada.tipo === "PEDIDO_CRIAR") {
     // Comparação estrutural: JSON do Postgres pode reordenar chaves (#207 / RF-1307).

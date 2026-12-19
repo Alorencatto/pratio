@@ -23,6 +23,7 @@ import {
 import { prepararCompra } from "./acoes-compra"
 import { type ContextoDeEfeito, finalizarResultado } from "./acoes-finalizar"
 import { concluirPagamento, concluirStatus, prepararPagamento, prepararStatus } from "./acoes-pedido"
+import { concluirCancelamentoPedido, prepararCancelamentoPedido, rejeitarDesfazerCancelamentoPedido } from "./acoes-pedido-cancelar"
 import { prepararCriacaoPedido, rejeitarDesfazerCriacaoPedido } from "./acoes-pedido-criar"
 
 type AcaoCarregada = {
@@ -82,6 +83,10 @@ async function executarOperacaoDaAcao(
     if (desfazer) rejeitarDesfazerCriacaoPedido()
     return { __criarPedido: true as const, acao, ator, agora, efeito }
   }
+  if (acao.tipo === "PEDIDO_CANCELAR") {
+    if (desfazer) rejeitarDesfazerCancelamentoPedido()
+    return concluirCancelamentoPedido(tx, efeito, ator, acao, desfazer, agora)
+  }
   if (acao.tipo === "COMPRA_REGISTRAR") {
     return { __compra: true as const, acao, ator, desfazer, agora, efeito }
   }
@@ -135,24 +140,53 @@ async function executarOperacaoDaAcao(
   return resultadoLista
 }
 
+async function resolverUltimaAcaoPendente(
+  tx: TransacaoDoTenant,
+  identidade: ReturnType<typeof identidadeDaAcao>,
+  agora: Date,
+) {
+  const pendentes = await tx.acaoAssistente.findMany({
+    where: {
+      ...identidade,
+      status: "PENDENTE",
+      expiraEm: { gt: agora },
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 2,
+  })
+  if (pendentes.length > 1) {
+    throw conflito(
+      "ACAO_AMBIGUA",
+      "Há mais de uma ação pendente. Informe o acaoId em vez de \"ultima\".",
+    )
+  }
+  return pendentes[0] ?? null
+}
+
 export async function prepararAcao(ctx: ContextoAssistente, entrada: EntradaAcao, chavePreparo: string) {
   return transacaoDaAcao(ctx, async (tx) => {
     const ator = await validarAcessoDaAcao(tx, ctx)
     exigirPapelDaAcao(entrada.tipo, ator.papel)
-    const anterior = await tx.acaoAssistente.findFirst({ where: { ...identidadeDaAcao(ctx), chavePreparo } })
+    let chave = chavePreparo
+    const anterior = await tx.acaoAssistente.findFirst({ where: { ...identidadeDaAcao(ctx), chavePreparo: chave } })
     if (anterior) {
       if (!mesmaIntencaoDaAcao(anterior, entrada)) throw conflito("CHAVE_REUTILIZADA", "Esta chave já foi usada para outra ação.")
-      return { acaoId: anterior.id, previa: anterior.previa, expiraEm: anterior.expiraEm, status: anterior.status }
+      const pendenteViva = anterior.status === "PENDENTE" && anterior.expiraEm > new Date()
+      if (!chave.includes(":auto:") || pendenteViva) {
+        return { acaoId: anterior.id, previa: anterior.previa, expiraEm: anterior.expiraEm, status: anterior.status }
+      }
+      chave = `${chave}:${anterior.id}`
     }
     const agora = new Date()
     const recentes = await tx.acaoAssistente.count({
       where: { vinculoId: ctx.vinculoId, createdAt: { gte: new Date(agora.getTime() - 60_000) } },
     })
     if (recentes >= 20) throw new ErroDeNegocio(429, "MUITAS_TENTATIVAS", "Aguarde um minuto e tente novamente.")
-    if (entrada.tipo === "PEDIDO_MUDAR_STATUS") return prepararStatus(tx, ctx, entrada, ator, chavePreparo, agora)
-    if (entrada.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return prepararPagamento(tx, ctx, entrada, chavePreparo, agora)
-    if (entrada.tipo === "PEDIDO_CRIAR") return prepararCriacaoPedido(tx, ctx, entrada, chavePreparo, agora)
-    if (entrada.tipo === "COMPRA_REGISTRAR") return prepararCompra(tx, ctx, entrada, ator, chavePreparo, agora)
+    if (entrada.tipo === "PEDIDO_MUDAR_STATUS") return prepararStatus(tx, ctx, entrada, ator, chave, agora)
+    if (entrada.tipo === "PEDIDO_REGISTRAR_PAGAMENTO") return prepararPagamento(tx, ctx, entrada, chave, agora)
+    if (entrada.tipo === "PEDIDO_CRIAR") return prepararCriacaoPedido(tx, ctx, entrada, chave, agora)
+    if (entrada.tipo === "PEDIDO_CANCELAR") return prepararCancelamentoPedido(tx, ctx, entrada, chave, agora)
+    if (entrada.tipo === "COMPRA_REGISTRAR") return prepararCompra(tx, ctx, entrada, ator, chave, agora)
     const hoje = paraDataDoBanco(hojeNoFuso(ctx.timezone, agora))
     const lista = await tx.listaCompras.findFirst({
       where: entrada.parametros.listaId
@@ -180,7 +214,7 @@ export async function prepararAcao(ctx: ContextoAssistente, entrada: EntradaAcao
       antes: itens.map((item) => ({ id: item.id, comprado: item.antes })),
       depois: itens.map((item) => ({ id: item.id, comprado: item.depois })),
     }
-    return gravarAcao(tx, ctx, entrada, chavePreparo, agora, previa)
+    return gravarAcao(tx, ctx, entrada, chave, agora, previa)
   })
 }
 
@@ -189,14 +223,7 @@ export async function resolverAcao(ctx: ContextoAssistente, acaoId: string, oper
     const identidade = identidadeDaAcao(ctx)
     const agoraLookup = new Date()
     const acao = acaoId === "ultima"
-      ? await tx.acaoAssistente.findFirst({
-          where: {
-            ...identidade,
-            status: "PENDENTE",
-            expiraEm: { gt: agoraLookup },
-          },
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        })
+      ? await resolverUltimaAcaoPendente(tx, identidade, agoraLookup)
       : await tx.acaoAssistente.findFirst({ where: { ...identidade, id: acaoId } })
     if (!acao) throw naoEncontrado("Ação")
     const ator = await validarAcessoDaAcao(tx, ctx)

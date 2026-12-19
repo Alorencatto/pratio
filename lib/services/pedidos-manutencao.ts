@@ -10,7 +10,7 @@ import { registrarAuditoria } from "@/lib/services/auditoria"
 import { movimentarProdutosDoPedido } from "@/lib/services/estoque-produtos"
 import { estornarConsumosDoPedido } from "@/lib/services/pacotes"
 import { exigirAvisosAceitos } from "@/lib/services/agenda"
-import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 import {
   type AtorDoPedido,
   criarPedido,
@@ -99,19 +99,22 @@ export async function duplicarPedido(tenantId: string, ator: AtorDoPedido, id: s
   return criarPedido(tenantId, ator, { clienteId: origem.clienteId, itens: itens.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade, observacao: i.observacao ?? undefined })), tipoEntrega: origem.tipoEntrega, dataEntrega, janelaInicio: origem.janelaInicio ?? undefined, janelaFim: origem.janelaFim ?? undefined, enderecoEntrega: origem.enderecoEntrega as DadosCriarPedido["enderecoEntrega"], taxaEntregaCentavos: origem.taxaEntregaCentavos, observacoes: origem.observacoes ?? undefined, confirmarAoCriar: false, aceitarAvisos: true })
 }
 
-export async function cancelarPedido(
+export async function cancelarPedidoNaTransacao(
+  tx: TransacaoDoTenant,
   tenantId: string,
   ator: AtorDoPedido,
   id: string,
   motivo: string,
-  opcoes?: { origemCanal?: boolean },
+  opcoes?: { origemCanal?: boolean; statusEsperado?: string },
 ) {
-  const db = prismaDoTenant(tenantId)
   const [pedido, tenant] = await Promise.all([
-    db.pedido.findFirst({ where: { id }, select: { status: true, dataEntrega: true, canal: true, itens: { select: { produtoId: true } } } }),
-    db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } }),
+    tx.pedido.findFirst({ where: { id }, select: { status: true, dataEntrega: true, canal: true, itens: { select: { produtoId: true } } } }),
+    tx.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } }),
   ])
   if (!pedido) throw naoEncontrado("Pedido")
+  if (opcoes?.statusEsperado && pedido.status !== opcoes.statusEsperado) {
+    throw new ErroDeNegocio(409, "STATUS_DESATUALIZADO", "O status mudou em outra sessão. Atualize o pedido.")
+  }
   if (pedido.canal === "IFOOD" && !opcoes?.origemCanal) {
     throw new ErroDeNegocio(
       409,
@@ -120,19 +123,31 @@ export async function cancelarPedido(
     )
   }
   if (!podeCancelar(pedido.status)) throw new ErroDeNegocio(409, "CANCELAMENTO_NAO_PERMITIDO", "Este pedido não pode mais ser cancelado.")
+  await travarCapacidade(tx as unknown as Prisma.TransactionClient, tenantId, daDataDoBanco(pedido.dataEntrega), pedido.itens.map((item) => item.produtoId))
+  const res = await tx.pedido.updateMany({ where: { id, status: pedido.status }, data: { status: "CANCELADO", canceladoMotivo: motivo, canceladoEm: new Date() } })
+  if (!res.count) throw new ErroDeNegocio(409, "STATUS_DESATUALIZADO", "O status mudou em outra sessão. Atualize o pedido.")
+  await movimentarProdutosDoPedido(tx, tenantId, ator.userId, id, true)
+  await estornarConsumosDoPedido(
+    tx as unknown as Parameters<typeof estornarConsumosDoPedido>[0],
+    tenantId,
+    id,
+    ator.userId,
+    tenant.timezone,
+  )
+  await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "STATUS", statusAnterior: pedido.status, statusNovo: "CANCELADO", descricao: motivo, userId: ator.userId } })
+  return { statusAnterior: pedido.status }
+}
+
+export async function cancelarPedido(
+  tenantId: string,
+  ator: AtorDoPedido,
+  id: string,
+  motivo: string,
+  opcoes?: { origemCanal?: boolean },
+) {
+  const db = prismaDoTenant(tenantId)
   await db.$transaction(async (tx) => {
-    await travarCapacidade(tx as unknown as Prisma.TransactionClient, tenantId, daDataDoBanco(pedido.dataEntrega), pedido.itens.map((item) => item.produtoId))
-    const res = await tx.pedido.updateMany({ where: { id, status: pedido.status }, data: { status: "CANCELADO", canceladoMotivo: motivo, canceladoEm: new Date() } })
-    if (!res.count) throw new ErroDeNegocio(409, "STATUS_DESATUALIZADO", "O status mudou em outra sessão. Atualize o pedido.")
-    await movimentarProdutosDoPedido(tx, tenantId, ator.userId, id, true)
-    await estornarConsumosDoPedido(
-      tx as unknown as Parameters<typeof estornarConsumosDoPedido>[0],
-      tenantId,
-      id,
-      ator.userId,
-      tenant.timezone,
-    )
-    await tx.pedidoEvento.create({ data: { tenantId, pedidoId: id, tipo: "STATUS", statusAnterior: pedido.status, statusNovo: "CANCELADO", descricao: motivo, userId: ator.userId } })
+    await cancelarPedidoNaTransacao(tx, tenantId, ator, id, motivo, opcoes)
   })
   await registrarAuditoria({ tenantId, userId: ator.userId, entidade: "Pedido", entidadeId: id, acao: "CANCELAR", depois: { motivo } })
 }

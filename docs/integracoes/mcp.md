@@ -27,17 +27,17 @@ codex mcp add pratio --url https://<domínio>/api/mcp --bearer-token-env-var PRA
 | Tool | Descrição |
 | --- | --- |
 | `pratio_resumo_hoje` | Resumo do dia (`data?` AAAA-MM-DD) |
-| `pratio_pedidos` | Lista pedidos (`data?`, `status?`, `cliente?`) |
+| `pratio_pedidos` | Lista pedidos (`data?`, `de?`, `ate?`, `status?`, `cliente?`, `clienteId?`, `pagamento?`, `cursor?`) |
 | `pratio_pedido_detalhe` | Detalhe por `numero` |
 | `pratio_entregas` | Entregas do dia (`data?`) |
 | `pratio_producao` | Produção (`inicio`, `fim?`) |
-| `pratio_lista_compras` | Lista de compras (`dias?` ou `ate?`, `incluirPendentes?`) — pode gerar a lista se ainda não existir |
-| `pratio_estoque` | Estoque (`busca?`, `abaixoDoMinimo?`) |
+| `pratio_lista_compras` | Consulta a lista já existente (`dias?` ou `ate?`, `incluirPendentes?`) — não cria versão nova |
+| `pratio_estoque` | Estoque (`busca?`, `abaixoDoMinimo?`, `cursor?`) |
 | `pratio_alertas` | Alertas do negócio |
 | `pratio_margens` | Margens (`inicio`, `fim?`, `produto?`) |
 | `pratio_agenda` | Agenda do dia (`data?`) ou do mês (`mes` AAAA-MM); sem ambos usa hoje. O resumo curto do dia já vem em `pratio_resumo_hoje` |
-| `pratio_clientes` | Busca clientes ativos (`busca?` nome/telefone) — IDs para criar pedido |
-| `pratio_produtos` | Busca produtos ativos (`busca?` nome) — IDs para criar pedido |
+| `pratio_clientes` | Busca clientes ativos (`busca?` nome/telefone, `cursor?`) — IDs para criar pedido |
+| `pratio_produtos` | Busca produtos ativos (`busca?` nome, `cursor?`) — IDs para criar pedido |
 
 ## Tools de escrita (escopo `escrita`)
 
@@ -46,20 +46,21 @@ Fluxo em dois passos: **preparar** → **confirmar** (ou cancelar). Desfazer seg
 | Tool | Descrição |
 | --- | --- |
 | `pratio_pedido_preparar` | Prévia de criação (`clienteId`, `itens[{produtoId,…}]`, `tipoEntrega`, `dataEntrega`, …). Sem desfazer após confirmar |
-| `pratio_pedido_mudar_status` | Prévia de mudança de status (`numero`, `status`, `idempotencyKey?`) |
-| `pratio_pedido_registrar_pagamento` | Prévia de pagamento (`numero`, `metodo`, `valorReais`, `idempotencyKey?`) |
+| `pratio_pedido_mudar_status` | Prévia de mudança de status (`numero`, `status`, `idempotencyKey?`). Não cancela pedido |
+| `pratio_pedido_cancelar` | Prévia de cancelamento (`numero`, `motivo`, `idempotencyKey?`) |
+| `pratio_pedido_registrar_pagamento` | Prévia de pagamento (`numero`, `metodo`, `valorCentavos` ou `valorReais`, `idempotencyKey?`) |
 | `pratio_lista_marcar_comprado` | Prévia de marcação na lista (`itens`, `listaId?`) |
 | `pratio_compra_ler_itens` | Cria rascunho a partir de itens JSON (sem foto) |
 | `pratio_compra_preparar` | Prévia `COMPRA_REGISTRAR` (`rascunhoId`, …) |
 | `pratio_acao_confirmar` | Confirma ação (`acaoId` ou `"ultima"`) |
-| `pratio_acao_cancelar` | Cancela pendente |
+| `pratio_acao_cancelar` | Descarta só a prévia pendente; não cancela o pedido |
 | `pratio_acao_desfazer` | Desfaz executada (destrutiva; não vale para criação de pedido) |
 
 Datas no fuso do negócio (padrão `America/Sao_Paulo`). Isolamento: `tenantId` e papel vêm só do token.
 
 ## Auditoria
 
-Cada chamada autenticada grava `AuditLog` com entidade `AssistenteMcp`, `canal: "MCP"`, `origemCliente`, `tool`, `duracaoMs` e `status`. Leituras MCP não consomem créditos do assistente. Ações confirmadas também geram auditoria de domínio e marca “via MCP” na timeline quando aplicável.
+Cada chamada autenticada grava `AuditLog` com entidade `AssistenteMcp`, `canal: "MCP"`, `origemCliente`, `tool`, `duracaoMs` e `status` (erros incluem `codigo`). Leituras MCP não consomem créditos do assistente e não duplicam auditoria `Assistente`. Ações confirmadas também geram auditoria de domínio e marca “via MCP” na timeline quando aplicável. Sem `idempotencyKey`, o preparo reusa um hash da intenção. `"ultima"` só vale quando há uma única prévia pendente.
 
 ## Dois MCPs (não confundir)
 

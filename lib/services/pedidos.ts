@@ -50,8 +50,14 @@ function validarData(iso: string, timezone: string) {
   if (iso < hojeNoFuso(timezone)) throw new ErroDeNegocio(422, "DATA_NO_PASSADO", "A data de entrega deve ser hoje ou futura.")
 }
 function formatar(valor: number) { return Math.round(valor) }
-async function validarAprovacao(tenantId: string, papel: PapelMembro, desconto: number, subtotal: number) {
-  const config = await prismaDoTenant(tenantId).configFinanceira.findUnique({ where: { tenantId }, select: { limiteDescontoPercent: true } })
+async function validarAprovacao(
+  tx: Prisma.TransactionClient,
+  tenantId: string,
+  papel: PapelMembro,
+  desconto: number,
+  subtotal: number,
+) {
+  const config = await tx.configFinanceira.findUnique({ where: { tenantId }, select: { limiteDescontoPercent: true } })
   const limite = config?.limiteDescontoPercent.toNumber() ?? 10
   if (descontoExigeAprovacao(desconto, subtotal, limite) && !["DONO", "GERENTE"].includes(papel)) throw new ErroDeNegocio(403, "DESCONTO_ACIMA_DO_LIMITE", "O desconto ultrapassa o limite do seu perfil.")
 }
@@ -229,7 +235,7 @@ export async function criarPedidoNaTransacao(tx: Prisma.TransactionClient, tenan
       },
     })
   }
-  if (desconto > 0 && !opcoes.totaisDoCanal) await validarAprovacao(tenantId, ator.papel, desconto, subtotal)
+  if (desconto > 0 && !opcoes.totaisDoCanal) await validarAprovacao(tx, tenantId, ator.papel, desconto, subtotal)
   if (extras.confirmar) {
     const permissao = podeTransicionar("PENDENTE", "CONFIRMADO", dados.tipoEntrega, ator.papel)
     if (!permissao.ok) throw new ErroDeNegocio(403, permissao.code, permissao.motivo)

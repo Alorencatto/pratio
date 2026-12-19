@@ -4,11 +4,14 @@ import type { ContextoAssistente } from "@/lib/auth/assistente"
 import { hojeNoFuso, somarDias } from "@/lib/domain/datas"
 import { ErroDeNegocio } from "@/lib/http/erros"
 import { esquemaQueryListaCompras } from "@/lib/schemas/assistente"
-import { gerarOuAbrirLista } from "@/lib/services/listas-compras"
+import { abrirListaExistente, gerarOuAbrirLista } from "@/lib/services/listas-compras"
 
 import { consultarLista } from "./listas-compras"
 
-vi.mock("@/lib/services/listas-compras", () => ({ gerarOuAbrirLista: vi.fn() }))
+vi.mock("@/lib/services/listas-compras", () => ({
+  gerarOuAbrirLista: vi.fn(),
+  abrirListaExistente: vi.fn(),
+}))
 
 const assistente: ContextoAssistente = {
   tenantId: "tenant-do-vinculo", userId: "usuario", papel: "COZINHA",
@@ -33,5 +36,14 @@ describe("consulta de compras pelo assistente", () => {
 
   it.each(["0", "32", "texto", "2.5"])("rejeita horizonte %s", (dias) => {
     expect(esquemaQueryListaCompras.safeParse({ dias }).success).toBe(false)
+  })
+
+  it("no MCP só abre lista existente e não gera versão", async () => {
+    vi.mocked(abrirListaExistente).mockResolvedValueOnce(null)
+    const mcp = { ...assistente, canal: "MCP" as const, tokenId: "tok", vinculoId: "tok", chatId: "mcp:tok", usuarioCanal: "tok" }
+    const resposta = await consultarLista(mcp, esquemaQueryListaCompras.parse({}))
+    expect(abrirListaExistente).toHaveBeenCalled()
+    expect(gerarOuAbrirLista).not.toHaveBeenCalled()
+    expect(resposta.texto).toMatch(/painel/)
   })
 })

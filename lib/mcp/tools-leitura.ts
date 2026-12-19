@@ -14,6 +14,7 @@ import {
   esquemaMcpPedidos,
   esquemaMcpProducao,
   esquemaMcpProdutos,
+  esquemaMcpSaida,
 } from "@/lib/schemas/mcp"
 import {
   consultaAgenda,
@@ -41,6 +42,7 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
         "Resumo operacional do dia no fuso do negócio (America/Sao_Paulo por padrão). Parâmetro opcional data no formato AAAA-MM-DD.",
       inputSchema: esquemaMcpHoje,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_resumo_hoje", async () => {
@@ -54,9 +56,10 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
     {
       title: "Pedidos",
       description:
-        "Lista até 15 pedidos. Parâmetros: data (AAAA-MM-DD), status (PENDENTE,CONFIRMADO,… separados por vírgula), cliente (nome ou número, até 80 caracteres).",
+        "Lista até 15 pedidos. Parâmetros: data, de/ate (AAAA-MM-DD), status, cliente, clienteId, pagamento (PENDENTE|PARCIAL|PAGO|ESTORNADO), cursor (proximoCursor da página anterior).",
       inputSchema: esquemaMcpPedidos,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_pedidos", async () => {
@@ -72,6 +75,7 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
       description: "Detalhe de um pedido pelo número (inteiro positivo). Pedido inexistente no tenant retorna erro.",
       inputSchema: esquemaMcpPedidoDetalhe,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_pedido_detalhe", async () => {
@@ -87,6 +91,7 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
       description: "Entregas do dia. Parâmetro opcional data (AAAA-MM-DD); sem data usa hoje no fuso do negócio.",
       inputSchema: esquemaMcpEntregas,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_entregas", async () => {
@@ -100,9 +105,10 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
     {
       title: "Produção",
       description:
-        "Produção do período. Parâmetros: inicio (AAAA-MM-DD, obrigatório), fim (opcional; padrão = inicio).",
+        "Produção do período. Parâmetros: inicio (AAAA-MM-DD, obrigatório), fim (opcional; padrão = inicio). Intervalo máximo de 31 dias e fim >= inicio.",
       inputSchema: esquemaMcpProducao,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_producao", async () => {
@@ -119,9 +125,10 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
     {
       title: "Lista de compras",
       description:
-        "Lista de compras do período (padrão: 7 dias a partir de hoje). Parâmetros: dias (1–31) ou ate (AAAA-MM-DD), nunca os dois; incluirPendentes (boolean). Se ainda não houver lista para o período, uma versão pode ser gerada (mesmo comportamento do assistente por chat).",
+        "Consulta a lista de compras já existente do período (padrão: 7 dias a partir de hoje). Parâmetros: dias (1–31) ou ate (AAAA-MM-DD), nunca os dois; incluirPendentes (boolean). Não cria lista: se ainda não houver versão, devolve vazio. Tokens somente leitura podem usar esta tool.",
       inputSchema: esquemaMcpListaCompras,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_lista_compras", async () => {
@@ -139,9 +146,10 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
     {
       title: "Estoque",
       description:
-        "Estoque de insumos (até 15). Parâmetros: busca (até 80), abaixoDoMinimo (boolean).",
+        "Estoque de insumos (até 15). Parâmetros: busca (até 80), abaixoDoMinimo (boolean), cursor.",
       inputSchema: esquemaMcpEstoque,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_estoque", async () => {
@@ -149,6 +157,7 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
         return consultaEstoque(comoContextoConsulta(contextoMcpAtual()), {
           busca: entrada.busca,
           abaixoDoMinimo: entrada.abaixoDoMinimo,
+          cursor: entrada.cursor,
         })
       }),
   )
@@ -160,6 +169,7 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
       description: "Alertas do negócio (inflação de insumos, margens e estoque baixo, conforme o papel).",
       inputSchema: esquemaMcpAlertas,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_alertas", async () => {
@@ -173,9 +183,10 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
     {
       title: "Margens",
       description:
-        "Margens financeiras. Parâmetros: inicio (AAAA-MM-DD, obrigatório), fim (opcional), produto (nome parcial ou id, até 120).",
+        "Margens financeiras. Parâmetros: inicio (AAAA-MM-DD, obrigatório), fim (opcional), produto (nome parcial ou id, até 120). Intervalo máximo de 366 dias e fim >= inicio.",
       inputSchema: esquemaMcpMargens,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_margens", async () => {
@@ -196,6 +207,7 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
         "Detalhe da agenda do dia ou calendário do mês. Parâmetros: data (AAAA-MM-DD) ou mes (AAAA-MM), nunca os dois; sem ambos usa hoje. pratio_resumo_hoje já traz um resumo do dia; use esta tool para o calendário/detalhe.",
       inputSchema: esquemaMcpAgenda,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_agenda", async () => {
@@ -209,9 +221,10 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
     {
       title: "Buscar clientes",
       description:
-        "Lista até 15 clientes ativos. Parâmetro opcional busca (nome ou telefone, até 80). Use o id retornado em pratio_pedido_preparar.",
+        "Lista até 15 clientes ativos. Parâmetros: busca (nome ou telefone, até 80), cursor. Use o id retornado em pratio_pedido_preparar. A resposta inclui proximoCursor.",
       inputSchema: esquemaMcpClientes,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_clientes", async () => {
@@ -225,9 +238,10 @@ export function registrarToolsLeituraMcp(server: McpServer): void {
     {
       title: "Buscar produtos",
       description:
-        "Lista até 15 produtos ativos. Parâmetro opcional busca (nome, até 80). Use o id retornado em pratio_pedido_preparar.",
+        "Lista até 15 produtos ativos. Parâmetros: busca (nome, até 80), cursor. Use o id retornado em pratio_pedido_preparar. A resposta inclui proximoCursor.",
       inputSchema: esquemaMcpProdutos,
       annotations: ANOTACAO_LEITURA,
+      outputSchema: esquemaMcpSaida,
     },
     async (args) =>
       executarTool("pratio_produtos", async () => {

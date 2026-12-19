@@ -273,10 +273,22 @@ export async function aplicarRateLimitMcp(request: Request, tokenId?: string): P
   }
 }
 
+const INTERVALO_USO_TOKEN_MS = 60_000
+
 export async function marcarUsoDoTokenMcp(tokenId: string, tenantId: string, origemCliente: string): Promise<void> {
+  const agora = new Date()
+  const limite = new Date(agora.getTime() - INTERVALO_USO_TOKEN_MS)
   await prisma.tokenAssistente.updateMany({
-    where: { id: tokenId, tenantId },
-    data: { ultimoUsoEm: new Date(), ultimaOrigemCliente: origemCliente },
+    where: {
+      id: tokenId,
+      tenantId,
+      OR: [
+        { ultimoUsoEm: null },
+        { ultimoUsoEm: { lt: limite } },
+        { ultimaOrigemCliente: { not: origemCliente } },
+      ],
+    },
+    data: { ultimoUsoEm: agora, ultimaOrigemCliente: origemCliente },
   })
 }
 
@@ -285,6 +297,7 @@ export async function auditarChamadaMcp(entrada: {
   tool: string
   duracaoMs: number
   status: "sucesso" | "erro" | "nao_autorizado"
+  codigo?: string
 }): Promise<void> {
   await registrarAuditoria({
     tenantId: entrada.ctx.tenantId,
@@ -300,6 +313,7 @@ export async function auditarChamadaMcp(entrada: {
       tool: entrada.tool,
       duracaoMs: entrada.duracaoMs,
       status: entrada.status,
+      ...(entrada.codigo ? { codigo: entrada.codigo } : {}),
     },
   })
 }

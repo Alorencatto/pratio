@@ -10,13 +10,18 @@ import {
   criarRascunhoDeCompra,
   linkPainelDoRascunho,
 } from "@/lib/services/rascunhos-compra"
-import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
-export async function exigirAcessoCompraAssistente(ctx: { tenantId: string; papel: ContextoAssistente["papel"] }) {
+type DbCompraAssistente = Pick<TransacaoDoTenant, "tenantModulo">
+
+export async function exigirAcessoCompraAssistente(
+  ctx: { tenantId: string; papel: ContextoAssistente["papel"] },
+  db: DbCompraAssistente = prismaDoTenant(ctx.tenantId),
+) {
   if (!PAPEIS_QUE_EDITAM_CATALOGO.includes(ctx.papel) || !podeVerCusto(ctx.papel)) {
     throw semPermissao()
   }
-  const modulos = await prismaDoTenant(ctx.tenantId).tenantModulo.findMany({
+  const modulos = await db.tenantModulo.findMany({
     where: { ativo: true },
     select: { modulo: true },
   })

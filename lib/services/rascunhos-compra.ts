@@ -139,8 +139,13 @@ export async function criarRascunhoDeCompra(params: {
   })
 }
 
-export async function obterRascunhoDeCompra(tenantId: string, id: string) {
-  const db = prismaDoTenant(tenantId)
+type DbRascunho = Pick<TransacaoDoTenant, "rascunhoCompra">
+
+export async function obterRascunhoDeCompra(
+  tenantId: string,
+  id: string,
+  db: DbRascunho = prismaDoTenant(tenantId),
+) {
   const rascunho = await db.rascunhoCompra.findFirst({ where: { id } })
   if (!rascunho) throw naoEncontrado("Rascunho de compra")
   if (rascunho.expiraEm <= new Date() && rascunho.status !== "CONCLUIDO") {

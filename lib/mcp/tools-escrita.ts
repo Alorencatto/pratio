@@ -10,9 +10,11 @@ import {
   esquemaMcpCompraLerItens,
   esquemaMcpCompraPreparar,
   esquemaMcpListaMarcarComprado,
+  esquemaMcpPedidoCancelar,
   esquemaMcpPedidoMudarStatus,
   esquemaMcpPedidoPreparar,
   esquemaMcpPedidoRegistrarPagamento,
+  esquemaMcpSaida,
 } from "@/lib/schemas/mcp"
 import { prepararAcao, resolverAcao } from "@/lib/services/assistente/acoes"
 import { lerCompraPorItens } from "@/lib/services/assistente/compras-leitura"
@@ -20,6 +22,7 @@ import { lerCompraPorItens } from "@/lib/services/assistente/compras-leitura"
 import {
   ANOTACAO_DESTRUTIVA,
   ANOTACAO_ESCRITA,
+  ANOTACAO_ESCRITA_IDEMPOTENTE,
   chavePreparo,
   executarTool,
   textoDaPrevia,
@@ -32,8 +35,9 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
     {
       title: "Preparar criação de pedido",
       description:
-        "Prepara criação de pedido (não grava ainda). Use pratio_clientes e pratio_produtos para obter IDs. Parâmetros: clienteId, itens[{produtoId,quantidade,observacao?}], tipoEntrega (RETIRADA|ENTREGA), dataEntrega (AAAA-MM-DD), taxaEntregaCentavos, enderecoEntrega? (obrigatório se ENTREGA), confirmarAoCriar?, idempotencyKey?. Confirme com pratio_acao_confirmar.",
+        "Prepara criação de pedido (não grava ainda). Use pratio_clientes e pratio_produtos para obter IDs. Parâmetros: clienteId, itens[{produtoId,quantidade,observacao?}], tipoEntrega (RETIRADA|ENTREGA), dataEntrega (AAAA-MM-DD), taxaEntregaCentavos, enderecoEntrega? (obrigatório se ENTREGA), desconto?, descontoMotivo?, confirmarAoCriar?, idempotencyKey?. Confirme com pratio_acao_confirmar.",
       inputSchema: esquemaMcpPedidoPreparar,
+      outputSchema: esquemaMcpSaida,
       annotations: ANOTACAO_ESCRITA,
     },
     async (args) =>
@@ -42,16 +46,17 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
         exigirEscopoEscrita(mcp)
         const entrada = esquemaMcpPedidoPreparar.parse(args)
         const { idempotencyKey: chave, ...parametros } = entrada
+        const payload = {
+          tipo: "PEDIDO_CRIAR" as const,
+          parametros: {
+            ...parametros,
+            confirmarAoCriar: parametros.confirmarAoCriar ?? false,
+          },
+        }
         const resultado = await prepararAcao(
           comoContextoAssistenteMcp(mcp),
-          {
-            tipo: "PEDIDO_CRIAR",
-            parametros: {
-              ...parametros,
-              confirmarAoCriar: parametros.confirmarAoCriar ?? false,
-            },
-          },
-          chavePreparo(mcp.tokenId, chave),
+          payload,
+          chavePreparo(mcp.tokenId, chave, payload),
         )
         return { dados: resultado, texto: textoDaPrevia(resultado) }
       }),
@@ -62,8 +67,9 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
     {
       title: "Preparar mudança de status do pedido",
       description:
-        "Prepara mudança de status (não aplica ainda). Parâmetros: numero, status (PENDENTE…ENTREGUE), idempotencyKey opcional. Depois use pratio_acao_confirmar com o acaoId retornado.",
+        "Prepara mudança de status (não aplica ainda). Não cancela pedido: use pratio_pedido_cancelar. Parâmetros: numero, status (PENDENTE…ENTREGUE), idempotencyKey opcional. Depois use pratio_acao_confirmar com o acaoId retornado.",
       inputSchema: esquemaMcpPedidoMudarStatus,
+      outputSchema: esquemaMcpSaida,
       annotations: ANOTACAO_ESCRITA,
     },
     async (args) =>
@@ -71,10 +77,42 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
         const mcp = contextoMcpAtual()
         exigirEscopoEscrita(mcp)
         const entrada = esquemaMcpPedidoMudarStatus.parse(args)
+        const payload = {
+          tipo: "PEDIDO_MUDAR_STATUS" as const,
+          parametros: { numero: entrada.numero, status: entrada.status },
+        }
         const resultado = await prepararAcao(
           comoContextoAssistenteMcp(mcp),
-          { tipo: "PEDIDO_MUDAR_STATUS", parametros: { numero: entrada.numero, status: entrada.status } },
-          chavePreparo(mcp.tokenId, entrada.idempotencyKey),
+          payload,
+          chavePreparo(mcp.tokenId, entrada.idempotencyKey, payload),
+        )
+        return { dados: resultado, texto: textoDaPrevia(resultado) }
+      }),
+  )
+
+  server.registerTool(
+    "pratio_pedido_cancelar",
+    {
+      title: "Preparar cancelamento de pedido",
+      description:
+        "Prepara o cancelamento de um pedido (não aplica ainda). Parâmetros: numero, motivo (mínimo 3 caracteres), idempotencyKey opcional. Confirme com pratio_acao_confirmar. Respeita papéis Dono/Gerente/Atendente, motivo, estorno de estoque/pacotes e bloqueio de pedido iFood. pratio_acao_cancelar só descarta uma prévia, não cancela o pedido.",
+      inputSchema: esquemaMcpPedidoCancelar,
+      outputSchema: esquemaMcpSaida,
+      annotations: ANOTACAO_DESTRUTIVA,
+    },
+    async (args) =>
+      executarTool("pratio_pedido_cancelar", async () => {
+        const mcp = contextoMcpAtual()
+        exigirEscopoEscrita(mcp)
+        const entrada = esquemaMcpPedidoCancelar.parse(args)
+        const payload = {
+          tipo: "PEDIDO_CANCELAR" as const,
+          parametros: { numero: entrada.numero, motivo: entrada.motivo },
+        }
+        const resultado = await prepararAcao(
+          comoContextoAssistenteMcp(mcp),
+          payload,
+          chavePreparo(mcp.tokenId, entrada.idempotencyKey, payload),
         )
         return { dados: resultado, texto: textoDaPrevia(resultado) }
       }),
@@ -85,8 +123,9 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
     {
       title: "Preparar registro de pagamento",
       description:
-        "Prepara registro de pagamento (não aplica ainda). Parâmetros: numero, metodo (PIX|DINHEIRO|CARTAO|TRANSFERENCIA|OUTRO), valorReais, idempotencyKey opcional. Confirme com pratio_acao_confirmar.",
+        "Prepara registro de pagamento (não aplica ainda). Parâmetros: numero, metodo (PIX|DINHEIRO|CARTAO|TRANSFERENCIA|OUTRO), valorCentavos (inteiro) ou valorReais, idempotencyKey opcional. Confirme com pratio_acao_confirmar.",
       inputSchema: esquemaMcpPedidoRegistrarPagamento,
+      outputSchema: esquemaMcpSaida,
       annotations: ANOTACAO_ESCRITA,
     },
     async (args) =>
@@ -94,17 +133,18 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
         const mcp = contextoMcpAtual()
         exigirEscopoEscrita(mcp)
         const entrada = esquemaMcpPedidoRegistrarPagamento.parse(args)
+        const payload = {
+          tipo: "PEDIDO_REGISTRAR_PAGAMENTO" as const,
+          parametros: {
+            numero: entrada.numero,
+            metodo: entrada.metodo,
+            valorCentavos: entrada.valorCentavos,
+          },
+        }
         const resultado = await prepararAcao(
           comoContextoAssistenteMcp(mcp),
-          {
-            tipo: "PEDIDO_REGISTRAR_PAGAMENTO",
-            parametros: {
-              numero: entrada.numero,
-              metodo: entrada.metodo,
-              valorCentavos: Math.round(entrada.valorReais * 100),
-            },
-          },
-          chavePreparo(mcp.tokenId, entrada.idempotencyKey),
+          payload,
+          chavePreparo(mcp.tokenId, entrada.idempotencyKey, payload),
         )
         return { dados: resultado, texto: textoDaPrevia(resultado) }
       }),
@@ -117,6 +157,7 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
       description:
         "Prepara marcar/desmarcar itens comprados. Parâmetros: itens[{insumo,comprado}], listaId opcional, idempotencyKey opcional. Confirme com pratio_acao_confirmar.",
       inputSchema: esquemaMcpListaMarcarComprado,
+      outputSchema: esquemaMcpSaida,
       annotations: ANOTACAO_ESCRITA,
     },
     async (args) =>
@@ -124,13 +165,14 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
         const mcp = contextoMcpAtual()
         exigirEscopoEscrita(mcp)
         const entrada = esquemaMcpListaMarcarComprado.parse(args)
+        const payload = {
+          tipo: "LISTA_MARCAR_COMPRADO" as const,
+          parametros: { listaId: entrada.listaId, itens: entrada.itens },
+        }
         const resultado = await prepararAcao(
           comoContextoAssistenteMcp(mcp),
-          {
-            tipo: "LISTA_MARCAR_COMPRADO",
-            parametros: { listaId: entrada.listaId, itens: entrada.itens },
-          },
-          chavePreparo(mcp.tokenId, entrada.idempotencyKey),
+          payload,
+          chavePreparo(mcp.tokenId, entrada.idempotencyKey, payload),
         )
         return { dados: resultado, texto: textoDaPrevia(resultado) }
       }),
@@ -140,9 +182,11 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
     "pratio_acao_confirmar",
     {
       title: "Confirmar ação pendente",
-      description: "Confirma uma ação preparada (status, pagamento, lista ou compra). Parâmetro: acaoId (ou \"ultima\").",
+      description:
+        "Confirma uma ação preparada (criação ou cancelamento de pedido, status, pagamento, lista ou compra). Parâmetro: acaoId (preferível) ou \"ultima\" quando houver só uma prévia pendente.",
       inputSchema: esquemaMcpAcaoId,
-      annotations: ANOTACAO_ESCRITA,
+      outputSchema: esquemaMcpSaida,
+      annotations: ANOTACAO_ESCRITA_IDEMPOTENTE,
     },
     async (args) =>
       executarTool("pratio_acao_confirmar", async () => {
@@ -161,10 +205,12 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
   server.registerTool(
     "pratio_acao_cancelar",
     {
-      title: "Cancelar ação pendente",
-      description: "Cancela uma ação ainda pendente. Parâmetro: acaoId (ou \"ultima\").",
+      title: "Descartar prévia pendente",
+      description:
+        "Descarta uma ação ainda pendente (prévia). Não cancela um pedido. Para cancelar pedido use pratio_pedido_cancelar. Parâmetro: acaoId (preferível) ou \"ultima\" quando houver só uma prévia pendente.",
       inputSchema: esquemaMcpAcaoId,
-      annotations: ANOTACAO_ESCRITA,
+      outputSchema: esquemaMcpSaida,
+      annotations: ANOTACAO_ESCRITA_IDEMPOTENTE,
     },
     async (args) =>
       executarTool("pratio_acao_cancelar", async () => {
@@ -172,7 +218,7 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
         exigirEscopoEscrita(mcp)
         const entrada = esquemaMcpAcaoId.parse(args)
         const resultado = await resolverAcao(comoContextoAssistenteMcp(mcp), entrada.acaoId, "cancelar")
-        return { dados: resultado, texto: "Ação cancelada." }
+        return { dados: resultado, texto: "Prévia cancelada. O pedido em si não foi alterado." }
       }),
   )
 
@@ -181,8 +227,9 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
     {
       title: "Desfazer ação executada",
       description:
-        "Desfaz uma ação executada dentro do prazo (5 minutos), com as mesmas regras do assistente por chat. Parâmetro: acaoId.",
+        "Desfaz uma ação executada dentro do prazo (5 minutos), com as mesmas regras do assistente por chat. Não vale para criação nem cancelamento de pedido. Parâmetro: acaoId.",
       inputSchema: esquemaMcpAcaoId,
+      outputSchema: esquemaMcpSaida,
       annotations: ANOTACAO_DESTRUTIVA,
     },
     async (args) =>
@@ -206,6 +253,7 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
       description:
         "Cria rascunho de compra a partir de itens JSON (sem foto). Parâmetros: itens[{descricao,quantidade,unidade,precoTotal|precoTotalCentavos,…}], estabelecimento?, data?. Retorna rascunhoId e texto; depois use pratio_compra_preparar.",
       inputSchema: esquemaMcpCompraLerItens,
+      outputSchema: esquemaMcpSaida,
       annotations: ANOTACAO_ESCRITA,
     },
     async (args) =>
@@ -234,6 +282,7 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
       description:
         "Prepara COMPRA_REGISTRAR a partir de um rascunho. Parâmetros: rascunhoId, itens?[{chave,insumoId}], fornecedorId?, data?, idempotencyKey?. Confirme com pratio_acao_confirmar.",
       inputSchema: esquemaMcpCompraPreparar,
+      outputSchema: esquemaMcpSaida,
       annotations: ANOTACAO_ESCRITA,
     },
     async (args) =>
@@ -241,18 +290,19 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
         const mcp = contextoMcpAtual()
         exigirEscopoEscrita(mcp)
         const entrada = esquemaMcpCompraPreparar.parse(args)
+        const payload = {
+          tipo: "COMPRA_REGISTRAR" as const,
+          parametros: {
+            rascunhoId: entrada.rascunhoId,
+            itens: entrada.itens,
+            fornecedorId: entrada.fornecedorId,
+            data: entrada.data,
+          },
+        }
         const resultado = await prepararAcao(
           comoContextoAssistenteMcp(mcp),
-          {
-            tipo: "COMPRA_REGISTRAR",
-            parametros: {
-              rascunhoId: entrada.rascunhoId,
-              itens: entrada.itens,
-              fornecedorId: entrada.fornecedorId,
-              data: entrada.data,
-            },
-          },
-          chavePreparo(mcp.tokenId, entrada.idempotencyKey),
+          payload,
+          chavePreparo(mcp.tokenId, entrada.idempotencyKey, payload),
         )
         return { dados: resultado, texto: textoDaPrevia(resultado) }
       }),

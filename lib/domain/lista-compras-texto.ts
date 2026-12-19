@@ -9,6 +9,8 @@ export type UnidadeDaLista = "G" | "ML" | "UN"
 export interface ItemParaExportar {
   nome: string
   categoria: string | null
+  /** Retrato congelado do fornecedor padrão na geração da lista. */
+  fornecedor?: string | null
   unidade: UnidadeDaLista
   quantidadeNecessaria: number
   quantidadeAComprar?: number
@@ -76,6 +78,21 @@ export function descreverPendentes(lista: Pick<ListaParaExportar, "incluirPenden
 }
 
 export const SEM_CATEGORIA = "Sem categoria"
+export const SEM_FORNECEDOR = "Sem fornecedor"
+
+export type AgrupamentoDaLista = "categoria" | "fornecedor"
+
+type ItemAgrupavel = {
+  nome: string
+  categoria: string | null
+  fornecedor?: string | null
+  fornecedorPadrao?: string | null
+}
+
+function nomeDoFornecedor(item: Pick<ItemAgrupavel, "fornecedor" | "fornecedorPadrao">): string | null {
+  const nome = item.fornecedor ?? item.fornecedorPadrao
+  return nome && nome.trim() ? nome : null
+}
 
 /** Agrupa mantendo a ordem de entrada (a lista já vem ordenada por categoria e nome). */
 export function agruparPorCategoria<T extends { categoria: string | null }>(itens: readonly T[]): { categoria: string; itens: T[] }[] {
@@ -87,16 +104,49 @@ export function agruparPorCategoria<T extends { categoria: string | null }>(iten
   return [...grupos].map(([categoria, itensDoGrupo]) => ({ categoria, itens: itensDoGrupo }))
 }
 
+/**
+ * Agrupa pelo retrato congelado do fornecedor. Nomes em ordem alfabética; itens sem fornecedor
+ * ficam no grupo `Sem fornecedor`, sempre ao final. Dentro do grupo, ordena pelo nome do insumo.
+ */
+export function agruparPorFornecedor<T extends ItemAgrupavel>(itens: readonly T[]): { fornecedor: string; itens: T[] }[] {
+  const grupos = new Map<string, T[]>()
+  for (const item of itens) {
+    const chave = nomeDoFornecedor(item) ?? SEM_FORNECEDOR
+    grupos.set(chave, [...(grupos.get(chave) ?? []), item])
+  }
+  return [...grupos]
+    .map(([fornecedor, itensDoGrupo]) => ({
+      fornecedor,
+      itens: [...itensDoGrupo].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
+    }))
+    .sort((a, b) => {
+      if (a.fornecedor === SEM_FORNECEDOR) return 1
+      if (b.fornecedor === SEM_FORNECEDOR) return -1
+      return a.fornecedor.localeCompare(b.fornecedor, "pt-BR")
+    })
+}
+
+/** Grupos da lista para tela, texto e PDF, no agrupamento escolhido. */
+export function agruparItensDaLista<T extends ItemAgrupavel>(
+  itens: readonly T[],
+  agrupamento: AgrupamentoDaLista = "categoria",
+): { titulo: string; itens: T[] }[] {
+  if (agrupamento === "fornecedor") {
+    return agruparPorFornecedor(itens).map((grupo) => ({ titulo: grupo.fornecedor, itens: grupo.itens }))
+  }
+  return agruparPorCategoria(itens).map((grupo) => ({ titulo: grupo.categoria, itens: grupo.itens }))
+}
+
 /** Texto pronto para copiar ou enviar pelo WhatsApp (compartilhamento assistido, sem envio automático). */
-export function montarTextoDaLista(lista: ListaParaExportar): string {
+export function montarTextoDaLista(lista: ListaParaExportar, agrupamento: AgrupamentoDaLista = "categoria"): string {
   const linhas: string[] = [
     `*${lista.titulo}*`,
     `Período: ${descreverPeriodo(lista)} · versão ${lista.versao}`,
     descreverPendentes(lista),
     "",
   ]
-  for (const grupo of agruparPorCategoria(lista.itens)) {
-    linhas.push(`*${grupo.categoria}*`)
+  for (const grupo of agruparItensDaLista(lista.itens, agrupamento)) {
+    linhas.push(`*${grupo.titulo}*`)
     for (const item of grupo.itens) {
       const custo = item.custoEstimadoCentavos === undefined ? "" : ` · ${dinheiro(item.custoEstimadoCentavos)}`
       linhas.push(

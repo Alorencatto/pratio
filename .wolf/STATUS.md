@@ -1,16 +1,17 @@
 # Session Status
 
 **Updated:** 2026-12-19
-**Focus:** P3009 na migration `20261219120000_rendimento_real_receita`. PR #218.
+**Focus:** Issue #199 — compras por fornecedor na lista da semana.
 
 ## Done nesta sessão
-- O log da Vercel confirmou P3009: a migration falhou em 2026-12-19 11:59:34 UTC e bloqueia os deploys seguintes.
-- `vercel-build` agora recupera essa falha: lê o schema, marca rolled-back ou applied e reaplica se preciso.
-- Teste local: schema vazio → rolled-back e migration reaplicada; schema completo → applied.
+- Lista alterna agrupamento Categoria/Fornecedor pelo `fornecedorSnapshot`; Sem fornecedor ao final.
+- Texto, WhatsApp e PDF seguem o agrupamento (`agrupar=fornecedor`); custo só para Dono e Gerente.
+- Botão **Gerar lista da semana** no topo da Produção usa o atalho `semana`.
+- Testes: `lista-compras-texto`, integração de exportação, e2e `#199` desktop e mobile.
 
 ## Next
-- Preview do PR #218 com a recuperação.
-- Merge humano para destravar o deploy de produção.
+- Revisão humana do PR da #199.
+- E2E antigos de Hoje/ficha/financeiro ainda falham por seletores desatualizados, fora deste recorte.
 
 ## Notes
-- Produção segue no deploy do #215 até o merge.
+- Sem mudança de schema. ADR 0102.

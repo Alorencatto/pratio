@@ -108,3 +108,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0099](0099-rendimento-real-por-receita.md) | Rendimento real por receita (#204) | aceita |
 | [0100](0100-busca-global-do-painel.md) | Busca global do painel (RF-512, #152) | aceita |
 | [0101](0101-prisma-generate-no-build-da-vercel.md) | Recuperar migration falha (P3009) no build da Vercel | aceita |
+| [0102](0102-compras-por-fornecedor.md) | Compras por fornecedor na lista da semana (#199, RF-504/RF-508) | aceita |

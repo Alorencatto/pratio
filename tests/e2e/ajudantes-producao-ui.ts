@@ -10,13 +10,22 @@ async function criarEConfirmarPedido(page: Page, idUsuario: string) {
   await page.getByLabel("Telefone com DDD").fill(`(11) 9${Date.now().toString().slice(-8)}`)
   await page.getByRole("button", { name: "Cadastrar cliente" }).click()
   await expect(page.getByText(new RegExp(`Selecionado: ${nomeCliente}`))).toBeVisible()
+  await page.getByRole("tab", { name: "2. Produtos" }).click()
   await page.getByRole("button", { name: "Adicionar" }).click()
   await page.getByLabel(`Quantidade de ${PRODUTO_DE_PRODUCAO}`).fill("8")
   await page.getByLabel(`Quantidade de ${PRODUTO_DE_PRODUCAO}`).press("Tab")
   await expect(page.getByLabel(`Quantidade de ${PRODUTO_DE_PRODUCAO}`)).toHaveValue("8")
   await page.getByRole("button", { name: "Criar pedido" }).last().click()
+  const salvarMesmoAssim = page.getByRole("button", { name: "Salvar mesmo assim" })
+  await Promise.race([
+    page.waitForURL(/\/pedidos$/),
+    salvarMesmoAssim.waitFor({ state: "visible" }),
+  ])
+  if (await salvarMesmoAssim.isVisible()) await salvarMesmoAssim.click()
   await expect(page).toHaveURL(/\/pedidos$/)
-  await page.getByRole("link", { name: /#1/ }).click()
+  const pedido = page.getByRole("link", { name: /#1/ })
+  await expect(pedido).toBeVisible()
+  await page.goto((await pedido.getAttribute("href"))!)
   await expect(page).toHaveURL(/\/pedidos\/[^/]+$/)
   await page.getByRole("button", { name: "Confirmar pedido" }).click()
   await expect(page.getByRole("button", { name: "Confirmar pedido" })).toHaveCount(0)

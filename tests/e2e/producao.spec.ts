@@ -149,6 +149,53 @@ test.describe("RF-501 a RF-504 e RF-508: produção planejada e lista de compras
     }
   })
 
+  test("#199: gera a lista da semana, agrupa por fornecedor e compartilha o retrato congelado", async ({ page }) => {
+    await prepararDono(page)
+    await page.goto("/producao")
+    await page.getByRole("button", { name: "Gerar lista da semana" }).click()
+    await expect(page).toHaveURL(/\/listas-compras\/[^/]+$/)
+    const urlDaLista = page.url()
+    await expect(page.getByRole("heading", { name: /Versão 1|Compras de/ }).first()).toBeVisible()
+    await expect(page.getByText(/Versão 1/).first()).toBeVisible()
+
+    await page.getByRole("radio", { name: "Fornecedor" }).click()
+    await expect(page.getByRole("heading", { name: "Sem fornecedor" })).toBeVisible()
+    await expect(page.getByText(INSUMO_FARINHA).first()).toBeVisible()
+    await expect(page.getByText("R$ 25,00").filter({ visible: true }).first()).toBeVisible()
+
+    const texto = await page.request.get(`${urlDaLista.replace(/\/listas-compras\//, "/api/v1/listas-compras/")}/texto?agrupar=fornecedor`)
+    expect(texto.status()).toBe(200)
+    const corpo = (await texto.json()) as { texto: string }
+    expect(corpo.texto).toContain("*Sem fornecedor*")
+    expect(corpo.texto).toContain(INSUMO_FARINHA)
+    expect(corpo.texto).toMatch(/embalagens?/)
+    expect(corpo.texto).toContain("Custo estimado:")
+
+    const pdf = await page.request.get(`${urlDaLista.replace(/\/listas-compras\//, "/api/v1/listas-compras/")}/pdf?agrupar=fornecedor`)
+    expect(pdf.headers()["content-type"]).toContain("application/pdf")
+    expect((await pdf.body()).subarray(0, 4).toString()).toBe("%PDF")
+
+    await page.getByRole("radio", { name: "Categoria" }).click()
+    await expect(page.getByText(/Versão 1/).first()).toBeVisible()
+  })
+
+  test("#199: Cozinha agrupa por fornecedor sem nenhum custo", async ({ page }) => {
+    const usuario = await prepararDono(page)
+    await definirPapel(usuario.email, "COZINHA")
+    await page.goto("/producao")
+    await page.getByRole("button", { name: "Gerar lista da semana" }).click()
+    await expect(page).toHaveURL(/\/listas-compras\/[^/]+$/)
+    await page.getByRole("radio", { name: "Fornecedor" }).click()
+    await expect(page.getByRole("heading", { name: "Sem fornecedor" })).toBeVisible()
+    await expect(page.locator("body")).not.toContainText("R$")
+    await expect(page.locator("body")).not.toContainText("Custo")
+    const texto = await page.request.get(`${page.url().replace(/\/listas-compras\//, "/api/v1/listas-compras/")}/texto?agrupar=fornecedor`)
+    const corpo = (await texto.json()) as { texto: string }
+    expect(corpo.texto).toContain("*Sem fornecedor*")
+    expect(corpo.texto).not.toContain("R$")
+    expect(corpo.texto.toLowerCase()).not.toContain("custo")
+  })
+
   test("Atendente não acessa produção nem lista de compras", async ({ page }) => {
     const usuario = await prepararDono(page)
     await definirPapel(usuario.email, "ATENDENTE")

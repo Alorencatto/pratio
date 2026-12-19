@@ -2343,6 +2343,8 @@ A lista representa necessidade planejada, não quantidade efetivamente produzida
 
 Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantidade informada. Cada sub-receita segue a mesma regra nos próprios itens. Insumo direto de produto já é bruto.
 
+**Agrupamento por fornecedor (#199).** A lista alterna entre categoria e fornecedor. O agrupamento por fornecedor usa o retrato congelado da versão e deixa **Sem fornecedor** ao final. Texto e PDF seguem o agrupamento escolhido. Custos continuam só para Dono e Gerente. No topo da Produção, **Gerar lista da semana** usa o atalho de período da semana. [ADR 0102](decisoes/0102-compras-por-fornecedor.md).
+
 **Estoque manual e compra registrada (RF-801, RF-802, RF-804).** Com Estoque ativo, o saldo é mantido na unidade base. A compra cria entradas no momento da confirmação do recebimento (RF-808). Quando o operador marca a atualização de custo, o valor e a quantidade recebidos determinam o custo unitário e o preço equivalente da embalagem cadastrada. A quantidade da embalagem é preservada. A atualização afeta listas geradas depois da alteração e conserva o preço de venda até aplicação explícita. Veja [revisão de estoque e compras](revisao-estoque-e-compras.md).
 
 **Saldo na lista (RF-504/801).** Cada versão registra o saldo usado para estimar a compra. Insumos cobertos ficam disponíveis para conferência, fora do checklist e dos compartilhamentos. Uma lista totalmente coberta é concluída na geração. [ADR 0027](decisoes/0027-estoque-na-lista-de-compras.md).
@@ -2896,6 +2898,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D111 | Rendimento real por receita (#204) | Ficha fixa · média automática · média com confirmação | **A cozinha informa o rendimento real; a média dos últimos N lotes avisa na receita; a ficha só muda com confirmação, recalcula custo/margem e guarda versão** ([ADR 0099](decisoes/0099-rendimento-real-por-receita.md)). |
 | D112 | Busca global do painel (RF-512, #152) | Só listas · paleta Ctrl K | **`CommandPalette` no topo, endpoint `GET /api/v1/busca` com até 5 itens por grupo; clientes e telefone só para quem acessa clientes; sem valores em dinheiro** ([ADR 0100](decisoes/0100-busca-global-do-painel.md)). |
 | D113 | Build da Vercel após o #216 | Só rebuild · recuperar P3009 | **Se `20261219120000_rendimento_real_receita` estiver marcada como falha, o `vercel-build` resolve o registro conforme o schema e aplica de novo** ([ADR 0101](decisoes/0101-prisma-generate-no-build-da-vercel.md)). |
+| D114 | Compras por fornecedor (#199, RF-504/RF-508) | Só categoria · alternar categoria/fornecedor | **Agrupar pelo `fornecedorSnapshot` da versão, com Sem fornecedor ao final; texto e PDF seguem o agrupamento; custo só para Dono e Gerente; botão Gerar lista da semana no topo da Produção** ([ADR 0102](decisoes/0102-compras-por-fornecedor.md)). |
 
 ---
 
@@ -3445,7 +3448,7 @@ Fluxo: selecionar período → calcular necessidades → arredondar cada insumo 
 
 - `POST /api/v1/listas-compras`, `GET /api/v1/listas-compras/[id]` e `PUT /api/v1/listas-compras/[id]`.
 - Preservar snapshot dos pedidos considerados, quantidades brutas, embalagem, preço e custo mesmo após mudanças de pedidos, preços ou receitas; marcar comprado não recalcula o snapshot. Para o mesmo período, abrir a lista mais recente; criar nova versão só por ação explícita, sem apagar a anterior (D49).
-- Agrupar por categoria do insumo e mostrar fornecedor padrão quando já existir (`fornecedorPadraoId`). Gestão completa, agrupamento e filtro real por fornecedor/mercado ficam na F2, junto de fornecedores e compras registradas.
+- Agrupar por categoria do insumo e mostrar fornecedor padrão quando já existir (`fornecedorPadraoId`). Na F2, a lista também agrupa pelo fornecedor congelado da versão (#199, ADR 0102). Filtro persistido por mercado e pedido de compra ficam para recorte posterior.
 - A migration da S6 deve refletir os campos de snapshot definidos na seção 9 e na ADR 0014.
 
 #### S6.4 — Hoje operacional (RF-501)

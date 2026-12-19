@@ -19,6 +19,7 @@ import { useModoTema } from "@/providers"
 import { COOKIE_BANNER_EMAIL_DISPENSADO, COOKIE_MENU_RECOLHIDO, type SecaoDeNavegacao } from "./navegacao"
 import { ICONES_DE_NAVEGACAO } from "./icones-de-navegacao"
 import { NavegacaoInferior } from "./navegacao-inferior"
+import { BuscaGlobal } from "./busca-global"
 
 interface ShellDoAppProps {
   nomeDoNegocio: string
@@ -126,13 +127,17 @@ export function ShellDoApp({
         <TopNav
           label="Principal"
           heading={<TopNavHeading logo={<LogoDoNegocio nome={nomeDoNegocio} logoUrl={logoUrl} tamanho="sm" />} superheading="Pratio" heading={nomeDoNegocio} headingHref="/hoje" />}
+          centerContent={celular ? undefined : <BuscaGlobal celular={false} />}
           endContent={
-            <DropdownMenu
-              button={{ label: usuario.nome, variant: "ghost" }}
-              items={itensDoMenu}
-              alignment="end"
-              presentation="adaptive"
-            />
+            <HStack gap={2} vAlign="center">
+              {celular ? <BuscaGlobal celular /> : null}
+              <DropdownMenu
+                button={{ label: usuario.nome, variant: "ghost" }}
+                items={itensDoMenu}
+                alignment="end"
+                presentation="adaptive"
+              />
+            </HStack>
           }
         />
       }

@@ -2895,7 +2895,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D109 | Conclusão do dia com lote e divergência (#195/#196, RF-505/RF-807) | Lote aleatório · etiqueta depois; 409 trava a produção sem saldo | **Concluir pergunta validade e código legível `OP-AAAAMMDD-N`, cria o lote e abre as etiquetas do dia; saldo insuficiente vira AJUSTE com motivo fixo + auditoria + item no "Precisa de você", ou entrada rápida para corrigir; saldo nunca negativo; sem mudança de schema** ([ADR 0094](decisoes/0094-conclusao-com-lote-e-divergencia.md)). |
 | D111 | Rendimento real por receita (#204) | Ficha fixa · média automática · média com confirmação | **A cozinha informa o rendimento real; a média dos últimos N lotes avisa na receita; a ficha só muda com confirmação, recalcula custo/margem e guarda versão** ([ADR 0099](decisoes/0099-rendimento-real-por-receita.md)). |
 | D112 | Busca global do painel (RF-512, #152) | Só listas · paleta Ctrl K | **`CommandPalette` no topo, endpoint `GET /api/v1/busca` com até 5 itens por grupo; clientes e telefone só para quem acessa clientes; sem valores em dinheiro** ([ADR 0100](decisoes/0100-busca-global-do-painel.md)). |
-| D113 | Build da Vercel após o #216 | Só rebuild · retry da migration | **`prebuild` gera o client Prisma; `vercel-build` repete `migrate deploy` até 5 vezes.** Preview sem migrate passou; com migrate o deploy falhava ([ADR 0101](decisoes/0101-prisma-generate-no-build-da-vercel.md)). |
+| D113 | Build da Vercel após o #216 | Só rebuild · recuperar P3009 | **Se `20261219120000_rendimento_real_receita` estiver marcada como falha, o `vercel-build` resolve o registro conforme o schema e aplica de novo** ([ADR 0101](decisoes/0101-prisma-generate-no-build-da-vercel.md)). |
 
 ---
 

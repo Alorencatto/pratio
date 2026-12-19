@@ -52,7 +52,7 @@ Validação de `Origin` só em **localhost** (DNS rebinding). Em `pratio.vercel.
 | --- | --- |
 | Identificação | Só `clienteId` / `produtoId`; busca via `pratio_clientes` e `pratio_produtos` |
 | Fluxo | `pratio_pedido_preparar` → `PEDIDO_CRIAR` → `pratio_acao_confirmar` (mesmo padrão M2) |
-| Desfazer | Não; cancelamento com motivo permanece no painel |
+| Desfazer | Não; cancelamento com motivo passou a existir no MCP (#212 / ADR 0097) |
 | Canal do pedido | `MANUAL` (igual painel); marca “via MCP” no resultado da ação |
 
 ## Complemento #207 — timeout na preparação e idempotência na confirmação (2026-12-18)

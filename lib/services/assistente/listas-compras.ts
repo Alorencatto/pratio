@@ -3,7 +3,7 @@ import { hojeNoFuso, somarDias } from "@/lib/domain/datas"
 import { dataBrasileira, dinheiro, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
 import { ErroDeNegocio } from "@/lib/http/erros"
 import type { esquemaQueryListaCompras } from "@/lib/schemas/assistente"
-import { gerarOuAbrirLista, type ListaDeCompras } from "@/lib/services/listas-compras"
+import { abrirListaExistente, gerarOuAbrirLista, type ListaDeCompras } from "@/lib/services/listas-compras"
 import type { z } from "zod"
 
 export function apresentarLista(lista: ListaDeCompras, criada: boolean) {
@@ -46,6 +46,18 @@ export async function consultarLista(assistente: ContextoConsultaAssistente, que
     throw new ErroDeNegocio(422, "PERIODO_INVALIDO", "Informe um período de 1 a 31 dias a partir de hoje.")
   }
   try {
+    if (assistente.canal === "MCP") {
+      const lista = await abrirListaExistente(assistente.tenantId, assistente, {
+        de, ate, incluirPendentes: query.incluirPendentes ?? false,
+      })
+      if (!lista) {
+        return {
+          dados: { listaId: null, versao: null, criada: false, periodo: { de, ate }, grupos: [], avisos: [] },
+          texto: "Nenhuma lista de compras para o período. Gere a lista no painel.",
+        }
+      }
+      return apresentarLista(lista, false)
+    }
     const { lista, criada } = await gerarOuAbrirLista(assistente.tenantId, assistente, {
       de, ate, incluirPendentes: query.incluirPendentes, novaVersao: false,
     }, { canal: "ASSISTENTE" })

@@ -79,8 +79,8 @@ export async function prepararCompra(
   chavePreparo: string,
   agora: Date,
 ) {
-  await exigirAcessoCompraAssistente(ctx)
-  const rascunho = await obterRascunhoDeCompra(ctx.tenantId, entrada.parametros.rascunhoId)
+  await exigirAcessoCompraAssistente(ctx, tx)
+  const rascunho = await obterRascunhoDeCompra(ctx.tenantId, entrada.parametros.rascunhoId, tx)
   if (rascunho.status === "CONCLUIDO" || rascunho.status === "EXPIRADO") {
     throw conflito("RASCUNHO_ENCERRADO", "Este rascunho já foi encerrado.")
   }

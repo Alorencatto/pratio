@@ -58,6 +58,7 @@ export const TOOLS_DOCUMENTADAS = [
   "pratio_produtos",
   "pratio_pedido_preparar",
   "pratio_pedido_mudar_status",
+  "pratio_pedido_cancelar",
   "pratio_pedido_registrar_pagamento",
   "pratio_lista_marcar_comprado",
   "pratio_acao_confirmar",
@@ -72,6 +73,7 @@ const PROMPTS_EXEMPLO = [
   "O que tenho de produção nesta semana?",
   "Quais insumos estão abaixo do mínimo?",
   "Mude o pedido 42 para EM_PRODUCAO (prepare e confirme).",
+  "Cancele o pedido 42 com motivo: cliente desistiu (prepare e confirme).",
   "Registre uma compra: 2 kg de farinha a R$ 18,90.",
   "Busque o cliente Ana, o produto Pão e prepare um pedido de retirada para amanhã (depois confirme).",
 ]

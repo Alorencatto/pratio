@@ -1,6 +1,7 @@
 import { z } from "zod"
 
-import { ehDataValida, type ISODateString } from "@/lib/domain/datas"
+import { ehDataValida, somarDias, type ISODateString } from "@/lib/domain/datas"
+import { validarPeriodo } from "@/lib/domain/producao"
 
 const STATUS_PEDIDO = [
   "PENDENTE",
@@ -27,6 +28,8 @@ const diasFlexivel = z
   .optional()
   .transform((v) => (v === undefined ? undefined : typeof v === "number" ? v : Number(v)))
   .pipe(z.number().int().min(1).max(31).optional())
+
+const cursor = z.string().trim().min(1).max(64).optional()
 
 const statusPedidos = z
   .string()
@@ -56,11 +59,21 @@ export const esquemaMcpHoje = z.object({
   data: data.optional(),
 })
 
-export const esquemaMcpPedidos = z.object({
-  data: data.optional(),
-  status: statusPedidos,
-  cliente: z.string().trim().max(80).optional(),
-})
+export const esquemaMcpPedidos = z
+  .object({
+    data: data.optional(),
+    de: data.optional(),
+    ate: data.optional(),
+    status: statusPedidos,
+    cliente: z.string().trim().max(80).optional(),
+    clienteId: z.string().trim().min(1).max(64).optional(),
+    pagamento: z.enum(["PENDENTE", "PARCIAL", "PAGO", "ESTORNADO"]).optional(),
+    cursor,
+  })
+  .refine((query) => !query.de || !query.ate || query.de <= query.ate, {
+    path: ["ate"],
+    message: "A data inicial deve ser anterior à final.",
+  })
 
 export const esquemaMcpPedidoDetalhe = z.object({
   numero: z.coerce.number().int().positive().max(1_000_000),
@@ -70,10 +83,22 @@ export const esquemaMcpEntregas = z.object({
   data: data.optional(),
 })
 
-export const esquemaMcpProducao = z.object({
-  inicio: data,
-  fim: data.optional(),
-})
+export const esquemaMcpProducao = z
+  .object({
+    inicio: data,
+    fim: data.optional(),
+  })
+  .superRefine((periodo, ctx) => {
+    try {
+      validarPeriodo({ de: periodo.inicio, ate: periodo.fim ?? periodo.inicio })
+    } catch (erro) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["fim"],
+        message: erro instanceof Error ? erro.message : "Período inválido.",
+      })
+    }
+  })
 
 export const esquemaMcpListaCompras = z
   .object({
@@ -86,15 +111,24 @@ export const esquemaMcpListaCompras = z
 export const esquemaMcpEstoque = z.object({
   busca: z.string().trim().max(80).optional(),
   abaixoDoMinimo: booleanoFlexivel,
+  cursor,
 })
 
 export const esquemaMcpAlertas = z.object({})
 
-export const esquemaMcpMargens = z.object({
-  inicio: data,
-  fim: data.optional(),
-  produto: z.string().trim().max(120).optional(),
-})
+export const esquemaMcpMargens = z
+  .object({
+    inicio: data,
+    fim: data.optional(),
+    produto: z.string().trim().max(120).optional(),
+  })
+  .refine(
+    ({ inicio, fim }) => {
+      const ate = fim ?? inicio
+      return ate >= inicio && ate <= somarDias(inicio, 365)
+    },
+    { path: ["fim"], message: "Informe um período em ordem cronológica de até 366 dias." },
+  )
 
 const mes = z
   .string()
@@ -125,12 +159,37 @@ export const esquemaMcpPedidoMudarStatus = z.object({
   idempotencyKey,
 })
 
-export const esquemaMcpPedidoRegistrarPagamento = z.object({
+export const esquemaMcpPedidoCancelar = z.object({
   numero: z.coerce.number().int().positive().max(1_000_000),
-  metodo: z.enum(["PIX", "DINHEIRO", "CARTAO", "TRANSFERENCIA", "OUTRO"]),
-  valorReais: z.number().positive().max(1_000_000),
+  motivo: z.string().trim().min(3, "Informe o motivo do cancelamento (mínimo 3 caracteres).").max(200),
   idempotencyKey,
 })
+
+export const esquemaMcpPedidoRegistrarPagamento = z
+  .object({
+    numero: z.coerce.number().int().positive().max(1_000_000),
+    metodo: z.enum(["PIX", "DINHEIRO", "CARTAO", "TRANSFERENCIA", "OUTRO"]),
+    valorReais: z.number().positive().max(1_000_000).optional(),
+    valorCentavos: z.number().int().positive().max(100_000_000).optional(),
+    idempotencyKey,
+  })
+  .superRefine((entrada, ctx) => {
+    const temReais = entrada.valorReais !== undefined
+    const temCentavos = entrada.valorCentavos !== undefined
+    if (temReais === temCentavos) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["valorCentavos"],
+        message: "Informe valorCentavos ou valorReais, nunca os dois.",
+      })
+    }
+  })
+  .transform((entrada) => ({
+    numero: entrada.numero,
+    metodo: entrada.metodo,
+    valorCentavos: entrada.valorCentavos ?? Math.round((entrada.valorReais ?? 0) * 100),
+    idempotencyKey: entrada.idempotencyKey,
+  }))
 
 export const esquemaMcpListaMarcarComprado = z.object({
   listaId: z.string().trim().min(1).max(64).optional(),
@@ -166,11 +225,16 @@ export const esquemaMcpCompraPreparar = z.object({
 
 export const esquemaMcpClientes = z.object({
   busca: z.string().trim().max(80).optional(),
+  cursor,
 })
 
 export const esquemaMcpProdutos = z.object({
   busca: z.string().trim().max(80).optional(),
+  cursor,
 })
+
+/** Objeto JSON livre devolvido em structuredContent. */
+export const esquemaMcpSaida = z.record(z.string(), z.unknown())
 
 const enderecoMcp = z.object({
   logradouro: z.string().trim().min(2),

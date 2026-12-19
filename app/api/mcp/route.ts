@@ -22,7 +22,7 @@ const mcp = createMcpHandler(
   {
     serverInfo: { name: "pratio", version: "1.0.0" },
     instructions:
-      "Servidor MCP do Pratio: consultas somente leitura da operação do negócio autenticado pelo token. Datas em AAAA-MM-DD no fuso do tenant.",
+      "Servidor MCP do Pratio: consultas e escrita confirmada (preparar → confirmar) da operação do negócio autenticado pelo token. Datas em AAAA-MM-DD no fuso do tenant. pratio_acao_cancelar descarta só uma prévia pendente; para cancelar um pedido use pratio_pedido_cancelar.",
     onEvent: (event) => {
       if (event.type !== "REQUEST_COMPLETED") return
       // tools/call é auditado em lib/mcp/tools

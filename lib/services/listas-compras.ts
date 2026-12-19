@@ -113,6 +113,18 @@ async function criarVersao(tenantId: string, ator: Ator, dados: DadosGerarListaC
   return resultado
 }
 
+/** Abre a lista do período sem criar versão nova. Usado pelo MCP somente leitura. */
+export async function abrirListaExistente(
+  tenantId: string,
+  ator: Ator,
+  dados: Pick<DadosGerarListaCompras, "de" | "ate" | "incluirPendentes">,
+) {
+  exigirAcesso(ator.papel)
+  const existente = await ultimaVersao(prismaDoTenant(tenantId), dados.de, dados.ate, dados.incluirPendentes)
+  if (!existente) return null
+  return obterLista(tenantId, ator.papel, existente.id)
+}
+
 /**
  * POST: abre a versão mais recente do período e dos critérios; só cria se não houver ou se
  * `novaVersao` for explícito. Versões anteriores e suas marcações permanecem.

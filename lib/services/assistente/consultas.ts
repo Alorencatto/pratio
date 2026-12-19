@@ -7,7 +7,6 @@ import {
   podeAcessarProducao,
   podeVerCusto,
 } from "@/lib/domain/permissoes"
-import { alertaDeMargem, margemReal } from "@/lib/domain/preco"
 import type { CanalAssistente, PapelMembro } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio, naoEncontrado, semPermissao } from "@/lib/http/erros"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
@@ -26,7 +25,6 @@ import { listarVinculosComResumo } from "@/lib/services/plataforma/assistente-vi
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import {
-  textoDeAlertas,
   textoDeEntregas,
   textoDeEstoque,
   textoDeMargens,
@@ -42,6 +40,7 @@ async function auditarLeitura(
   ferramenta: string,
   detalhes: Record<string, unknown> = {},
 ) {
+  if (ctx.canal === "MCP") return
   const entidadeId = ctx.vinculoId ?? ctx.tokenId
   if (!entidadeId) return
   await registrarAuditoria({
@@ -102,21 +101,33 @@ export async function consultaAgenda(
 
 export async function consultaPedidos(
   ctx: ContextoConsultaAssistente,
-  filtros: { data?: ISODateString; status?: string; cliente?: string },
+  filtros: {
+    data?: ISODateString
+    de?: ISODateString
+    ate?: ISODateString
+    status?: string
+    cliente?: string
+    clienteId?: string
+    pagamento?: "PENDENTE" | "PARCIAL" | "PAGO" | "ESTORNADO"
+    cursor?: string
+  },
 ) {
   const dados = await listarPedidos(
     ctx.tenantId,
     {
-      de: filtros.data,
-      ate: filtros.data,
+      de: filtros.de ?? filtros.data,
+      ate: filtros.ate ?? filtros.data,
       status: filtros.status,
       busca: filtros.cliente,
+      clienteId: filtros.clienteId,
+      pagamento: filtros.pagamento,
+      cursor: filtros.cursor,
       limite: LIMITE_PADRAO_LISTA,
     },
     ctx.papel,
   )
   await auditarLeitura(ctx, "pedidos", filtros)
-  return { dados, texto: textoDePedidos(dados.itens.length, filtros.data) }
+  return { dados, texto: textoDePedidos(dados.itens.length, filtros.data ?? filtros.de) }
 }
 
 export async function consultaPedidoDetalhe(ctx: ContextoConsultaAssistente, numero: number) {
@@ -158,91 +169,20 @@ export async function consultaProducao(
 
 export async function consultaEstoque(
   ctx: ContextoConsultaAssistente,
-  filtros: { busca?: string; abaixoDoMinimo?: boolean },
+  filtros: { busca?: string; abaixoDoMinimo?: boolean; cursor?: string },
 ) {
   if (!podeAcessarEstoque(ctx.papel)) throw semPermissao()
   const dados = await listarEstoqueDeInsumos(ctx.tenantId, {
     busca: filtros.busca,
     situacao: filtros.abaixoDoMinimo ? "abaixo" : "todos",
+    cursor: filtros.cursor,
     limite: LIMITE_PADRAO_LISTA,
   })
   await auditarLeitura(ctx, "estoque", filtros)
   return { dados, texto: textoDeEstoque(dados.itens.length, Boolean(filtros.abaixoDoMinimo)) }
 }
 
-export async function consultaAlertas(ctx: ContextoConsultaAssistente) {
-  const db = prismaDoTenant(ctx.tenantId)
-  const podeCusto = podeVerCusto(ctx.papel)
-  const podeEstoque = podeAcessarEstoque(ctx.papel)
-
-  const [inflacao, estoqueBaixo, produtos] = await Promise.all([
-    podeCusto
-      ? db.alertaInflacaoInsumo.findMany({
-          where: { dispensadoEm: null },
-          orderBy: [{ criadoEm: "desc" }, { id: "desc" }],
-          take: 15,
-          select: { id: true, criadoEm: true, dados: true },
-        })
-      : Promise.resolve([]),
-    podeEstoque
-      ? listarEstoqueDeInsumos(ctx.tenantId, { situacao: "abaixo", limite: 20 })
-      : Promise.resolve({ itens: [] as Awaited<ReturnType<typeof listarEstoqueDeInsumos>>["itens"] }),
-    podeCusto
-      ? db.produto.findMany({
-          where: { ativo: true },
-          select: {
-            id: true,
-            nome: true,
-            precoVendaCentavos: true,
-            custoTotalCentavos: true,
-            margemAlvoPercent: true,
-          },
-          take: 100,
-        })
-      : Promise.resolve([]),
-  ])
-
-  const config = podeCusto
-    ? await db.configFinanceira.findUnique({
-        where: { tenantId: ctx.tenantId },
-        select: {
-          margemPadraoPercent: true,
-          taxaPixPercent: true,
-          taxaCartaoPercent: true,
-          impostoPercent: true,
-        },
-      })
-    : null
-  const margemPadrao = config?.margemPadraoPercent.toNumber() ?? 40
-  const taxa = Math.max(config?.taxaPixPercent.toNumber() ?? 0, config?.taxaCartaoPercent.toNumber() ?? 0)
-  const imposto = config?.impostoPercent.toNumber() ?? 0
-
-  const margensBaixas = produtos
-    .map((p) => {
-      const preco = p.precoVendaCentavos
-      const custo = p.custoTotalCentavos.toNumber()
-      const margem = margemReal(preco, custo, taxa, imposto)
-      const margemAlvo = p.margemAlvoPercent?.toNumber() ?? margemPadrao
-      return {
-        id: p.id,
-        nome: p.nome,
-        margemRealPercent: Math.round(margem * 100) / 100,
-        alerta: alertaDeMargem(margem, margemAlvo),
-      }
-    })
-    .filter((p) => p.alerta !== "OK")
-
-  const dados = {
-    inflacao: inflacao.map((a) => ({ id: a.id, criadoEm: a.criadoEm.toISOString(), dados: a.dados })),
-    estoqueAbaixoDoMinimo: estoqueBaixo.itens,
-    margens: margensBaixas,
-  }
-  await auditarLeitura(ctx, "alertas")
-  return {
-    dados,
-    texto: textoDeAlertas(dados.inflacao.length, dados.estoqueAbaixoDoMinimo.length, dados.margens.length),
-  }
-}
+export { consultaAlertas } from "./consultas-alertas"
 
 export async function consultaMargens(
   ctx: ContextoConsultaAssistente,

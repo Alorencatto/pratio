@@ -4,8 +4,11 @@ import {
   esquemaMcpAgenda,
   esquemaMcpCompraLerItens,
   esquemaMcpListaCompras,
+  esquemaMcpMargens,
+  esquemaMcpPedidoCancelar,
   esquemaMcpPedidoMudarStatus,
   esquemaMcpPedidoPreparar,
+  esquemaMcpPedidoRegistrarPagamento,
   esquemaMcpPedidos,
   esquemaMcpPedidoDetalhe,
   esquemaMcpProducao,
@@ -64,5 +67,26 @@ describe("schemas MCP", () => {
       dataEntrega: "2026-12-20",
       taxaEntregaCentavos: 500,
     }).success).toBe(false)
+  })
+
+  it("aceita cursor e filtros extras em pedidos", () => {
+    expect(esquemaMcpPedidos.parse({ cursor: "ped_1", pagamento: "PAGO", clienteId: "cli_1" }).cursor).toBe("ped_1")
+    expect(esquemaMcpPedidos.safeParse({ de: "2026-12-20", ate: "2026-12-10" }).success).toBe(false)
+  })
+
+  it("limita período de produção a 31 dias e margens a 366", () => {
+    expect(esquemaMcpProducao.safeParse({ inicio: "2026-12-01", fim: "2026-12-31" }).success).toBe(true)
+    expect(esquemaMcpProducao.safeParse({ inicio: "2026-12-01", fim: "2027-01-02" }).success).toBe(false)
+    expect(esquemaMcpProducao.safeParse({ inicio: "2026-12-10", fim: "2026-12-01" }).success).toBe(false)
+    expect(esquemaMcpMargens.safeParse({ inicio: "2026-01-01", fim: "2026-12-31" }).success).toBe(true)
+    expect(esquemaMcpMargens.safeParse({ inicio: "2026-01-01", fim: "2027-01-03" }).success).toBe(false)
+  })
+
+  it("cancelar pedido exige motivo e pagamento aceita centavos", () => {
+    expect(esquemaMcpPedidoCancelar.parse({ numero: 4, motivo: "Cliente desistiu" }).motivo).toBe("Cliente desistiu")
+    expect(esquemaMcpPedidoCancelar.safeParse({ numero: 4, motivo: "x" }).success).toBe(false)
+    expect(esquemaMcpPedidoRegistrarPagamento.parse({ numero: 1, metodo: "PIX", valorCentavos: 1990 }).valorCentavos).toBe(1990)
+    expect(esquemaMcpPedidoRegistrarPagamento.parse({ numero: 1, metodo: "PIX", valorReais: 19.9 }).valorCentavos).toBe(1990)
+    expect(esquemaMcpPedidoRegistrarPagamento.safeParse({ numero: 1, metodo: "PIX", valorReais: 10, valorCentavos: 1000 }).success).toBe(false)
   })
 })

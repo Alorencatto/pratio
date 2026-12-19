@@ -133,6 +133,8 @@ export const esquemaQueryAcoesAssistentePainel = z.object({
     "PEDIDO_MUDAR_STATUS",
     "PEDIDO_REGISTRAR_PAGAMENTO",
     "COMPRA_REGISTRAR",
+    "PEDIDO_CRIAR",
+    "PEDIDO_CANCELAR",
   ]).optional(),
   status: z.enum(["PENDENTE", "EXECUTADA", "CANCELADA", "DESFEITA", "FALHOU", "EXPIRADA"]).optional(),
   cursor: identificadorAuditoria.optional(),
@@ -206,6 +208,14 @@ const descontoPedidoAssistente = z.discriminatedUnion("tipo", [
   z.object({ tipo: z.literal("VALOR"), centavos: z.number().int().min(0) }),
   z.object({ tipo: z.literal("PERCENTUAL"), percent: z.number().min(0).max(100) }),
 ])
+
+const esquemaPrepararCancelarPedido = z.object({
+  tipo: z.literal("PEDIDO_CANCELAR"),
+  parametros: z.object({
+    numero: z.coerce.number().int().positive().max(1_000_000),
+    motivo: z.string().trim().min(3, "Informe o motivo do cancelamento (mínimo 3 caracteres).").max(200),
+  }),
+})
 
 const esquemaPrepararCriarPedido = z.object({
   tipo: z.literal("PEDIDO_CRIAR"),
@@ -283,4 +293,5 @@ export const esquemaPrepararAcao = z.preprocess((valor) => {
   esquemaPrepararPagamento,
   esquemaPrepararCompra,
   esquemaPrepararCriarPedido,
+  esquemaPrepararCancelarPedido,
 ]))

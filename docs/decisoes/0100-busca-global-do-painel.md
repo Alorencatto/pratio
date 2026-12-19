@@ -1,4 +1,4 @@
-# ADR 0099 — Busca global do painel (RF-512, #152)
+# ADR 0100 — Busca global do painel (RF-512, #152)
 
 **Status** — aceita  
 **Requisito** — RF-512 (#152)  

@@ -412,6 +412,8 @@ model Tenant {
   codigosVinculo         CodigoVinculo[]
   vinculosCanal          VinculoCanal[]
   tokensAssistente       TokenAssistente[]
+  rendimentosRegistrados RendimentoRegistrado[]
+  receitaVersoes         ReceitaVersao[]
   modelosPacote          ModeloPacote[]
   modelosPacoteProduto   ModeloPacoteProduto[]
   modelosPacoteCategoria ModeloPacoteCategoria[]
@@ -468,6 +470,8 @@ model ConfigFinanceira {
   arredondamentoPreco        ArredondamentoPreco @default(NENHUM)
   limiteDescontoPercent      Decimal             @default(10) @db.Decimal(5, 2) // acima exige Dono/Gerente
   limiteAlertaInflacaoPercent Decimal            @default(10) @db.Decimal(5, 2)
+  janelaRendimentoLotes      Int                 @default(5)
+  limiteAlertaRendimentoPercent Decimal          @default(10) @db.Decimal(5, 2)
   updatedAt                  DateTime            @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -500,9 +504,11 @@ model User {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  memberships      Membership[]
-  sessoes          Sessao[]
-  tokensAssistente TokenAssistente[]
+  memberships            Membership[]
+  sessoes                Sessao[]
+  tokensAssistente       TokenAssistente[]
+  rendimentosRegistrados RendimentoRegistrado[]
+  receitaVersoes         ReceitaVersao[]
 
   @@map("users")
 }
@@ -962,10 +968,12 @@ model Receita {
   createdAt                  DateTime      @default(now())
   updatedAt                  DateTime      @updatedAt
 
-  itens              ReceitaItem[]
-  usadaEmReceitas    ReceitaItem[]       @relation("SubReceita")
-  produtoItens       ProdutoItem[]
-  calculoNutricional CalculoNutricional?
+  itens                  ReceitaItem[]
+  usadaEmReceitas        ReceitaItem[]       @relation("SubReceita")
+  produtoItens           ProdutoItem[]
+  calculoNutricional     CalculoNutricional?
+  rendimentosRegistrados RendimentoRegistrado[]
+  versoes                ReceitaVersao[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -993,6 +1001,48 @@ model ReceitaItem {
 
   @@index([tenantId, receitaId])
   @@map("receita_itens")
+}
+
+/** Rendimento observado na cozinha, comparado com o esperado da ficha (#204). */
+model RendimentoRegistrado {
+  id              String   @id @default(cuid())
+  tenantId        String
+  receitaId       String
+  ordemProducaoId String?
+  data            DateTime @db.Date
+  qtdeEsperada    Decimal  @db.Decimal(12, 3)
+  qtdeReal        Decimal  @db.Decimal(12, 3)
+  userId          String
+  createdAt       DateTime @default(now())
+
+  receita Receita        @relation(fields: [receitaId], references: [id], onDelete: Cascade)
+  ordem   OrdemProducao? @relation(fields: [ordemProducaoId], references: [id], onDelete: SetNull)
+  user    User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, receitaId, createdAt])
+  @@index([tenantId, data])
+  @@map("rendimentos_registrados")
+}
+
+/** Snapshot da receita antes de um ajuste confirmado (#204; base do versionamento F10). */
+model ReceitaVersao {
+  id        String   @id @default(cuid())
+  tenantId  String
+  receitaId String
+  numero    Int
+  snapshot  Json
+  motivo    String?
+  userId    String
+  createdAt DateTime @default(now())
+
+  receita Receita @relation(fields: [receitaId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([receitaId, numero])
+  @@index([tenantId, receitaId, createdAt])
+  @@map("receita_versoes")
 }
 
 model Produto {
@@ -1745,8 +1795,9 @@ model OrdemProducao {
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
 
-  itens         OrdemProducaoItem[]
-  listasCompras ListaCompras[]
+  itens                  OrdemProducaoItem[]
+  listasCompras          ListaCompras[]
+  rendimentosRegistrados RendimentoRegistrado[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 

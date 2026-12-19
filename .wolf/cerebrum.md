@@ -20,6 +20,8 @@ budget_tokens: 2000
 - Dados de negócio só via `prismaDoTenant`; model novo com `tenantId` entra em `MODELOS_COM_TENANT`.
 - [2026-12-19] MCP: `ContextoMcp` carrega `modulos` ativos na autenticação. Tools de Financeiro, Estoque e Nutrição recusam módulo desligado; marcações leves seguem o painel (sem exigir Estoque). ESLint `max-lines` 300 ignora linhas em branco/comentário — arquivos novos do catálogo devem nascer fatiados.
 - [2026-12-19] CommandPalette do Astryx trata falha de `search()` como lista vazia. Para o critério “Tentar de novo”, capture o erro no `searchSource`, mostre o estado em `emptySearchText` e recrie a source para repetir a consulta.
+- [2026-12-19] #204: o formulário de receita guarda o rendimento em `useState(inicial)`. Depois de aplicar a média, `router.refresh()` não atualiza o campo; recarregar a página. Pedido novo usa abas: o botão Adicionar só aparece em “2. Produtos”.
+- [2026-12-19] ADR e decisão da seção 19: conferir o próximo número livre na `main` antes de gravar. O #216 já tinha usado ADR 0099 e D111 quando o #152 chegou.
 - Divergências do documento vão para `docs/decisoes/` antes de seguir.
 - E2E: Astryx duplica texto em região aria-live e no dialog mobile; use `exact: true` e roles específicas. No celular o menu do usuário é uma folha (itens `button`, não `menuitem`).
 - [2026-12-03] Nutrição RF-209 (ADR 0046): com rendimento/peso final, misturar g e ml é ok — cada item escala macros na própria base. Sem rendimento, uma única base. Densidade só se a unidade do item não bater com a base do insumo.

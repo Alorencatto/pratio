@@ -12,7 +12,7 @@ import { formatarPercentualPtBr } from "@/lib/domain/formatacao"
 import { margemAlvoMaximaPermitida, validarMargemAlvo } from "@/lib/domain/preco"
 import { atualizar } from "@/lib/http/cliente"
 
-export interface ConfigFinanceiraUI { margemPadraoPercent: number; taxaPixPercent: number; taxaCartaoPercent: number; impostoPercent: number; limiteDescontoPercent: number; limiteAlertaInflacaoPercent: number; custoHoraMaoDeObraCentavos: number; volumeMensalEstimado: number; arredondamentoPreco: "NENHUM" | "PROXIMO_0_50" | "PROXIMO_1_00" | "TERMINA_90" }
+export interface ConfigFinanceiraUI { margemPadraoPercent: number; taxaPixPercent: number; taxaCartaoPercent: number; impostoPercent: number; limiteDescontoPercent: number; limiteAlertaInflacaoPercent: number; janelaRendimentoLotes: number; limiteAlertaRendimentoPercent: number; custoHoraMaoDeObraCentavos: number; volumeMensalEstimado: number; arredondamentoPreco: "NENHUM" | "PROXIMO_0_50" | "PROXIMO_1_00" | "TERMINA_90" }
 export function SecaoPrecosMargem({ inicial, podeEditar }: { inicial: ConfigFinanceiraUI; podeEditar: boolean }) {
   const [valor, setValor] = useState(inicial)
   const [salvando, setSalvando] = useState(false)
@@ -52,6 +52,8 @@ export function SecaoPrecosMargem({ inicial, podeEditar }: { inicial: ConfigFina
     <NumberInput label="Imposto (%)" value={valor.impostoPercent} onChange={(n) => set("impostoPercent", n ?? 0)} status={erroImposto ? { type: "error", message: erroImposto } : undefined} isDisabled={!podeEditar} />
     <NumberInput label="Limite de desconto sem aprovação (%)" value={valor.limiteDescontoPercent} onChange={(n) => set("limiteDescontoPercent", n ?? 0)} isDisabled={!podeEditar} />
     <NumberInput label="Alertar quando o custo subir acima de (%)" value={valor.limiteAlertaInflacaoPercent} onChange={(n) => set("limiteAlertaInflacaoPercent", n ?? 0)} isDisabled={!podeEditar} />
+    <NumberInput label="Lotes usados na média de rendimento" value={valor.janelaRendimentoLotes} onChange={(n) => set("janelaRendimentoLotes", n ?? 5)} isIntegerOnly isDisabled={!podeEditar} />
+    <NumberInput label="Alertar quando o rendimento desviar acima de (%)" value={valor.limiteAlertaRendimentoPercent} onChange={(n) => set("limiteAlertaRendimentoPercent", n ?? 10)} isDisabled={!podeEditar} />
     <CampoMoeda label="Custo da mão de obra por hora" value={valor.custoHoraMaoDeObraCentavos} onChange={(n) => set("custoHoraMaoDeObraCentavos", n)} status={erroCustoHora ? { type: "error", message: erroCustoHora } : undefined} />
     <NumberInput label="Volume mensal estimado (unidades)" value={valor.volumeMensalEstimado} onChange={(n) => set("volumeMensalEstimado", n ?? 0)} status={erroVolume ? { type: "error", message: erroVolume } : undefined} isDisabled={!podeEditar} />
     <Selector label="Arredondamento do preço" value={valor.arredondamentoPreco} onChange={(n) => n && set("arredondamentoPreco", n)} isDisabled={!podeEditar} options={[{ value: "NENHUM", label: "Centavo mais próximo" }, { value: "PROXIMO_0_50", label: "Próximo R$ 0,50" }, { value: "PROXIMO_1_00", label: "Próximo real inteiro" }, { value: "TERMINA_90", label: "Termina em ,90" }]} />

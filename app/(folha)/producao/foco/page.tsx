@@ -15,6 +15,7 @@ import { esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
 import { obterNegocio } from "@/lib/services/negocio"
 import { obterOrdemDoDia } from "@/lib/services/ordens-producao"
 import { obterProducaoCompleta } from "@/lib/services/producao"
+import { listarRendimentosEsperados } from "@/lib/services/rendimento-real"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
 
 export const metadata: Metadata = { title: "Modo foco · Produção" }
@@ -82,9 +83,20 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
     obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo, hoje),
     comEstoque ? obterOrdemDoDia(contexto.tenantId, data) : null,
   ])
-
   const coluna = quadro[0]
   const porProduto = new Map(ordem?.itens.map((item) => [item.produtoId, item]) ?? [])
+  const rendimentosEsperados = await listarRendimentosEsperados(
+    contexto.tenantId,
+    (coluna?.cartoes ?? []).map((cartao) => {
+      const daOrdem = porProduto.get(cartao.produtoId)
+      const produzida = daOrdem?.qtdeProduzida ?? cartao.quantidadeConcluida
+      return {
+        produtoId: cartao.produtoId,
+        quantidade: produzida > 0 ? produzida : cartao.quantidadePlanejada,
+      }
+    }),
+  )
+
   const itens: ItemDoModoFoco[] = (coluna?.cartoes ?? []).map((cartao) => {
     const daOrdem = porProduto.get(cartao.produtoId)
     return {
@@ -114,6 +126,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         itens,
         fichasTecnicas,
         lotesIniciais: ordem?.lotes ?? [],
+        rendimentosEsperados,
         voltarHref,
       }}
     />

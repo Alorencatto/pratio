@@ -10,5 +10,7 @@ export const esquemaConfigFinanceira = z.object({
   arredondamentoPreco: z.enum(["NENHUM", "PROXIMO_0_50", "PROXIMO_1_00", "TERMINA_90"]),
   limiteDescontoPercent: z.number().min(0).max(100).optional(),
   limiteAlertaInflacaoPercent: z.number().min(0).max(100).optional(),
+  janelaRendimentoLotes: z.number().int().min(1).max(30).optional(),
+  limiteAlertaRendimentoPercent: z.number().min(0).max(100).optional(),
 }).refine((v) => v.margemPadraoPercent + Math.max(v.taxaPixPercent, v.taxaCartaoPercent) + v.impostoPercent < 100, { message: "A soma da margem, da maior taxa de pagamento e do imposto precisa ser menor que 100%.", path: ["margemPadraoPercent"] })
 export type DadosConfigFinanceira = z.infer<typeof esquemaConfigFinanceira>

@@ -73,6 +73,26 @@ it("não gera pedido em dia bloqueado e registra o motivo", async () => {
   }) })
 })
 
+it("pula a ocorrência quando o prazo já passou", async () => {
+  banco.assinaturaCliente.findFirst.mockResolvedValue({
+    ativa: true, clienteId: "cliente", tipoEntrega: "RETIRADA", proximaGeracaoEm: new Date("2026-12-05T00:00:00Z"),
+    inicioEm: new Date("2026-12-01T00:00:00Z"), frequencia: "SEMANAL", diasSemana: [6], fimEm: null,
+  })
+  banco.assinaturaCliente.update.mockResolvedValue({ proximaGeracaoEm: new Date("2026-12-12T00:00:00Z") })
+  expect(await gerarRecorrencia("tenant", "regra", new Date("2026-12-05T16:00:00Z"))).toBe(false)
+  expect(criarPedido).not.toHaveBeenCalled()
+  expect(banco.auditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({
+    acao: "PRAZO_EXPIRADO", depois: { data: "2026-12-05", motivo: "O prazo para gerar o pedido passou." },
+  }) })
+})
+
+it("não duplica o pedido quando a chave da ocorrência já existe", async () => {
+  banco.pedido.findFirst.mockResolvedValue({ id: "pedido" })
+  banco.assinaturaCliente.update.mockResolvedValue({ proximaGeracaoEm: new Date("2026-12-12T00:00:00Z") })
+  expect(await gerarRecorrencia("tenant", "regra", agora)).toBe(false)
+  expect(criarPedido).not.toHaveBeenCalled()
+})
+
 it("registra a ocorrência sem criar pedido se nenhum item estiver disponível", async () => {
   banco.produto.findMany.mockResolvedValue([
     { id: "ativo", nome: "Marmita", ativo: false, capacidadeDiaria: null },

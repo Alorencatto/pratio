@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { daDataDoBanco, ehDataValida, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
-import { proximaDataRecorrente } from "@/lib/domain/recorrencia"
+import { avisoDePrazoPerdido, prazoDaOcorrencia, primeiraOcorrenciaGeravel, proximaDataRecorrente, type NegocioDaRecorrencia } from "@/lib/domain/recorrencia"
 import { conflito, naoEncontrado, semPermissao } from "@/lib/http/erros"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
@@ -33,6 +33,19 @@ export function calcularProxima(regra: Regra, depoisDe: string) {
   return regra.fimEm && proxima > regra.fimEm ? null : proxima
 }
 
+export function proximaGeracaoComPrazo(regra: Regra, depoisDe: string, negocio: NegocioDaRecorrencia, agora: Date) {
+  const { data, perdida } = primeiraOcorrenciaGeravel({
+    inicio: daDataDoBanco(regra.inicioEm),
+    frequencia: regra.frequencia,
+    diasSemana: regra.diasSemana,
+    fim: regra.fimEm ? daDataDoBanco(regra.fimEm) : null,
+  }, depoisDe, negocio, agora)
+  return {
+    proxima: data ? paraDataDoBanco(data as ISODateString) : null,
+    aviso: perdida ? avisoDePrazoPerdido(perdida, data) : null,
+  }
+}
+
 export async function moduloRecorrencia(db: Pick<ReturnType<typeof prismaDoTenant>, "tenantModulo">) {
   return Boolean(await db.tenantModulo.findFirst({ where: { modulo: "ASSINATURAS", ativo: true } }))
 }
@@ -54,8 +67,10 @@ export async function alterarRecorrencia(tenantId: string, userId: string, coman
     const atual = comando.id ? await db.assinaturaCliente.findFirst({ where: { id: comando.id } }) : null
     if (comando.id && !atual) throw naoEncontrado("Recorrência")
     if (atual?.encerradaEm) throw conflito("RECORRENCIA_ENCERRADA", "Esta recorrência já foi encerrada.")
-    const tenant = await db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true } })
+    const tenant = await db.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { timezone: true, horarioCorte: true, antecedenciaMinimaHoras: true } })
     const hoje = hojeNoFuso(tenant.timezone)
+    const agora = new Date()
+    let aviso: string | null = null
     if (atual?.fimEm && daDataDoBanco(atual.fimEm) < hoje && comando.acao !== "salvar" &&
       comando.acao !== "encerrar" && comando.acao !== "cancelar") {
       throw conflito("VIGENCIA_ENCERRADA", "A vigência desta recorrência terminou.")
@@ -74,8 +89,11 @@ export async function alterarRecorrencia(tenantId: string, userId: string, coman
       const mesmaAgenda = atual && daDataDoBanco(atual.inicioEm) === inicio && atual.frequencia === regra.frequencia &&
         JSON.stringify([...atual.diasSemana].sort()) === JSON.stringify([...regra.diasSemana].sort())
       const proximaExistente = mesmaAgenda ? atual.proximaGeracaoEm : null
-      const proxima = proximaExistente && (!regra.fimEm || proximaExistente <= regra.fimEm)
-        ? proximaExistente : calcularProxima(regra, hoje)
+      const candidata = proximaExistente && (!regra.fimEm || proximaExistente <= regra.fimEm) ? proximaExistente : null
+      const candidataAberta = Boolean(candidata && prazoDaOcorrencia(daDataDoBanco(candidata), tenant) >= agora)
+      const agenda = proximaGeracaoComPrazo(regra, hoje, tenant, agora)
+      const proxima = candidataAberta ? candidata : agenda.proxima
+      aviso = atual?.ativa === false || candidataAberta ? null : agenda.aviso
       const registro = { ...regra, proximaGeracaoEm: atual?.ativa === false ? null : proxima }
       if (atual) {
         await db.assinaturaCliente.update({ where: { id: atual.id }, data: registro })
@@ -90,13 +108,18 @@ export async function alterarRecorrencia(tenantId: string, userId: string, coman
       if (comando.acao === "pular" && (!atual.ativa || !proxima || daDataDoBanco(proxima) !== comando.data)) {
         throw conflito("OCORRENCIA_ALTERADA", "A próxima ocorrência mudou. Atualize a página.")
       }
-      await db.assinaturaCliente.update({ where: { id: atual.id }, data:
-        comando.acao === "pular" ? { proximaGeracaoEm: calcularProxima(atual, comando.data) } :
-        comando.acao === "retomar" ? { ativa: true, proximaGeracaoEm: calcularProxima(atual, hoje) } :
-        { ativa: false, proximaGeracaoEm: null, ...(terminar ? { encerradaEm: new Date() } : {}) },
-      })
+      if (comando.acao === "retomar") {
+        const agenda = proximaGeracaoComPrazo(atual, hoje, tenant, agora)
+        aviso = agenda.aviso
+        await db.assinaturaCliente.update({ where: { id: atual.id }, data: { ativa: true, proximaGeracaoEm: agenda.proxima } })
+      } else {
+        await db.assinaturaCliente.update({ where: { id: atual.id }, data:
+          comando.acao === "pular" ? { proximaGeracaoEm: calcularProxima(atual, comando.data) } :
+          { ativa: false, proximaGeracaoEm: null, ...(terminar ? { encerradaEm: new Date() } : {}) },
+        })
+      }
     }
     await db.auditLog.create({ data: { tenantId, userId, entidade: "AssinaturaCliente", entidadeId: id!, acao: comando.acao.toUpperCase(), ...(comando.acao === "pular" ? { depois: { data: comando.data } } : {}) } })
-    return { id }
+    return { id, aviso }
   })
 }

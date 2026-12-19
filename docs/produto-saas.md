@@ -2891,6 +2891,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D100 | Etiqueta marca, prazo e porções (#160, #162, #163) | Térmica padrão · marca opcional | **Marca como padrão com logo**; Fab/Val em destaque; porções = peso ÷ porção (RF-1006); P&B e prévia no painel ([ADR 0079](decisoes/0079-etiqueta-marca-e-prazo.md); atualiza ADR 0051). |
 | D108 | Ficha escalada e preparo na produção (#194, RF-502/RF-511) | Só por unidade · total do dia + preparo | **Insumos totais para a quantidade planejada na gaveta, no painel e na folha; modo de preparo e tempo das receitas e sub-receitas quando preenchidos; folha com opção "Incluir preparo"; Cozinha nunca recebe custo** ([ADR 0093](decisoes/0093-ficha-escalada-na-producao.md)). |
 | D109 | Conclusão do dia com lote e divergência (#195/#196, RF-505/RF-807) | Lote aleatório · etiqueta depois; 409 trava a produção sem saldo | **Concluir pergunta validade e código legível `OP-AAAAMMDD-N`, cria o lote e abre as etiquetas do dia; saldo insuficiente vira AJUSTE com motivo fixo + auditoria + item no "Precisa de você", ou entrada rápida para corrigir; saldo nunca negativo; sem mudança de schema** ([ADR 0094](decisoes/0094-conclusao-com-lote-e-divergencia.md)). |
+| D111 | Busca global do painel (RF-512, #152) | Só listas · paleta Ctrl K | **`CommandPalette` no topo, endpoint `GET /api/v1/busca` com até 5 itens por grupo; clientes e telefone só para quem acessa clientes; sem valores em dinheiro** ([ADR 0099](decisoes/0099-busca-global-do-painel.md)). |
 
 ---
 
@@ -3196,7 +3197,7 @@ Observações por componente:
 - **Erro:** `Banner` com explicação operacional e caminho de recuperação; sem stack trace.
 - **Confirmação destrutiva:** `AlertDialog` (ex.: cancelar pedido).
 - **Acessibilidade:** os componentes já tratam foco e teclado; botões só com ícone usam `isIconOnly` com `label`/`tooltip`; `VisuallyHidden` para texto de apoio; contraste validado nas cores de tenant (seção 21.7).
-- **Atalhos (desktop):** `CommandPalette` para buscar pedido/cliente/produto (Fase 2).
+- **Atalhos (desktop):** `CommandPalette` para buscar pedido/cliente/produto (RF-512, ADR 0099).
 - Revisão de qualidade: rodar o guia `astryx docs is-my-code-good` como checagem de cada tela nova.
 
 ### 21.10 Spike técnico checklist

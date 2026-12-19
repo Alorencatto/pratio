@@ -1,18 +1,16 @@
 # Session Status
 
 **Updated:** 2026-12-19
-**Focus:** #213 — MCP tools de leitura (seção 2). Branch `feat/issue-213-mcp-leitura` no worktree `pratio-mcp-213`.
+**Focus:** #152 — RF-512 busca global Ctrl K. Branch `cursor/issue-implementation-b8d7`.
 
 ## Done nesta sessão
-- `ContextoMcp.modulos` carregado na autenticação; tools novas reusam services do painel com papel, módulo e tenant do token.
-- Catálogo RF-1308: fechamento/CMV, clientes/pacotes, estoque/lotes, receitas/nutrição, compras, produção, Pix e mensagem só texto.
-- Docs: ADR 0098, complemento 0090, RF-1308, D110, `docs/integracoes/mcp.md` e lista de adesão.
-- Checks: unit MCP (18), integração MCP (27), typecheck e lint dos arquivos afetados.
+- Endpoint `GET /api/v1/busca` com tenant/papel da sessão, limite 5 por grupo e projeção D45/D50.
+- `CommandPalette` no topo do shell: Ctrl/Cmd+K, Esc, grupos, vazio, erro com “Tentar de novo”, ícone no celular.
+- Testes unitários da busca, rota e isolamento; ADR 0099, D111 e rastreabilidade.
 
 ## Next
-- Revisão humana / PR da #213.
-- Fora desta fatia: OAuth, escrita nova, OCR/NFC-e, Resources/Prompts, contas a receber, desligar n8n.
+- Revisão humana / PR da #152.
+- Fora desta fatia: insumo, receita, fornecedor, observações e histórico de buscas.
 
 ## Notes
-- Trabalho isolado da branch da fábrica (`feat/fabrica-orca-webhook` no repositório original).
-- Lista de tools na UI de adesão não foi aberta no browser: o preenchimento da senha de login foi bloqueado.
+- Shell autenticado continua em Astryx (`LEGADO_ASTRYX`).

@@ -2144,6 +2144,18 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+model ExecucaoCron {
+  id        String   @id @default(cuid())
+  nome      String
+  resultado String
+  gerados   Int?
+  falhas    Int?
+  createdAt DateTime @default(now())
+
+  @@index([nome, createdAt])
+  @@map("execucoes_cron")
+}
+
 model EventoProduto {
   id           String   @id @default(cuid())
   tenantId     String

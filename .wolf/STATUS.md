@@ -1,16 +1,16 @@
 # Session Status
 
 **Updated:** 2026-12-19
-**Focus:** P3009 na migration `20261219120000_rendimento_real_receita`. PR #218.
+**Focus:** RF-411 (#158) — recorrência: prazo ao salvar, tela e rastro do cron.
 
 ## Done nesta sessão
-- O log da Vercel confirmou P3009: a migration falhou em 2026-12-19 11:59:34 UTC e bloqueia os deploys seguintes.
-- `vercel-build` agora recupera essa falha: lê o schema, marca rolled-back ou applied e reaplica se preciso.
-- Teste local: schema vazio → rolled-back e migration reaplicada; schema completo → applied.
+- Diagnóstico no código: a lista não dizia quando o pedido nasce; salvar depois do corte deixava o cron gravar `PRAZO_EXPIRADO`.
+- Salvar/retomar pula ocorrência com prazo vencido e avisa a primeira data válida. Janela de 24 h intacta.
+- Cron registra `OK`, `FALHA` e `NAO_AUTORIZADO` em `execucoes_cron`. Recorrências mostra prazo, último resultado e a última execução.
+- Testes unitários da agenda, geração e rota do cron; lint e typecheck verdes.
 
 ## Next
-- Preview do PR #218 com a recuperação.
-- Merge humano para destravar o deploy de produção.
+- PR da #158 e migration `20261219190000_execucao_cron_recorrencias` no deploy.
 
 ## Notes
-- Produção segue no deploy do #215 até o merge.
+- Sem botão “Gerar agora”. Plano Grátis segue sem Assinaturas por padrão; limite de pedidos continua em `BLOQUEADO`.

@@ -2357,6 +2357,8 @@ Na receita, `quantidadeEhBruta = false` aplica FC uma vez; `true` usa a quantida
 
 - Dono, Gerente ou Atendente cria e administra a assinatura, em linha com o acesso atual a clientes e pedidos. O cliente não gerencia a assinatura diretamente no primeiro corte.
 - Uma rotina diária avalia a próxima ocorrência de cada assinatura ativa, dentro da vigência e respeitando o fuso, prazo de corte e antecedência mínima do negócio. A data vencida que já não puder ser atendida é pulada com aviso, sem pedido atrasado.
+- Ao salvar ou retomar, se a próxima data já passou do prazo, a agenda avança para a primeira ocorrência ainda gerável e a tela avisa a data perdida e a primeira válida. O histórico não nasce com `PRAZO_EXPIRADO` só porque o cadastro ocorreu depois do corte.
+- A lista mostra até quando o pedido será criado e que ele entra pendente. Cada execução do cron, inclusive a recusa por segredo inválido, fica registrada para a equipe consultar em Recorrências.
 - Frequências: semanal nos dias selecionados; quinzenal a cada duas semanas nos dias selecionados, ancorada na data de início; mensal uma vez por mês no dia do mês da data de início (ajustado ao último dia do mês quando necessário). Para semanal e quinzenal, é obrigatório selecionar ao menos um dia da semana.
 - Cada ocorrência gera no máximo um pedido `PENDENTE`, com `canal = ASSINATURA`, cliente, data, entrega/retirada, endereço e janela definidos na assinatura. O pedido segue o fluxo usual de confirmação, produção, entrega, pagamento e cancelamento.
 - A geração usa preços vigentes e snapshots comuns do pedido. Alterações posteriores na assinatura, no endereço ou no produto não alteram pedidos já gerados.
@@ -2896,6 +2898,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D111 | Rendimento real por receita (#204) | Ficha fixa · média automática · média com confirmação | **A cozinha informa o rendimento real; a média dos últimos N lotes avisa na receita; a ficha só muda com confirmação, recalcula custo/margem e guarda versão** ([ADR 0099](decisoes/0099-rendimento-real-por-receita.md)). |
 | D112 | Busca global do painel (RF-512, #152) | Só listas · paleta Ctrl K | **`CommandPalette` no topo, endpoint `GET /api/v1/busca` com até 5 itens por grupo; clientes e telefone só para quem acessa clientes; sem valores em dinheiro** ([ADR 0100](decisoes/0100-busca-global-do-painel.md)). |
 | D113 | Build da Vercel após o #216 | Só rebuild · recuperar P3009 | **Se `20261219120000_rendimento_real_receita` estiver marcada como falha, o `vercel-build` resolve o registro conforme o schema e aplica de novo** ([ADR 0101](decisoes/0101-prisma-generate-no-build-da-vercel.md)). |
+| D114 | Recorrência depois do prazo (#158) | Manter a data e deixar o cron pular · avançar ao salvar | **Ao salvar ou retomar, a próxima data pula ocorrências com prazo vencido e a tela avisa; o cron registra sucesso, falha e 401** ([ADR 0102](decisoes/0102-recorrencia-prazo-e-rastro-do-cron.md)). |
 
 ---
 

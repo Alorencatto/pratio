@@ -16,10 +16,12 @@ import type { LoteDaOrdem, OrdemDeProducaoData } from "@/lib/services/ordens-pro
 
 import { AtalhoSair } from "./atalho-sair"
 import { CabecalhoModoFoco } from "./cabecalho-modo-foco"
-import { CartaoFocoProduto } from "./cartao-foco-produto"
+import { CartoesDoModoFoco } from "./cartoes-do-modo-foco"
 import { DialogosDoModoFoco } from "./dialogos-do-modo-foco"
+import { RendimentosDoDia } from "./rendimentos-do-dia"
 import type { EntradaRapidaDeSaldo } from "./dialogo-divergencia"
 import { aplicarQuantidades, fundirComOrdem, mensagemDeFalha } from "./utilitarios-tela-modo-foco"
+import { useRendimentosDoDia } from "./use-rendimentos-do-dia"
 import type { DadosDoModoFoco, ItemDoModoFoco } from "./tipos"
 
 type MarcacaoSalva = { quantidadeProduzida: number }
@@ -46,6 +48,13 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
   const [erroDivergencia, setErroDivergencia] = useState<string | null>(null)
   const [lotesDoDia, setLotesDoDia] = useState<LoteDaOrdem[]>(dados.lotesIniciais ?? [])
   const [etiquetasAbertas, setEtiquetasAbertas] = useState(false)
+  const rendimentos = useRendimentosDoDia({
+    data: dados.data,
+    ordemId,
+    esperados: dados.rendimentosEsperados,
+    itens,
+    aoFalhar: setErroGeral,
+  })
 
   const diaLivre = itens.length === 0
   const itemDaFicha = itens.find((item) => item.produtoId === fichaProdutoId)
@@ -189,6 +198,7 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
     setBaixando(true)
     setErroGeral(null)
     try {
+      if (rendimentos.temValor) await rendimentos.registrar()
       const mapa = new Map(itens.map((item) => [item.produtoId, item.quantidadeProduzida]))
       const atualizada = await salvarComEstoque(mapa, true, {
         lotes: lotesPorProduto,
@@ -248,49 +258,10 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
       <CabecalhoModoFoco data={dados.data} comEstoque={dados.comEstoque} voltarHref={dados.voltarHref} />
 
       {erroGeral ? <Banner status="error" title={erroGeral} collapsible={false} /> : null}
-      {ordemConcluida ? (
-        <Banner
-          status="success"
-          title="Dia concluído"
-          description="A ordem deste dia já foi baixada no estoque."
-          collapsible={false}
-          endContent={lotesDoDia.length > 0 ? (
-            <Button label="Etiquetas do dia" variant="secondary" size="sm" onClick={() => setEtiquetasAbertas(true)} />
-          ) : undefined}
-        />
-      ) : null}
-
-      <VStack gap={4}>
-        {itens.map((item) => (
-          <CartaoFocoProduto
-            key={item.produtoId}
-            nome={item.nome}
-            quantidadePlanejada={item.quantidadePlanejada}
-            quantidadeProduzida={item.quantidadeProduzida}
-            ocupado={Boolean(ocupados[item.produtoId])}
-            somenteLeitura={ordemConcluida}
-            erro={erros[item.produtoId] ?? null}
-            onAlterar={(proxima) => void aplicarQuantidade(item.produtoId, proxima)}
-            onFicha={() => setFichaProdutoId(item.produtoId)}
-            onTentarDeNovo={() => {
-              void aplicarQuantidade(item.produtoId, tentativas[item.produtoId] ?? item.quantidadeProduzida)
-            }}
-          />
-        ))}
-      </VStack>
-
-      {dados.comEstoque && !ordemConcluida ? (
-        <HStack>
-          <Button
-            label="Concluir o dia e dar baixa no estoque"
-            variant="primary"
-            size="lg"
-            isDisabled={baixando || preparando}
-            isLoading={preparando}
-            onClick={() => void abrirConclusao()}
-          />
-        </HStack>
-      ) : null}
+      {ordemConcluida ? <Banner status="success" title="Dia concluído" description="A ordem deste dia já foi baixada no estoque." collapsible={false} endContent={lotesDoDia.length > 0 ? <Button label="Etiquetas do dia" variant="secondary" size="sm" onClick={() => setEtiquetasAbertas(true)} /> : undefined} /> : null}
+      <RendimentosDoDia esperados={dados.rendimentosEsperados} valores={rendimentos.valores} somenteLeitura={ordemConcluida} salvando={rendimentos.salvando} aoAlterar={rendimentos.alterar} aoRegistrar={() => void rendimentos.registrar().catch(() => undefined)} />
+      <CartoesDoModoFoco itens={itens} ocupados={ocupados} erros={erros} tentativas={tentativas} somenteLeitura={ordemConcluida} aoAlterar={(produtoId, proxima) => void aplicarQuantidade(produtoId, proxima)} aoAbrirFicha={setFichaProdutoId} />
+      {dados.comEstoque && !ordemConcluida ? <HStack><Button label="Concluir o dia e dar baixa no estoque" variant="primary" size="lg" isDisabled={baixando || preparando} isLoading={preparando} onClick={() => void abrirConclusao()} /></HStack> : null}
 
       <DialogosDoModoFoco
         itemDaFicha={itemDaFicha}
@@ -300,17 +271,12 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
         confirmandoBaixa={confirmandoBaixa}
         itens={itens}
         lotesPorProduto={lotesPorProduto}
-        alterarLote={(produtoId, novo) => setLotesPorProduto((atuais) => ({
-          ...atuais,
-          [produtoId]: { ...(atuais[produtoId] ?? {}), ...novo },
-        }))}
+        alterarLote={(produtoId, novo) => setLotesPorProduto((atuais) => ({ ...atuais, [produtoId]: { ...(atuais[produtoId] ?? {}), ...novo } }))}
         fecharConclusao={() => setConfirmandoBaixa(false)}
         confirmarConclusao={() => concluirDia(false)}
         baixando={baixando}
         divergencias={divergencias}
-        fecharDivergencias={() => {
-          if (!baixando) setDivergencias([])
-        }}
+        fecharDivergencias={() => { if (!baixando) setDivergencias([]) }}
         registrarDivergencia={() => concluirDia(true)}
         corrigirSaldo={corrigirSaldo}
         erroDivergencia={erroDivergencia}

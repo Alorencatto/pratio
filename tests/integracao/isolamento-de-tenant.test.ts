@@ -155,6 +155,29 @@ describe("isolamento entre tenants (Prisma extension)", () => {
     expect(Math.max(...numeros)).toBe(25)
   })
 
+  it("rendimento registrado não atravessa tenant (#204)", async () => {
+    const receitaA = await prismaDoTenant(tenantA).receita.create({
+      data: { tenantId: tenantA, nome: "Massa A", rendimentoQtde: 10, rendimentoUnidade: "UN" },
+    })
+    const donoA = await prisma.membership.findFirstOrThrow({ where: { tenantId: tenantA } })
+    const registro = await prismaDoTenant(tenantA).rendimentoRegistrado.create({
+      data: {
+        tenantId: tenantA,
+        receitaId: receitaA.id,
+        data: new Date("2026-12-19T00:00:00Z"),
+        qtdeEsperada: 10,
+        qtdeReal: 9,
+        userId: donoA.userId,
+      },
+    })
+    expect(await prismaDoTenant(tenantB).rendimentoRegistrado.findMany()).toHaveLength(0)
+    const alterado = await prismaDoTenant(tenantB).rendimentoRegistrado.updateMany({
+      where: { id: registro.id },
+      data: { qtdeReal: 1 },
+    })
+    expect(alterado.count).toBe(0)
+  })
+
   it("dispensa de alerta de inflação não atravessa tenant (#123)", async () => {
     const alertaA = await prismaDoTenant(tenantA).alertaInflacaoInsumo.create({
       data: { tenantId: tenantA, dados: { insumos: [], produtos: [] } },

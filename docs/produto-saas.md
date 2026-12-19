@@ -2188,6 +2188,8 @@ rendimentoUtil          = rendimentoQtde × (1 − perdaPercent/100)
 custoPorRendimento      = custoTotal / rendimentoUtil
 ```
 
+O rendimento real da cozinha (#204) não altera essa fórmula sozinho: a média dos últimos N lotes só entra na ficha depois de confirmação, e então custo e nutrição são recalculados.
+
 Sub-receita como item: `custoItem = quantidadeNaUnidadeDoRendimento × custoPorRendimentoDaSubReceita`. Profundidade máxima de 1 nível no MVP; ciclos são rejeitados na gravação.
 
 ### 10.5 Produto
@@ -2891,6 +2893,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D100 | Etiqueta marca, prazo e porções (#160, #162, #163) | Térmica padrão · marca opcional | **Marca como padrão com logo**; Fab/Val em destaque; porções = peso ÷ porção (RF-1006); P&B e prévia no painel ([ADR 0079](decisoes/0079-etiqueta-marca-e-prazo.md); atualiza ADR 0051). |
 | D108 | Ficha escalada e preparo na produção (#194, RF-502/RF-511) | Só por unidade · total do dia + preparo | **Insumos totais para a quantidade planejada na gaveta, no painel e na folha; modo de preparo e tempo das receitas e sub-receitas quando preenchidos; folha com opção "Incluir preparo"; Cozinha nunca recebe custo** ([ADR 0093](decisoes/0093-ficha-escalada-na-producao.md)). |
 | D109 | Conclusão do dia com lote e divergência (#195/#196, RF-505/RF-807) | Lote aleatório · etiqueta depois; 409 trava a produção sem saldo | **Concluir pergunta validade e código legível `OP-AAAAMMDD-N`, cria o lote e abre as etiquetas do dia; saldo insuficiente vira AJUSTE com motivo fixo + auditoria + item no "Precisa de você", ou entrada rápida para corrigir; saldo nunca negativo; sem mudança de schema** ([ADR 0094](decisoes/0094-conclusao-com-lote-e-divergencia.md)). |
+| D111 | Rendimento real por receita (#204) | Ficha fixa · média automática · média com confirmação | **A cozinha informa o rendimento real; a média dos últimos N lotes avisa na receita; a ficha só muda com confirmação, recalcula custo/margem e guarda versão** ([ADR 0099](decisoes/0099-rendimento-real-por-receita.md)). |
 
 ---
 

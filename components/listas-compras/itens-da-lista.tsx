@@ -7,7 +7,13 @@ import { Table, type TableColumn } from "@astryxdesign/core/Table"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useRef } from "react"
 
-import { agruparPorCategoria, descreverAbatimento, descreverEmbalagens, formatarQuantidade } from "@/lib/domain/lista-compras-texto"
+import {
+  agruparItensDaLista,
+  descreverAbatimento,
+  descreverEmbalagens,
+  formatarQuantidade,
+  type AgrupamentoDaLista,
+} from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 import type { ItemDaListaDeCompras } from "./tipos"
 
@@ -16,6 +22,7 @@ type Linha = ItemDaListaDeCompras & Record<string, unknown>
 interface Props {
   itens: ItemDaListaDeCompras[]
   celular: boolean
+  agrupamento: AgrupamentoDaLista
   /** Itens com chamada em andamento: o checkbox espera a resposta da API. */
   emEnvio: ReadonlySet<string>
   onMarcar: (id: string, comprado: boolean) => void
@@ -28,9 +35,20 @@ function quantidadeDoItem(item: ItemDaListaDeCompras): string {
   return `${formatarQuantidade(item.quantidadeNecessaria, item.unidade)}${custo}`
 }
 
-function LinhaDoCelular({ item, emEnvio, onMarcar }: { item: ItemDaListaDeCompras; emEnvio: boolean; onMarcar: Props["onMarcar"] }) {
+function LinhaDoCelular({
+  item,
+  agrupamento,
+  emEnvio,
+  onMarcar,
+}: {
+  item: ItemDaListaDeCompras
+  agrupamento: AgrupamentoDaLista
+  emEnvio: boolean
+  onMarcar: Props["onMarcar"]
+}) {
   const controle = useRef<HTMLInputElement>(null)
-  const detalhes = [descreverEmbalagens(item), descreverAbatimento(item), item.fornecedorPadrao].filter(Boolean).join(" · ")
+  const extra = agrupamento === "fornecedor" ? item.categoria : item.fornecedorPadrao
+  const detalhes = [descreverEmbalagens(item), descreverAbatimento(item), extra].filter(Boolean).join(" · ")
   return (
     <ListItem
       interactiveRef={item.embalagens > 0 ? controle : undefined}
@@ -51,8 +69,8 @@ function LinhaDoCelular({ item, emEnvio, onMarcar }: { item: ItemDaListaDeCompra
   )
 }
 
-/** Itens agrupados por categoria: tabela no desktop, lista no celular (sem rolagem horizontal). */
-export function ItensDaLista({ itens, celular, emEnvio, onMarcar }: Props) {
+/** Itens agrupados por categoria ou fornecedor: tabela no desktop, lista no celular (sem rolagem horizontal). */
+export function ItensDaLista({ itens, celular, agrupamento, emEnvio, onMarcar }: Props) {
   const mostraCusto = itens.some((i) => i.custoEstimadoCentavos !== undefined)
   const colunas: TableColumn<Linha>[] = [
     {
@@ -71,7 +89,9 @@ export function ItensDaLista({ itens, celular, emEnvio, onMarcar }: Props) {
     { key: "nome", header: "Insumo" },
     { key: "necessidade", header: "Necessidade", renderCell: (i) => formatarQuantidade(i.quantidadeNecessaria, i.unidade) },
     { key: "embalagens", header: "Embalagens", renderCell: (i) => [descreverEmbalagens(i), descreverAbatimento(i)].filter(Boolean).join(" · ") },
-    { key: "fornecedor", header: "Fornecedor", renderCell: (i) => i.fornecedorPadrao ?? "" },
+    agrupamento === "fornecedor"
+      ? { key: "categoria", header: "Categoria", renderCell: (i) => i.categoria ?? "" }
+      : { key: "fornecedor", header: "Fornecedor", renderCell: (i) => i.fornecedorPadrao ?? "" },
     ...(mostraCusto
       ? [
           {
@@ -85,13 +105,19 @@ export function ItensDaLista({ itens, celular, emEnvio, onMarcar }: Props) {
 
   return (
     <VStack gap={5}>
-      {agruparPorCategoria(itens).map((grupo) => (
-        <VStack key={grupo.categoria} gap={2}>
-          <Heading level={3}>{grupo.categoria}</Heading>
+      {agruparItensDaLista(itens, agrupamento).map((grupo) => (
+        <VStack key={grupo.titulo} gap={2}>
+          <Heading level={3}>{grupo.titulo}</Heading>
           {celular ? (
             <List hasDividers>
               {grupo.itens.map((item) => (
-                <LinhaDoCelular key={item.id} item={item} emEnvio={emEnvio.has(item.id)} onMarcar={onMarcar} />
+                <LinhaDoCelular
+                  key={item.id}
+                  item={item}
+                  agrupamento={agrupamento}
+                  emEnvio={emEnvio.has(item.id)}
+                  onMarcar={onMarcar}
+                />
               ))}
             </List>
           ) : (

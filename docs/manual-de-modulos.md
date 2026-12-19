@@ -121,8 +121,8 @@ Pix dinâmico com confirmação automática, cupons e domínio próprio seguem o
 
 - Em **Hoje**, veja os pedidos que requerem ação, entregas e indicadores de pagamento conforme o seu papel. Use os atalhos para abrir a operação correspondente.
 - Em **Produção**, selecione o período e confira o total por produto e as necessidades de insumos. A produção usa os estados definidos no plano, com opção explícita para incluir pendentes.
-- Gere a lista de compras para o período. O cálculo percorre receitas e sub-receitas, consolida quantidades e arredonda para embalagens inteiras. Dono e Gerente veem o custo estimado. Cozinha opera a lista sem custo.
-- Abra a lista, marque o que foi comprado e compartilhe por texto ou PDF. Cada versão guarda um retrato da necessidade no momento da geração. Gere nova versão para refletir alterações posteriores dos pedidos.
+- Gere a lista de compras para o período. No topo da Produção, **Gerar lista da semana** usa o atalho da semana. O cálculo percorre receitas e sub-receitas, consolida quantidades e arredonda para embalagens inteiras. Dono e Gerente veem o custo estimado. Cozinha opera a lista sem custo.
+- Abra a lista, alterne o agrupamento entre **Categoria** e **Fornecedor**, marque o que foi comprado e compartilhe por texto ou PDF. O agrupamento por fornecedor usa o retrato da versão e deixa **Sem fornecedor** ao final. Cada versão guarda um retrato da necessidade no momento da geração. Gere nova versão para refletir alterações posteriores dos pedidos.
 
 A marcação de comprado ajuda a equipe a acompanhar a lista. Registro de compras, movimentação de estoque e ordens de produção com baixa automática estão disponíveis no módulo Estoque. Etiquetas por pedido e previsão de produção permanecem nas fases seguintes.
 

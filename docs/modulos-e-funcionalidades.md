@@ -577,7 +577,7 @@ Cada etapa existe hoje no produto, com diferentes níveis de acabamento. O rotei
 #### Lacunas e próximos passos
 - Previsão de produção com base no histórico.
 - Etiquetas por pedido.
-- Sugestão automática de compra por fornecedor.
+- A lista agrupa por fornecedor a partir do retrato congelado (#199). Pedido de compra e filtro persistido por mercado seguem fora deste recorte.
 
 #### Valor para o produtor
 - Menos desperdício e menos falta de insumo.

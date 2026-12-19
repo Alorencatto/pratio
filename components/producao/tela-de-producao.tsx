@@ -13,7 +13,7 @@ import { Heading, Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import type { ISODateString } from "@/lib/domain/datas"
-import { tituloCurtoDaProducao } from "@/lib/domain/producao-compras"
+import { atalhoDoPeriodo, periodoDoAtalho, tituloCurtoDaProducao } from "@/lib/domain/producao-compras"
 import type { CartaoDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import { formatarReais } from "@/lib/domain/rotulos"
 
@@ -83,6 +83,12 @@ export function TelaDeProducao({
               ) : null}
               <AcaoImprimirProducao periodo={periodo} desabilitado={semProducao} />
               <AcaoGerarLista periodo={periodo} desabilitado={semPedidos} />
+              <AcaoGerarLista
+                periodo={{ ...periodoDoAtalho("semana", hoje), incluirPendentes: periodo.incluirPendentes }}
+                desabilitado={atalhoDoPeriodo(periodo, hoje) === "semana" && semPedidos}
+                variant="secondary"
+                rotulo="Gerar lista da semana"
+              />
             </HStack>
           </HStack>
         </LayoutHeader>

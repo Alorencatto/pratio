@@ -24,5 +24,10 @@ export const esquemaMarcarComprados = z
   })
   .strict()
 
+/** GET texto/PDF: agrupamento da exportação. Sem o parâmetro, permanece por categoria. */
+export const esquemaAgrupamentoExportacao = z.object({
+  agrupar: z.enum(["categoria", "fornecedor"], { error: "Agrupe por categoria ou fornecedor." }).default("categoria"),
+})
+
 export type DadosGerarListaCompras = z.infer<typeof esquemaGerarListaCompras>
 export type DadosMarcarComprados = z.infer<typeof esquemaMarcarComprados>

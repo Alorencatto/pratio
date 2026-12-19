@@ -414,9 +414,9 @@ total    = subtotal − desconto + taxa de entrega
 - **Hoje (RF-501):** pedidos do dia por status, o que produzir, o que comprar, pedidos que exigem ação, entregas/retiradas e indicadores de pagamento; projeção por papel (Cozinha sem valores, Entregador só entregas, Atendente sem produção).
 - **Produção por data (RF-502):** total por produto somando pedidos confirmados, com opção de incluir pendentes; período máximo de 31 dias.
 - **Explosão de insumos (RF-503):** necessidade total por insumo a partir dos pedidos, percorrendo receitas e sub-receitas; custo visível apenas para Dono/Gerente.
-- **Lista de compras (RF-504):** snapshot versionado por período e critério de pendentes; quantidades consolidadas e arredondadas para embalagens inteiras; status derivado; marcação de comprado; nova versão explícita.
+- **Lista de compras (RF-504):** snapshot versionado por período e critério de pendentes; quantidades consolidadas e arredondadas para embalagens inteiras; status derivado; marcação de comprado; nova versão explícita; agrupamento por categoria ou pelo fornecedor congelado da versão (#199).
 - **Ordem de produção (RF-505/803):** uma ordem por dia, ficha técnica congelada no momento da geração, registro da quantidade produzida, conclusão com baixa atômica de insumos e histórico.
-- **Compartilhar lista (RF-508):** texto (copiar/WhatsApp assistido) e PDF; Cozinha não vê custo no JSON, texto ou PDF.
+- **Compartilhar lista (RF-508):** texto (copiar/WhatsApp assistido) e PDF; o agrupamento da tela (categoria ou fornecedor) segue na exportação; Cozinha não vê custo no JSON, texto ou PDF.
 - **Abatimento de estoque (RF-504/801):** com Estoque ativo, a lista desconta o saldo antes de arredondar; o saldo fica congelado na versão.
 
 #### Regras

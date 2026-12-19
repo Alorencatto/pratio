@@ -25,7 +25,7 @@ import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 import { montarCenarioDeProducao } from "./ajudantes-producao"
 
 function ctxMcp(tenantId: string, userId: string, tokenId: string, papel: "DONO" | "GERENTE" | "COZINHA" = "DONO") {
-  return { tokenId, tenantId, userId, papel, nomeUsuario: "Ana", timezone: "America/Sao_Paulo", origemCliente: "teste", escopos: ["leitura", "escrita"] }
+  return { tokenId, tenantId, userId, papel, nomeUsuario: "Ana", timezone: "America/Sao_Paulo", origemCliente: "teste", escopos: ["leitura", "escrita"], modulos: [] }
 }
 
 function clientPoolMax1() {

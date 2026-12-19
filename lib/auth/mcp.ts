@@ -6,6 +6,7 @@ import type { ContextoAssistente, ContextoConsultaAssistente } from "@/lib/auth/
 import { hashToken } from "@/lib/auth/tokens"
 import { env } from "@/lib/config/env"
 import { podeGerenciarTokensMcp } from "@/lib/domain/permissoes"
+import type { Modulo } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio } from "@/lib/http/erros"
 import { verificarRateLimitOuLancar } from "@/lib/http/rate-limit-postgres-helper"
 import { ipDaRequisicao } from "@/lib/http/rota"
@@ -32,6 +33,7 @@ export type ContextoMcp = {
   timezone: string
   origemCliente: string
   escopos: string[]
+  modulos: Modulo[]
 }
 
 const armazenamento = new AsyncLocalStorage<ContextoMcp>()
@@ -57,6 +59,7 @@ export function comoContextoConsulta(ctx: ContextoMcp): ContextoConsultaAssisten
     nomeUsuario: ctx.nomeUsuario,
     timezone: ctx.timezone,
     tokenId: ctx.tokenId,
+    modulos: ctx.modulos,
   }
 }
 
@@ -188,7 +191,13 @@ export async function autenticarRequisicaoMcp(request: Request): Promise<Context
       escopos: true,
       revogadoEm: true,
       expiraEm: true,
-      tenant: { select: { timezone: true, status: true } },
+      tenant: {
+        select: {
+          timezone: true,
+          status: true,
+          modulos: { where: { ativo: true }, select: { modulo: true } },
+        },
+      },
     },
   })
 
@@ -262,6 +271,7 @@ export async function autenticarRequisicaoMcp(request: Request): Promise<Context
     timezone: registro.tenant.timezone,
     origemCliente,
     escopos: registro.escopos,
+    modulos: registro.tenant.modulos.map((item) => item.modulo),
   }
 }
 

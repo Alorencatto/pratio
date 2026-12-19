@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T15:04:43.992Z",
-    "fileCount": 876,
+    "lastScanned": "2026-12-19T10:58:44.974Z",
+    "fileCount": 887,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ef6e863e446c700a5a64eeab701ea486187bf9f83722139be034226e8b997a67",
-    "storeUpdatedAt": "2026-12-17T15:04:43.999Z",
-    "rootHash": "6ff3942ddba4ad9e"
+    "renderedHash": "122dfe040d5d04b06bf34270ae4fbcd3465d16bbd0ae0c9b040338753e68df67",
+    "storeUpdatedAt": "2026-12-19T10:58:44.980Z",
+    "rootHash": "3160580c201f5255"
   },
   "files": {
     "AGENTS.md": {
@@ -32,11 +32,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 55664,
-      "hash": "30fbcf1957db3c88",
-      "size": 227670,
-      "mtimeMs": 1797519791682.4766,
-      "updatedAt": "2026-12-17T15:03:11.745Z",
+      "tokens": 55840,
+      "hash": "863ca97bef0a855e",
+      "size": 228391,
+      "mtimeMs": 1797677784796.983,
+      "updatedAt": "2026-12-19T10:56:24.855Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -378,20 +378,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 2396,
-      "hash": "3b0e997af5dfe63d",
-      "size": 9711,
-      "mtimeMs": 1797108349662.2712,
-      "updatedAt": "2026-12-12T20:45:49.721Z",
+      "tokens": 2589,
+      "hash": "38ca8b829c72eb0c",
+      "size": 10497,
+      "mtimeMs": 1797677788019.5168,
+      "updatedAt": "2026-12-19T10:56:28.071Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 12755,
-      "hash": "3e7515bec88b6419",
-      "size": 51468,
-      "mtimeMs": 1797519883923.8772,
-      "updatedAt": "2026-12-17T15:04:43.992Z",
+      "tokens": 13138,
+      "hash": "b2d8f60004a448fc",
+      "size": 53017,
+      "mtimeMs": 1797677913622.1487,
+      "updatedAt": "2026-12-19T10:58:33.679Z",
       "source": "hook"
     },
     "README.md": {
@@ -17823,67 +17823,67 @@
     },
     "lib/auth/assistente.ts": {
       "description": "Contexto de leitura do assistente (Telegram, WhatsApp ou MCP).",
-      "tokens": 1724,
-      "hash": "1093b33bd0202e4a",
-      "size": 6059,
-      "mtimeMs": 1797108290166.8542,
-      "updatedAt": "2026-12-12T20:44:50.226Z",
+      "tokens": 1756,
+      "hash": "117e0736c9de623f",
+      "size": 6174,
+      "mtimeMs": 1797677702014.5315,
+      "updatedAt": "2026-12-19T10:55:02.070Z",
       "source": "hook",
       "symbols": [
         {
           "name": "segredoValido",
           "kind": "fn",
-          "startLine": 43,
-          "endLine": 49,
+          "startLine": 45,
+          "endLine": 51,
           "tokens": 74
         },
         {
           "name": "exigirSegredoDoAssistente",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 56,
+          "startLine": 52,
+          "endLine": 58,
           "tokens": 87
         },
         {
           "name": "lerIdentidadeDoCanal",
           "kind": "fn",
-          "startLine": 57,
-          "endLine": 74,
+          "startLine": 59,
+          "endLine": 76,
           "tokens": 192
         },
         {
           "name": "aplicarRateLimitDoAssistente",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 94,
+          "startLine": 77,
+          "endLine": 96,
           "tokens": 269
         },
         {
           "name": "exigirContextoDoAssistente",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 142,
+          "startLine": 97,
+          "endLine": 144,
           "tokens": 488
         },
         {
           "name": "mensagemVinculoAusente",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 149,
+          "startLine": 145,
+          "endLine": 151,
           "tokens": 94
         },
         {
           "name": "canalParaOrigem",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 156,
+          "startLine": 152,
+          "endLine": 158,
           "tokens": 73
         },
         {
           "name": "parseCanalQuery",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 162,
+          "startLine": 159,
+          "endLine": 164,
           "tokens": 72
         }
       ]
@@ -17995,131 +17995,138 @@
     },
     "lib/auth/mcp.ts": {
       "description": "Contexto sintético para escrita M2: sem VinculoCanal.",
-      "tokens": 2532,
-      "hash": "b6f9a57144a674cf",
-      "size": 8883,
-      "mtimeMs": 1797111064773.7249,
-      "updatedAt": "2026-12-12T21:31:04.831Z",
+      "tokens": 2922,
+      "hash": "06c508d4ad36dd48",
+      "size": 10255,
+      "mtimeMs": 1797677703022.6885,
+      "updatedAt": "2026-12-19T10:55:03.077Z",
       "source": "hook",
       "symbols": [
         {
           "name": "chatIdMcp",
           "kind": "fn",
-          "startLine": 19,
-          "endLine": 38,
-          "tokens": 136
+          "startLine": 20,
+          "endLine": 40,
+          "tokens": 142
         },
         {
           "name": "tentarContextoMcp",
           "kind": "fn",
-          "startLine": 39,
-          "endLine": 42,
+          "startLine": 41,
+          "endLine": 44,
           "tokens": 29
         },
         {
           "name": "contextoMcpAtual",
           "kind": "fn",
-          "startLine": 43,
-          "endLine": 50,
+          "startLine": 45,
+          "endLine": 52,
           "tokens": 63
         },
         {
           "name": "comoContextoConsulta",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 66,
-          "tokens": 123
+          "startLine": 53,
+          "endLine": 69,
+          "tokens": 130
         },
         {
           "name": "comoContextoAssistenteMcp",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 75,
+          "startLine": 70,
+          "endLine": 78,
           "tokens": 66
         },
         {
           "name": "exigirEscopoEscrita",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 81,
+          "startLine": 79,
+          "endLine": 84,
           "tokens": 62
         },
         {
           "name": "comContextoMcp",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 85,
+          "startLine": 85,
+          "endLine": 88,
           "tokens": 42
         },
         {
           "name": "gerarTokenMcpEmClaro",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 94,
+          "startLine": 89,
+          "endLine": 97,
           "tokens": 77
         },
         {
           "name": "truncarOrigemCliente",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 98,
+          "startLine": 98,
+          "endLine": 101,
           "tokens": 34
         },
         {
           "name": "origemClienteDaRequisicao",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 113,
-          "tokens": 189
+          "startLine": 102,
+          "endLine": 112,
+          "tokens": 151
+        },
+        {
+          "name": "lerClientInfoDoCorpo",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 135,
+          "tokens": 220
         },
         {
           "name": "validarOrigemMcp",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 131,
+          "startLine": 136,
+          "endLine": 153,
           "tokens": 176
         },
         {
           "name": "respostaNaoAutorizado",
           "kind": "fn",
-          "startLine": 132,
-          "endLine": 137,
+          "startLine": 154,
+          "endLine": 159,
           "tokens": 52
         },
         {
           "name": "registrarFalhaSemTenant",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 153,
+          "startLine": 160,
+          "endLine": 175,
           "tokens": 168
         },
         {
           "name": "autenticarRequisicaoMcp",
           "kind": "fn",
-          "startLine": 154,
-          "endLine": 247,
-          "tokens": 739
+          "startLine": 176,
+          "endLine": 277,
+          "tokens": 810
         },
         {
           "name": "aplicarRateLimitMcp",
           "kind": "fn",
-          "startLine": 248,
-          "endLine": 255,
-          "tokens": 94
+          "startLine": 278,
+          "endLine": 287,
+          "tokens": 105
         },
         {
           "name": "marcarUsoDoTokenMcp",
           "kind": "fn",
-          "startLine": 256,
-          "endLine": 262,
-          "tokens": 81
+          "startLine": 288,
+          "endLine": 304,
+          "tokens": 154
         },
         {
           "name": "auditarChamadaMcp",
           "kind": "fn",
-          "startLine": 263,
-          "endLine": 286,
-          "tokens": 177
+          "startLine": 305,
+          "endLine": 330,
+          "tokens": 199
         }
       ]
     },
@@ -18170,21 +18177,21 @@
       ]
     },
     "lib/schemas/mcp.ts": {
-      "description": "Zod schemas: esquemaMcpCriarToken, esquemaMcpHoje, esquemaMcpPedidos, esquemaMcpPedidoDetalhe + 15 m",
-      "tokens": 2004,
-      "hash": "134e2ee40b5e3eba",
-      "size": 7022,
-      "mtimeMs": 1797519736756.551,
-      "updatedAt": "2026-12-17T15:02:16.814Z",
+      "description": "Objeto JSON livre devolvido em structuredContent.",
+      "tokens": 2756,
+      "hash": "010582c6d38ee82f",
+      "size": 9661,
+      "mtimeMs": 1797677763974.0056,
+      "updatedAt": "2026-12-19T10:56:04.026Z",
       "source": "hook"
     },
     "lib/mcp/tools.ts": {
-      "description": "Registra tools de consulta e escrita MCP (RF-1301–1305).",
-      "tokens": 109,
-      "hash": "9804a6f780d1120c",
-      "size": 381,
-      "mtimeMs": 1797151198245.3174,
-      "updatedAt": "2026-12-13T08:39:58.295Z",
+      "description": "Registra tools de consulta e escrita MCP (RF-1301–1308).",
+      "tokens": 143,
+      "hash": "247dfed6f1d5d7ab",
+      "size": 500,
+      "mtimeMs": 1797677763098.613,
+      "updatedAt": "2026-12-19T10:56:03.151Z",
       "source": "hook"
     },
     "app/api/mcp/route.ts": {
@@ -18264,47 +18271,47 @@
     },
     "docs/decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md": {
       "description": "ADR 0090 — MCP nativo: token por usuário e auditoria de origem",
-      "tokens": 817,
-      "hash": "c25c0b6e1cf1ceac",
-      "size": 3347,
-      "mtimeMs": 1797519792728.5457,
-      "updatedAt": "2026-12-17T15:03:12.785Z",
+      "tokens": 1100,
+      "hash": "7645fc58da6cdbf7",
+      "size": 4510,
+      "mtimeMs": 1797677787548.4016,
+      "updatedAt": "2026-12-19T10:56:27.602Z",
       "source": "hook"
     },
     "docs/integracoes/mcp.md": {
       "description": "Integração MCP nativa do Pratio",
-      "tokens": 906,
-      "hash": "e43b4dbadc5b8207",
-      "size": 3716,
-      "mtimeMs": 1797519795620.527,
-      "updatedAt": "2026-12-17T15:03:15.687Z",
+      "tokens": 1464,
+      "hash": "ed0cd5d94d5080d8",
+      "size": 6030,
+      "mtimeMs": 1797677782772.9963,
+      "updatedAt": "2026-12-19T10:56:22.828Z",
       "source": "hook"
     },
     "lib/auth/mcp.test.ts": {
       "description": "Declares ContextoMcp",
-      "tokens": 867,
-      "hash": "7a0bada9fae22f0c",
-      "size": 3037,
-      "mtimeMs": 1797111168888.1663,
-      "updatedAt": "2026-12-12T21:32:48.970Z",
+      "tokens": 1166,
+      "hash": "bebf26aa0f98c5ad",
+      "size": 4089,
+      "mtimeMs": 1797677799003.8374,
+      "updatedAt": "2026-12-19T10:56:39.057Z",
       "source": "hook"
     },
     "lib/schemas/mcp.test.ts": {
       "description": "Declares compra",
-      "tokens": 830,
-      "hash": "ba9d5b3d16d978b6",
-      "size": 2911,
-      "mtimeMs": 1797519802261.9849,
-      "updatedAt": "2026-12-17T15:03:22.317Z",
+      "tokens": 1550,
+      "hash": "9d8bf0129dd28983",
+      "size": 5435,
+      "mtimeMs": 1797677798342.5308,
+      "updatedAt": "2026-12-19T10:56:38.397Z",
       "source": "hook"
     },
     "tests/integracao/mcp-api.test.ts": {
       "description": "API routes: GET (1 endpoints)",
-      "tokens": 2210,
-      "hash": "b4048f6d10823b18",
-      "size": 7748,
-      "mtimeMs": 1797519806121.8618,
-      "updatedAt": "2026-12-17T15:03:26.190Z",
+      "tokens": 2392,
+      "hash": "ec593cd607267e7c",
+      "size": 8383,
+      "mtimeMs": 1797677924918.4404,
+      "updatedAt": "2026-12-19T10:58:44.973Z",
       "source": "hook"
     },
     "lib/services/plataforma/assistente-vinculos.ts": {
@@ -18474,64 +18481,64 @@
     },
     "components/configuracoes/partes-secao-mcp.tsx": {
       "description": "dataLocal — renders table",
-      "tokens": 1853,
-      "hash": "ce3266d2ce0e689e",
-      "size": 6499,
-      "mtimeMs": 1797519789886.8486,
-      "updatedAt": "2026-12-17T15:03:09.977Z",
+      "tokens": 2021,
+      "hash": "209d698d375bcc77",
+      "size": 7088,
+      "mtimeMs": 1797677780162.5002,
+      "updatedAt": "2026-12-19T10:56:20.219Z",
       "source": "hook",
       "symbols": [
         {
           "name": "dataLocal",
           "kind": "fn",
           "startLine": 42,
-          "endLine": 78,
-          "tokens": 312
+          "endLine": 100,
+          "tokens": 480
         },
         {
           "name": "snippetCodex",
           "kind": "fn",
-          "startLine": 79,
-          "endLine": 85,
+          "startLine": 101,
+          "endLine": 107,
           "tokens": 58
         },
         {
           "name": "snippetClaude",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 93,
+          "startLine": 108,
+          "endLine": 115,
           "tokens": 44
         },
         {
           "name": "CardTokenCriadoMcp",
           "kind": "fn",
-          "startLine": 94,
-          "endLine": 162,
+          "startLine": 116,
+          "endLine": 184,
           "tokens": 688
         },
         {
           "name": "CardPromptsMcp",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 187,
+          "startLine": 185,
+          "endLine": 209,
           "tokens": 232
         },
         {
           "name": "TabelaChamadasMcp",
           "kind": "fn",
-          "startLine": 188,
-          "endLine": 208,
+          "startLine": 210,
+          "endLine": 230,
           "tokens": 223
         }
       ]
     },
     "tests/integracao/mcp-escrita-api.test.ts": {
       "description": "Declares c",
-      "tokens": 2560,
-      "hash": "3e4b3d7f9d769c8c",
-      "size": 8976,
-      "mtimeMs": 1797519815932.798,
-      "updatedAt": "2026-12-17T15:03:35.991Z",
+      "tokens": 2576,
+      "hash": "56e6efccd6cb06ff",
+      "size": 9033,
+      "mtimeMs": 1797677711847.7468,
+      "updatedAt": "2026-12-19T10:55:11.899Z",
       "source": "hook"
     },
     "lib/services/assistente/consultas-catalogo.ts": {
@@ -18650,6 +18657,297 @@
           "tokens": 405
         }
       ]
+    },
+    "tests/integracao/mcp-pedido-timeout-pool.test.ts": {
+      "description": "Reproduz o mecanismo do incidente #207: com pool max=1, abrir consultas em outro",
+      "tokens": 1354,
+      "hash": "af130663a53e1c67",
+      "size": 4754,
+      "mtimeMs": 1797677712139.9568,
+      "updatedAt": "2026-12-19T10:55:12.198Z",
+      "source": "hook"
+    },
+    "tests/integracao/mcp-212-correcoes.test.ts": {
+      "description": "ctxMcp: clientPoolMax1",
+      "tokens": 3749,
+      "hash": "93d6e68395a1c39f",
+      "size": 13135,
+      "mtimeMs": 1797677712671.3083,
+      "updatedAt": "2026-12-19T10:55:12.728Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ctxMcp",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 30,
+          "tokens": 82
+        },
+        {
+          "name": "clientPoolMax1",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 306,
+          "tokens": 3210
+        }
+      ]
+    },
+    "tests/integracao/mcp-pedido-criar-idempotencia.test.ts": {
+      "description": "Declares c",
+      "tokens": 2086,
+      "hash": "e2cec1f7eee266cc",
+      "size": 7315,
+      "mtimeMs": 1797677717612.0024,
+      "updatedAt": "2026-12-19T10:55:17.684Z",
+      "source": "hook"
+    },
+    "lib/schemas/mcp-catalogo.ts": {
+      "description": "Zod schemas: cursor, id, esquemaMcpClientePedidos, esquemaMcpPacotesCliente + 13 more",
+      "tokens": 897,
+      "hash": "58b3a51da077112d",
+      "size": 3144,
+      "mtimeMs": 1797677729743.4358,
+      "updatedAt": "2026-12-19T10:55:29.801Z",
+      "source": "hook"
+    },
+    "lib/services/assistente/consultas-leitura-catalogo.ts": {
+      "description": "Exports consultaFechamento, consultaCmv, consultaClientePedidos, consultaPacotesCliente + 11 more",
+      "tokens": 2455,
+      "hash": "85a9ef4cc1bb5d50",
+      "size": 8603,
+      "mtimeMs": 1797677909264.4402,
+      "updatedAt": "2026-12-19T10:58:29.320Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "consultaFechamento",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 42,
+          "tokens": 132
+        },
+        {
+          "name": "consultaCmv",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 53,
+          "tokens": 133
+        },
+        {
+          "name": "consultaClientePedidos",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 70,
+          "tokens": 140
+        },
+        {
+          "name": "consultaPacotesCliente",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 86,
+          "tokens": 166
+        },
+        {
+          "name": "consultaPacoteExtrato",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 101,
+          "tokens": 147
+        },
+        {
+          "name": "consultaEstoqueProdutos",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 121,
+          "tokens": 181
+        },
+        {
+          "name": "consultaLotes",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 144,
+          "tokens": 220
+        },
+        {
+          "name": "consultaMovimentacoesInsumo",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 164,
+          "tokens": 156
+        },
+        {
+          "name": "consultaReceitas",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 179,
+          "tokens": 127
+        },
+        {
+          "name": "consultaReceita",
+          "kind": "fn",
+          "startLine": 180,
+          "endLine": 185,
+          "tokens": 75
+        },
+        {
+          "name": "consultaAlergenicos",
+          "kind": "fn",
+          "startLine": 186,
+          "endLine": 191,
+          "tokens": 75
+        },
+        {
+          "name": "consultaNutricao",
+          "kind": "fn",
+          "startLine": 192,
+          "endLine": 202,
+          "tokens": 118
+        },
+        {
+          "name": "consultaCompras",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 215,
+          "tokens": 136
+        },
+        {
+          "name": "consultaCompra",
+          "kind": "fn",
+          "startLine": 216,
+          "endLine": 222,
+          "tokens": 91
+        },
+        {
+          "name": "consultaFornecedores",
+          "kind": "fn",
+          "startLine": 223,
+          "endLine": 239,
+          "tokens": 140
+        }
+      ]
+    },
+    "lib/mcp/tools-leitura-catalogo.ts": {
+      "description": "Tools de leitura do catálogo expandido (RF-1308 / #213).",
+      "tokens": 2328,
+      "hash": "690d0666e7bb402f",
+      "size": 8210,
+      "mtimeMs": 1797677826101.0586,
+      "updatedAt": "2026-12-19T10:57:06.160Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ctx",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 46,
+          "tokens": 38
+        },
+        {
+          "name": "registrarToolsLeituraCatalogoMcp",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 179,
+          "tokens": 1967
+        }
+      ]
+    },
+    "docs/decisoes/0098-mcp-catalogo-leitura-expandida.md": {
+      "description": "ADR 0098 — MCP: catálogo de leitura expandida (#213, RF-1308)",
+      "tokens": 350,
+      "hash": "1390e455dbdacd22",
+      "size": 1443,
+      "mtimeMs": 1797677786832.403,
+      "updatedAt": "2026-12-19T10:56:26.886Z",
+      "source": "hook"
+    },
+    "lib/mcp/tools-leitura-operacao.ts": {
+      "description": "Produção, Pix e mensagem do catálogo expandido (RF-1308 / #213).",
+      "tokens": 933,
+      "hash": "fef1f88257932d7a",
+      "size": 3297,
+      "mtimeMs": 1797677912306.6416,
+      "updatedAt": "2026-12-19T10:58:32.361Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ctx",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 25,
+          "tokens": 41
+        },
+        {
+          "name": "registrarToolsLeituraOperacaoMcp",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 73,
+          "tokens": 723
+        }
+      ]
+    },
+    "lib/services/assistente/consultas-leitura-comum.ts": {
+      "description": "Exports exigirPapel, exigirModulo, idDoPedidoPorNumero, serializarMapaPeriodo",
+      "tokens": 475,
+      "hash": "4d070b5852555f79",
+      "size": 1660,
+      "mtimeMs": 1797677902133.8806,
+      "updatedAt": "2026-12-19T10:58:22.190Z",
+      "source": "hook"
+    },
+    "lib/services/assistente/consultas-leitura-operacao.ts": {
+      "description": "Exports consultaOrdemDoDia, consultaOrdensPeriodo, consultaMarcacoesPeriodo, consultaPixPedido, cons",
+      "tokens": 973,
+      "hash": "6d5a6aa8b185728c",
+      "size": 3421,
+      "mtimeMs": 1797677911887.9307,
+      "updatedAt": "2026-12-19T10:58:31.941Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "consultaOrdemDoDia",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 24,
+          "tokens": 135
+        },
+        {
+          "name": "consultaOrdensPeriodo",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 40,
+          "tokens": 172
+        },
+        {
+          "name": "consultaMarcacoesPeriodo",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 55,
+          "tokens": 165
+        },
+        {
+          "name": "consultaPixPedido",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 64,
+          "tokens": 142
+        },
+        {
+          "name": "consultaMensagemPedido",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 74,
+          "tokens": 132
+        }
+      ]
+    },
+    "tests/integracao/mcp-catalogo-leitura.test.ts": {
+      "description": "Declares ISODateString",
+      "tokens": 1567,
+      "hash": "d55ee5a05a11032b",
+      "size": 5494,
+      "mtimeMs": 1797677919855.1924,
+      "updatedAt": "2026-12-19T10:58:39.912Z",
+      "source": "hook"
     }
   },
   "preamble": [

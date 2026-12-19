@@ -37,6 +37,7 @@ describe("RF-1307 criar pedido MCP: idempotência e papéis", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura", "escrita"],
+      modulos: [],
     }
     const assistente = comoContextoAssistenteMcp(ctx)
     const parametros = {
@@ -129,6 +130,7 @@ describe("RF-1307 criar pedido MCP: idempotência e papéis", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura", "escrita"],
+      modulos: [],
     }
 
     await comContextoMcp(ctxCozinha, async () => {
@@ -166,6 +168,7 @@ describe("RF-1307 criar pedido MCP: idempotência e papéis", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura", "escrita"],
+      modulos: [],
     }
     await comContextoMcp(ctxAtendente, async () => {
       const preparo = await prepararAcao(

@@ -326,6 +326,7 @@ Legenda de prioridade: **MVP** = Fase 1 · **F2** = Fase 2 · **F3** = Fase 3.
 | RF-1305 | Camada MCP nativa: compra assistida por itens JSON (`pratio_compra_ler_itens` + `pratio_compra_preparar` → confirmar) | F2 |
 | RF-1306 | UX de adesão MCP: snippets Codex/Claude, prompts de exemplo, lista de tools e últimas chamadas | F2 |
 | RF-1307 | Camada MCP nativa: criar pedido por IDs (`pratio_clientes` / `pratio_produtos` + `pratio_pedido_preparar` → confirmar; sem desfazer) | F2 |
+| RF-1308 | Camada MCP nativa: catálogo de leitura expandida (financeiro/CMV, clientes/pacotes, estoque/lotes, receitas/nutrição, compras, produção e texto de Pix/mensagem) | F2 |
 
 ---
 
@@ -2860,6 +2861,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D107 | Integração iFood (#128) | App distribuído · centralizado PDV | **App centralizado** (CNPJ Pratio); webhook HMAC + polling 5 min; vínculo `merchantId`→tenant; taxas discriminadas no pedido; Fase 1+2 juntas para homologação ([ADR 0088](decisoes/0088-integracao-ifood-app-centralizado.md)). |
 | D108 | WhatsApp no assistente (#130) | Só Telegram · segundo canal no n8n · Chat SDK | **Segundo canal no protótipo n8n**; identidade estável = BSUID; mesma API e confirmação do Telegram; sem áudio/foto/templates nesta fatia ([ADR 0089](decisoes/0089-whatsapp-como-canal-do-assistente.md)). |
 | D109 | MCP nativo (#187, #188, #212) | Só n8n · OAuth primeiro · Bearer por usuário | **`/api/mcp` com token por usuário** (`TokenAssistente`), canal `MCP`, auditoria de origem; M1–M2 + criar pedido por IDs (RF-1303–1307); cancelamento de pedido via `pratio_pedido_cancelar`; lista de compras só leitura; OAuth fica para M0b; leituras não consomem créditos ([ADR 0090](decisoes/0090-mcp-nativo-token-e-auditoria-de-origem.md), [ADR 0097](decisoes/0097-mcp-correcoes-pool-paginacao-cancelamento.md)). |
+| D110 | Catálogo MCP de leitura expandida (#213, RF-1308) | Resources/Prompts primeiro · só tools já no RF-1302 · tools novas com services prontos | **Tools de leitura reaproveitam os services do painel, com os mesmos papéis e módulos; Pix e mensagem só geram texto; autenticação Bearer permanece** ([ADR 0098](decisoes/0098-mcp-catalogo-leitura-expandida.md)). |
 | D83 | Assistente por chat (Fase 0/1) | Só painel · API + n8n | **API `/api/assistente/v1`** com segredo de servidor + vínculo canal→usuário/tenant; n8n só como protótipo de canal; só leitura nesta fase ([ADR 0060](decisoes/0060-assistente-api-prototipo-n8n.md); #130). |
 | D84 | Lotes de estoque (RF-807) | Saldo agregado e lotes · controle de vencimento | **Primeiro lote a vencer é baixado primeiro. Lotes vencidos ficam fora das baixas automáticas. Estoque e Hoje alertam até sete dias antes da validade.** ([ADR 0061](decisoes/0061-lotes-e-validade-no-estoque.md)). |
 | D85 | Recebimento de compras (RF-808) | Entrada no lançamento · conferência antes da entrada | Uma confirmação por compra, com motivos de divergência e movimentação apenas das quantidades recebidas ([ADR 0062](decisoes/0062-conferencia-no-recebimento-de-compras.md)). |

@@ -4,6 +4,7 @@ import { canalParaOrigem } from "@/lib/auth/assistente"
 import {
   chatIdMcp,
   comoContextoAssistenteMcp,
+  comoContextoConsulta,
   ESCOPO_ESCRITA_MCP,
   exigirEscopoEscrita,
   gerarTokenMcpEmClaro,
@@ -95,6 +96,7 @@ describe("auth MCP", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura", ESCOPO_ESCRITA_MCP],
+      modulos: ["FINANCEIRO", "ESTOQUE"],
     }
     expect(comoContextoAssistenteMcp(ctx)).toMatchObject({
       canal: "MCP",
@@ -102,8 +104,10 @@ describe("auth MCP", () => {
       usuarioCanal: "tok_1",
       chatId: chatIdMcp("tok_1"),
       tokenId: "tok_1",
+      modulos: ["FINANCEIRO", "ESTOQUE"],
     })
     expect(() => exigirEscopoEscrita(ctx)).not.toThrow()
     expect(() => exigirEscopoEscrita({ ...ctx, escopos: ["leitura"] })).toThrow(ErroDeNegocio)
+    expect(comoContextoConsulta(ctx).modulos).toEqual(["FINANCEIRO", "ESTOQUE"])
   })
 })

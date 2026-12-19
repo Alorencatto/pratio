@@ -1,17 +1,22 @@
-# ADR 0101 — Gerar o client Prisma também no `prebuild`
+# ADR 0101 — Build da Vercel: client Prisma e retry da migration
 
 **Status** — aceita  
 **Data** — 2026-12-19
 
 ## Contexto
 
-O client em `lib/generated/` não vai para o Git (ADR 0002). O `postinstall` e o `vercel-build` já chamam `prisma generate`. Depois do merge do #216 e do #217, produção e previews da Vercel falharam em cerca de 25 segundos; o último deploy bom foi o #215. Localmente, `next build` sem regenerar o client quebra no typecheck (`janelaRendimentoLotes`, `RendimentoRegistrado`, `ReceitaVersao`). Com `prisma generate`, o mesmo `vercel-build` conclui.
+Depois dos merges #216 e #217, produção e previews da Vercel falharam em cerca de 24 segundos. O último deploy bom foi o #215. O `next build` local conclui. Um preview de diagnóstico **sem** `prisma migrate deploy` na Vercel concluiu com sucesso; o mesmo código **com** migrate voltou a falhar. A etapa que quebra o deploy é a migration no banco Neon, não o typecheck do Next.
+
+O client em `lib/generated/` continua fora do Git. O `prebuild` gera o client antes do `next build`, para o install em cache não deixar um client velho.
 
 ## Decisão
 
-O script `prebuild` passa a rodar `prisma generate` antes de `next build`. Assim o client acompanha o schema mesmo quando o install vem do cache e o `postinstall` não roda. O `vercel-build` continua gerando o client e aplicando `migrate deploy`.
+- `prebuild` roda `prisma generate`.
+- `vercel-build` chama `scripts/vercel-build.mjs`: generate, `prisma migrate deploy` com até 5 tentativas e intervalo de 4 s, depois `next build`.
+- A migration `20261219120000_rendimento_real_receita` não muda de checksum.
 
 ## Consequências
 
-- `pnpm build` e o typecheck do `next build` deixam de depender só do `postinstall`.
-- Sem mudança de schema. A migration `20261219120000_rendimento_real_receita` permanece a mesma.
+- Falha transitória de conexão no Neon (branch de preview ou pooler) ganha nova tentativa no mesmo deploy.
+- Se a migration tiver ficado marcada como falha (`P3009`), o retry sozinho não resolve: é preciso `prisma migrate resolve` no banco.
+- Sem mudança de schema além do que o #216 já trouxe.

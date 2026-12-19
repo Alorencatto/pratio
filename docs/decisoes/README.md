@@ -107,3 +107,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0098](0098-mcp-catalogo-leitura-expandida.md) | MCP: catálogo de leitura expandida (#213, RF-1308) | aceita |
 | [0099](0099-rendimento-real-por-receita.md) | Rendimento real por receita (#204) | aceita |
 | [0100](0100-busca-global-do-painel.md) | Busca global do painel (RF-512, #152) | aceita |
+| [0101](0101-prisma-generate-no-build-da-vercel.md) | Recuperar migration falha (P3009) no build da Vercel | aceita |

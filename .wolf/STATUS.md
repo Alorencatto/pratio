@@ -1,17 +1,16 @@
 # Session Status
 
 **Updated:** 2026-12-19
-**Focus:** #152 — RF-512 busca global Ctrl K. Branch `cursor/issue-implementation-b8d7`. Conflitos com a `main` (#216 / ADR 0099) resolvidos.
+**Focus:** P3009 na migration `20261219120000_rendimento_real_receita`. PR #218.
 
 ## Done nesta sessão
-- Endpoint `GET /api/v1/busca` com tenant/papel da sessão, limite 5 por grupo e projeção D45/D50.
-- `CommandPalette` no topo do shell: Ctrl/Cmd+K, Esc, grupos, vazio, erro com “Tentar de novo”, ícone no celular.
-- Testes unitários da busca, rota e isolamento; ADR 0100, D112 e rastreabilidade.
-- Merge de `origin/main`: ADR 0099 e D111 permanecem com o rendimento real (#204).
+- O log da Vercel confirmou P3009: a migration falhou em 2026-12-19 11:59:34 UTC e bloqueia os deploys seguintes.
+- `vercel-build` agora recupera essa falha: lê o schema, marca rolled-back ou applied e reaplica se preciso.
+- Teste local: schema vazio → rolled-back e migration reaplicada; schema completo → applied.
 
 ## Next
-- Revisão humana / PR da #152.
-- Fora desta fatia: insumo, receita, fornecedor, observações e histórico de buscas.
+- Preview do PR #218 com a recuperação.
+- Merge humano para destravar o deploy de produção.
 
 ## Notes
-- Shell autenticado continua em Astryx (`LEGADO_ASTRYX`).
+- Produção segue no deploy do #215 até o merge.

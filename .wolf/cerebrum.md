@@ -18,6 +18,7 @@ budget_tokens: 2000
 - Responder sempre em português. Fonte de verdade: `docs/produto-saas.md` (seção 22 = guia de execução).
 - UI em shadcn/ui com Base UI nas rotas migradas (ADR 0092); Astryx nas entradas de LEGADO_ASTRYX. ESLint bloqueia mistura e style em DOM. Dinheiro em centavos; datas `@db.Date`.
 - Dados de negócio só via `prismaDoTenant`; model novo com `tenantId` entra em `MODELOS_COM_TENANT`.
+- [2026-12-19] MCP: `ContextoMcp` carrega `modulos` ativos na autenticação. Tools de Financeiro, Estoque e Nutrição recusam módulo desligado; marcações leves seguem o painel (sem exigir Estoque). ESLint `max-lines` 300 ignora linhas em branco/comentário — arquivos novos do catálogo devem nascer fatiados.
 - Divergências do documento vão para `docs/decisoes/` antes de seguir.
 - E2E: Astryx duplica texto em região aria-live e no dialog mobile; use `exact: true` e roles específicas. No celular o menu do usuário é uma folha (itens `button`, não `menuitem`).
 - [2026-12-03] Nutrição RF-209 (ADR 0046): com rendimento/peso final, misturar g e ml é ok — cada item escala macros na própria base. Sem rendimento, uma única base. Densidade só se a unidade do item não bater com a base do insumo.

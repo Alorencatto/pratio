@@ -73,6 +73,7 @@ describe("RF-1307 timeout de pool na preparação MCP", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura", "escrita"],
+      modulos: [],
     }
 
     await comContextoMcp(ctx, async () => {

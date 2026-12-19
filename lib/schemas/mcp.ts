@@ -233,6 +233,27 @@ export const esquemaMcpProdutos = z.object({
   cursor,
 })
 
+export {
+  esquemaMcpAlergenicos,
+  esquemaMcpClientePedidos,
+  esquemaMcpCompra,
+  esquemaMcpCompras,
+  esquemaMcpEstoqueProdutos,
+  esquemaMcpFornecedores,
+  esquemaMcpLotes,
+  esquemaMcpMensagemPedido,
+  esquemaMcpMovimentacoesInsumo,
+  esquemaMcpNutricao,
+  esquemaMcpOrdemDoDia,
+  esquemaMcpPacoteExtrato,
+  esquemaMcpPacotesCliente,
+  esquemaMcpPeriodoFinanceiro,
+  esquemaMcpPeriodoProducao,
+  esquemaMcpPixPedido,
+  esquemaMcpReceita,
+  esquemaMcpReceitas,
+} from "@/lib/schemas/mcp-catalogo"
+
 /** Objeto JSON livre devolvido em structuredContent. */
 export const esquemaMcpSaida = z.record(z.string(), z.unknown())
 

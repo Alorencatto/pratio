@@ -104,3 +104,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0094](0094-conclusao-com-lote-e-divergencia.md) | Conclusão do dia com lote e divergência de estoque (#195, #196) | aceita |
 | [0095](0095-fabrica-orca-webhook.md) | Fábrica: despacho do Orca por webhook | aceita |
 | [0097](0097-mcp-correcoes-pool-paginacao-cancelamento.md) | MCP: pool, paginação, cancelamento e contrato (#212) | aceita |
+| [0098](0098-mcp-catalogo-leitura-expandida.md) | MCP: catálogo de leitura expandida (#213, RF-1308) | aceita |

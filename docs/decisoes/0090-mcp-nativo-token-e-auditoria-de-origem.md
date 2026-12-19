@@ -64,3 +64,7 @@ Validação de `Origin` só em **localhost** (DNS rebinding). Em `pratio.vercel.
 | Idempotência do preparo | `mesmaIntencaoDaAcao` para `PEDIDO_CRIAR` compara campos estruturalmente (JSON do Postgres pode reordenar chaves). |
 | Confirmação | `criarPedido` com `chaveIdempotencia = assistente:acao:{acaoId}`; update condicional `PENDENTE→EXECUTADA`. Retry/concorrência reusam o mesmo pedido. |
 | Observabilidade | P2028 vira `TRANSACAO_EXPIRADA` (503) com diagnóstico `codigo`+`duracaoMs`, sem tokens nem connection string. |
+
+## Complemento RF-1308 — catálogo de leitura expandida (#213)
+
+Tools de leitura novas reaproveitam services do painel, com papéis e módulos do token. Detalhe no [ADR 0098](0098-mcp-catalogo-leitura-expandida.md).

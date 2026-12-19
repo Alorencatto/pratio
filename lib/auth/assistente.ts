@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto"
 
 import { env } from "@/lib/config/env"
-import type { CanalAssistente, PapelMembro } from "@/lib/generated/prisma/enums"
+import type { CanalAssistente, Modulo, PapelMembro } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio } from "@/lib/http/erros"
 import { prisma } from "@/lib/prisma"
 import { LIMITES, limitar } from "@/lib/auth/rate-limit"
@@ -31,6 +31,8 @@ export type ContextoConsultaAssistente = {
   tokenId?: string
   usuarioCanal?: string
   chatId?: string
+  /** Módulos ativos do tenant. No MCP vêm do token; ausente nos canais de chat. */
+  modulos?: Modulo[]
 }
 
 /** Contexto de canal com vínculo (ações de escrita exigem estes campos). */

@@ -75,6 +75,7 @@ describe("API MCP (#187, #188)", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura"],
+      modulos: [],
     }
 
     await expect(
@@ -113,7 +114,28 @@ describe("API MCP (#187, #188)", () => {
       "pratio_agenda",
       "pratio_clientes",
       "pratio_produtos",
+      "pratio_fechamento",
+      "pratio_cmv",
+      "pratio_cliente_pedidos",
+      "pratio_pacotes_cliente",
+      "pratio_pacote_extrato",
+      "pratio_estoque_produtos",
+      "pratio_lotes",
+      "pratio_movimentacoes_insumo",
+      "pratio_receitas",
+      "pratio_receita",
+      "pratio_alergenicos",
+      "pratio_nutricao",
+      "pratio_compras",
+      "pratio_compra",
+      "pratio_fornecedores",
+      "pratio_ordem_do_dia",
+      "pratio_ordens_periodo",
+      "pratio_marcacoes_periodo",
+      "pratio_pix_pedido",
+      "pratio_mensagem_pedido",
       "pratio_pedido_preparar",
+      "pratio_pedido_cancelar",
       "pratio_pedido_mudar_status",
       "pratio_pedido_registrar_pagamento",
       "pratio_lista_marcar_comprado",
@@ -175,6 +197,7 @@ describe("API MCP (#187, #188)", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura"],
+      modulos: [],
     }
     const consulta = comoContextoConsulta(ctx)
     const data = "2026-12-12" as ISODateString

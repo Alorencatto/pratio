@@ -13,6 +13,12 @@ import {
   esquemaMcpPedidoDetalhe,
   esquemaMcpProducao,
 } from "@/lib/schemas/mcp"
+import {
+  esquemaMcpLotes,
+  esquemaMcpMensagemPedido,
+  esquemaMcpPeriodoFinanceiro,
+  esquemaMcpPeriodoProducao,
+} from "@/lib/schemas/mcp-catalogo"
 
 describe("schemas MCP", () => {
   it("aceita status válidos separados por vírgula e rejeita inválido", () => {
@@ -88,5 +94,14 @@ describe("schemas MCP", () => {
     expect(esquemaMcpPedidoRegistrarPagamento.parse({ numero: 1, metodo: "PIX", valorCentavos: 1990 }).valorCentavos).toBe(1990)
     expect(esquemaMcpPedidoRegistrarPagamento.parse({ numero: 1, metodo: "PIX", valorReais: 19.9 }).valorCentavos).toBe(1990)
     expect(esquemaMcpPedidoRegistrarPagamento.safeParse({ numero: 1, metodo: "PIX", valorReais: 10, valorCentavos: 1000 }).success).toBe(false)
+  })
+
+  it("catálogo expandido valida período financeiro, lotes e mensagem", () => {
+    expect(esquemaMcpPeriodoFinanceiro.safeParse({ de: "2026-01-01", ate: "2026-12-31" }).success).toBe(true)
+    expect(esquemaMcpPeriodoFinanceiro.safeParse({ de: "2026-01-01", ate: "2027-01-03" }).success).toBe(false)
+    expect(esquemaMcpPeriodoProducao.safeParse({ inicio: "2026-12-01", fim: "2027-01-02" }).success).toBe(false)
+    expect(esquemaMcpLotes.safeParse({ insumoId: "ins_1", produtoId: "prod_1" }).success).toBe(false)
+    expect(esquemaMcpLotes.parse({}).insumoId).toBeUndefined()
+    expect(esquemaMcpMensagemPedido.parse({ numero: 7, evento: "LEMBRETE_PAGAMENTO" }).evento).toBe("LEMBRETE_PAGAMENTO")
   })
 })

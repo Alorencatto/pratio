@@ -38,6 +38,26 @@ codex mcp add pratio --url https://<domínio>/api/mcp --bearer-token-env-var PRA
 | `pratio_agenda` | Agenda do dia (`data?`) ou do mês (`mes` AAAA-MM); sem ambos usa hoje. O resumo curto do dia já vem em `pratio_resumo_hoje` |
 | `pratio_clientes` | Busca clientes ativos (`busca?` nome/telefone, `cursor?`) — IDs para criar pedido |
 | `pratio_produtos` | Busca produtos ativos (`busca?` nome, `cursor?`) — IDs para criar pedido |
+| `pratio_fechamento` | Fechamento financeiro (`de`, `ate`) — Dono/Gerente e módulo Financeiro |
+| `pratio_cmv` | CMV real × teórico (`de`, `ate`) — Dono/Gerente e módulo Financeiro |
+| `pratio_cliente_pedidos` | Histórico de pedidos do cliente (`clienteId`, `cursor?`) |
+| `pratio_pacotes_cliente` | Pacotes do cliente (`clienteId`, `status?`, `cursor?`) |
+| `pratio_pacote_extrato` | Extrato do pacote (`pacoteId`, `clienteId?`) |
+| `pratio_estoque_produtos` | Estoque de produtos prontos (`busca?`, `abaixoDoMinimo?`, `cursor?`) — módulo Estoque |
+| `pratio_lotes` | Lotes e validade (`insumoId?` ou `produtoId?`; sem item, vence em até 7 dias) — módulo Estoque |
+| `pratio_movimentacoes_insumo` | Movimentações do insumo (`insumoId`, `cursor?`) — módulo Estoque |
+| `pratio_receitas` | Lista receitas (`busca?`, `cursor?`); custo só para quem vê custo |
+| `pratio_receita` | Detalhe da receita (`id`); custo só para quem vê custo |
+| `pratio_alergenicos` | Alérgênicos do produto (`produtoId`) — módulo Nutrição |
+| `pratio_nutricao` | Cache nutricional (`id`, `tipo?` produto\|receita); não recalcula — módulo Nutrição |
+| `pratio_compras` | Compras registradas (`cursor?`) — módulo Estoque e quem vê custo |
+| `pratio_compra` | Detalhe da compra (`id`) — módulo Estoque e quem vê custo |
+| `pratio_fornecedores` | Fornecedores (`busca?`, `cursor?`) — Dono/Gerente |
+| `pratio_ordem_do_dia` | Ordem de produção do dia (`data?`) — módulo Estoque |
+| `pratio_ordens_periodo` | Ordens do período (`inicio`, `fim?`) — módulo Estoque |
+| `pratio_marcacoes_periodo` | Marcações leves do período (`inicio`, `fim?`) |
+| `pratio_pix_pedido` | Texto Pix do saldo (`numero`) — só gera, não registra pagamento |
+| `pratio_mensagem_pedido` | Texto da mensagem (`numero`, `evento`) — só gera, não envia WhatsApp |
 
 ## Tools de escrita (escopo `escrita`)
 
@@ -69,7 +89,7 @@ Cada chamada autenticada grava `AuditLog` com entidade `AssistenteMcp`, `canal: 
 | URL | `https://pratio.vercel.app/api/mcp` | webhook do workflow **Pratio · MCP Server (protótipo)** |
 | Auth | Token por usuário (`prt_mcp_…`) | Um Bearer estático no workflow |
 | Tenant | Vem do token | Conta única / vínculo Telegram |
-| Status | Produção (RF-1301–1306) | Piloto; não desligado ainda |
+| Status | Produção (RF-1301–1308) | Piloto; não desligado ainda |
 
 ## Fora deste documento
 

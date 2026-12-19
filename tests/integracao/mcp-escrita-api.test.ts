@@ -63,6 +63,7 @@ describe("API MCP escrita (RF-1303, RF-1305, RF-1307)", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura", "escrita"],
+      modulos: [],
     }
     const assistente = comoContextoAssistenteMcp(ctx)
 
@@ -120,6 +121,7 @@ describe("API MCP escrita (RF-1303, RF-1305, RF-1307)", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura", "escrita"],
+      modulos: [],
     }
     const assistente = comoContextoAssistenteMcp(ctx)
 
@@ -169,6 +171,7 @@ describe("API MCP escrita (RF-1303, RF-1305, RF-1307)", () => {
       timezone: "America/Sao_Paulo",
       origemCliente: "teste",
       escopos: ["leitura", "escrita"],
+      modulos: [],
     }
     const assistente = comoContextoAssistenteMcp(ctx)
     const consulta = comoContextoConsulta(ctx)

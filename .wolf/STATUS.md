@@ -1,17 +1,16 @@
 # Session Status
 
 **Updated:** 2026-12-19
-**Focus:** Deploys da Vercel falhando após o #216. Branch `fix/vercel-prisma-generate`, PR #218.
+**Focus:** P3009 na migration `20261219120000_rendimento_real_receita`. PR #218.
 
 ## Done nesta sessão
-- Produção segue no deploy do #215.
-- Preview sem `migrate deploy` passou; com migrate o deploy falha em ~24 s.
-- `vercel-build` agora repete `prisma migrate deploy` até 5 vezes.
+- O log da Vercel confirmou P3009: a migration falhou em 2026-12-19 11:59:34 UTC e bloqueia os deploys seguintes.
+- `vercel-build` agora recupera essa falha: lê o schema, marca rolled-back ou applied e reaplica se preciso.
+- Teste local: schema vazio → rolled-back e migration reaplicada; schema completo → applied.
 
 ## Next
-- Conferir o preview do PR #218 com migrate restaurado.
-- Se ainda falhar com P3009, resolver a migration no Neon.
-- Merge humano para republicar produção.
+- Preview do PR #218 com a recuperação.
+- Merge humano para destravar o deploy de produção.
 
 ## Notes
-- Logs da Vercel exigem login.
+- Produção segue no deploy do #215 até o merge.

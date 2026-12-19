@@ -27,6 +27,7 @@ import {
   type EtapaDaReceita,
 } from "./etapas-da-receita"
 import { type InsumoDaReceita, type SubReceitaDaLista } from "./itens-da-receita"
+import { AvisoRendimentoReal, type ResumoRendimentoUI } from "./aviso-rendimento-real"
 import { ResumoDaReceita } from "./resumo-da-receita"
 import { SecaoNutricaoReceita } from "./secao-nutricao-receita"
 import { SecaoTrabalhoReceita } from "./secao-trabalho-receita"
@@ -66,6 +67,7 @@ export function FormularioReceita({
   id,
   calculoNutricional,
   explicacao,
+  rendimentoReal,
 }: {
   insumos: InsumoComCusto[]
   subReceitas: SubReceitaComCusto[]
@@ -73,6 +75,7 @@ export function FormularioReceita({
   id?: string
   calculoNutricional?: CalculoNutricionalProduto | null
   explicacao?: ExplicacaoNutricional | null
+  rendimentoReal?: ResumoRendimentoUI | null
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -252,6 +255,8 @@ export function FormularioReceita({
         </>
       }
       trabalho={
+        <>
+          {id && rendimentoReal ? <AvisoRendimentoReal receitaId={id} resumo={rendimentoReal} /> : null}
         <SecaoTrabalhoReceita
           insumos={insumos}
           subReceitas={subReceitas}
@@ -272,6 +277,7 @@ export function FormularioReceita({
           onAplicarRendimentoSugerido={() => rendimentoSugerido && aplicarRendimentoSugerido(form.itens, rendimentoSugerido)}
           onSalvarItensEContinuar={() => void salvarItensEContinuar()}
         />
+        </>
       }
       resumo={
         <VStack gap={3}>

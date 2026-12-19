@@ -105,3 +105,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0095](0095-fabrica-orca-webhook.md) | Fábrica: despacho do Orca por webhook | aceita |
 | [0097](0097-mcp-correcoes-pool-paginacao-cancelamento.md) | MCP: pool, paginação, cancelamento e contrato (#212) | aceita |
 | [0098](0098-mcp-catalogo-leitura-expandida.md) | MCP: catálogo de leitura expandida (#213, RF-1308) | aceita |
+| [0099](0099-rendimento-real-por-receita.md) | Rendimento real por receita (#204) | aceita |

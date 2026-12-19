@@ -8,6 +8,8 @@ import { conflito, semPermissao } from "@/lib/http/erros"
 import type { esquemaPrepararAcao } from "@/lib/schemas/assistente"
 import { prismaDoTenant, type TransacaoDoTenant } from "@/lib/tenant/prisma-tenant"
 
+import { erroDeTransacaoExpirada } from "./erros-prisma"
+
 export type EntradaAcao = z.output<typeof esquemaPrepararAcao>
 export type AtorAcao = { userId: string; papel: PapelMembro }
 
@@ -182,7 +184,43 @@ export function mesmaIntencaoDaAcao(anterior: { tipo: string; parametros: unknow
       && JSON.stringify(parametros.itens ?? []) === JSON.stringify(entrada.parametros.itens ?? [])
   }
   if (entrada.tipo === "PEDIDO_CRIAR") {
-    return JSON.stringify(anterior.parametros) === JSON.stringify(entrada.parametros)
+    // Comparação estrutural: JSON do Postgres pode reordenar chaves (#207 / RF-1307).
+    const parametros = anterior.parametros as {
+      clienteId?: string
+      itens?: { produtoId: string; quantidade: number; observacao?: string }[]
+      tipoEntrega?: string
+      dataEntrega?: string
+      taxaEntregaCentavos?: number
+      enderecoEntrega?: unknown
+      janelaInicio?: string
+      janelaFim?: string
+      desconto?: unknown
+      descontoMotivo?: string
+      observacoes?: string
+      confirmarAoCriar?: boolean
+    }
+    const itensAnteriores = (parametros.itens ?? []).map((item) => [
+      item.produtoId,
+      item.quantidade,
+      item.observacao ?? null,
+    ])
+    const itensEntrada = entrada.parametros.itens.map((item) => [
+      item.produtoId,
+      item.quantidade,
+      item.observacao ?? null,
+    ])
+    return parametros.clienteId === entrada.parametros.clienteId
+      && parametros.tipoEntrega === entrada.parametros.tipoEntrega
+      && parametros.dataEntrega === entrada.parametros.dataEntrega
+      && (parametros.taxaEntregaCentavos ?? 0) === entrada.parametros.taxaEntregaCentavos
+      && (parametros.confirmarAoCriar ?? false) === (entrada.parametros.confirmarAoCriar ?? false)
+      && (parametros.janelaInicio ?? null) === (entrada.parametros.janelaInicio ?? null)
+      && (parametros.janelaFim ?? null) === (entrada.parametros.janelaFim ?? null)
+      && (parametros.descontoMotivo ?? null) === (entrada.parametros.descontoMotivo ?? null)
+      && (parametros.observacoes ?? null) === (entrada.parametros.observacoes ?? null)
+      && JSON.stringify(parametros.desconto ?? null) === JSON.stringify(entrada.parametros.desconto ?? null)
+      && JSON.stringify(parametros.enderecoEntrega ?? null) === JSON.stringify(entrada.parametros.enderecoEntrega ?? null)
+      && JSON.stringify(itensAnteriores) === JSON.stringify(itensEntrada)
   }
   const parametros = anterior.parametros as { listaId?: string; itens?: { insumo: string; comprado: boolean }[] }
   return parametros.listaId === entrada.parametros.listaId
@@ -196,6 +234,8 @@ export async function transacaoDaAcao<T>(ctx: ContextoAssistente, executar: (tx:
     try {
       return await db.$transaction(executar, { isolationLevel: "Serializable" })
     } catch (erro) {
+      const expirada = erroDeTransacaoExpirada(erro)
+      if (expirada) throw expirada
       if (!erro || typeof erro !== "object" || !("code" in erro) || !["P2002", "P2034"].includes(String(erro.code))) throw erro
     }
   }

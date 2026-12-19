@@ -23,6 +23,19 @@ export type PreviaDeCriarPedido = {
   texto: string
 }
 
+export type ResultadoCriacaoPedido = {
+  status: "EXECUTADA"
+  pedidoId: string
+  numero: number
+  texto: string
+  marca?: string
+}
+
+/** Chave estável para `Pedido.chaveIdempotencia` — evita duplicar em retry/confirmação concorrente. */
+export function chaveIdempotenciaCriacaoPedido(acaoId: string) {
+  return `assistente:acao:${acaoId}`
+}
+
 function dadosDaEntrada(entrada: Extract<EntradaAcao, { tipo: "PEDIDO_CRIAR" }>): DadosCriarPedido {
   return {
     clienteId: entrada.parametros.clienteId,
@@ -47,6 +60,24 @@ function descontoCentavos(
   if (!desconto) return 0
   if (desconto.tipo === "VALOR") return Math.min(desconto.centavos, subtotal)
   return Math.round((subtotal * desconto.percent) / 100)
+}
+
+function ehConflitoDeUnico(erro: unknown): boolean {
+  return typeof erro === "object" && erro !== null && "code" in erro && String(erro.code) === "P2002"
+}
+
+function montarResultado(
+  ctx: ContextoAssistente,
+  pedido: { id: string; numero: number },
+): ResultadoCriacaoPedido {
+  const marca = marcaViaCanal(ctx.canal, ctx.nomeUsuario)
+  return {
+    status: "EXECUTADA",
+    pedidoId: pedido.id,
+    numero: pedido.numero,
+    texto: `Pedido #${pedido.numero} criado${marca ? ` (${marca})` : ""}.`,
+    ...(marca ? { marca } : {}),
+  }
 }
 
 export async function prepararCriacaoPedido(
@@ -86,6 +117,7 @@ export async function prepararCriacaoPedido(
     subtotalCentavos - descontoCentavos(dados.desconto, subtotalCentavos) + dados.taxaEntregaCentavos,
   )
 
+  // Reusa a mesma conexão da ação: em produção o pool tem max=1 (#207 / RF-1307).
   const avisos = await conferirAgendaDoPedido(ctx.tenantId, {
     data: dados.dataEntrega,
     itens: dados.itens.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade })),
@@ -117,27 +149,68 @@ export async function prepararCriacaoPedido(
   return gravarAcao(tx, ctx, entrada, chavePreparo, agora, previa)
 }
 
-/** Confirma fora da tx da ação: `criarPedido` abre transação própria. */
+/**
+ * Confirma fora da tx da ação: `criarPedido` abre transação própria.
+ * Idempotente via `chaveIdempotencia` + update condicional PENDENTE→EXECUTADA.
+ */
 export async function concluirCriacaoPedidoStandalone(
   ctx: ContextoAssistente,
   ator: AtorAcao,
-  acao: { id: string; previa: unknown },
+  acao: { id: string; previa: unknown; status?: string; resultado?: unknown },
   agora: Date,
-) {
-  const previa = acao.previa as PreviaDeCriarPedido
-  const pedido = await criarPedido(ctx.tenantId, { userId: ator.userId, papel: ator.papel }, previa.dados)
-  const marca = marcaViaCanal(ctx.canal, ctx.nomeUsuario)
-  const resultado = {
-    status: "EXECUTADA" as const,
-    pedidoId: pedido.id,
-    numero: pedido.numero,
-    texto: `Pedido #${pedido.numero} criado${marca ? ` (${marca})` : ""}.`,
-    ...(marca ? { marca } : {}),
-  }
-  await prismaDoTenant(ctx.tenantId).acaoAssistente.update({
+): Promise<ResultadoCriacaoPedido> {
+  const db = prismaDoTenant(ctx.tenantId)
+  const atual = await db.acaoAssistente.findFirst({
     where: { id: acao.id },
+    select: { id: true, status: true, resultado: true, previa: true },
+  })
+  if (!atual) throw naoEncontrado("Ação")
+  if (atual.status === "EXECUTADA" && atual.resultado && typeof atual.resultado === "object") {
+    return atual.resultado as ResultadoCriacaoPedido
+  }
+  if (atual.status !== "PENDENTE") {
+    throw conflito("ACAO_ENCERRADA", "A ação já foi encerrada.")
+  }
+
+  const previa = (atual.previa ?? acao.previa) as PreviaDeCriarPedido
+  const chave = chaveIdempotenciaCriacaoPedido(acao.id)
+
+  let pedido: { id: string; numero: number }
+  try {
+    pedido = await criarPedido(
+      ctx.tenantId,
+      { userId: ator.userId, papel: ator.papel },
+      previa.dados,
+      {
+        canal: "MANUAL",
+        chaveIdempotencia: chave,
+        descricaoCriacao: "Pedido criado pelo assistente",
+      },
+    )
+  } catch (erro) {
+    if (!ehConflitoDeUnico(erro)) throw erro
+    const existente = await db.pedido.findFirst({
+      where: { chaveIdempotencia: chave },
+      select: { id: true, numero: true },
+    })
+    if (!existente) throw erro
+    pedido = existente
+  }
+
+  const resultado = montarResultado(ctx, pedido)
+  const marcado = await db.acaoAssistente.updateMany({
+    where: { id: acao.id, status: "PENDENTE" },
     data: { status: "EXECUTADA", resultado, executadaEm: agora },
   })
+  if (marcado.count === 0) {
+    const final = await db.acaoAssistente.findFirst({
+      where: { id: acao.id },
+      select: { status: true, resultado: true },
+    })
+    if (final?.status === "EXECUTADA" && final.resultado && typeof final.resultado === "object") {
+      return final.resultado as ResultadoCriacaoPedido
+    }
+  }
   return resultado
 }
 

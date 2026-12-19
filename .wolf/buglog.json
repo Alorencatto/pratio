@@ -250,6 +250,23 @@
       ],
       "occurrences": 1,
       "updated_at": "2026-12-17"
+    },
+    {
+      "id": "bug-017",
+      "timestamp": "2026-12-18T23:40:00Z",
+      "error_message": "Transaction already closed / P2028 (~5s) ao preparar pedido pelo MCP (pratio_pedido_preparar)",
+      "file": "lib/services/assistente/acoes-pedido-criar.ts",
+      "root_cause": "Em produção o adapter pg usa max=1; prepararAcao segura interactive transaction e conferirAgendaDoPedido pedia outra conexão via prismaDoTenant, esgotando o pool até P2028.",
+      "fix": "Passar o tx da ação para conferirAgendaDoPedido; confirmação com chaveIdempotencia assistente:acao:{id}; P2028 → TRANSACAO_EXPIRADA.",
+      "tags": [
+        "mcp",
+        "prisma",
+        "timeout",
+        "rf-1307",
+        "pool"
+      ],
+      "occurrences": 1,
+      "updated_at": "2026-12-18"
     }
   ]
 }

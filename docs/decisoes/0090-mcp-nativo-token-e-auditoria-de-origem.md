@@ -54,3 +54,13 @@ Validação de `Origin` só em **localhost** (DNS rebinding). Em `pratio.vercel.
 | Fluxo | `pratio_pedido_preparar` → `PEDIDO_CRIAR` → `pratio_acao_confirmar` (mesmo padrão M2) |
 | Desfazer | Não; cancelamento com motivo permanece no painel |
 | Canal do pedido | `MANUAL` (igual painel); marca “via MCP” no resultado da ação |
+
+## Complemento #207 — timeout na preparação e idempotência na confirmação (2026-12-18)
+
+| Tema | Escolha |
+| --- | --- |
+| Causa-raiz do timeout | Em produção o adapter `pg` usa `max: 1`. `prepararAcao` segura uma interactive transaction; `conferirAgendaDoPedido` sem reutilizar o `tx` pedia outra conexão e a transação expirava (~5 s, P2028). |
+| Correção | Agenda (e leituras internas) recebem o `tx` da ação; não aumentar o timeout da transação. |
+| Idempotência do preparo | `mesmaIntencaoDaAcao` para `PEDIDO_CRIAR` compara campos estruturalmente (JSON do Postgres pode reordenar chaves). |
+| Confirmação | `criarPedido` com `chaveIdempotencia = assistente:acao:{acaoId}`; update condicional `PENDENTE→EXECUTADA`. Retry/concorrência reusam o mesmo pedido. |
+| Observabilidade | P2028 vira `TRANSACAO_EXPIRADA` (503) com diagnóstico `codigo`+`duracaoMs`, sem tokens nem connection string. |

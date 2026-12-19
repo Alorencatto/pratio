@@ -4,6 +4,7 @@ import { ZodError } from "zod"
 
 import { auditarChamadaMcp, contextoMcpAtual } from "@/lib/auth/mcp"
 import { ErroDeNegocio } from "@/lib/http/erros"
+import { erroDeTransacaoExpirada, mensagemDiagnosticoSegura } from "@/lib/services/assistente/erros-prisma"
 
 export const ANOTACAO_LEITURA = { readOnlyHint: true as const }
 export const ANOTACAO_ESCRITA = { readOnlyHint: false as const, destructiveHint: false as const }
@@ -74,13 +75,18 @@ export async function executarTool(
     })
     return respostaOk(resultado)
   } catch (erro) {
+    const duracaoMs = Date.now() - inicio
     await auditarChamadaMcp({
       ctx,
       tool: nome,
-      duracaoMs: Date.now() - inicio,
+      duracaoMs,
       status: "erro",
     })
     if (erro instanceof ZodError) return respostaErro(mensagemZod(erro))
+    const transacao = erroDeTransacaoExpirada(erro)
+    if (transacao) {
+      return respostaErro(`${transacao.message} (tool=${nome}; ${mensagemDiagnosticoSegura(erro, duracaoMs)})`)
+    }
     if (erro instanceof ErroDeNegocio) return respostaErro(erro.message)
     throw erro
   }

@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 
+import { montarFolhaDeProducao } from "@/lib/domain/producao-impressao"
 import { prisma } from "@/lib/prisma"
 import { esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
-import { obterNecessidadesDoPeriodo, obterProducaoDoPeriodo } from "@/lib/services/producao"
+import { obterNecessidadesDoPeriodo, obterProducaoCompleta, obterProducaoDoPeriodo } from "@/lib/services/producao"
 
 import { criarTenantDeTeste, limparBanco } from "./ajudantes"
 import { diaDaquiA, montarCenarioDeProducao } from "./ajudantes-producao"
@@ -83,6 +84,33 @@ describe("produção planejada RF-502/RF-503", () => {
     expect(dono.produtos[0]).toHaveProperty("custoEstimadoCentavos")
     const gerente = await obterNecessidadesDoPeriodo(c.tenant.id, "GERENTE", periodo(1, 1))
     expect(gerente).toHaveProperty("custoEstimadoCentavos")
+  })
+
+  it("Cozinha recebe quadro, ficha e folha com preparo, mas sem nenhum campo de custo (#194)", async () => {
+    const c = await montarCenarioDeProducao("Produção A")
+    await c.pedido(1, 3, "CONFIRMADO")
+
+    const cozinha = await obterProducaoCompleta(c.tenant.id, "COZINHA", periodo(1, 1))
+    const ficha = cozinha.fichasTecnicas[c.produtoId]
+    const preparo = { receitaId: c.receitaId, nome: "Massa", modoPreparo: "Misture até hidratar.", tempoPreparoMin: 15 }
+    expect(ficha?.insumos.length).toBeGreaterThan(0)
+    expect(ficha?.preparos).toEqual([preparo])
+    expect(cozinha.quadro[0]?.cartoes[0]?.custoEstimadoCentavos).toBeUndefined()
+    semCamposFinanceiros(cozinha)
+
+    const folha = montarFolhaDeProducao(cozinha.quadro, cozinha.fichasTecnicas, { incluirPreparo: true })
+    expect(folha.dias[0]?.produtos[0]).toMatchObject({
+      produtoId: c.produtoId,
+      insumos: expect.arrayContaining([{ nome: "Farinha", unidade: "G", quantidade: 960 }]),
+      preparos: [{ nome: "Massa", modoPreparo: "Misture até hidratar.", tempoPreparoMin: 15 }],
+    })
+    semCamposFinanceiros(folha)
+
+    const dono = await obterProducaoCompleta(c.tenant.id, "DONO", periodo(1, 1))
+    expect(dono.producao.resumo).toHaveProperty("custoEstimadoCentavos")
+    expect(dono.necessidades).toHaveProperty("custoEstimadoCentavos")
+    expect(dono.quadro[0]?.cartoes[0]).toHaveProperty("custoEstimadoCentavos")
+    expect(dono.fichasTecnicas[c.produtoId]).toEqual(ficha)
   })
 
   it("Atendente e Entregador recebem 403", async () => {

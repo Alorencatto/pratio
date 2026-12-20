@@ -44,9 +44,11 @@ export async function montarCenarioDeProducao(nome: string) {
   const caixaId = await criarInsumo(tenant.id, user.id, { ...insumoBase, nome: "Caixa", tipo: "EMBALAGEM", unidadeEntrada: "UN", embalagemQuantidade: 10, embalagemPrecoCentavos: 1500 })
   const receita: DadosReceita = {
     nome: "Massa",
+    modoPreparo: "Misture até hidratar.",
     rendimentoQtde: 1,
     rendimentoUnidade: "UN",
     perdaPercent: 0,
+    tempoPreparoMin: 15,
     ativo: true,
     itens: [{ insumoId: farinhaId, subReceitaId: null, quantidade: 100, unidade: "G", quantidadeEhBruta: false, ordem: 0 }],
   }

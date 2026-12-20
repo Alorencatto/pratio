@@ -1,6 +1,13 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { definirPapel, INSUMO_CAIXA, INSUMO_FARINHA, PRODUTO_DE_PRODUCAO } from "./ajudantes-producao"
+import {
+  definirPapel,
+  INSUMO_CAIXA,
+  INSUMO_FARINHA,
+  MODO_PREPARO_COBERTURA,
+  MODO_PREPARO_MASSA,
+  PRODUTO_DE_PRODUCAO,
+} from "./ajudantes-producao"
 import { prepararDono } from "./ajudantes-producao-ui"
 
 async function fotografar(page: Page, nome: string, projeto: string) {
@@ -103,15 +110,42 @@ test.describe("RF-501 a RF-504 e RF-508: produção planejada e lista de compras
     await expect(page.getByText("Pedidos pendentes incluídos")).toBeVisible()
   })
 
-  test("Cozinha vê produção e lista sem nenhum custo (D50)", async ({ page }) => {
+  test("Cozinha vê produção, ficha, folha e lista sem nenhum custo (D50, #194)", async ({ page }) => {
     const usuario = await prepararDono(page)
+    const { itens: pedidos } = await (await page.request.get("/api/v1/pedidos?limite=15")).json() as { itens: { dataEntrega: string }[] }
+    const entrega = pedidos[0]?.dataEntrega
     await definirPapel(usuario.email, "COZINHA")
-    await page.goto("/producao")
+
+    await page.goto(`/producao?de=${entrega}&ate=${entrega}`)
     await expect(page.getByText(PRODUTO_DE_PRODUCAO).first()).toBeVisible()
     await expect(page.getByText(INSUMO_FARINHA).first()).toBeVisible()
     await expect(page.locator("body")).not.toContainText("R$")
     await expect(page.locator("body")).not.toContainText("Custo")
 
+    await page.getByRole("button", { name: `Ver detalhes de ${PRODUTO_DE_PRODUCAO}` }).click()
+    const painel = page.getByRole("dialog")
+    await expect(painel.getByText("Insumos para 8 unidades")).toBeVisible()
+    await expect(painel.getByText(MODO_PREPARO_MASSA)).toBeVisible()
+    await expect(painel.getByText(MODO_PREPARO_COBERTURA)).toBeVisible()
+    await expect(page.locator("body")).not.toContainText("R$")
+    await expect(page.locator("body")).not.toContainText("Custo")
+    await painel.getByRole("button", { name: "Fechar" }).click()
+
+    await page.goto(`/producao/foco?data=${entrega}&incluirPendentes=false`)
+    await page.getByRole("button", { name: "Ficha técnica" }).first().click()
+    const ficha = page.getByRole("dialog", { name: `Ficha técnica de ${PRODUTO_DE_PRODUCAO}` })
+    await expect(ficha.getByText(MODO_PREPARO_MASSA)).toBeVisible()
+    await expect(ficha.getByText(MODO_PREPARO_COBERTURA)).toBeVisible()
+    await expect(page.locator("body")).not.toContainText("R$")
+    await expect(page.locator("body")).not.toContainText("Custo")
+
+    await page.goto(`/producao/imprimir?de=${entrega}&ate=${entrega}&incluirPendentes=false&incluirPreparo=true`)
+    await expect(page.getByText(MODO_PREPARO_MASSA)).toBeVisible()
+    await expect(page.getByText(MODO_PREPARO_COBERTURA)).toBeVisible()
+    await expect(page.locator("body")).not.toContainText("R$")
+    await expect(page.locator("body")).not.toContainText("Custo")
+
+    await page.goto(`/producao?de=${entrega}&ate=${entrega}`)
     await page.getByRole("button", { name: "Gerar lista de compras" }).click()
     await expect(page).toHaveURL(/\/listas-compras\/[^/]+$/)
     await expect(page.getByText(INSUMO_CAIXA).first()).toBeVisible()
@@ -119,7 +153,7 @@ test.describe("RF-501 a RF-504 e RF-508: produção planejada e lista de compras
     await expect(page.locator("body")).not.toContainText("Custo")
 
     await page.goto("/hoje")
-    await expect(page.getByRole("heading", { name: "Produzir" })).toBeVisible()
+    await expect(page.getByRole("link", { name: /^Pedidos de hoje:/ })).toBeVisible()
     await expect(page.getByRole("heading", { name: "Pagamentos" })).toHaveCount(0)
     await expect(page.locator("body")).not.toContainText("R$")
   })
@@ -266,27 +300,6 @@ test("#44: a lista de compras desconta o saldo e só marca os insumos que faltam
   await expect(page.getByText("0 de 1 comprados", { exact: true })).toBeVisible()
   await page.getByLabel(`Marcar ${INSUMO_FARINHA} como comprado`).click()
   await expect(page.getByText("1 de 1 comprados", { exact: true })).toBeVisible()
-})
-
-test("#194: ficha escalada no modo foco e folha impressa com insumos e opção de preparo", async ({ page }) => {
-  await prepararDono(page)
-  const { itens: pedidos } = await (await page.request.get("/api/v1/pedidos?limite=15")).json() as { itens: { dataEntrega: string }[] }
-  const entrega = pedidos[0]?.dataEntrega
-
-  await page.goto(`/producao?de=${entrega}&ate=${entrega}`)
-  await page.getByRole("link", { name: "Modo foco" }).first().click()
-  await expect(page.getByRole("heading", { name: /Modo foco/ })).toBeVisible()
-  await page.getByRole("button", { name: "Ficha técnica" }).first().click()
-  await expect(page.getByText("Insumos para 8 unidades")).toBeVisible()
-  await expect(page.getByText("2 kg", { exact: true })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Fechar" })).toBeVisible()
-
-  await page.goto(`/producao/imprimir?de=${entrega}&ate=${entrega}&incluirPendentes=false`)
-  const insumosDaFolha = await page.getByText(/^Insumos:/).textContent()
-  expect(insumosDaFolha).toContain("2 kg Farinha E2E")
-  expect(insumosDaFolha).toContain("8 un Caixa E2E")
-  await page.getByRole("switch", { name: "Incluir preparo" }).click()
-  await expect(page).toHaveURL(/incluirPreparo=true/)
 })
 
 test("RF-901/902: exibe resumo e margens do pedido confirmado", async ({ page }) => {

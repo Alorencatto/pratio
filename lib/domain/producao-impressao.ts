@@ -74,11 +74,13 @@ function projetarInsumos(ficha: FichaParaFolha | undefined, quantidade: number):
 }
 
 function projetarPreparos(ficha: FichaParaFolha | undefined): PreparoNaFolha[] {
-  return (ficha?.preparos ?? []).map((preparo) => ({
-    nome: preparo.nome,
-    modoPreparo: preparo.modoPreparo,
-    tempoPreparoMin: preparo.tempoPreparoMin,
-  }))
+  return (ficha?.preparos ?? [])
+    .map((preparo) => ({
+      nome: preparo.nome,
+      modoPreparo: preparo.modoPreparo?.trim() || null,
+      tempoPreparoMin: preparo.tempoPreparoMin,
+    }))
+    .filter((preparo) => preparo.modoPreparo !== null || preparo.tempoPreparoMin !== null)
 }
 
 /** Monta a folha a partir do quadro por dia (já projetado por papel). Dias livres saem fora. */

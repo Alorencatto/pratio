@@ -87,6 +87,23 @@ describe("projeção da ficha técnica na produção (#194)", () => {
     ])
   })
 
+  it("inclui o preparo de sub-receita preenchido, sem duplicar nem misturar com receita vazia", () => {
+    const base = planoDeTeste()
+    const receitas = new Map(base.catalogo.receitas)
+    receitas.set("cobertura", {
+      ...receitas.get("cobertura")!,
+      modoPreparo: "  Bata até ficar lisa.  ",
+      tempoPreparoMin: 10,
+    })
+    const ficha = projetarFichasTecnicas({ ...base, catalogo: { ...base.catalogo, receitas } }).bolo
+
+    expect(ficha?.preparos).toEqual([
+      { receitaId: "massa", nome: "Massa do bolo", modoPreparo: "Misture tudo e asse.", tempoPreparoMin: 40 },
+      { receitaId: "cobertura", nome: "Cobertura", modoPreparo: "Bata até ficar lisa.", tempoPreparoMin: 10 },
+    ])
+    expect(ficha?.preparos).toHaveLength(2)
+  })
+
   it("não expõe nenhum campo de custo à Cozinha", () => {
     const ficha = projetarFichasTecnicas(planoDeTeste()).bolo
     expect(JSON.stringify(ficha)).not.toMatch(/custo|preco|centavos/i)

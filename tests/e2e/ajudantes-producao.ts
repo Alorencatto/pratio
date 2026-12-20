@@ -9,11 +9,18 @@ const novoId = () => randomUUID().replaceAll("-", "").slice(0, 25)
 export const PRODUTO_DE_PRODUCAO = "Pão E2E"
 export const INSUMO_FARINHA = "Farinha E2E"
 export const INSUMO_CAIXA = "Caixa E2E"
+export const RECEITA_MASSA = "Massa E2E"
+export const RECEITA_COBERTURA = "Cobertura E2E"
+export const MODO_PREPARO_MASSA = "Misture a farinha e deixe descansar."
+export const MODO_PREPARO_COBERTURA = "Bata a cobertura até ficar lisa."
+export const TEMPO_PREPARO_MASSA = 40
+export const TEMPO_PREPARO_COBERTURA = 10
 
 /**
  * Semeia no tenant do usuário só o catálogo do cenário da S6: farinha (1 kg a R$ 5,00), caixa (10 un a
- * R$ 15,00) e o produto "Pão E2E" com 250 g de farinha e 1 caixa por unidade. Os pedidos são criados
- * pela tela de pedidos, para exercitar o fluxo real do produtor.
+ * R$ 15,00) e o produto "Pão E2E" com 250 g de farinha e 1 caixa por unidade — a farinha entra direto
+ * (100 g), pela receita "Massa E2E" (100 g) e pela sub-receita "Cobertura E2E" (50 g), com modo e tempo
+ * de preparo preenchidos (#194). Os pedidos são criados pela tela de pedidos, para exercitar o fluxo real.
  */
 export async function semearProducao(email: string) {
   const client = new Client({ connectionString: urlBancoDeTeste() })
@@ -28,6 +35,8 @@ export async function semearProducao(email: string) {
 
     const farinha = novoId()
     const caixa = novoId()
+    const massa = novoId()
+    const cobertura = novoId()
     const produto = novoId()
 
     await client.query(
@@ -36,14 +45,34 @@ export async function semearProducao(email: string) {
       [farinha, tenantId, INSUMO_FARINHA, caixa, INSUMO_CAIXA],
     )
     await client.query(
+      `INSERT INTO receitas (id, "tenantId", nome, "modoPreparo", "rendimentoQtde", "rendimentoUnidade", "perdaPercent", "tempoPreparoMin", ativo, "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, 1, 'UN', 0, $5, true, NOW(), NOW()), ($6, $2, $7, $8, 1, 'UN', 0, $9, true, NOW(), NOW())`,
+      [
+        massa,
+        tenantId,
+        RECEITA_MASSA,
+        MODO_PREPARO_MASSA,
+        TEMPO_PREPARO_MASSA,
+        cobertura,
+        RECEITA_COBERTURA,
+        MODO_PREPARO_COBERTURA,
+        TEMPO_PREPARO_COBERTURA,
+      ],
+    )
+    await client.query(
+      `INSERT INTO receita_itens (id, "tenantId", "receitaId", "insumoId", "subReceitaId", quantidade, unidade, "quantidadeEhBruta", ordem)
+       VALUES ($1, $2, $3, $4, NULL, 100, 'G', true, 0), ($5, $2, $3, NULL, $6, 1, 'UN', true, 1), ($7, $2, $6, $4, NULL, 50, 'G', true, 0)`,
+      [novoId(), tenantId, massa, farinha, novoId(), cobertura, novoId()],
+    )
+    await client.query(
       `INSERT INTO produtos (id, "tenantId", nome, tipo, "rotuloUnidadeVenda", "precoVendaCentavos", "custoTotalCentavos", "precoSugeridoCentavos", "createdAt", "updatedAt")
        VALUES ($1, $2, $3, 'OUTRO', 'un', 1000, 275, 1000, NOW(), NOW())`,
       [produto, tenantId, PRODUTO_DE_PRODUCAO],
     )
     await client.query(
-      `INSERT INTO produto_itens (id, "tenantId", "produtoId", "insumoId", quantidade, unidade, ordem)
-       VALUES ($1, $2, $3, $4, 250, 'G', 0), ($5, $2, $3, $6, 1, 'UN', 1)`,
-      [novoId(), tenantId, produto, farinha, novoId(), caixa],
+      `INSERT INTO produto_itens (id, "tenantId", "produtoId", "insumoId", "receitaId", quantidade, unidade, ordem)
+       VALUES ($1, $2, $3, $4, NULL, 100, 'G', 0), ($5, $2, $3, NULL, $6, 1, 'UN', 1), ($7, $2, $3, $8, NULL, 1, 'UN', 2)`,
+      [novoId(), tenantId, produto, farinha, novoId(), massa, novoId(), caixa],
     )
     return { tenantId }
   } finally {

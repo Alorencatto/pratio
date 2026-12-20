@@ -127,6 +127,18 @@ describe("producao-impressao", () => {
     expect(comPreparo.dias[0]?.produtos[0]?.preparos).toEqual([
       { nome: "Massa", modoPreparo: "Misture e asse.", tempoPreparoMin: 30 },
     ])
+
+    const semPreenchimento = montarFolhaDeProducao(
+      colunas,
+      {
+        p1: {
+          insumos: fichas.p1.insumos,
+          preparos: [{ nome: "Cobertura", modoPreparo: "   ", tempoPreparoMin: null }],
+        },
+      },
+      { incluirPreparo: true },
+    )
+    expect(semPreenchimento.dias[0]?.produtos[0]?.preparos).toEqual([])
   })
 
   it("descreve pedido e monta a URL da folha", () => {

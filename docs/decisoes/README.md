@@ -109,3 +109,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0100](0100-busca-global-do-painel.md) | Busca global do painel (RF-512, #152) | aceita |
 | [0101](0101-prisma-generate-no-build-da-vercel.md) | Recuperar migration falha (P3009) no build da Vercel | aceita |
 | [0102](0102-compras-por-fornecedor.md) | Compras por fornecedor na lista da semana (#199, RF-504/RF-508) | aceita |
+| [0103](0103-perdas-e-relatorio-de-desperdicio.md) | Perdas com motivo padronizado e relatório de desperdício (#200, RF-801/RF-802/RF-908) | aceita |

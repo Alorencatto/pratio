@@ -63,7 +63,7 @@ export async function listarMovimentacoesDeInsumo(tenantId: string, insumoId: st
   const registros = await db.movimentacaoEstoque.findMany({
     where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: limite + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    select: { id: true, tipo: true, motivo: true, quantidade: true, saldoAnterior: true, saldoAtual: true, createdAt: true, loteId: true },
+    select: { id: true, tipo: true, motivo: true, motivoPadrao: true, quantidade: true, saldoAnterior: true, saldoAtual: true, createdAt: true, loteId: true },
   })
   const itens = registros.slice(0, limite).map((m) => ({
     ...m, createdAt: m.createdAt.toISOString(), quantidade: m.quantidade.toString(),
@@ -93,7 +93,13 @@ export async function registrarMovimentacaoManual(tenantId: string, userId: stri
         const qtdeAtual = saldoAtual.toFixed(3)
         await tx.estoqueInsumo.upsert({ where, create: { tenantId, ...where, qtdeAtual }, update: { qtdeAtual } })
         const registro = await movimentarLotes(tx, {
-          tenantId, userId, ...where, tipoItem: "INSUMO", tipo: dados.tipo, motivo: dados.motivo,
+          tenantId,
+          userId,
+          ...where,
+          tipoItem: "INSUMO",
+          tipo: dados.tipo,
+          motivo: dados.motivo,
+          ...(dados.tipo === "PERDA" && dados.motivoPadrao ? { motivoPadrao: dados.motivoPadrao } : {}),
         }, saldoAnterior, qtdeAtual, { ...dados, exigeValidade: insumo.exigeValidade })
         return { id: registro.id, saldoAnterior, saldoAtual: qtdeAtual }
       }, { isolationLevel: "Serializable" })

@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process"
 import pg from "pg"
 
 const MIGRACAO_FALHA = "20261219120000_rendimento_real_receita"
+const MIGRACOES_IDEMPOTENTES = ["20261220120000_motivo_padrao_perda"]
 
 function correr(comando, args, env = process.env) {
   const resultado = spawnSync(comando, args, { encoding: "utf8", env })
@@ -162,6 +163,26 @@ async function completarSchemaParcial(url) {
   })
 }
 
+/** Migrations com DDL idempotente podem ser reaplicadas após uma falha parcial (#200). */
+async function resolverFalhasIdempotentes(fonte) {
+  const falhas = await comBanco(fonte.url, async (client) => {
+    const resultado = await client.query(
+      `SELECT migration_name
+         FROM "_prisma_migrations"
+        WHERE finished_at IS NULL
+          AND rolled_back_at IS NULL
+          AND migration_name = ANY($1::text[])`,
+      [MIGRACOES_IDEMPOTENTES],
+    )
+    return resultado.rows.map((linha) => linha.migration_name)
+  })
+  for (const nome of falhas) {
+    console.log(`vercel-build: migration idempotente ${nome} marcada como falha; resolvendo como rolled-back para reaplicar`)
+    exigir("pnpm", ["exec", "prisma", "migrate", "resolve", "--rolled-back", nome], envDaFonte(fonte))
+  }
+  return falhas.length > 0
+}
+
 async function recuperarP3009(fonte) {
   const estado = await lerEstado(fonte.url)
   const falhou = estado.registro && !estado.registro.finished_at && !estado.registro.rolled_back_at
@@ -204,8 +225,9 @@ for (const fonte of fontes) {
       console.log(`vercel-build: tentativa ${tentativa}/3 via ${fonte.nome}`)
       let resultado = migrar(fonte)
       if (resultado.status !== 0 && `${resultado.stdout}\n${resultado.stderr}`.includes("P3009")) {
+        const resolveuIdempotente = await resolverFalhasIdempotentes(fonte)
         const recuperou = await recuperarP3009(fonte)
-        if (recuperou) resultado = migrar(fonte)
+        if (resolveuIdempotente || recuperou) resultado = migrar(fonte)
       }
       if (resultado.status !== 0) {
         throw new Error(`prisma migrate deploy falhou com código ${resultado.status}`)

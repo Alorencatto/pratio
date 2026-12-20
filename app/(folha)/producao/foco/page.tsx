@@ -13,7 +13,7 @@ import { hrefVoltarDaProducaoFoco } from "@/lib/domain/producao-foco"
 import { podeAcessarProducao } from "@/lib/domain/permissoes"
 import { esquemaPeriodoDeProducao } from "@/lib/schemas/producao"
 import { obterNegocio } from "@/lib/services/negocio"
-import { obterOrdemDoDia } from "@/lib/services/ordens-producao"
+import { listarProdutosEstocaveis, obterOrdemDoDia } from "@/lib/services/ordens-producao"
 import { obterProducaoCompleta } from "@/lib/services/producao"
 import { listarRendimentosEsperados } from "@/lib/services/rendimento-real"
 import { exigirContextoDoTenantNaPagina } from "@/lib/tenant/guards"
@@ -85,6 +85,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   ])
   const coluna = quadro[0]
   const porProduto = new Map(ordem?.itens.map((item) => [item.produtoId, item]) ?? [])
+  const semOrdem = (coluna?.cartoes ?? []).map((cartao) => cartao.produtoId).filter((id) => !porProduto.has(id))
+  const estocaveis = comEstoque ? await listarProdutosEstocaveis(contexto.tenantId, semOrdem) : new Set<string>()
   const rendimentosEsperados = await listarRendimentosEsperados(
     contexto.tenantId,
     (coluna?.cartoes ?? []).map((cartao) => {
@@ -104,10 +106,10 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
       nome: cartao.nome,
       quantidadePlanejada: cartao.quantidadePlanejada,
       quantidadeProduzida: daOrdem?.qtdeProduzida ?? cartao.quantidadeConcluida,
+      estocavel: daOrdem?.estocavel ?? estocaveis.has(cartao.produtoId),
       ...(daOrdem
         ? {
             itemOrdemId: daOrdem.id,
-            estocavel: daOrdem.estocavel,
             exigeValidade: daOrdem.exigeValidade,
             validadeDias: daOrdem.validadeDias,
           }

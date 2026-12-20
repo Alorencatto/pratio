@@ -2,8 +2,11 @@ import { camposDoLote } from "./lote-estoque"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import { z } from "zod"
 import { TIPOS_MANUAIS_ESTOQUE } from "@/lib/domain/estoque-insumo"
+import { MOTIVOS_PADRAO_PERDA } from "@/lib/domain/perda-estoque"
 
 const quantidade = z.string().regex(/^\d{1,9}(\.\d{1,3})?$/, "Informe uma quantidade com até três casas decimais.")
+
+export const esquemaMotivoPadraoPerda = z.enum(MOTIVOS_PADRAO_PERDA)
 
 export const esquemaMovimentacaoManual = z.object({
   insumoId: z.string().min(1),
@@ -12,7 +15,8 @@ export const esquemaMovimentacaoManual = z.object({
   ...camposDoLote,
   loteId: z.string().min(1).optional(),
   motivo: z.string().trim().min(1, "Informe o motivo da movimentação.").max(300),
-}).refine((d) => !d.loteId || d.tipo === "PERDA", { path: ["loteId"], message: "Selecione um lote apenas para registrar perda." }).refine((d) => d.tipo === "AJUSTE" || Number(d.quantidade) > 0, { path: ["quantidade"], message: "Informe uma quantidade maior que zero." })
+  motivoPadrao: esquemaMotivoPadraoPerda.optional(),
+}).refine((d) => !d.loteId || d.tipo === "PERDA", { path: ["loteId"], message: "Selecione um lote apenas para registrar perda." }).refine((d) => d.tipo === "AJUSTE" || Number(d.quantidade) > 0, { path: ["quantidade"], message: "Informe uma quantidade maior que zero." }).refine((d) => d.tipo !== "PERDA" || d.motivoPadrao !== undefined, { path: ["motivoPadrao"], message: "Escolha o motivo da perda." })
 
 export const esquemaMinimoEstoque = z.object({ insumoId: z.string().min(1), minimo: quantidade })
 export const esquemaListaEstoque = z.object({
@@ -36,6 +40,7 @@ export const esquemaMovimentacaoProduto = z.object({
   ...camposDoLote,
   loteId: z.string().min(1).optional(),
   motivo: z.string().trim().min(1, "Informe o motivo da movimentação.").max(300),
-}).refine((d) => !d.loteId || d.tipo === "PERDA", { path: ["loteId"], message: "Selecione um lote apenas para registrar perda." }).refine((d) => d.tipo === "AJUSTE" || Number(d.quantidade) > 0, { path: ["quantidade"], message: "Informe uma quantidade maior que zero." })
+  motivoPadrao: esquemaMotivoPadraoPerda.optional(),
+}).refine((d) => !d.loteId || d.tipo === "PERDA", { path: ["loteId"], message: "Selecione um lote apenas para registrar perda." }).refine((d) => d.tipo === "AJUSTE" || Number(d.quantidade) > 0, { path: ["quantidade"], message: "Informe uma quantidade maior que zero." }).refine((d) => d.tipo !== "PERDA" || d.motivoPadrao !== undefined, { path: ["motivoPadrao"], message: "Escolha o motivo da perda." })
 export const esquemaMinimoProduto = z.object({ produtoId: z.string().min(1), minimo: unidades })
 export const esquemaHistoricoProduto = esquemaHistoricoEstoque.omit({ insumoId: true }).extend({ produtoId: z.string().min(1) })

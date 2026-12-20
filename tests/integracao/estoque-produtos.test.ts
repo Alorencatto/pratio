@@ -20,7 +20,13 @@ function req(method: string, path = rota, dados?: unknown) {
 }
 
 function movimentar(produtoId: string, tipo: string, quantidade: string) {
-  return POST(req("POST", `${rota}/movimentacoes`, { produtoId, tipo, quantidade, motivo: "Contagem física" }), params)
+  return POST(req("POST", `${rota}/movimentacoes`, {
+    produtoId,
+    tipo,
+    quantidade,
+    motivo: "Contagem física",
+    ...(tipo === "PERDA" ? { motivoPadrao: "OUTRO" } : {}),
+  }), params)
 }
 
 async function cenario() {
@@ -60,6 +66,27 @@ describe("RF-805 estoque de produtos prontos", () => {
     sessao.papel = "COZINHA"
     sessao.modulos = []
     expect((await GET(req("GET"), params)).status).toBe(403)
+  })
+
+  it("exige motivo padronizado na perda e Cozinha registra sem custos", async () => {
+    const { produtoId, db } = await cenario()
+    expect((await movimentar(produtoId, "AJUSTE", "5")).status).toBe(201)
+    const semMotivo = await POST(req("POST", `${rota}/movimentacoes`, {
+      produtoId, tipo: "PERDA", quantidade: "1", motivo: "Descarte",
+    }), params)
+    expect(semMotivo.status).toBe(422)
+    const resposta = await movimentar(produtoId, "PERDA", "2")
+    expect(resposta.status).toBe(201)
+    const corpo = await resposta.json()
+    expect(Object.keys(corpo)).toEqual(["saldoAtual"])
+    expect(JSON.stringify(corpo)).not.toMatch(/custo|preco|valor/i)
+    expect(await db.movimentacaoEstoque.findFirstOrThrow({ where: { produtoId, tipo: "PERDA" } }))
+      .toMatchObject({ motivoPadrao: "OUTRO" })
+    const pagina = await (await historico(req("GET", `${rota}/movimentacoes?produtoId=${produtoId}`), params)).json()
+    expect(pagina.itens.find((item: { tipo: string }) => item.tipo === "PERDA")).toMatchObject({
+      motivo: "Contagem física",
+      motivoPadrao: "OUTRO",
+    })
   })
 
   it("filtra a busca do autocomplete por nome do produto", async () => {

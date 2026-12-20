@@ -235,6 +235,15 @@ enum TipoMovimentacao {
   PRODUCAO
 }
 
+/** Motivo padronizado de perda (#200). Texto livre permanece em `motivo`. */
+enum MotivoPadraoPerda {
+  ERRO_PREPARO
+  SOBRA_DIA
+  VENCIDO
+  ARMAZENAMENTO
+  OUTRO
+}
+
 enum TipoLancamento {
   RECEITA
   DESPESA
@@ -1978,6 +1987,8 @@ model MovimentacaoEstoque {
   saldoAnterior   Decimal          @db.Decimal(12, 3)
   saldoAtual      Decimal          @db.Decimal(12, 3)
   motivo          String?
+  /** Motivo padronizado quando tipo = PERDA (#200). */
+  motivoPadrao    MotivoPadraoPerda?
   pedidoId        String?
   compraId        String?
   ordemProducaoId String?

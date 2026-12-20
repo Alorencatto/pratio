@@ -57,6 +57,16 @@ export interface LoteDaOrdem {
 
 export type OrdemAtualizadaData = OrdemDeProducaoData
 
+/** Produtos com controle de estoque no tenant, para o atalho de perda no modo foco antes de existir ordem (#200). */
+export async function listarProdutosEstocaveis(tenantId: string, produtoIds: string[]) {
+  if (produtoIds.length === 0) return new Set<string>()
+  const produtos = await prismaDoTenant(tenantId).produto.findMany({
+    where: { id: { in: produtoIds }, estoque: { isNot: null } },
+    select: { id: true },
+  })
+  return new Set(produtos.map((p) => p.id))
+}
+
 type LeitorDeLotes = Pick<TransacaoDoTenant, "loteEstoque">
 
 async function lotesDaOrdem(db: LeitorDeLotes, ordemProducaoId: string): Promise<LoteDaOrdem[]> {

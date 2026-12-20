@@ -95,29 +95,30 @@ export function DialogoEtiquetasDoDia({
             return (
               <ListItem
                 key={lote.id}
-                label={`${lote.nome} · lote ${lote.codigo}`}
-                description={[
-                  `Produzido: ${lote.quantidade} un`,
-                  validade ? `Validade ${validade}` : null,
-                ].filter(Boolean).join(" · ")}
-                endContent={
-                  <HStack gap={2} vAlign="center" wrap="wrap">
-                    <TextInput
-                      label={`Quantidade de etiquetas de ${lote.nome}`}
-                      inputMode="numeric"
-                      value={valor}
-                      isLabelHidden
-                      status={quantidade === null ? { type: "error", message: MENSAGEM_QUANTIDADE_ETIQUETAS } : undefined}
-                      onChange={(novo) => alterarQuantidade(lote.id, novo)}
-                    />
-                    <Button
-                      label={`Gerar PDF de ${lote.nome}`}
-                      variant="secondary"
-                      size="sm"
-                      isDisabled={quantidade === null}
-                      onClick={() => gerarPdf(lote)}
-                    />
-                  </HStack>
+                label={
+                  <VStack gap={2}>
+                    <Text weight="semibold">{lote.nome} · lote {lote.codigo}</Text>
+                    <Text color="secondary">
+                      {[`Produzido: ${lote.quantidade} un`, validade ? `Validade ${validade}` : null].filter(Boolean).join(" · ")}
+                    </Text>
+                    <HStack gap={2} vAlign="center" wrap="wrap">
+                      <TextInput
+                        label={`Quantidade de etiquetas de ${lote.nome}`}
+                        inputMode="numeric"
+                        value={valor}
+                        isLabelHidden
+                        status={quantidade === null ? { type: "error", message: MENSAGEM_QUANTIDADE_ETIQUETAS } : undefined}
+                        onChange={(novo) => alterarQuantidade(lote.id, novo)}
+                      />
+                      <Button
+                        label={`Gerar PDF de ${lote.nome}`}
+                        variant="secondary"
+                        size="sm"
+                        isDisabled={quantidade === null}
+                        onClick={() => gerarPdf(lote)}
+                      />
+                    </HStack>
+                  </VStack>
                 }
               />
             )

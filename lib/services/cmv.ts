@@ -12,6 +12,8 @@ import {
   type MovimentacaoParaCmv,
   type ResultadoCmvDominio,
 } from "@/lib/domain/cmv"
+import type { RelatorioDePerdas } from "@/lib/domain/perda-estoque"
+import { montarPerdasDoPeriodo } from "@/lib/services/cmv-perdas"
 import {
   diasCivisInclusivos,
   intervaloCivilNoFuso,
@@ -37,6 +39,8 @@ export interface ResultadoCmv {
   comprasRecebidasCentavos: number
   mensagemCompras: string | null
   causas: ResultadoCmvDominio["causas"] | null
+  /** Relatório de desperdício (#200); null se o CMV real estiver indisponível. */
+  perdas: RelatorioDePerdas | null
   porInsumo: ResultadoCmvDominio["porInsumo"]
   avisos: string[]
   estoqueAtivo: boolean
@@ -69,6 +73,7 @@ function respostaSemReal(
     comprasRecebidasCentavos,
     mensagemCompras,
     causas: null,
+    perdas: null,
     porInsumo: [],
     avisos,
     estoqueAtivo,
@@ -185,7 +190,14 @@ export async function calcularCmv(
       createdAt: { gte: intervalo.gte, lt: intervalo.lt },
       tipo: { in: ["PRODUCAO", "SAIDA", "PERDA", "AJUSTE"] },
     },
-    select: { insumoId: true, tipoItem: true, tipo: true, saldoAnterior: true, saldoAtual: true },
+    select: {
+      insumoId: true,
+      tipoItem: true,
+      tipo: true,
+      saldoAnterior: true,
+      saldoAtual: true,
+      motivoPadrao: true,
+    },
   })
   const movimentacoes: MovimentacaoParaCmv[] = movimentacoesDb.map((m) => ({
     insumoId: m.insumoId,
@@ -260,6 +272,14 @@ export async function calcularCmv(
     }
   }
 
+  const nomes = new Map(insumos.map((i) => [i.insumoId, i.nome]))
+  const perdas = montarPerdasDoPeriodo(
+    movimentacoesDb.map((m) => ({ ...m, motivoPadrao: m.motivoPadrao ?? null })),
+    nomes,
+    resultado.custosUnitarios,
+    comprasRecebidasCentavos,
+  )
+
   return {
     periodo,
     teorico: { centavos: resultado.cmvTeoricoCentavos, percentualReceita: resultado.cmvTeoricoPercentual },
@@ -271,6 +291,7 @@ export async function calcularCmv(
     comprasRecebidasCentavos,
     mensagemCompras,
     causas: resultado.causas,
+    perdas,
     porInsumo: resultado.porInsumo,
     avisos,
     estoqueAtivo,

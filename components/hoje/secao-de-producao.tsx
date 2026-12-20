@@ -1,9 +1,14 @@
 "use client"
 
+import { Button } from "@astryxdesign/core/Button"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { HStack } from "@astryxdesign/core/HStack"
 import { List, ListItem } from "@astryxdesign/core/List"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
+import { useState } from "react"
+
+import { DialogoRegistrarPerda } from "@/components/estoque/dialogo-registrar-perda"
 
 import { MarcacaoProduzido } from "@/components/producao/marcacao-produzido"
 import type { ISODateString } from "@/lib/domain/datas"
@@ -24,6 +29,15 @@ export function SecaoDeProducao({
   producao: PainelDeProducao
   data: ISODateString
 }) {
+  const [perdaAberta, setPerdaAberta] = useState(false)
+  const alvosPerda = producao.compras.map((c) => ({
+    tipo: "INSUMO" as const,
+    id: c.insumoId,
+    nome: c.nome,
+    unidade: c.unidade,
+  }))
+  const comEstoque = !producao.podeMarcarProducao
+
   return (
     <SecaoDoPainel
       titulo="Produzir"
@@ -50,16 +64,33 @@ export function SecaoDeProducao({
           ))}
         </VStack>
       ) : (
-        <List hasDividers density="compact">
-          {producao.produtos.map((produto) => (
-            <ListItem
-              key={produto.produtoId}
-              label={produto.nome}
-              endContent={<Text weight="semibold">{quantidade.format(produto.quantidade)} un</Text>}
-            />
-          ))}
-        </List>
+        <VStack gap={3}>
+          <List hasDividers density="compact">
+            {producao.produtos.map((produto) => (
+              <ListItem
+                key={produto.produtoId}
+                label={produto.nome}
+                endContent={<Text weight="semibold">{quantidade.format(produto.quantidade)} un</Text>}
+              />
+            ))}
+          </List>
+          {comEstoque && alvosPerda.length > 0 ? (
+            <HStack>
+              <Button
+                label="Registrar perda"
+                variant="secondary"
+                size="md"
+                onClick={() => setPerdaAberta(true)}
+              />
+            </HStack>
+          ) : null}
+        </VStack>
       )}
+      <DialogoRegistrarPerda
+        aberto={perdaAberta}
+        alvos={alvosPerda}
+        aoFechar={() => setPerdaAberta(false)}
+      />
     </SecaoDoPainel>
   )
 }

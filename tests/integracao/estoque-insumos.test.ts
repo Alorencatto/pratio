@@ -32,7 +32,13 @@ function req(method: string, path: string, dados?: unknown) {
 }
 const params = { params: Promise.resolve({}) }
 const movimentar = (insumoId: string, tipo: string, quantidade: string) =>
-  POST(req("POST", "/api/v1/estoque/movimentacoes", { insumoId, tipo, quantidade, motivo: "Contagem da cozinha" }), params)
+  POST(req("POST", "/api/v1/estoque/movimentacoes", {
+    insumoId,
+    tipo,
+    quantidade,
+    motivo: "Contagem da cozinha",
+    ...(tipo === "PERDA" ? { motivoPadrao: "OUTRO" } : {}),
+  }), params)
 
 describe("RF-801/RF-802 estoque de insumos", () => {
   beforeEach(limparBanco)
@@ -54,10 +60,10 @@ describe("RF-801/RF-802 estoque de insumos", () => {
     Object.assign(sessao, { tenantId: outro.tenant.id, userId: outro.user.id })
     expect(await listarLotesDeEstoque(outro.tenant.id, "2026-12-04")).toEqual([])
     expect((await movimentar(outroId, "ENTRADA", "4")).status).toBe(201)
-    expect((await registrar({ insumoId: outroId, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte" })).status).toBe(409)
+    expect((await registrar({ insumoId: outroId, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte", motivoPadrao: "VENCIDO" })).status).toBe(409)
     expect((await db.loteEstoque.findUniqueOrThrow({ where: { id: lote!.id } })).quantidade.toNumber()).toBe(4)
     Object.assign(sessao, { tenantId: tenant.id })
-    expect((await registrar({ insumoId: id, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte" })).status).toBe(201)
+    expect((await registrar({ insumoId: id, tipo: "PERDA", quantidade: "4", loteId: lote!.id, motivo: "Descarte", motivoPadrao: "VENCIDO" })).status).toBe(201)
     expect((await db.estoqueInsumo.findUniqueOrThrow({ where: { insumoId: id } })).qtdeAtual.toNumber()).toBe(0)
     expect(await listarLotesDeEstoque(tenant.id, "2026-12-04")).toEqual([])
   })
@@ -70,8 +76,33 @@ describe("RF-801/RF-802 estoque de insumos", () => {
     const lista = await (await GET(req("GET", "/api/v1/estoque/insumos"), params)).json()
     expect(lista.itens).toMatchObject([{ id, unidadeBase: "G", saldo: "1250.125", abaixoDoMinimo: true }])
     const pagina = await (await historico(req("GET", `/api/v1/estoque/movimentacoes?insumoId=${id}`), params)).json()
-    expect(pagina.itens[0]).toMatchObject({ tipo: "PERDA", saldoAnterior: "1500.25", saldoAtual: "1250.125" })
+    expect(pagina.itens[0]).toMatchObject({ tipo: "PERDA", motivoPadrao: "OUTRO", saldoAnterior: "1500.25", saldoAtual: "1250.125" })
     await expect(atualizarInsumo(tenant.id, user.id, id, { ...base, unidadeEntrada: "UN" })).rejects.toMatchObject({ code: "UNIDADE_COM_ESTOQUE" })
+  })
+
+  it("exige motivo padronizado na perda e Cozinha registra sem custos no payload ou resposta", async () => {
+    const { tenant, id } = await cenario()
+    const db = prismaDoTenant(tenant.id)
+    expect((await movimentar(id, "ENTRADA", "10")).status).toBe(201)
+    const semMotivo = await POST(req("POST", "/api/v1/estoque/movimentacoes", {
+      insumoId: id, tipo: "PERDA", quantidade: "2", motivo: "Descarte",
+    }), params)
+    expect(semMotivo.status).toBe(422)
+
+    Object.assign(sessao, { papel: "COZINHA", modulos: ["ESTOQUE"] })
+    const resposta = await POST(req("POST", "/api/v1/estoque/movimentacoes", {
+      insumoId: id, tipo: "PERDA", quantidade: "2", motivo: "Sobrou do dia", motivoPadrao: "SOBRA_DIA",
+    }), params)
+    expect(resposta.status).toBe(201)
+    const corpo = await resposta.json()
+    expect(Object.keys(corpo).sort()).toEqual(["id", "saldoAnterior", "saldoAtual"])
+    expect(JSON.stringify(corpo)).not.toMatch(/custo|preco|valor/i)
+
+    const registro = await db.movimentacaoEstoque.findFirstOrThrow({ where: { insumoId: id, tipo: "PERDA" } })
+    expect(registro).toMatchObject({ motivo: "Sobrou do dia", motivoPadrao: "SOBRA_DIA" })
+    const pagina = await (await historico(req("GET", `/api/v1/estoque/movimentacoes?insumoId=${id}`), params)).json()
+    expect(pagina.itens[0]).toMatchObject({ tipo: "PERDA", motivo: "Sobrou do dia", motivoPadrao: "SOBRA_DIA" })
+    expect(JSON.stringify(pagina)).not.toMatch(/custo|preco|valor/i)
   })
 
   it("filtra a busca do autocomplete por nome", async () => {

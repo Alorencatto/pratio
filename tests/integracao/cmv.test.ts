@@ -130,6 +130,8 @@ describe("RF-908 CMV real × teórico", () => {
           quantidade: 300,
           saldoAnterior: 500,
           saldoAtual: 200,
+          motivo: "Vencido no lote",
+          motivoPadrao: "VENCIDO",
           createdAt: criadoEm,
         },
       ],
@@ -145,6 +147,12 @@ describe("RF-908 CMV real × teórico", () => {
     expect(dados.real.centavos).toBe(5400)
     expect(dados.desvioCentavos).toBe(900)
     expect(dados.causas.perdasCentavos).toBe(900)
+    expect(dados.perdas.totalCentavos).toBe(dados.causas.perdasCentavos)
+    expect(dados.perdas.totalCentavos).toBe(900)
+    expect(dados.perdas.porMotivo).toEqual([{ motivo: "VENCIDO", rotulo: "Vencido", centavos: 900 }])
+    expect(dados.perdas.porItem).toEqual([
+      { insumoId: c.farinhaId, nome: "Farinha", quantidade: 300, centavos: 900 },
+    ])
 
     const linha = dados.porInsumo.find((l: { insumoId: string }) => l.insumoId === c.farinhaId)
     expect(linha.quantidadeTeorica).toBe(1500)

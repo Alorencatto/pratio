@@ -18,6 +18,7 @@ export type NomeDoIconeDeNavegacao =
   | "receitas"
   | "insumos"
   | "fornecedores"
+  | "compras"
   | "estoque"
   | "financeiro"
   | "custosIndiretos"
@@ -65,6 +66,7 @@ export const NAVEGACAO_DO_TENANT: SecaoDeNavegacao[] = [
       { label: "Estoque", href: "/estoque", icone: "estoque" },
       { label: "Insumos", href: "/insumos", icone: "insumos" },
       { label: "Fornecedores", href: "/fornecedores", icone: "fornecedores" },
+      { label: "Compras", href: "/compras", icone: "compras" },
     ],
   },
   {
@@ -106,6 +108,7 @@ export function navegacaoDoTenant({
         !(item.href === "/financeiro/custos-indiretos" && (!financeiroAtivo || !papel || !podeVerCusto(papel))) &&
         !(item.href === "/recorrencias" && (!recorrenciasAtivas || !papel || !podeAcessarClientes(papel))) &&
         !(item.href === "/assinatura" && (!papel || !podeVerCusto(papel))) &&
+        !(item.href === "/compras" && (!papel || !podeVerCusto(papel))) &&
         !(onboardingConcluido && item.href === "/onboarding") &&
         !(item.href === "/producao" && papel !== undefined && !podeAcessarProducao(papel)) &&
         !(item.href === "/entregas" && papel !== undefined && !podeAcessarEntregas(papel)) &&

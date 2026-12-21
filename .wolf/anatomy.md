@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-19T10:58:44.974Z
-> Files: 887 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T11:52:34.651Z
+> Files: 945 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,7 +10,7 @@
 ## ./
 
 - `.gitignore` — Git ignore rules (~204 tok)
-- `AGENTS.md` — OpenWolf (~2313 tok)
+- `AGENTS.md` — OpenWolf (~2471 tok)
 - `astryx-themes.ts` — Exports themes, ThemeSlug, defaultThemeSlug (~211 tok)
 - `CLAUDE.md` — OpenWolf (~1029 tok)
 - `docker-compose.yml` — Docker Compose services (~196 tok)
@@ -19,18 +19,18 @@
 - `instrumentation-client.ts` — Exports onRouterTransitionStart (~79 tok)
 - `instrumentation.ts` — Exports register, onRequestError (~114 tok)
 - `next.config.ts` — Sentry 11: `withSentryConfig` vive em "@sentry/nextjs/config" (docs/decisoes/0003). (~229 tok)
-- `package.json` — Node.js package manifest (~727 tok)
+- `package.json` — Node.js package manifest (~807 tok)
 - `playwright.config.ts` — Playwright test configuration (~359 tok)
 - `pnpm-workspace.yaml` (~91 tok)
 - `prisma.config.ts` — Divergência registrada em docs/decisoes/0002: `env("DATABASE_URL")` lança erro quando a (~263 tok)
 - `providers.tsx` — CHAVE_MODO_TEMA — uses useContext, useCallback (~670 tok)
 - `proxy.ts` — Checagem LEVE de cookie (Next.js 16: `proxy.ts` substitui o `middleware.ts`). Não autoriza nada: (~274 tok)
-- `README.md` — Project documentation (~1234 tok)
+- `README.md` — Project documentation (~1282 tok)
 - `sentry.edge.config.ts` (~54 tok)
 - `sentry.server.config.ts` — Sem DSN (desenvolvimento local, CI), o SDK fica inerte. (~71 tok)
 - `tmp-repro-custo.ts` — Declares main (~650 tok)
 - `tsconfig.json` — TypeScript configuration (~222 tok)
-- `vercel.json` (~106 tok)
+- `vercel.json` (~131 tok)
 - `vitest.config.ts` — Vitest test configuration (~414 tok)
 
 ## .github/workflows/
@@ -104,7 +104,7 @@
 ## app/
 
 - `global-error.tsx` — GlobalError (~222 tok)
-- `globals.css` — Styles: 10 rules, 5 vars (~3696 tok)
+- `globals.css` — Styles: 13 rules, 42 vars (~4219 tok)
 - `layout.tsx` — Deve ser o primeiro import: declara a ordem das camadas CSS (seção 21.3). (~256 tok)
 - `manifest.ts` — PWA manifest (Onda 4, RF-PWA). (~174 tok)
 - `not-found.tsx` — NaoEncontrado (~190 tok)
@@ -148,6 +148,12 @@
 ## app/(app)/clientes/novo/
 
 - `page.tsx` — metadata — renders form (~215 tok)
+
+## app/(app)/compras/
+
+- `error.tsx` — ErroDeCompras (~172 tok)
+- `loading.tsx` — CarregandoCompras (~45 tok)
+- `page.tsx` — metadata (~435 tok)
 
 ## app/(app)/configuracoes/
 
@@ -458,6 +464,10 @@
 
 - `route.ts` — Next.js API route (~224 tok)
 
+## app/api/cron/coleta-mercados/
+
+- `route.ts` — Next.js API route (~247 tok)
+
 ## app/api/cron/ifood-polling/
 
 - `route.ts` — Polling de reserva (~5 min). Agendar no n8n com CRON_SECRET (Hobby não tem cron sub-diário). (~638 tok)
@@ -602,9 +612,33 @@
 
 - `route.ts` — Next.js API route (~147 tok)
 
+## app/api/v1/compras/atualizar/
+
+- `route.ts` — Next.js API route (~314 tok)
+
+## app/api/v1/compras/comparativo/
+
+- `route.ts` — Next.js API route (~198 tok)
+
+## app/api/v1/compras/historico/
+
+- `route.ts` — Next.js API route (~206 tok)
+
+## app/api/v1/compras/ligacoes/
+
+- `route.ts` — Next.js API route (~286 tok)
+
+## app/api/v1/compras/listas/
+
+- `route.ts` — Next.js API route (~143 tok)
+
 ## app/api/v1/compras/por-nota/
 
 - `route.ts` — RF-806: confirma a revisão da nota — cria insumos novos e registra a compra. (~196 tok)
+
+## app/api/v1/compras/sugestoes/
+
+- `route.ts` — Next.js API route (~203 tok)
 
 ## app/api/v1/custos-indiretos/
 
@@ -1066,6 +1100,18 @@
 - `historico-de-pedidos.tsx` — HistoricoDePedidosCliente — renders table (~1276 tok)
 - `lista-de-clientes.tsx` — ListaDeClientes — renders table — uses useCallback (~2189 tok)
 
+## components/compras/
+
+- `formatacao.ts` — Exports formatarPrecoDeExibicao, formatarDataCurta, formatarPercentual (~188 tok)
+- `lista-ligacoes.tsx` — ListaLigacoes — renders table (~1020 tok)
+- `painel-compras.tsx` — PainelCompras (~2248 tok)
+- `tabela-comparativo.tsx` — CelulaMercado — renders table (~825 tok)
+- `tipos.ts` — Exports PrecoExibicao, MercadoComparativo, ItemComparativo, FonteComparativo + 3 more (~369 tok)
+
+## components/comuns-v2/
+
+- `esqueleto-de-lista.tsx` — Esqueleto de carregamento das rotas no kit novo. (~133 tok)
+
 ## components/comuns/
 
 - `abas-de-formulario.tsx` — AbasDeFormulario (~407 tok)
@@ -1326,13 +1372,18 @@
 ## components/shell/
 
 - `carregando.tsx` — Carregando (~74 tok)
-- `icones-de-navegacao.ts` — Ícones exibidos quando o menu lateral está recolhido (só ícone). (~262 tok)
+- `icones-de-navegacao.ts` — Ícones exibidos quando o menu lateral está recolhido (só ícone). (~274 tok)
 - `navegacao-inferior.tsx` — Atalhos fixos no rodapé do celular (seção 21.6). O menu completo continua na gaveta lateral. (~682 tok)
-- `navegacao.ts` — Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar  (~1470 tok)
+- `navegacao.ts` — Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar  (~1513 tok)
 - `preferencia-do-menu.ts` — Dinâmico: só chamar dentro de <Suspense>, junto da leitura da sessão. (~168 tok)
 - `shell-autenticado.tsx` — Lê a sessão (dinâmico: precisa estar dentro de <Suspense>) e monta o shell do produtor. (~536 tok)
 - `shell-da-plataforma.tsx` — ShellDaPlataforma (~270 tok)
 - `shell-do-app.tsx` — Preferência salva do menu lateral (cookie); começa recolhido quando verdadeira. (~1737 tok)
+
+## components/ui/
+
+- `badge.tsx` — badgeVariants (~546 tok)
+- `tabs.tsx` — Tabs (~990 tok)
 
 ## docs/
 
@@ -1340,8 +1391,8 @@
 - `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~15597 tok)
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6838 tok)
 - `modulos-e-funcionalidades.md` — Pratio — Módulos e funcionalidades (~9267 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~55840 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~13138 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~56517 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~14040 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 - `revisao-m0-m7.md` — Revisão de implementação M0–M7 (~783 tok)
 
@@ -1439,8 +1490,9 @@
 - `0089-whatsapp-como-canal-do-assistente.md` — ADR 0089 — WhatsApp como segundo canal do assistente (~366 tok)
 - `0090-mcp-nativo-token-e-auditoria-de-origem.md` — ADR 0090 — MCP nativo: token por usuário e auditoria de origem (~1100 tok)
 - `0098-mcp-catalogo-leitura-expandida.md` — ADR 0098 — MCP: catálogo de leitura expandida (#213, RF-1308) (~350 tok)
+- `0104-monitor-de-precos-de-mercado.md` — 0104 — Monitor de preços públicos de mercado em Salto (~710 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
-- `README.md` — Project documentation (~2589 tok)
+- `README.md` — Project documentation (~2761 tok)
 
 ## docs/integracoes/
 
@@ -1478,6 +1530,8 @@
 - `alergenicos.test.ts` — Declares ComponenteAlergenico (~1191 tok)
 - `alergenicos.ts` — Quantidade na unidade base (g, ml ou un), para ordenar o rótulo do maior para o menor. (~1479 tok)
 - `catalogo-nutrientes.ts` — Exports CATALOGO_NUTRIENTES, ChaveDeNutriente, UnidadeDeCatalogo, metadadosDoNutriente (~987 tok)
+- `coleta-mercado.test.ts` — Declares agora (~388 tok)
+- `coleta-mercado.ts` — Decide se o cron diário retoma, inicia o ciclo semanal ou não faz nada. (~258 tok)
 - `custos-indiretos-rotulos.ts` — Exports ROTULO_CATEGORIA_CUSTO, OPCOES_CATEGORIA_CUSTO (~165 tok)
 - `entregas.test.ts` — ItemEntregaAgenda: item (~1170 tok)
 - `entregas.ts` — Status exibido na agenda: pedido terminal manda (ENTREGUE). (~1391 tok)
@@ -1485,6 +1539,8 @@
 - `etiqueta-do-pedido.ts` — Limite do lote diário (mesmo teto das etiquetas de produto). (~1578 tok)
 - `fechamento.test.ts` — Declares janeiro (~998 tok)
 - `fechamento.ts` — Domínio puro do fechamento financeiro e vigência de custos indiretos (RF-906 / #165). (~1028 tok)
+- `filtro-alimento-mercado.test.ts` (~345 tok)
+- `filtro-alimento-mercado.ts` — Lê um arquivo de lista: um alimento por linha, ignorando vazio e comentário. (~489 tok)
 - `financeiro.test.ts` — Declares pedido (~689 tok)
 - `financeiro.ts` — O arredondamento acumulado preserva o total de cada rateio em centavos. (~1249 tok)
 - `hoje-linha-do-tempo.test.ts` — Declares base (~630 tok)
@@ -1522,6 +1578,8 @@
 - `porcoes-do-rotulo.ts` — RF-1006 / #162: porções por embalagem a partir de peso ÷ porção (só em g). (~716 tok)
 - `prazo-da-etiqueta.test.ts` (~359 tok)
 - `prazo-da-etiqueta.ts` — RF-211 / #160: fabricação e validade em destaque no PDF. (~690 tok)
+- `preco-mercado.test.ts` — Declares umKg (~399 tok)
+- `preco-mercado.ts` — Converte reais (ex.: 5.99) para centavos inteiros. (~661 tok)
 - `preco.test.ts` (~486 tok)
 - `preco.ts` — Teto exclusivo da margem alvo: margem + taxa + imposto deve ser &lt; 100. (~850 tok)
 - `previa-nutricional.test.ts` — Declares linhas (~271 tok)
@@ -1536,6 +1594,8 @@
 - `producao.ts` — Produção planejada (RF-502, seção 10.11, ADR 0014): é a NECESSIDADE a partir dos pedidos, (~1827 tok)
 - `produto.test.ts` (~450 tok)
 - `produto.ts` — Unicidade de nome: genéricos entre si; personalizados só no mesmo cliente (D1 B / #167). (~529 tok)
+- `robots-mercado.test.ts` — Declares regras (~262 tok)
+- `robots-mercado.ts` — Prefixos e trechos que o adaptador não pode pedir. (~372 tok)
 - `rotulagem.ts` — Exports EstadoNutrienteRotulagem, TipoProdutoRotulagem, EntradaRotulagem, BloqueioRotulagem + 2 more (~1322 tok)
 - `rotulos.ts` — Verbo do botão que leva o pedido ao status. "Cancelado" nunca vira botão de avanço (RF-408). (~1006 tok)
 - `selos-nutricionais.test.ts` — Declares base (~369 tok)
@@ -1545,6 +1605,10 @@
 - `status-ifood.ts` — Códigos/nomes de evento do iFood → status Pratio. (~493 tok)
 - `status-pedido.test.ts` (~1126 tok)
 - `status-pedido.ts` — Fluxo operacional do pedido (sem CANCELADO, que continua terminal). (~1329 tok)
+- `sugestao-produto-mercado.test.ts` — Declares sugestoes (~157 tok)
+- `sugestao-produto-mercado.ts` — Sugere produtos do mercado pelo nome do insumo. O usuário confirma depois. (~513 tok)
+- `tamanho-pacote-mercado.test.ts` (~266 tok)
+- `tamanho-pacote-mercado.ts` — Extrai o tamanho do pacote a partir do nome ou da página. (~418 tok)
 - `uso-do-plano.test.ts` — Declares fuso (~333 tok)
 - `uso-do-plano.ts` — Override do admin prevalece; `null` no override mantém o limite do plano (incl. ilimitado). (~251 tok)
 
@@ -1568,6 +1632,19 @@
 - `valores.test.ts` (~92 tok)
 - `valores.ts` — Converte reais (decimal do iFood) para centavos com ROUND_HALF_UP. (~116 tok)
 
+## lib/integrations/mercados/
+
+- `adaptadores.ts` — Exports ADAPTADORES_MERCADO (~94 tok)
+- `http-mercado.test.ts` — Declares fetchFn (~284 tok)
+- `http-mercado.ts` — API routes: GET (1 endpoints) (~661 tok)
+- `pague-menos.test.ts` — Declares html (~313 tok)
+- `pague-menos.ts` — Exports extrairUrlsDoSitemapProdutos, extrairSitemapsDeProduto, extrairOfertaPagueMenos, adaptadorPa (~769 tok)
+- `sao-vicente.test.ts` — Declares html (~669 tok)
+- `sao-vicente.ts` — Caminhos de subcategoria publicados no menu da loja. (~1646 tok)
+- `tenda.test.ts` — Declares html (~523 tok)
+- `tenda.ts` — Exports extrairUrlsSitemapTenda, extrairOfertaTenda, tendaExigeCepParaPreco, adaptadorTenda (~789 tok)
+- `tipos.ts` — Exports FetchMercado, OfertaColetada, ResultadoListaUrls, AdaptadorMercado + 5 more (~257 tok)
+
 ## lib/mcp/
 
 - `tools-comum.ts` — Exports ANOTACAO_LEITURA, ANOTACAO_ESCRITA, ANOTACAO_DESTRUTIVA, ResultadoConsulta + 3 more (~781 tok)
@@ -1587,6 +1664,7 @@
 - `cliente.ts` — Zod schemas: resultado, esquemaEnderecoCliente, esquemaCliente, esquemaAtualizarCliente + 2 more (~1486 tok)
 - `compra-por-nota.test.ts` — Declares base (~567 tok)
 - `compra.ts` — Confirmação da importação de nota (RF-806): vincula ou cria insumos e registra a compra. (~1010 tok)
+- `compras-mercado.ts` — Zod schemas: esquemaFiltrosComparativo, esquemaFiltrosLigacoes, esquemaAtualizacaoMercado, esquemaLi (~526 tok)
 - `custo-indireto.ts` — Zod schemas: esquemaCustoIndireto, esquemaAtualizarCustoIndireto, esquemaFiltrosCustosIndiretos (~679 tok)
 - `estoque.ts` — Zod schemas: quantidade, esquemaMovimentacaoManual, esquemaMinimoEstoque, esquemaListaEstoque + 4 mo (~565 tok)
 - `insumo.test.ts` — Declares base (~934 tok)
@@ -1614,6 +1692,11 @@
 - `assinatura-saas.ts` — RF-006: cria ou atualiza a assinatura comercial. O Pro não é vendido enquanto seus módulos F2 não es (~2106 tok)
 - `cardapios.ts` — Exports listarCardapios, listarProdutosParaCardapio, obterCardapio, criarCardapio + 5 more (~3094 tok)
 - `cascata.ts` — Recalcula caches de receita e produto afetados dentro da mesma transação da mudança de insumo (RF-21 (~2720 tok)
+- `compras-mercado-atualizacao.ts` — Disparo manual global: a coleta é compartilhada e só pode começar uma vez a cada 24 h. (~255 tok)
+- `compras-mercado-selecao.test.ts` — Declares listaFindMany (~416 tok)
+- `compras-mercado-selecao.ts` — Listas do tenant da sessão para filtrar o comparativo. (~563 tok)
+- `compras-mercado.test.ts` — Declares findMany (~290 tok)
+- `compras-mercado.ts` — Comparativo de preços públicos com o custo cadastrado. Sempre no tenant da sessão. (~2984 tok)
 - `compras-por-nota.ts` — RF-806: cria insumos novos da revisão e registra a compra no fluxo existente (ADR 0024). (~904 tok)
 - `configuracao-do-negocio.ts` — Tela de configurações: dados do negócio, configuração e módulos do tenant da sessão. (~2313 tok)
 - `consulta-de-lotes.ts` — Exports listarLotesDeEstoque, obterValidadeParaEtiqueta (~527 tok)
@@ -1695,7 +1778,14 @@
 - `assistente-vinculos.ts` — Gera um código de vínculo de uso único para o usuário logado. (~2442 tok)
 - `autenticacao.ts` — RF-002: login. Mesma resposta e mesmo custo de tempo para e-mail inexistente, senha errada ou conta (~1178 tok)
 - `catalogo-nutricional.ts` — Garante o catálogo global usado pelo cadastro manual. Não grava valor de alimento. (~265 tok)
+- `coleta-mercados-cli.test.ts` — Declares executar (~846 tok)
+- `coleta-mercados-cli.ts` — Lê as flags do disparo local da coleta. (~1454 tok)
+- `coleta-mercados-direcionada.ts` — Coleta só os alimentos pedidos. Não retoma nem encerra o ciclo semanal do catálogo. (~1139 tok)
+- `coleta-mercados-manual.ts` — Disparo manual global: a coleta é compartilhada e só pode começar uma vez a cada 24 h. (~248 tok)
+- `coleta-mercados.ts` — Coleta compartilhada de Salto. Um mercado falha e os outros seguem. Não grava Insumo. (~1468 tok)
 - `creditos-do-negocio.ts` — Evita “ilimitado” quando o banco ficou sem o seed do limite (#180). (~1308 tok)
+- `fontes-mercado.ts` — Garante as três lojas de Salto no catálogo global. (~384 tok)
+- `gravar-oferta-mercado.ts` — Grava produto e oferta no catálogo global. Não toca em Insumo. (~571 tok)
 - `importacao-nutricional.ts` — Importa uma fonte global somente depois do gate de termos e checksum. RF-105. (~3299 tok)
 - `negocios.ts` — RF-010 (mínimo): lista os negócios da plataforma. Somente equipe interna; quem chama valida `superAd (~2710 tok)
 - `planos.ts` — Exports listarPlanosPlataforma, obterPlanoPlataforma, atualizarPlanoPlataforma (~790 tok)
@@ -1707,8 +1797,8 @@
 
 ## lib/tenant/
 
-- `regras-de-tenant.test.ts` — Models que têm `tenantId String` obrigatório no schema. (~1080 tok)
-- `regras-de-tenant.ts` — Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta (~1463 tok)
+- `regras-de-tenant.test.ts` — Models que têm `tenantId String` obrigatório no schema. (~1146 tok)
+- `regras-de-tenant.ts` — Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta (~1505 tok)
 
 ## lib/ui/
 
@@ -1716,7 +1806,7 @@
 
 ## prisma/
 
-- `schema.prisma` — Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design. (~19755 tok)
+- `schema.prisma` — Motivo padronizado de perda (#200). Texto livre permanece em `motivo`. (~21520 tok)
 - `seed.ts` — Planos (seção 13). Idempotente: pode ser executado várias vezes. (~310 tok)
 
 ## prisma/migrations/20261202220000_alimento_referencia_unico/
@@ -1759,12 +1849,17 @@
 
 - `migration.sql` — AlterEnum (~340 tok)
 
+## prisma/migrations/20261221120000_monitor_precos_mercado/
+
+- `migration.sql` — CreateEnum (~1560 tok)
+
 ## prisma/seed-demo/
 
 - `geral.ts` — Quando ausente, usa SEED_DEMO_SENHA ou a senha de desenvolvimento. (~20368 tok)
 
 ## scripts/
 
+- `coleta-mercados.ts` — Declares codigo (~65 tok)
 - `debug-logo-etiqueta.ts` — Declares loadEnv (~660 tok)
 - `repro-nutricao-receita.mjs` — Declares receitaId (~177 tok)
 
@@ -1775,6 +1870,7 @@
 
 ## tests/e2e/
 
+- `compras.spec.ts` — Declares semearComparativo (~1214 tok)
 - `estoque.spec.ts` — API routes: PUT, POST (5 endpoints) (~1708 tok)
 - `negocio.spec.ts` — Abre uma seção de Configurações. No celular a seção fica atrás do menu: o botão "Voltar" leva ao men (~1087 tok)
 - `pedidos.spec.ts` — API routes: GET (2 endpoints) (~2416 tok)
@@ -1784,6 +1880,7 @@
 
 - `alergenicos-api.test.ts` — sessao: requisicao (~1439 tok)
 - `alertas-inflacao.test.ts` — Replica a rota POST /alertas-inflacao/[id]/dispensar. (~2326 tok)
+- `compras-mercado.test.ts` — sessao: requisicao (~1999 tok)
 - `compras-por-nota.test.ts` — sessao: req (~1076 tok)
 - `detalhe-negocio-plataforma.test.ts` — sessao: get, getAudit, post, preparar (~2321 tok)
 - `entregas.test.ts` — Declares criarProduto (~3292 tok)

@@ -76,5 +76,7 @@ describe("aplicarTenant", () => {
     }
     expect(aplicarTenant("PlanoSaas", "findMany", { where: { ativo: true } }, T).where).toEqual({ ativo: true })
     expect(() => aplicarTenant("PlanoSaas", "create", { data: {} }, T)).toThrow(/não é acessível/)
+    expect(aplicarTenant("ProdutoMercado", "findMany", { where: { comparavel: true } }, T).where).toEqual({ comparavel: true })
+    expect(() => aplicarTenant("OfertaMercado", "create", { data: {} }, T)).toThrow(/não é acessível/)
   })
 })

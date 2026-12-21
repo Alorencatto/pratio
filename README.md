@@ -14,6 +14,8 @@ pnpm db:migrate               # aplica as migrations
 pnpm db:seed                  # planos, dois tenants e catálogo de refeições
 pnpm db:seed:geral            # tenant Cozinha Demo com insumos, receitas, produtos, compras, clientes e pedidos
 pnpm db:seed:da-gabs          # tenant Da Gabs (fit): catálogo geral + insumos, receitas, produtos, clientes e pedidos fit
+pnpm coleta:mercados          # preços públicos de Super Pague Menos, São Vicente e Tenda em Salto/SP
+pnpm coleta:mercados farinha  # só esse alimento; --lista arquivo.txt lê um item por linha
 pnpm dev
 ```
 

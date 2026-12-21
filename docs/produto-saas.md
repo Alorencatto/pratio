@@ -2900,6 +2900,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D113 | Build da Vercel após o #216 | Só rebuild · recuperar P3009 | **Se `20261219120000_rendimento_real_receita` estiver marcada como falha, o `vercel-build` resolve o registro conforme o schema e aplica de novo** ([ADR 0101](decisoes/0101-prisma-generate-no-build-da-vercel.md)). |
 | D114 | Compras por fornecedor (#199, RF-504/RF-508) | Só categoria · alternar categoria/fornecedor | **Agrupar pelo `fornecedorSnapshot` da versão, com Sem fornecedor ao final; texto e PDF seguem o agrupamento; custo só para Dono e Gerente; botão Gerar lista da semana no topo da Produção** ([ADR 0102](decisoes/0102-compras-por-fornecedor.md)). |
 | D115 | Perdas e relatório de desperdício (#200, RF-801/RF-802/RF-908) | Só texto livre · motivo padronizado e relatório | **Motivo padronizado opcional na coluna `motivoPadrao` mantendo texto livre; obrigatório em `PERDA`; atalhos no item, no Hoje e no modo foco com baixa FEFO; relatório do período por motivo/item e % das compras recebidas fechando com o CMV real; Cozinha sem custos** ([ADR 0103](decisoes/0103-perdas-e-relatorio-de-desperdicio.md)). |
+| D116 | Monitor de preços de insumos (#224) | Atualizar custo · só comparar | **Coleta semanal compartilhada dos preços públicos de Super Pague Menos, São Vicente e Tenda em Salto/SP; catálogo global sem tenant; ligação e comparativo por tenant; sem alterar custo do insumo; Cozinha sem o módulo** ([ADR 0104](decisoes/0104-monitor-de-precos-de-mercado.md)). |
 
 ---
 

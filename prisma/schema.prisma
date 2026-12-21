@@ -267,6 +267,24 @@ enum OrigemPreco {
   IMPORTACAO
 }
 
+enum CodigoMercadoSalto {
+  PAGUE_MENOS
+  SAO_VICENTE
+  TENDA
+}
+
+enum StatusColetaMercado {
+  EM_ANDAMENTO
+  CONCLUIDA
+  FALHOU
+}
+
+enum StatusLigacaoInsumoMercado {
+  PENDENTE
+  CONFIRMADO
+  NAO_VENDIDO
+}
+
 enum OrigemCliente {
   VITRINE
   MANUAL
@@ -432,6 +450,7 @@ model Tenant {
   bloqueiosAgenda        BloqueioAgenda[]
   apelidosInsumo         ApelidoInsumo[]
   rascunhosCompra        RascunhoCompra[]
+  ligacoesInsumoMercado  LigacaoInsumoMercado[]
   conexoesCanalVenda     ConexaoCanalVenda[]
   pedidosExternos        PedidoExterno[]
   mapeamentosItemExterno MapeamentoItemExterno[]
@@ -814,6 +833,7 @@ model Insumo {
   compraItens        CompraItem[]
   listaComprasItens  ListaComprasItem[]
   apelidos           ApelidoInsumo[]
+  ligacoesMercado    LigacaoInsumoMercado[]
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
@@ -2340,4 +2360,114 @@ model CreditoExtraAssistente {
 
   @@index([tenantId, mesReferencia], map: "credito_extra_assistente_mes_idx")
   @@map("creditos_extra_assistente")
+}
+
+// ============================================================
+// CATÁLOGO GLOBAL DE MERCADOS (Salto/SP) — sem tenantId (#224)
+// ============================================================
+
+/** Loja de mercado monitorada em uma região. Dado público, compartilhado entre tenants. */
+model MercadoFonte {
+  id                 String             @id @default(cuid())
+  codigo             CodigoMercadoSalto @unique
+  nome               String
+  cidade             String
+  uf                 String
+  endereco           String
+  cep                String
+  urlBase            String
+  ultimaColetaOkEm   DateTime?
+  ultimaFalhaEm      DateTime?
+  ultimoErro         String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  produtos ProdutoMercado[]
+  coletas  ColetaMercado[]
+  ligacoes LigacaoInsumoMercado[]
+
+  @@map("mercados_fonte")
+}
+
+/** Produto do catálogo público de um mercado. Sem dado de tenant. */
+model ProdutoMercado {
+  id               String         @id @default(cuid())
+  fonteId          String
+  codigoExterno    String
+  nome             String
+  nomeNormalizado  String
+  url              String
+  tamanhoTexto     String?
+  quantidadeBase   Decimal?       @db.Decimal(12, 3)
+  unidadeBase      UnidadeMedida?
+  comparavel       Boolean        @default(false)
+  precoCentavos    Int?
+  coletadoEm       DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  fonte    MercadoFonte           @relation(fields: [fonteId], references: [id], onDelete: Cascade)
+  ofertas  OfertaMercado[]
+  ligacoes LigacaoInsumoMercado[]
+
+  @@unique([fonteId, codigoExterno])
+  @@index([fonteId, nomeNormalizado])
+  @@map("produtos_mercado")
+}
+
+/** Uma passagem de coleta de um mercado. O cursor permite retomar a varredura. */
+model ColetaMercado {
+  id             String              @id @default(cuid())
+  fonteId        String
+  status         StatusColetaMercado @default(EM_ANDAMENTO)
+  cursorIndice   Int                 @default(0)
+  filaUrls       Json
+  produtosLidos  Int                 @default(0)
+  erro           String?
+  iniciadaEm     DateTime            @default(now())
+  concluidaEm    DateTime?
+
+  fonte   MercadoFonte    @relation(fields: [fonteId], references: [id], onDelete: Cascade)
+  ofertas OfertaMercado[]
+
+  @@index([fonteId, iniciadaEm])
+  @@map("coletas_mercado")
+}
+
+/** Preço observado de um produto em uma coleta. Histórico global, sem tenant. */
+model OfertaMercado {
+  id                         String    @id @default(cuid())
+  coletaId                   String
+  produtoId                  String
+  precoCentavos              Int
+  precoPorUnidadeBaseCentavos Decimal? @db.Decimal(14, 6)
+  coletadoEm                 DateTime  @default(now())
+
+  coleta  ColetaMercado  @relation(fields: [coletaId], references: [id], onDelete: Cascade)
+  produto ProdutoMercado @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@unique([coletaId, produtoId])
+  @@index([produtoId, coletadoEm])
+  @@map("ofertas_mercado")
+}
+
+/** Ligação, por tenant, entre um insumo e um produto de mercado. */
+model LigacaoInsumoMercado {
+  id        String                      @id @default(cuid())
+  tenantId  String
+  insumoId  String
+  fonteId   String
+  produtoId String?
+  status    StatusLigacaoInsumoMercado  @default(PENDENTE)
+  createdAt DateTime                    @default(now())
+  updatedAt DateTime                    @updatedAt
+
+  tenant  Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  insumo  Insumo          @relation(fields: [insumoId], references: [id], onDelete: Cascade)
+  fonte   MercadoFonte    @relation(fields: [fonteId], references: [id], onDelete: Cascade)
+  produto ProdutoMercado? @relation(fields: [produtoId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, insumoId, fonteId])
+  @@index([tenantId, status])
+  @@map("ligacoes_insumo_mercado")
 }

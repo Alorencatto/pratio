@@ -61,6 +61,7 @@ Na validação local, rode apenas os testes unitários dos arquivos afetados, co
 pnpm dev | build | lint | typecheck | test | test:unit | test:isolamento
 # E2E sob demanda: pnpm test:e2e
 pnpm db:migrate | db:deploy | db:seed
+pnpm coleta:mercados          # preços públicos dos mercados de Salto/SP
 pnpm exec shadcn info          # Configuração do kit Base UI
 pnpm astryx component <Nome>   # Consulta de componentes legados
 docker compose up -d    # Postgres 16 + Mailpit (http://localhost:8025)

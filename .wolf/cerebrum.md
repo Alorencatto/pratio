@@ -18,8 +18,8 @@ budget_tokens: 2000
 - Responder sempre em português. Fonte de verdade: `docs/produto-saas.md` (seção 22 = guia de execução).
 - UI em shadcn/ui com Base UI nas rotas migradas (ADR 0092); Astryx nas entradas de LEGADO_ASTRYX. ESLint bloqueia mistura e style em DOM. Dinheiro em centavos; datas `@db.Date`.
 - Dados de negócio só via `prismaDoTenant`; model novo com `tenantId` entra em `MODELOS_COM_TENANT`.
+- [2026-12-21] #224: catálogo de mercados é global. Tenda confirma Salto pelo CEP público; se a página exigir CEP autenticado, o adaptador falha isolado. São Vicente: o slug de frios é `/frios-e-laticínios` (sem acento dá 404); a mercearia pagina e a farinha fica em `/trigo-1`; a coleta direcionada usa `/pesquisa?q=`. HTTP 429/503 retenta; 404 pontual segue. Rota shadcn nova precisa de `html:has(.compras-monitor)`. A coleta local sai por `pnpm coleta:mercados`; `no-console` só aceita `info` e `warn`. Coleta direcionada não pode ficar `EM_ANDAMENTO`, senão o cron retoma a fila filtrada.
 - [2026-12-19] MCP: `ContextoMcp` carrega `modulos` ativos na autenticação. Tools de Financeiro, Estoque e Nutrição recusam módulo desligado; marcações leves seguem o painel (sem exigir Estoque). ESLint `max-lines` 300 ignora linhas em branco/comentário — arquivos novos do catálogo devem nascer fatiados.
-- [2026-12-19] CommandPalette do Astryx trata falha de `search()` como lista vazia. Para o critério “Tentar de novo”, capture o erro no `searchSource`, mostre o estado em `emptySearchText` e recrie a source para repetir a consulta.
 - [2026-12-19] #204: o formulário de receita guarda o rendimento em `useState(inicial)`. Depois de aplicar a média, `router.refresh()` não atualiza o campo; recarregar a página. Pedido novo usa abas: o botão Adicionar só aparece em “2. Produtos”.
 - [2026-12-19] #199: o agrupamento da lista usa `fornecedorSnapshot`/`fornecedorPadrao` já projetado; texto e PDF pedem `?agrupar=fornecedor`. No e2e de produção, criar pedido pode abrir o diálogo da agenda (“Salvar mesmo assim”); no celular o clique em `#1` no kanban pode ser interceptado — navegar pelo `href`.
 - [2026-12-19] ADR e decisão da seção 19: conferir o próximo número livre na `main` antes de gravar. O #216 já tinha usado ADR 0099 e D111 quando o #152 chegou.
@@ -59,6 +59,8 @@ budget_tokens: 2000
 - [2026-12-04] ADR 0050: receitas como padrão de CRUD do backoffice; D74 na seção 19.
 - [2026-11-30] ADRs 0001-0005 em `docs/decisoes/` (bootstrap, Prisma 7, Sentry 11, auth S0, isolamento de tenant).
 - [2026-11-30] ADR 0006 (S1): onboarding marcado no AuditLog (sem coluna); configurações em duas chamadas PUT; RF-003 parcial; slug só no onboarding.
+
+- [2026-12-21] ADR 0105/D117 (#225): motor de preços de mercado usa regras determinísticas (tipo de produto, tamanho no nome/página, preço por unidade base), conjunto dourado em `pnpm avaliar:mercados` e fallback Crawl4AI + OpenRouter somente `:free` opt-in pela CLI (`--ia`). O pool gratuito do OpenRouter deu 429/timeout na medição ao vivo; adoção operacional da IA adiada, cron/tela permanecem determinísticos.
 
 - [2026-12-13] O Tailwind 4 no Pratio usa o loader do Turbopack. O dev em Webpack não gera as classes do kit shadcn. O CLI shadcn detecta a folha pela importação direta de tailwindcss; declare a ordem das camadas antes dela.
 

@@ -1,24 +1,23 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-19T10:58:44.974Z",
-    "fileCount": 887,
+    "lastScanned": "2026-12-21T11:52:34.651Z",
+    "fileCount": 945,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "122dfe040d5d04b06bf34270ae4fbcd3465d16bbd0ae0c9b040338753e68df67",
-    "storeUpdatedAt": "2026-12-19T10:58:44.980Z",
-    "rootHash": "3160580c201f5255"
+    "renderedHash": "c11aa9074670616a649990d0f0d56b10fd7165f5a569bd7097b07f666136269d",
+    "storeUpdatedAt": "2026-12-21T11:52:34.673Z",
+    "rootHash": "a0f1eb5058e863bf"
   },
   "files": {
     "AGENTS.md": {
       "description": "OpenWolf",
-      "tokens": 2313,
-      "hash": "fdbe2566c078b2ba",
-      "size": 9394,
-      "mtimeMs": 1796417319706.0652,
-      "updatedAt": "2026-12-06T23:11:35.038Z",
-      "source": "scan",
-      "importance": 0.1209
+      "tokens": 2471,
+      "hash": "f0b4d1f9e7eceb3c",
+      "size": 10035,
+      "mtimeMs": 1797852819954.4148,
+      "updatedAt": "2026-12-21T11:33:40.393Z",
+      "source": "hook"
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
@@ -32,11 +31,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 55840,
-      "hash": "863ca97bef0a855e",
-      "size": 228391,
-      "mtimeMs": 1797677784796.983,
-      "updatedAt": "2026-12-19T10:56:24.855Z",
+      "tokens": 56517,
+      "hash": "3bfe4ecf7d180c47",
+      "size": 231162,
+      "mtimeMs": 1797850507466.9119,
+      "updatedAt": "2026-12-21T10:55:07.667Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -60,14 +59,13 @@
       "importance": 0.1209
     },
     "app/globals.css": {
-      "description": "Styles: 10 rules, 5 vars",
-      "tokens": 3696,
-      "hash": "30911376fe97272a",
-      "size": 12992,
-      "mtimeMs": 1796581843290.0374,
-      "updatedAt": "2026-12-06T23:11:35.079Z",
-      "source": "scan",
-      "importance": 0.3265
+      "description": "Styles: 13 rules, 42 vars",
+      "tokens": 4219,
+      "hash": "3bd61a821b921494",
+      "size": 14823,
+      "mtimeMs": 1797850475907.9302,
+      "updatedAt": "2026-12-21T10:54:36.493Z",
+      "source": "hook"
     },
     "providers.tsx": {
       "description": "CHAVE_MODO_TEMA — uses useContext, useCallback",
@@ -378,31 +376,30 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 2589,
-      "hash": "38ca8b829c72eb0c",
-      "size": 10497,
-      "mtimeMs": 1797677788019.5168,
-      "updatedAt": "2026-12-19T10:56:28.071Z",
+      "tokens": 2761,
+      "hash": "2d6fe31f07284b79",
+      "size": 11189,
+      "mtimeMs": 1797850505783.702,
+      "updatedAt": "2026-12-21T10:55:05.941Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 13138,
-      "hash": "b2d8f60004a448fc",
-      "size": 53017,
-      "mtimeMs": 1797677913622.1487,
-      "updatedAt": "2026-12-19T10:58:33.679Z",
+      "tokens": 14040,
+      "hash": "0ea7bcd8cde952ee",
+      "size": 56645,
+      "mtimeMs": 1797853109040.2954,
+      "updatedAt": "2026-12-21T11:38:29.539Z",
       "source": "hook"
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 1234,
-      "hash": "fec59bb06d28ffb3",
-      "size": 5046,
-      "mtimeMs": 1796413279012.3274,
-      "updatedAt": "2026-12-06T23:11:35.124Z",
-      "source": "scan",
-      "importance": 0.1209
+      "tokens": 1282,
+      "hash": "b04e79f7ed1859ae",
+      "size": 5244,
+      "mtimeMs": 1797853109413.852,
+      "updatedAt": "2026-12-21T11:38:29.743Z",
+      "source": "hook"
     },
     "docs/decisoes/astryx-spike.md": {
       "description": "Spike técnico do design system Astryx (seção 21.10)",
@@ -2531,33 +2528,33 @@
     },
     "components/shell/navegacao.ts": {
       "description": "Cookie (não sensível) com a preferência de menu lateral recolhido; lido no servidor para não piscar ",
-      "tokens": 1470,
-      "hash": "36d59fded3682e94",
-      "size": 5179,
-      "mtimeMs": 1796753014632.9346,
-      "updatedAt": "2026-12-08T18:03:34.746Z",
+      "tokens": 1513,
+      "hash": "3a53291198f89bdc",
+      "size": 5332,
+      "mtimeMs": 1797850479385.7563,
+      "updatedAt": "2026-12-21T10:54:39.633Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ItemDeNavegacao",
           "kind": "section",
-          "startLine": 32,
-          "endLine": 40,
+          "startLine": 33,
+          "endLine": 41,
           "tokens": 71
         },
         {
           "name": "SecaoDeNavegacao",
           "kind": "section",
-          "startLine": 41,
-          "endLine": 88,
-          "tokens": 576
+          "startLine": 42,
+          "endLine": 90,
+          "tokens": 595
         },
         {
           "name": "navegacaoDoTenant",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 129,
-          "tokens": 540
+          "startLine": 91,
+          "endLine": 132,
+          "tokens": 562
         }
       ]
     },
@@ -11855,11 +11852,11 @@
     },
     "components/shell/icones-de-navegacao.ts": {
       "description": "Ícones exibidos quando o menu lateral está recolhido (só ícone).",
-      "tokens": 262,
-      "hash": "e65d3b90249087cd",
-      "size": 920,
-      "mtimeMs": 1796753015032.9739,
-      "updatedAt": "2026-12-08T18:03:35.139Z",
+      "tokens": 274,
+      "hash": "2b6e863ecce56c0c",
+      "size": 961,
+      "mtimeMs": 1797850478443.3652,
+      "updatedAt": "2026-12-21T10:54:38.697Z",
       "source": "hook"
     },
     "components/shell/navegacao-inferior.tsx": {
@@ -12451,13 +12448,12 @@
     },
     "package.json": {
       "description": "Node.js package manifest",
-      "tokens": 727,
-      "hash": "7e2349c1e12994fc",
-      "size": 2544,
-      "mtimeMs": 1796396220743.8823,
-      "updatedAt": "2026-12-06T23:11:35.123Z",
-      "source": "scan",
-      "importance": 0.1209
+      "tokens": 807,
+      "hash": "31087b05ff133f79",
+      "size": 2822,
+      "mtimeMs": 1797852816361.3567,
+      "updatedAt": "2026-12-21T11:33:36.984Z",
+      "source": "hook"
     },
     "proxy.ts": {
       "description": "Checagem LEVE de cookie (Next.js 16: `proxy.ts` substitui o `middleware.ts`). Não autoriza nada:",
@@ -12481,13 +12477,12 @@
     },
     "vercel.json": {
       "description": "",
-      "tokens": 106,
-      "hash": "d52c3dca4408f32d",
-      "size": 371,
-      "mtimeMs": 1796470684491.1472,
-      "updatedAt": "2026-12-06T23:11:35.124Z",
-      "source": "scan",
-      "importance": 0.1209
+      "tokens": 131,
+      "hash": "27e48c0f8da9bb8d",
+      "size": 457,
+      "mtimeMs": 1797850417473.7385,
+      "updatedAt": "2026-12-21T10:53:37.700Z",
+      "source": "hook"
     },
     "components/producao/painel-detalhe-produto.tsx": {
       "description": "Painel lateral com pedidos de origem, ficha técnica e insumos do cartão selecionado (RF-502/RF-505, #145).",
@@ -12975,12 +12970,12 @@
       "source": "hook"
     },
     "prisma/schema.prisma": {
-      "description": "Canal do assistente por chat (Telegram primeiro; WhatsApp depois). Genérico por design.",
-      "tokens": 19755,
-      "hash": "0e93dc15345e245f",
-      "size": 74213,
-      "mtimeMs": 1797108285601.2522,
-      "updatedAt": "2026-12-12T20:44:45.655Z",
+      "description": "Motivo padronizado de perda (#200). Texto livre permanece em `motivo`.",
+      "tokens": 21520,
+      "hash": "4809af3f5d753d99",
+      "size": 80843,
+      "mtimeMs": 1797850049295.61,
+      "updatedAt": "2026-12-21T10:47:29.509Z",
       "source": "hook"
     },
     "prisma/migrations/20261206070000_marcacao_producao_leve/migration.sql": {
@@ -12994,39 +12989,39 @@
     },
     "lib/tenant/regras-de-tenant.ts": {
       "description": "Models com coluna `tenantId` obrigatória (seção 9.3). O teste `prisma-tenant.test.ts` compara esta",
-      "tokens": 1463,
-      "hash": "1a572f5244c2df90",
-      "size": 5156,
-      "mtimeMs": 1797108395658.3706,
-      "updatedAt": "2026-12-12T20:46:35.717Z",
+      "tokens": 1505,
+      "hash": "0667cbe34f73e9e3",
+      "size": 5303,
+      "mtimeMs": 1797850050471.6418,
+      "updatedAt": "2026-12-21T10:47:30.802Z",
       "source": "hook",
       "symbols": [
         {
           "name": "exigirSemDivergencia",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 126,
+          "startLine": 128,
+          "endLine": 133,
           "tokens": 72
         },
         {
           "name": "comTenantNoWhere",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 133,
+          "startLine": 134,
+          "endLine": 140,
           "tokens": 108
         },
         {
           "name": "comTenantNaLinha",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 143,
+          "startLine": 141,
+          "endLine": 150,
           "tokens": 109
         },
         {
           "name": "aplicarTenant",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 177,
+          "startLine": 151,
+          "endLine": 184,
           "tokens": 418
         }
       ]
@@ -17041,19 +17036,19 @@
     },
     "lib/tenant/regras-de-tenant.test.ts": {
       "description": "Models que têm `tenantId String` obrigatório no schema.",
-      "tokens": 1080,
-      "hash": "2e05f08dfa566cb8",
-      "size": 3801,
-      "mtimeMs": 1797085049478.6938,
-      "updatedAt": "2026-12-12T14:17:29.532Z",
+      "tokens": 1146,
+      "hash": "ce35727b37be7dfb",
+      "size": 4035,
+      "mtimeMs": 1797850051438.052,
+      "updatedAt": "2026-12-21T10:47:31.596Z",
       "source": "hook",
       "symbols": [
         {
           "name": "modelosComTenantNoSchema",
           "kind": "fn",
           "startLine": 11,
-          "endLine": 81,
-          "tokens": 980
+          "endLine": 83,
+          "tokens": 1046
         }
       ]
     },
@@ -18947,6 +18942,1014 @@
       "size": 5494,
       "mtimeMs": 1797677919855.1924,
       "updatedAt": "2026-12-19T10:58:39.912Z",
+      "source": "hook"
+    },
+    "prisma/migrations/20261221120000_monitor_precos_mercado/migration.sql": {
+      "description": "CreateEnum",
+      "tokens": 1560,
+      "hash": "f51c31aa1b7f4422",
+      "size": 5849,
+      "mtimeMs": 1797850063152.9956,
+      "updatedAt": "2026-12-21T10:47:43.288Z",
+      "source": "hook"
+    },
+    "lib/domain/tamanho-pacote-mercado.ts": {
+      "description": "Extrai o tamanho do pacote a partir do nome ou da página.",
+      "tokens": 418,
+      "hash": "7758c4e4b557b51f",
+      "size": 1467,
+      "mtimeMs": 1797850065221.601,
+      "updatedAt": "2026-12-21T10:47:45.325Z",
+      "source": "hook"
+    },
+    "lib/domain/preco-mercado.ts": {
+      "description": "Converte reais (ex.: 5.99) para centavos inteiros.",
+      "tokens": 661,
+      "hash": "056781ef10752d28",
+      "size": 2320,
+      "mtimeMs": 1797850067410.183,
+      "updatedAt": "2026-12-21T10:47:47.490Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "reaisParaCentavos",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 24,
+          "tokens": 107
+        },
+        {
+          "name": "normalizarOfertaDeMercado",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 57,
+          "tokens": 260
+        },
+        {
+          "name": "diferencaPercentual",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 62,
+          "tokens": 86
+        },
+        {
+          "name": "menorPrecoComparavel",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 68,
+          "tokens": 76
+        }
+      ]
+    },
+    "lib/domain/sugestao-produto-mercado.ts": {
+      "description": "Sugere produtos do mercado pelo nome do insumo. O usuário confirma depois.",
+      "tokens": 513,
+      "hash": "4211acad1ebe3504",
+      "size": 1795,
+      "mtimeMs": 1797850699850.7002,
+      "updatedAt": "2026-12-21T10:58:20.038Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "tokens",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 23,
+          "tokens": 44
+        },
+        {
+          "name": "confianca",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 32,
+          "tokens": 114
+        },
+        {
+          "name": "sugerirProdutosParaInsumo",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 58,
+          "tokens": 264
+        }
+      ]
+    },
+    "lib/domain/robots-mercado.ts": {
+      "description": "Prefixos e trechos que o adaptador não pode pedir.",
+      "tokens": 372,
+      "hash": "55824772b07e7236",
+      "size": 1301,
+      "mtimeMs": 1797850071829.9272,
+      "updatedAt": "2026-12-21T10:47:51.916Z",
+      "source": "hook"
+    },
+    "lib/domain/tamanho-pacote-mercado.test.ts": {
+      "description": "",
+      "tokens": 266,
+      "hash": "6d2c25a15a2ad4ee",
+      "size": 937,
+      "mtimeMs": 1797850072642.0525,
+      "updatedAt": "2026-12-21T10:47:52.740Z",
+      "source": "hook"
+    },
+    "lib/domain/preco-mercado.test.ts": {
+      "description": "Declares umKg",
+      "tokens": 399,
+      "hash": "cdf99008f11bda53",
+      "size": 1402,
+      "mtimeMs": 1797850074467.1206,
+      "updatedAt": "2026-12-21T10:47:54.554Z",
+      "source": "hook"
+    },
+    "lib/domain/sugestao-produto-mercado.test.ts": {
+      "description": "Declares sugestoes",
+      "tokens": 157,
+      "hash": "b7d431789b9fa1bb",
+      "size": 549,
+      "mtimeMs": 1797850075510.8296,
+      "updatedAt": "2026-12-21T10:47:55.638Z",
+      "source": "hook"
+    },
+    "lib/domain/robots-mercado.test.ts": {
+      "description": "Declares regras",
+      "tokens": 262,
+      "hash": "ad9ac5276daa3674",
+      "size": 918,
+      "mtimeMs": 1797850076606.9736,
+      "updatedAt": "2026-12-21T10:47:56.703Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/tipos.ts": {
+      "description": "Exports FetchMercado, OfertaColetada, ResultadoListaUrls, AdaptadorMercado + 5 more",
+      "tokens": 257,
+      "hash": "2dae9997a13e0e71",
+      "size": 898,
+      "mtimeMs": 1797850393173.8638,
+      "updatedAt": "2026-12-21T10:53:13.329Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/http-mercado.ts": {
+      "description": "API routes: GET (1 endpoints)",
+      "tokens": 661,
+      "hash": "9ed62ef8d92e1426",
+      "size": 2311,
+      "mtimeMs": 1797853923038.478,
+      "updatedAt": "2026-12-21T11:52:03.301Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ErroHttpMercado",
+          "kind": "class",
+          "startLine": 8,
+          "endLine": 19,
+          "tokens": 75
+        },
+        {
+          "name": "ehUrlInexistente",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 23,
+          "tokens": 43
+        },
+        {
+          "name": "esperaDoRetry",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 34,
+          "tokens": 109
+        },
+        {
+          "name": "buscarTextoPublico",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 69,
+          "tokens": 325
+        },
+        {
+          "name": "esperar",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 75,
+          "tokens": 54
+        }
+      ]
+    },
+    "lib/integrations/mercados/pague-menos.ts": {
+      "description": "Exports extrairUrlsDoSitemapProdutos, extrairSitemapsDeProduto, extrairOfertaPagueMenos, adaptadorPa",
+      "tokens": 769,
+      "hash": "d0791efeb6a4659b",
+      "size": 2694,
+      "mtimeMs": 1797850392048.8684,
+      "updatedAt": "2026-12-21T10:53:12.179Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "extrairUrlsDoSitemapProdutos",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 13,
+          "tokens": 50
+        },
+        {
+          "name": "extrairSitemapsDeProduto",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 17,
+          "tokens": 53
+        },
+        {
+          "name": "extrairOfertaPagueMenos",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 31,
+          "tokens": 189
+        },
+        {
+          "name": "tentarCepSalto",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 65,
+          "tokens": 365
+        }
+      ]
+    },
+    "lib/integrations/mercados/sao-vicente.ts": {
+      "description": "Caminhos de subcategoria publicados no menu da loja.",
+      "tokens": 1646,
+      "hash": "d6290b19297c2ff4",
+      "size": 5779,
+      "mtimeMs": 1797853947764.4805,
+      "updatedAt": "2026-12-21T11:52:27.997Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "decodificarHtml",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 56,
+          "tokens": 249
+        },
+        {
+          "name": "jsonDaGrade",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 73,
+          "tokens": 147
+        },
+        {
+          "name": "extrairProdutosSaoVicente",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 97,
+          "tokens": 228
+        },
+        {
+          "name": "extrairCaminhosCategoriaSaoVicente",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 109,
+          "tokens": 121
+        },
+        {
+          "name": "urlPesquisaSaoVicente",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 115,
+          "tokens": 51
+        },
+        {
+          "name": "tamanhoDaPaginaSaoVicente",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 122,
+          "tokens": 94
+        },
+        {
+          "name": "urlComPaginacaoSaoVicente",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 147,
+          "tokens": 304
+        },
+        {
+          "name": "lerCategoriaSaoVicente",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 181,
+          "tokens": 302
+        }
+      ]
+    },
+    "lib/integrations/mercados/tenda.ts": {
+      "description": "Exports extrairUrlsSitemapTenda, extrairOfertaTenda, tendaExigeCepParaPreco, adaptadorTenda",
+      "tokens": 789,
+      "hash": "e6fc11111c3706a5",
+      "size": 2770,
+      "mtimeMs": 1797850551051.5896,
+      "updatedAt": "2026-12-21T10:55:51.163Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "extrairUrlsSitemapTenda",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 14,
+          "tokens": 52
+        },
+        {
+          "name": "extrairOfertaTenda",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 30,
+          "tokens": 199
+        },
+        {
+          "name": "tendaExigeCepParaPreco",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 36,
+          "tokens": 57
+        },
+        {
+          "name": "confirmarLojaSalto",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 67,
+          "tokens": 338
+        }
+      ]
+    },
+    "lib/integrations/mercados/adaptadores.ts": {
+      "description": "Exports ADAPTADORES_MERCADO",
+      "tokens": 94,
+      "hash": "6ab0383a272e6efe",
+      "size": 326,
+      "mtimeMs": 1797850091321.941,
+      "updatedAt": "2026-12-21T10:48:11.441Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/pague-menos.test.ts": {
+      "description": "Declares html",
+      "tokens": 313,
+      "hash": "c19e7a0dcb1aef3a",
+      "size": 1097,
+      "mtimeMs": 1797850092688.331,
+      "updatedAt": "2026-12-21T10:48:12.781Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/tenda.test.ts": {
+      "description": "Declares html",
+      "tokens": 523,
+      "hash": "a3e5ccc852b98086",
+      "size": 1836,
+      "mtimeMs": 1797850398061.7957,
+      "updatedAt": "2026-12-21T10:53:18.167Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/sao-vicente.test.ts": {
+      "description": "Declares html",
+      "tokens": 669,
+      "hash": "a5cbed610ad26fe7",
+      "size": 2357,
+      "mtimeMs": 1797853950641.2368,
+      "updatedAt": "2026-12-21T11:52:30.820Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/fontes-mercado.ts": {
+      "description": "Garante as três lojas de Salto no catálogo global.",
+      "tokens": 384,
+      "hash": "d56092d1884f2962",
+      "size": 1350,
+      "mtimeMs": 1797850116369.067,
+      "updatedAt": "2026-12-21T10:48:36.466Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/gravar-oferta-mercado.ts": {
+      "description": "Grava produto e oferta no catálogo global. Não toca em Insumo.",
+      "tokens": 571,
+      "hash": "6764f92df9103a53",
+      "size": 2000,
+      "mtimeMs": 1797850118525.899,
+      "updatedAt": "2026-12-21T10:48:38.610Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "gravarOfertaDeMercado",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 53,
+          "tokens": 473
+        }
+      ]
+    },
+    "lib/domain/coleta-mercado.ts": {
+      "description": "Decide se o cron diário retoma, inicia o ciclo semanal ou não faz nada.",
+      "tokens": 258,
+      "hash": "b206413c27bc9459",
+      "size": 904,
+      "mtimeMs": 1797850399118.8506,
+      "updatedAt": "2026-12-21T10:53:19.210Z",
+      "source": "hook"
+    },
+    "lib/domain/coleta-mercado.test.ts": {
+      "description": "Declares agora",
+      "tokens": 388,
+      "hash": "fa89045ac74bd312",
+      "size": 1357,
+      "mtimeMs": 1797850400731.789,
+      "updatedAt": "2026-12-21T10:53:20.823Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/coleta-mercados.ts": {
+      "description": "Coleta compartilhada de Salto. Um mercado falha e os outros seguem. Não grava Insumo.",
+      "tokens": 1468,
+      "hash": "004a4d38313f7e1d",
+      "size": 5137,
+      "mtimeMs": 1797853931665.5383,
+      "updatedAt": "2026-12-21T11:52:11.919Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "filaDe",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 26,
+          "tokens": 43
+        },
+        {
+          "name": "coletaEmAndamento",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 54
+        },
+        {
+          "name": "iniciarColeta",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 40,
+          "tokens": 85
+        },
+        {
+          "name": "avancarColeta",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 89,
+          "tokens": 432
+        },
+        {
+          "name": "marcarFalha",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 105,
+          "tokens": 170
+        },
+        {
+          "name": "executarColetaDeMercados",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 147,
+          "tokens": 477
+        }
+      ]
+    },
+    "app/api/cron/coleta-mercados/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 247,
+      "hash": "4e8e321c78aef7ef",
+      "size": 864,
+      "mtimeMs": 1797850416298.6655,
+      "updatedAt": "2026-12-21T10:53:36.531Z",
+      "source": "hook"
+    },
+    "lib/schemas/compras-mercado.ts": {
+      "description": "Zod schemas: esquemaFiltrosComparativo, esquemaFiltrosLigacoes, esquemaAtualizacaoMercado, esquemaLi",
+      "tokens": 526,
+      "hash": "312a32ba93330e47",
+      "size": 1841,
+      "mtimeMs": 1797853075460.6995,
+      "updatedAt": "2026-12-21T11:37:56.348Z",
+      "source": "hook"
+    },
+    "lib/services/compras-mercado.ts": {
+      "description": "Comparativo de preços públicos com o custo cadastrado. Sempre no tenant da sessão.",
+      "tokens": 2984,
+      "hash": "b2bb9fbbf5e496e8",
+      "size": 10447,
+      "mtimeMs": 1797853083297.069,
+      "updatedAt": "2026-12-21T11:38:03.551Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "numero",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 62
+        },
+        {
+          "name": "dataIso",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 19,
+          "tokens": 32
+        },
+        {
+          "name": "precoExibicao",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 25,
+          "tokens": 90
+        },
+        {
+          "name": "listarComparativoDeMercado",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 147,
+          "tokens": 1305
+        },
+        {
+          "name": "listarLigacoesDeMercado",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 192,
+          "tokens": 511
+        },
+        {
+          "name": "salvarLigacaoDeMercado",
+          "kind": "fn",
+          "startLine": 193,
+          "endLine": 223,
+          "tokens": 351
+        },
+        {
+          "name": "sugerirProdutosDoMercado",
+          "kind": "fn",
+          "startLine": 224,
+          "endLine": 236,
+          "tokens": 148
+        },
+        {
+          "name": "listarHistoricoDeOferta",
+          "kind": "fn",
+          "startLine": 237,
+          "endLine": 263,
+          "tokens": 308
+        }
+      ]
+    },
+    "lib/services/compras-mercado-atualizacao.ts": {
+      "description": "Disparo manual global: a coleta é compartilhada e só pode começar uma vez a cada 24 h.",
+      "tokens": 255,
+      "hash": "a35ba024025973ea",
+      "size": 894,
+      "mtimeMs": 1797850434350.1514,
+      "updatedAt": "2026-12-21T10:53:54.511Z",
+      "source": "hook"
+    },
+    "app/api/v1/compras/comparativo/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 198,
+      "hash": "3635df2084b84229",
+      "size": 691,
+      "mtimeMs": 1797850435035.195,
+      "updatedAt": "2026-12-21T10:53:55.185Z",
+      "source": "hook"
+    },
+    "app/api/v1/compras/ligacoes/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 286,
+      "hash": "a708d34fac158a1a",
+      "size": 999,
+      "mtimeMs": 1797850435982.2751,
+      "updatedAt": "2026-12-21T10:53:56.181Z",
+      "source": "hook"
+    },
+    "app/api/v1/compras/historico/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 206,
+      "hash": "5af1fe0f45d88534",
+      "size": 721,
+      "mtimeMs": 1797850436706.0547,
+      "updatedAt": "2026-12-21T10:53:56.877Z",
+      "source": "hook"
+    },
+    "app/api/v1/compras/sugestoes/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 203,
+      "hash": "fb7bb87af737297b",
+      "size": 709,
+      "mtimeMs": 1797850437497.5193,
+      "updatedAt": "2026-12-21T10:53:57.657Z",
+      "source": "hook"
+    },
+    "app/api/v1/compras/atualizar/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 314,
+      "hash": "a1913d4c8b2f07c1",
+      "size": 1097,
+      "mtimeMs": 1797853078371.4934,
+      "updatedAt": "2026-12-21T11:37:59.217Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/coleta-mercados-manual.ts": {
+      "description": "Disparo manual global: a coleta é compartilhada e só pode começar uma vez a cada 24 h.",
+      "tokens": 248,
+      "hash": "5cace47e0fd26e2e",
+      "size": 871,
+      "mtimeMs": 1797850441774.1514,
+      "updatedAt": "2026-12-21T10:54:01.969Z",
+      "source": "hook"
+    },
+    "components/comuns-v2/esqueleto-de-lista.tsx": {
+      "description": "Esqueleto de carregamento das rotas no kit novo.",
+      "tokens": 133,
+      "hash": "9db0194fe718e62e",
+      "size": 465,
+      "mtimeMs": 1797850457407.2944,
+      "updatedAt": "2026-12-21T10:54:17.508Z",
+      "source": "hook"
+    },
+    "components/compras/formatacao.ts": {
+      "description": "Exports formatarPrecoDeExibicao, formatarDataCurta, formatarPercentual",
+      "tokens": 188,
+      "hash": "60341689b6c68e49",
+      "size": 663,
+      "mtimeMs": 1797850458424.8328,
+      "updatedAt": "2026-12-21T10:54:18.576Z",
+      "source": "hook"
+    },
+    "components/compras/tipos.ts": {
+      "description": "Exports PrecoExibicao, MercadoComparativo, ItemComparativo, FonteComparativo + 3 more",
+      "tokens": 369,
+      "hash": "5826fb3e72e3f9c4",
+      "size": 1291,
+      "mtimeMs": 1797850459913.8757,
+      "updatedAt": "2026-12-21T10:54:20.062Z",
+      "source": "hook"
+    },
+    "components/compras/tabela-comparativo.tsx": {
+      "description": "CelulaMercado — renders table",
+      "tokens": 825,
+      "hash": "53b1377e6be048de",
+      "size": 2892,
+      "mtimeMs": 1797850462444.6392,
+      "updatedAt": "2026-12-21T10:54:22.540Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CelulaMercado",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 28,
+          "tokens": 219
+        },
+        {
+          "name": "TabelaComparativo",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 82,
+          "tokens": 500
+        }
+      ]
+    },
+    "components/compras/lista-ligacoes.tsx": {
+      "description": "ListaLigacoes — renders table",
+      "tokens": 1020,
+      "hash": "8150974e2edfd646",
+      "size": 3581,
+      "mtimeMs": 1797850466884.3943,
+      "updatedAt": "2026-12-21T10:54:26.999Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ListaLigacoes",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 93,
+          "tokens": 911
+        }
+      ]
+    },
+    "components/compras/painel-compras.tsx": {
+      "description": "PainelCompras",
+      "tokens": 2248,
+      "hash": "72169776f1b2d0a1",
+      "size": 7888,
+      "mtimeMs": 1797853238775.2239,
+      "updatedAt": "2026-12-21T11:40:38.974Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PainelCompras",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 209,
+          "tokens": 2007
+        }
+      ]
+    },
+    "app/(app)/compras/page.tsx": {
+      "description": "metadata",
+      "tokens": 435,
+      "hash": "3c2dc1a1342784ec",
+      "size": 1521,
+      "mtimeMs": 1797853106796.951,
+      "updatedAt": "2026-12-21T11:38:27.121Z",
+      "source": "hook"
+    },
+    "app/(app)/compras/loading.tsx": {
+      "description": "CarregandoCompras",
+      "tokens": 45,
+      "hash": "43b81882f70ce441",
+      "size": 156,
+      "mtimeMs": 1797850474343.5718,
+      "updatedAt": "2026-12-21T10:54:35.501Z",
+      "source": "hook"
+    },
+    "app/(app)/compras/error.tsx": {
+      "description": "ErroDeCompras",
+      "tokens": 172,
+      "hash": "45838cec18a118fc",
+      "size": 605,
+      "mtimeMs": 1797850475730.501,
+      "updatedAt": "2026-12-21T10:54:36.344Z",
+      "source": "hook"
+    },
+    "lib/services/compras-mercado.test.ts": {
+      "description": "Declares findMany",
+      "tokens": 290,
+      "hash": "d3d131c3b175efd7",
+      "size": 1016,
+      "mtimeMs": 1797850490822.6409,
+      "updatedAt": "2026-12-21T10:54:50.939Z",
+      "source": "hook"
+    },
+    "tests/integracao/compras-mercado.test.ts": {
+      "description": "sessao: requisicao",
+      "tokens": 1999,
+      "hash": "aa66247512ab1d18",
+      "size": 7003,
+      "mtimeMs": 1797850497565.6917,
+      "updatedAt": "2026-12-21T10:54:57.686Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "requisicao",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 160,
+          "tokens": 1760
+        }
+      ]
+    },
+    "tests/e2e/compras.spec.ts": {
+      "description": "Declares semearComparativo",
+      "tokens": 1214,
+      "hash": "ee332add6715fb2c",
+      "size": 4253,
+      "mtimeMs": 1797850502087.824,
+      "updatedAt": "2026-12-21T10:55:02.182Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "semearComparativo",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 84,
+          "tokens": 1141
+        }
+      ]
+    },
+    "docs/decisoes/0104-monitor-de-precos-de-mercado.md": {
+      "description": "0104 — Monitor de preços públicos de mercado em Salto",
+      "tokens": 710,
+      "hash": "86648c83a7b02bba",
+      "size": 2912,
+      "mtimeMs": 1797853954502.4377,
+      "updatedAt": "2026-12-21T11:52:34.650Z",
+      "source": "hook"
+    },
+    "components/ui/tabs.tsx": {
+      "description": "Tabs",
+      "tokens": 990,
+      "hash": "a9ab1a271a76b6f5",
+      "size": 3464,
+      "mtimeMs": 1797850569713.9148,
+      "updatedAt": "2026-12-21T10:56:09.948Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Tabs",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 39,
+          "tokens": 223
+        },
+        {
+          "name": "TabsList",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 54,
+          "tokens": 93
+        },
+        {
+          "name": "TabsTrigger",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 70,
+          "tokens": 540
+        },
+        {
+          "name": "TabsContent",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 82,
+          "tokens": 88
+        }
+      ]
+    },
+    "components/ui/badge.tsx": {
+      "description": "badgeVariants",
+      "tokens": 546,
+      "hash": "ff1c29e970145bea",
+      "size": 1911,
+      "mtimeMs": 1797850569713.928,
+      "updatedAt": "2026-12-21T10:56:09.893Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Badge",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 52,
+          "tokens": 125
+        }
+      ]
+    },
+    "lib/services/plataforma/coleta-mercados-cli.ts": {
+      "description": "Lê as flags do disparo local da coleta.",
+      "tokens": 1454,
+      "hash": "3971ad8fa1a3d58e",
+      "size": 5104,
+      "mtimeMs": 1797853050380.729,
+      "updatedAt": "2026-12-21T11:37:30.509Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "lerArgumentosDaColetaCli",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 78,
+          "tokens": 292
+        },
+        {
+          "name": "linhaDoResultado",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 85,
+          "tokens": 115
+        },
+        {
+          "name": "alimentosPedidos",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 91,
+          "tokens": 97
+        },
+        {
+          "name": "executarColetaPelaLinhaDeComando",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 147,
+          "tokens": 564
+        }
+      ]
+    },
+    "scripts/coleta-mercados.ts": {
+      "description": "Declares codigo",
+      "tokens": 65,
+      "hash": "0eea0137e6c8ef0a",
+      "size": 226,
+      "mtimeMs": 1797852809686.2144,
+      "updatedAt": "2026-12-21T11:33:30.200Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/coleta-mercados-cli.test.ts": {
+      "description": "Declares executar",
+      "tokens": 846,
+      "hash": "2f519114bfc4d3ec",
+      "size": 2975,
+      "mtimeMs": 1797853053818.5435,
+      "updatedAt": "2026-12-21T11:37:33.943Z",
+      "source": "hook"
+    },
+    "lib/domain/filtro-alimento-mercado.ts": {
+      "description": "Lê um arquivo de lista: um alimento por linha, ignorando vazio e comentário.",
+      "tokens": 489,
+      "hash": "b55e8228d354041e",
+      "size": 1715,
+      "mtimeMs": 1797853032826.8657,
+      "updatedAt": "2026-12-21T11:37:12.956Z",
+      "source": "hook"
+    },
+    "lib/domain/filtro-alimento-mercado.test.ts": {
+      "description": "",
+      "tokens": 345,
+      "hash": "a0b4913ae86fc47b",
+      "size": 1223,
+      "mtimeMs": 1797853034397.0037,
+      "updatedAt": "2026-12-21T11:37:14.540Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/coleta-mercados-direcionada.ts": {
+      "description": "Coleta só os alimentos pedidos. Não retoma nem encerra o ciclo semanal do catálogo.",
+      "tokens": 1139,
+      "hash": "c4e983a021217070",
+      "size": 3991,
+      "mtimeMs": 1797853934097.2395,
+      "updatedAt": "2026-12-21T11:52:14.299Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "urlsDaSelecao",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 21,
+          "tokens": 105
+        },
+        {
+          "name": "executarColetaDirecionadaDeMercados",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 98,
+          "tokens": 836
+        }
+      ]
+    },
+    "lib/services/compras-mercado-selecao.ts": {
+      "description": "Listas do tenant da sessão para filtrar o comparativo.",
+      "tokens": 563,
+      "hash": "25ca4036e794f63c",
+      "size": 1970,
+      "mtimeMs": 1797853073061.337,
+      "updatedAt": "2026-12-21T11:37:54.035Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "listarListasDoComparativo",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 20,
+          "tokens": 92
+        },
+        {
+          "name": "listaDoTenant",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 34,
+          "tokens": 125
+        },
+        {
+          "name": "idsDosInsumosDaLista",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 40,
+          "tokens": 83
+        },
+        {
+          "name": "alimentosDaSelecaoDeCompras",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 57,
+          "tokens": 165
+        }
+      ]
+    },
+    "app/api/v1/compras/listas/route.ts": {
+      "description": "Next.js API route",
+      "tokens": 143,
+      "hash": "a76cbe6044d0ab09",
+      "size": 498,
+      "mtimeMs": 1797853077078.6257,
+      "updatedAt": "2026-12-21T11:37:58.220Z",
+      "source": "hook"
+    },
+    "lib/services/compras-mercado-selecao.test.ts": {
+      "description": "Declares listaFindMany",
+      "tokens": 416,
+      "hash": "286480d3914601ae",
+      "size": 1457,
+      "mtimeMs": 1797853080830.2795,
+      "updatedAt": "2026-12-21T11:38:01.915Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/http-mercado.test.ts": {
+      "description": "Declares fetchFn",
+      "tokens": 284,
+      "hash": "e67e87155234e934",
+      "size": 992,
+      "mtimeMs": 1797853948106.2214,
+      "updatedAt": "2026-12-21T11:52:28.358Z",
       "source": "hook"
     }
   },

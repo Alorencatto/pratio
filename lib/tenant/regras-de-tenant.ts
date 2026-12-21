@@ -43,6 +43,7 @@ export const MODELOS_COM_TENANT: ReadonlySet<string> = new Set([
   "InsumoAlergenico",
   "ProdutoAlergenico",
   "InsumoPrecoHistorico",
+  "LigacaoInsumoMercado",
   "LancamentoFinanceiro",
   "ListaCompras",
   "ListaComprasItem",
@@ -86,6 +87,10 @@ const MODELOS_GLOBAIS_SOMENTE_LEITURA: ReadonlySet<string> = new Set([
   "Nutriente",
   "AlimentoReferencia",
   "AlimentoReferenciaNutriente",
+  "MercadoFonte",
+  "ProdutoMercado",
+  "ColetaMercado",
+  "OfertaMercado",
 ])
 
 const OPERACOES_DE_LEITURA_E_ALTERACAO = new Set([

@@ -1,0 +1,227 @@
+{
+  "versao": 1,
+  "data": "2026-12-21",
+  "descricao": "Conjunto dourado do monitor de preços públicos de Salto/SP (#225). Produtos reais das três lojas, com rótulos revisados para sugestão, tamanho de pacote, extração na página pública e detecção de falha de parser. O custo do insumo não é alterado.",
+  "baseline": {
+    "medidoEm": "2026-12-21",
+    "descricao": "Regras e adaptadores anteriores à #225 avaliados neste mesmo conjunto: 51 sugestões (20 relevantes), 5/12 tamanhos, 1/4 páginas (apenas o caso sem tamanho) e 1/3 falhas (só o erro genérico de CEP da Tenda; Pague Menos e São Vicente devolviam lista vazia sem sinalizar parser).",
+    "sugestaoPrecisao": 0.3922,
+    "sugestaoTotal": 51,
+    "sugestaoRelevantes": 20,
+    "tamanhoAcertos": 5,
+    "tamanhoTotal": 12,
+    "paginaAcertos": 1,
+    "paginaTotal": 4,
+    "falhasDetectadas": 1,
+    "falhasTotal": 3
+  },
+  "sugestoes": [
+    {
+      "insumo": "Farinha de trigo",
+      "candidatos": [
+        { "id": "ft-pm-1", "nome": "Farinha de Trigo Dona Benta Tradicional 1kg", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "ft-pm-2", "nome": "Farinha de Trigo Integral Famiglia Venturelli 1kg", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "ft-sv-1", "nome": "Farinha De Trigo Dona Benta Papel 1kg", "mercado": "SAO_VICENTE", "relevante": true },
+        { "id": "ft-td-1", "nome": "Farinha de Trigo Especial Nita 25Kg", "mercado": "TENDA", "relevante": true },
+        { "id": "fl-pm-1", "nome": "Farinha Láctea Nestlé Tradicional 210g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "bi-pm-1", "nome": "Biscoito de Maizena Marilan com Farinha Láctea 300g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "fr-pm-1", "nome": "Farinha de Rosca Angélica 500g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "fm-sv-1", "nome": "Farinha De Milho Yoki Kimilho Sem Sal 500g", "mercado": "SAO_VICENTE", "relevante": false }
+      ]
+    },
+    {
+      "insumo": "Açúcar refinado",
+      "candidatos": [
+        { "id": "ac-sv-1", "nome": "Açúcar Refinado União Pacote 1kg", "mercado": "SAO_VICENTE", "relevante": true },
+        { "id": "ag-pm-1", "nome": "Água Tônica Schweppes sem Açúcar 350ml", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "be-pm-1", "nome": "Bebida Vegetal Notco Not Milk Zero Açúcar 1l", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "re-pm-1", "nome": "Refrigerante Coca-cola Zero Açúcar 1l", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "en-td-1", "nome": "Energético Zero Açúcar Monster Lata 473ml", "mercado": "TENDA", "relevante": false }
+      ]
+    },
+    {
+      "insumo": "Leite integral",
+      "candidatos": [
+        { "id": "li-pm-1", "nome": "Leite Integral Longa Vida Italac 1l", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "li-pm-2", "nome": "Leite Longa Vida Parmalat Integral 1l", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "li-pm-3", "nome": "Leite Pasteurizado Integral Xandô A2a2 1l", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "lp-pm-1", "nome": "Leite em Pó Ninho Integral 380g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "cr-pm-1", "nome": "Creme de Leite Piracanjuba 200g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "ce-pm-1", "nome": "Cereal Matinal Corn Flakes Integral Original 190g", "mercado": "PAGUE_MENOS", "relevante": false }
+      ]
+    },
+    {
+      "insumo": "Óleo de soja",
+      "candidatos": [
+        { "id": "os-pm-1", "nome": "Óleo de Soja Liza 900ml", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "os-sv-1", "nome": "óleo De Soja Cocomar Pet 900ml", "mercado": "SAO_VICENTE", "relevante": true },
+        { "id": "oc-pm-1", "nome": "Óleo de Canola Liza 900ml", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "om-pm-1", "nome": "Óleo de Milho Liza 900ml", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "az-pm-1", "nome": "Azeite de Oliva Borges Extra Virgem 500ml", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "ba-pm-1", "nome": "Barril de Cerveja Heineken 5l", "mercado": "PAGUE_MENOS", "relevante": false }
+      ]
+    },
+    {
+      "insumo": "Molho de tomate",
+      "candidatos": [
+        { "id": "mt-pm-1", "nome": "Molho de Tomate Fugini Tradicional 300g", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "mt-pm-2", "nome": "Molho de Tomate Predilecta Tradicional 300g", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "mt-td-1", "nome": "Molho de Tomate Refogado Tradicional Predilecta 300g", "mercado": "TENDA", "relevante": true },
+        { "id": "ex-pm-1", "nome": "Extrato de Tomate Elefante 300g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "mb-pm-1", "nome": "Molho Barbecue Heinz 397g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "po-pm-1", "nome": "Polpa de Tomate Pomodoro 520g", "mercado": "PAGUE_MENOS", "relevante": false }
+      ]
+    },
+    {
+      "insumo": "Manteiga",
+      "candidatos": [
+        { "id": "ma-pm-1", "nome": "Manteiga Extra Batavo com Sal 200g", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "ma-pm-2", "nome": "Manteiga Extra Batavo sem Sal 200g", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "co-pm-1", "nome": "Couve Manteiga Campo Alegre Unidade", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "mg-pm-1", "nome": "Margarina Claybom Sabor Manteiga com Sal 1kg", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "mg-pm-2", "nome": "Margarina Amanteigada Becel com Sal 500g", "mercado": "PAGUE_MENOS", "relevante": false }
+      ]
+    },
+    {
+      "insumo": "Fermento em pó químico",
+      "candidatos": [
+        { "id": "fe-pm-1", "nome": "Fermento em Pó Dona Benta Fermix 10g", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "fe-pm-2", "nome": "Fermento em Pó Dr. Oetker 100g", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "ca-td-1", "nome": "Café em pó 3 Corações Tradicional 500g", "mercado": "TENDA", "relevante": false },
+        { "id": "ch-pm-1", "nome": "Chocolate em Pó Dr. Oetker Cacau 150g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "de-td-1", "nome": "Detergente em Pó para Roupas Urca Concentrado - 800g", "mercado": "TENDA", "relevante": false },
+        { "id": "le-pm-1", "nome": "Leite em Pó Desnatado Itambé Instantâneo 200g", "mercado": "PAGUE_MENOS", "relevante": false }
+      ]
+    },
+    {
+      "insumo": "Aveia em flocos",
+      "candidatos": [
+        { "id": "av-pm-1", "nome": "Aveia Quaker Flocos Finos 165g", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "av-pm-2", "nome": "Aveia Quaker Flocos Regulares 450g", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "fa-sv-1", "nome": "Farinha Aveia Kisabor Integral 165g", "mercado": "SAO_VICENTE", "relevante": false },
+        { "id": "fa-pm-1", "nome": "Farinha de Aveia Integral Quaker 450g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "ba-pm-1", "nome": "Bacon Defumado Sadia em Cubos 140g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "ce-pm-1", "nome": "Cereal Matinal Corn Flakes Integral Original 190g", "mercado": "PAGUE_MENOS", "relevante": false }
+      ]
+    },
+    {
+      "insumo": "Iogurte natural integral",
+      "candidatos": [
+        { "id": "io-pm-1", "nome": "Iogurte Integral Atilatte Zero Lactose 170g", "mercado": "PAGUE_MENOS", "relevante": true },
+        { "id": "ig-pm-1", "nome": "Iogurte Grego Vigor Tradicional Zero 90g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "ce-pm-1", "nome": "Cereal Matinal Corn Flakes Integral Original 190g", "mercado": "PAGUE_MENOS", "relevante": false },
+        { "id": "av-sv-1", "nome": "Farinha Aveia Vitao Integral 170g", "mercado": "SAO_VICENTE", "relevante": false },
+        { "id": "fa-pm-1", "nome": "Farinha de Amêndoas Natural Life Low Carb 150g", "mercado": "PAGUE_MENOS", "relevante": false }
+      ]
+    }
+  ],
+  "tamanhos": [
+    { "id": "multipack-refrigerante", "nome": "Pack Refrigerante Coca-cola Original 350ml com 6 Unidades", "quantidadeBase": 2100, "unidadeBase": "ML" },
+    { "id": "multipack-creme-dental", "nome": "Creme Dental Sendodyne Rápido Alívio 90g com 3 Unidades", "quantidadeBase": 270, "unidadeBase": "G" },
+    { "id": "multipack-unidades-sem-massa", "nome": "Leite Fermentado Yakult 40 com 6 Unidades", "quantidadeBase": 6, "unidadeBase": "UN" },
+    { "id": "soma-dois-litros", "nome": "Pack Refrigerante Coca-cola Original 2l + Fanta Guaraná 2l", "quantidadeBase": 4000, "unidadeBase": "ML" },
+    { "id": "multiplicador-depois", "nome": "Refrigerante Lata 350ml x 6", "quantidadeBase": 2100, "unidadeBase": "ML" },
+    { "id": "multiplicador-antes", "nome": "6 x 350ml Refrigerante", "quantidadeBase": 2100, "unidadeBase": "ML" },
+    { "id": "peso-drenado", "nome": "Pêssego em Calda 470g (peso drenado 250g)", "quantidadeBase": 250, "unidadeBase": "G" },
+    { "id": "peso-liquido", "nome": "Atum Ralado Peso Líquido: 170 g", "quantidadeBase": 170, "unidadeBase": "G" },
+    { "id": "pct", "nome": "Feijão Carioca Camil Pct 500", "quantidadeBase": 500, "unidadeBase": "G" },
+    { "id": "decimal-brasileiro", "nome": "Farinha Panko Orquídea 1,00 kg", "quantidadeBase": 1000, "unidadeBase": "G" },
+    { "id": "milhar", "nome": "Açúcar 1.000 g", "quantidadeBase": 1000, "unidadeBase": "G" },
+    { "id": "simples", "nome": "Café Brasileiro Tradicional 500g", "quantidadeBase": 500, "unidadeBase": "G" }
+  ],
+  "paginas": [
+    {
+      "id": "pagina-pague-menos-multipack",
+      "mercado": "PAGUE_MENOS",
+      "nome": "Leite Fermentado Yakult 40 com 6 Unidades",
+      "url": "https://www.superpaguemenos.com.br/iog-ferment-yakult-40-c-6-80g-desn/p",
+      "precoCentavos": 1499,
+      "unidadeInsumo": "G",
+      "html": "<meta property=\"og:title\" content=\"Leite Fermentado Yakult 40 com 6 Unidades\"/><meta property=\"product:price:amount\" content=\"14.99\"/><script type=\"application/ld+json\">{\"@type\":\"Product\",\"name\":\"Leite Fermentado Yakult 40 com 6 Unidades\",\"sku\":\"3005574\"}</script>",
+      "tamanhoTexto": "80g com 6 Unidades",
+      "quantidadeBase": 480,
+      "comparavel": true,
+      "precoPorUnidadeBaseCentavos": 3.122917
+    },
+    {
+      "id": "pagina-tenda-jsonld",
+      "mercado": "TENDA",
+      "nome": "Achocolatado em Pó Nescau 2.0",
+      "url": "https://www.tendaatacado.com.br/produto/achocolatado-nescau-2-0-123",
+      "precoCentavos": 999,
+      "unidadeInsumo": "G",
+      "html": "<script type=\"application/ld+json\">{\"@type\":\"Product\",\"name\":\"Achocolatado em Pó Nescau 2.0\",\"weight\":{\"@type\":\"QuantitativeValue\",\"value\":400,\"unitCode\":\"GRM\"}}</script><h1>Achocolatado em Pó Nescau 2.0</h1>",
+      "tamanhoTexto": "400 g",
+      "quantidadeBase": 400,
+      "comparavel": true,
+      "precoPorUnidadeBaseCentavos": 2.4975
+    },
+    {
+      "id": "pagina-sao-vicente-meta",
+      "mercado": "SAO_VICENTE",
+      "nome": "Feijão Carioca Camil",
+      "url": "https://www.svicente.com.br/mercearia",
+      "precoCentavos": 899,
+      "unidadeInsumo": "G",
+      "html": "<meta itemprop=\"weight\" content=\"1 kg\"/><h1>Feijão Carioca Camil</h1>",
+      "tamanhoTexto": "1 kg",
+      "quantidadeBase": 1000,
+      "comparavel": true,
+      "precoPorUnidadeBaseCentavos": 0.899
+    },
+    {
+      "id": "pagina-sem-tamanho",
+      "mercado": "PAGUE_MENOS",
+      "nome": "Alface crespa",
+      "url": "https://www.superpaguemenos.com.br/alface-crespa/p",
+      "precoCentavos": 399,
+      "unidadeInsumo": "G",
+      "html": "<meta property=\"og:title\" content=\"Alface crespa\"/><p>Folhas frescas</p>",
+      "tamanhoTexto": null,
+      "quantidadeBase": null,
+      "comparavel": false,
+      "precoPorUnidadeBaseCentavos": null
+    }
+  ],
+  "falhas": [
+    {
+      "id": "falha-pague-menos-layout",
+      "mercado": "PAGUE_MENOS",
+      "url": "https://www.superpaguemenos.com.br/farinha-de-trigo-dona-benta-tradicional-1kg-3041859/p",
+      "html": "<html><body><main class=\"novo-layout\">Produto sem preço público</main></body></html>",
+      "erroEsperado": "ErroParserMercado"
+    },
+    {
+      "id": "falha-tenda-cep",
+      "mercado": "TENDA",
+      "url": "https://www.tendaatacado.com.br/produto/leite-fermentado-yakult-40-com-6-unidades-80g-123",
+      "html": "<h1>Leite Fermentado Yakult 40 com 6 Unidades</h1><p>Informe seu CEP para visualizar o preço</p>",
+      "erroEsperado": "CEP"
+    },
+    {
+      "id": "falha-sao-vicente-grade",
+      "mercado": "SAO_VICENTE",
+      "url": "https://www.svicente.com.br/mercearia",
+      "html": "<html><body><main class=\"nova-grade\"><article>Feijão Carioca — R$ 11,59</article></main></body></html>",
+      "erroEsperado": "ErroParserMercado"
+    }
+  ],
+  "iaAoVivo": [
+    {
+      "id": "ia-pague-menos-yakult",
+      "mercado": "PAGUE_MENOS",
+      "url": "https://www.superpaguemenos.com.br/iog-ferment-yakult-40-c-6-80g-desn/p",
+      "nomeContem": "Yakult",
+      "precoCentavosEsperado": 1499,
+      "tamanhoEsperado": { "quantidadeBase": 480, "unidadeBase": "G" }
+    },
+    {
+      "id": "ia-tenda-farinha-trigo",
+      "mercado": "TENDA",
+      "url": "https://www.tendaatacado.com.br/produto/farinha-de-trigo-tradicional-dona-benta-1kg-156",
+      "nomeContem": "Farinha de trigo Dona Benta",
+      "precoCentavosEsperado": 539,
+      "tamanhoEsperado": { "quantidadeBase": 1000, "unidadeBase": "G" }
+    }
+  ]
+}

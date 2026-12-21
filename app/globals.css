@@ -17,7 +17,7 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-html:has(.amostra-design, .amostra-painel) {
+html:has(.amostra-design, .amostra-painel, .compras-monitor) {
   --background: var(--pratio-background);
   --foreground: var(--pratio-foreground);
   --card: var(--pratio-surface);

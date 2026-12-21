@@ -16,6 +16,8 @@
     "db:seed": "prisma db seed",
     "db:seed:geral": "tsx prisma/seed-geral.ts",
     "db:seed:da-gabs": "tsx prisma/seed-da-gabs.ts",
+    "coleta:mercados": "tsx scripts/coleta-mercados.ts",
+    "avaliar:mercados": "tsx scripts/avaliar-motor-mercado.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "test": "vitest run",

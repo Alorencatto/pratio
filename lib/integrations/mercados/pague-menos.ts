@@ -2,7 +2,14 @@ import { reaisParaCentavos } from "@/lib/domain/preco-mercado"
 import { ROTAS_PROIBIDAS_PAGUE_MENOS } from "@/lib/domain/robots-mercado"
 
 import { buscarTextoPublico, esperar } from "./http-mercado"
-import { PAUSA_ENTRE_REQUISICOES_MS, type AdaptadorMercado, type FetchMercado, type OfertaColetada } from "./tipos"
+import {
+  ErroParserMercado,
+  PAUSA_ENTRE_REQUISICOES_MS,
+  tamanhoDaPaginaSeNecessario,
+  type AdaptadorMercado,
+  type FetchMercado,
+  type OfertaColetada,
+} from "./tipos"
 
 const BASE = "https://www.superpaguemenos.com.br"
 const CEP_SALTO = "13321384"
@@ -26,7 +33,9 @@ export function extrairOfertaPagueMenos(html: string, url: string): OfertaColeta
   if (!nome || !precoTexto) return null
   const preco = Number(precoTexto)
   if (!Number.isFinite(preco) || preco <= 0) return null
-  return { codigoExterno: sku, nome, url, precoCentavos: reaisParaCentavos(preco) }
+  const oferta: OfertaColetada = { codigoExterno: sku, nome, url, precoCentavos: reaisParaCentavos(preco) }
+  const tamanhoPagina = tamanhoDaPaginaSeNecessario(nome, html, url)
+  return tamanhoPagina ? { ...oferta, tamanhoPagina } : oferta
 }
 
 async function tentarCepSalto(fetchFn: FetchMercado): Promise<void> {
@@ -59,6 +68,7 @@ export const adaptadorPagueMenos: AdaptadorMercado = {
   async lerOfertas(fetchFn, url) {
     const html = await buscarTextoPublico(fetchFn, url, ROTAS_PROIBIDAS_PAGUE_MENOS)
     const oferta = extrairOfertaPagueMenos(html, url)
-    return oferta ? [oferta] : []
+    if (!oferta) throw new ErroParserMercado(url)
+    return [oferta]
   },
 }

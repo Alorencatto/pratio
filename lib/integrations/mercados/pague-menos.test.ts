@@ -1,25 +1,31 @@
+import { readFileSync } from "node:fs"
+import path from "node:path"
+
 import { describe, expect, it } from "vitest"
 
-import { extrairOfertaPagueMenos, extrairSitemapsDeProduto, extrairUrlsDoSitemapProdutos } from "./pague-menos"
+import { extrairOfertaPagueMenos } from "./pague-menos"
 
-describe("parser Super Pague Menos", () => {
-  it("lê sitemap e preço público da página do produto", () => {
-    expect(extrairSitemapsDeProduto("https://www.superpaguemenos.com.br/sitemap/product-0.xml")).toEqual([
-      "https://www.superpaguemenos.com.br/sitemap/product-0.xml",
-    ])
-    expect(extrairUrlsDoSitemapProdutos("https://www.superpaguemenos.com.br/leite-1l/p 2026")).toEqual([
-      "https://www.superpaguemenos.com.br/leite-1l/p",
-    ])
-    const html = `
-      <meta property="product:price:amount" content="5.99"/>
-      <meta property="og:title" content="Leite Longa Vida Parmalat Integral 1l"/>
-      "sku":"3000176"
-    `
-    expect(extrairOfertaPagueMenos(html, "https://www.superpaguemenos.com.br/leite-1l/p")).toEqual({
-      codigoExterno: "3000176",
-      nome: "Leite Longa Vida Parmalat Integral 1l",
-      url: "https://www.superpaguemenos.com.br/leite-1l/p",
-      precoCentavos: 599,
+const FIXTURES = path.resolve(import.meta.dirname, "../../../tests/fixtures/mercados")
+const fixture = (nome: string) => readFileSync(path.join(FIXTURES, nome), "utf8")
+
+describe("adaptador Pague Menos", () => {
+  it("lê a oferta pública e completa o tamanho do multipack pelo slug", () => {
+    const url = "https://www.superpaguemenos.com.br/iog-ferment-yakult-40-c-6-80g-desn/p"
+    const oferta = extrairOfertaPagueMenos(fixture("pague-menos-produto.html"), url)
+    expect(oferta).toMatchObject({
+      codigoExterno: "3005574",
+      nome: "Leite Fermentado Yakult 40 com 6 Unidades",
+      precoCentavos: 1499,
+      tamanhoPagina: "80g com 6 Unidades",
     })
+  })
+
+  it("devolve nulo quando o layout muda e some o preço", () => {
+    expect(
+      extrairOfertaPagueMenos(
+        fixture("pague-menos-sem-preco.html"),
+        "https://www.superpaguemenos.com.br/farinha/p",
+      ),
+    ).toBeNull()
   })
 })

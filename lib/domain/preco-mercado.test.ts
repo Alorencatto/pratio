@@ -13,6 +13,25 @@ describe("normalizarOfertaDeMercado", () => {
     expect(cincoKg.precoPorUnidadeBaseCentavos!).toBeLessThan(umKg.precoPorUnidadeBaseCentavos!)
   })
 
+  it("compara multipack pelo total de unidades convertido à unidade base", () => {
+    const pack = normalizarOfertaDeMercado(reaisParaCentavos(25.02), "Pack Refrigerante 350ml com 6 Unidades", "ML")
+    expect(pack.comparavel).toBe(true)
+    expect(pack.quantidadeBase).toBe(2100)
+    expect(pack.tamanhoTexto).toContain("com 6 Unidades")
+  })
+
+  it("usa o tamanho da página pública quando o nome não informa massa ou volume", () => {
+    const oferta = normalizarOfertaDeMercado(
+      reaisParaCentavos(14.99),
+      "Leite Fermentado Yakult 40 com 6 Unidades",
+      "G",
+      { tamanhoPagina: "80g com 6 Unidades" },
+    )
+    expect(oferta.comparavel).toBe(true)
+    expect(oferta.quantidadeBase).toBe(480)
+    expect(oferta.unidadeBase).toBe("G")
+  })
+
   it("marca oferta sem tamanho como não comparável", () => {
     const oferta = normalizarOfertaDeMercado(199, "Alface crespa", "G")
     expect(oferta.comparavel).toBe(false)

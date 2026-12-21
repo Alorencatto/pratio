@@ -6,7 +6,9 @@ import type { OfertaColetada } from "@/lib/integrations/mercados/tipos"
 
 /** Grava produto e oferta no catálogo global. Não toca em Insumo. */
 export async function gravarOfertaDeMercado(fonteId: string, coletaId: string, oferta: OfertaColetada) {
-  const normalizada = normalizarOfertaDeMercado(oferta.precoCentavos, oferta.nome)
+  const normalizada = normalizarOfertaDeMercado(oferta.precoCentavos, oferta.nome, undefined, {
+    tamanhoPagina: oferta.tamanhoPagina,
+  })
   const produto = await prisma.produtoMercado.upsert({
     where: { fonteId_codigoExterno: { fonteId, codigoExterno: oferta.codigoExterno } },
     create: {

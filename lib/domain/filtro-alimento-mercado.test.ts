@@ -12,6 +12,21 @@ describe("textoCorrespondeAosAlimentos", () => {
     expect(textoCorrespondeAosAlimentos("Açúcar cristal 1kg", ["farinha de trigo"])).toBe(false)
     expect(textoCorrespondeAosAlimentos("Açúcar cristal 1kg", ["farinha de trigo", "açúcar"])).toBe(true)
   })
+
+  it("recusa farinha láctea e biscoito quando o pedido é farinha de trigo", () => {
+    expect(textoCorrespondeAosAlimentos("Farinha Láctea Nestlé Tradicional 210g", ["farinha de trigo"])).toBe(false)
+    expect(
+      textoCorrespondeAosAlimentos(
+        "https://www.superpaguemenos.com.br/biscoito-de-maizena-marilan-com-farinha-lactea-300g/p",
+        ["farinha de trigo"],
+      ),
+    ).toBe(false)
+    expect(
+      textoCorrespondeAosAlimentos("https://www.tendaatacado.com.br/produto/biscoito-com-farinha-lactea-mini-300g", [
+        "farinha de trigo",
+      ]),
+    ).toBe(false)
+  })
 })
 
 describe("alimentosDaListaTexto", () => {

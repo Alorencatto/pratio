@@ -1,3 +1,7 @@
+import {
+  nomePrecisaDeTamanhoDaPagina,
+  extrairTamanhoDaPaginaPublica,
+} from "@/lib/integrations/mercados/tamanho-pagina"
 import type { CodigoMercadoSalto } from "@/lib/generated/prisma/enums"
 
 export type FetchMercado = (url: string, init?: RequestInit) => Promise<Response>
@@ -7,6 +11,8 @@ export type OfertaColetada = {
   nome: string
   url: string
   precoCentavos: number
+  /** Tamanho lido na página pública/URL quando o nome sozinho não tem massa/volume. */
+  tamanhoPagina?: string
 }
 
 export type ResultadoListaUrls = {
@@ -17,6 +23,22 @@ export type AdaptadorMercado = {
   codigo: CodigoMercadoSalto
   listarUrls: (fetchFn: FetchMercado) => Promise<string[]>
   lerOfertas: (fetchFn: FetchMercado, url: string) => Promise<OfertaColetada[]>
+}
+
+export class ErroParserMercado extends Error {
+  readonly url: string
+
+  constructor(url: string, detalhe = "página sem nome ou preço público") {
+    super(`A página pública do mercado não trouxe nome ou preço reconhecível (${detalhe}); possível mudança de layout: ${url}`)
+    this.name = "ErroParserMercado"
+    this.url = url
+  }
+}
+
+export function tamanhoDaPaginaSeNecessario(nome: string, html: string, url: string): string | undefined {
+  if (!nomePrecisaDeTamanhoDaPagina(nome)) return undefined
+  const tamanho = extrairTamanhoDaPaginaPublica(html, url)
+  return tamanho ?? undefined
 }
 
 export const UA_MERCADO =

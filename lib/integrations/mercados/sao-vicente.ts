@@ -1,7 +1,13 @@
 import { reaisParaCentavos } from "@/lib/domain/preco-mercado"
 
 import { buscarTextoPublico, ehUrlInexistente, esperar } from "./http-mercado"
-import { PAUSA_ENTRE_REQUISICOES_MS, type AdaptadorMercado, type FetchMercado, type OfertaColetada } from "./tipos"
+import {
+  ErroParserMercado,
+  PAUSA_ENTRE_REQUISICOES_MS,
+  type AdaptadorMercado,
+  type FetchMercado,
+  type OfertaColetada,
+} from "./tipos"
 
 const ENTIDADES: Record<string, string> = {
   amp: "&",
@@ -161,7 +167,12 @@ export async function lerCategoriaSaoVicente(fetchFn: FetchMercado, url: string)
       throw erro
     }
     const lote = extrairProdutosSaoVicente(html)
-    if (lote.length === 0) break
+    if (lote.length === 0) {
+      if (pagina === 0 && !html.includes('products="[')) {
+        throw new ErroParserMercado(paginaUrl, "grade de produtos não encontrada")
+      }
+      break
+    }
     let novos = 0
     for (const oferta of lote) {
       if (vistos.has(oferta.codigoExterno)) continue

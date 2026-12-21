@@ -1,7 +1,10 @@
 import { decidirAcaoDaColeta } from "@/lib/domain/coleta-mercado"
+import { avaliarSaudeDaColeta } from "@/lib/domain/saude-coleta-mercado"
 import { ADAPTADORES_MERCADO } from "@/lib/integrations/mercados/adaptadores"
+import { tentarExtrairOfertaColetadaAssistida } from "@/lib/integrations/mercados/assistencia-mercado"
 import { ehUrlInexistente, esperar, fetchPadrao } from "@/lib/integrations/mercados/http-mercado"
 import {
+  ErroParserMercado,
   ORCAMENTO_EXECUCAO_MS,
   PAUSA_ENTRE_REQUISICOES_MS,
   type AdaptadorMercado,
@@ -45,12 +48,14 @@ async function avancarColeta(
   fetchFn: FetchMercado,
   pausaMs: number,
   orcamentoMs: number,
+  iaAssistida = false,
 ) {
   const inicio = Date.now()
   let coleta = await prisma.coletaMercado.findFirstOrThrow({ where: { id: coletaId } })
   const fila = filaDe(coleta.filaUrls)
   let cursor = coleta.cursorIndice
   let lidos = coleta.produtosLidos
+  let falhasDeParser = coleta.falhasDeParser
 
   while (cursor < fila.length && Date.now() - inicio < orcamentoMs) {
     const url = fila[cursor]!
@@ -59,7 +64,13 @@ async function avancarColeta(
     try {
       ofertas = await adaptador.lerOfertas(fetchFn, url)
     } catch (erro) {
-      if (!ehUrlInexistente(erro)) throw erro
+      if (erro instanceof ErroParserMercado) {
+        const assistida = iaAssistida ? await tentarExtrairOfertaColetadaAssistida(url) : null
+        if (assistida) ofertas = [assistida]
+        else falhasDeParser += 1
+      } else if (!ehUrlInexistente(erro)) {
+        throw erro
+      }
     }
     for (const oferta of ofertas) {
       await gravarOfertaDeMercado(fonteId, coleta.id, oferta)
@@ -68,11 +79,33 @@ async function avancarColeta(
     cursor += 1
     coleta = await prisma.coletaMercado.update({
       where: { id: coleta.id },
-      data: { cursorIndice: cursor, produtosLidos: lidos },
+      data: { cursorIndice: cursor, produtosLidos: lidos, falhasDeParser },
     })
   }
 
   if (cursor >= fila.length) {
+    const anterior = await prisma.coletaMercado.findFirst({
+      where: { fonteId, id: { not: coleta.id }, status: "CONCLUIDA" },
+      orderBy: [{ concluidaEm: "desc" }, { iniciadaEm: "desc" }],
+      select: { produtosLidos: true },
+    })
+    const saude = avaliarSaudeDaColeta({
+      ofertasGravadas: lidos,
+      urlsProcessadas: fila.length,
+      falhasDeParser,
+      quantidadeAnterior: anterior?.produtosLidos ?? null,
+    })
+    if (!saude.ok) {
+      await prisma.coletaMercado.update({
+        where: { id: coleta.id },
+        data: { status: "FALHOU", erro: saude.motivo, concluidaEm: new Date() },
+      })
+      await prisma.mercadoFonte.update({
+        where: { id: fonteId },
+        data: { ultimaFalhaEm: new Date(), ultimoErro: saude.motivo },
+      })
+      return { produtosLidos: lidos, concluida: false, erro: saude.motivo }
+    }
     await prisma.coletaMercado.update({
       where: { id: coleta.id },
       data: { status: "CONCLUIDA", concluidaEm: new Date(), erro: null },
@@ -108,10 +141,13 @@ export async function executarColetaDeMercados(opcoes: {
   fetchFn?: FetchMercado
   pausaMs?: number
   orcamentoMs?: number
+  /** Opt-in só pela CLI: parser que falhou tenta Crawl4AI + LLM gratuita. O cron não usa. */
+  iaAssistida?: boolean
 } = { origem: "cron" }) {
   const fetchFn = opcoes.fetchFn ?? fetchPadrao
   const pausaMs = opcoes.pausaMs ?? PAUSA_ENTRE_REQUISICOES_MS
   const orcamentoMs = opcoes.orcamentoMs ?? ORCAMENTO_EXECUCAO_MS
+  const iaAssistida = opcoes.iaAssistida ?? false
   const fontes = await garantirFontesDeSalto()
   const resultados: ResultadoColetaMercado[] = []
 
@@ -134,8 +170,26 @@ export async function executarColetaDeMercados(opcoes: {
     try {
       const coleta = emAndamento ?? await iniciarColeta(fonte.id, adaptador, fetchFn)
       coletaId = coleta.id
-      const avanco = await avancarColeta(coleta.id, fonte.id, adaptador, fetchFn, pausaMs, orcamentoMs)
-      resultados.push({ codigo: fonte.codigo, acao, ...avanco })
+      const avanco = await avancarColeta(
+        coleta.id,
+        fonte.id,
+        adaptador,
+        fetchFn,
+        pausaMs,
+        orcamentoMs,
+        iaAssistida,
+      )
+      if ("erro" in avanco && avanco.erro) {
+        resultados.push({
+          codigo: fonte.codigo,
+          acao: "falhou",
+          produtosLidos: avanco.produtosLidos,
+          concluida: false,
+          erro: avanco.erro,
+        })
+      } else {
+        resultados.push({ codigo: fonte.codigo, acao, ...avanco })
+      }
     } catch (erro) {
       const mensagem = await marcarFalha(fonte.id, coletaId, erro)
       resultados.push({ codigo: fonte.codigo, acao: "falhou", produtosLidos: 0, concluida: false, erro: mensagem })

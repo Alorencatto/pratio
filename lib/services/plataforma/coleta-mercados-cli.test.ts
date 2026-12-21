@@ -14,6 +14,7 @@ describe("lerArgumentosDaColetaCli", () => {
       ajuda: false,
       forcar: true,
       umaVez: true,
+      ia: false,
       alimentos: [],
     })
   })
@@ -23,9 +24,14 @@ describe("lerArgumentosDaColetaCli", () => {
       ajuda: false,
       forcar: false,
       umaVez: false,
+      ia: false,
       alimentos: ["farinha", "açúcar"],
       lista: "itens.txt",
     })
+  })
+
+  it("lê --ia como opt-in da leitura assistida", () => {
+    expect(lerArgumentosDaColetaCli(["--ia"]).ia).toBe(true)
   })
 
   it("recusa opção desconhecida", () => {
@@ -45,7 +51,11 @@ describe("executarColetaPelaLinhaDeComando", () => {
     const codigo = await executarColetaPelaLinhaDeComando([], { executar, desconectar, escrever })
 
     expect(codigo).toBe(0)
-    expect(executar).toHaveBeenCalledWith({ origem: "cron", orcamentoMs: Number.POSITIVE_INFINITY })
+    expect(executar).toHaveBeenCalledWith({
+      origem: "cron",
+      orcamentoMs: Number.POSITIVE_INFINITY,
+      iaAssistida: false,
+    })
     expect(desconectar).toHaveBeenCalledOnce()
   })
 
@@ -56,7 +66,21 @@ describe("executarColetaPelaLinhaDeComando", () => {
       desconectar: async () => undefined,
       escrever: () => undefined,
     })
-    expect(executar).toHaveBeenCalledWith({ origem: "manual", orcamentoMs: ORCAMENTO_EXECUCAO_MS })
+    expect(executar).toHaveBeenCalledWith({
+      origem: "manual",
+      orcamentoMs: ORCAMENTO_EXECUCAO_MS,
+      iaAssistida: false,
+    })
+  })
+
+  it("com --ia liga a leitura assistida somente nessa execução", async () => {
+    const executar = vi.fn().mockResolvedValue({ resultados: [], falhas: 0 })
+    await executarColetaPelaLinhaDeComando(["--ia"], {
+      executar,
+      desconectar: async () => undefined,
+      escrever: () => undefined,
+    })
+    expect(executar).toHaveBeenCalledWith(expect.objectContaining({ iaAssistida: true }))
   })
 
   it("com alimento ou lista dispara a coleta direcionada", async () => {
@@ -73,6 +97,7 @@ describe("executarColetaPelaLinhaDeComando", () => {
     expect(executarDirecionada).toHaveBeenCalledWith({
       alimentos: ["farinha", "açúcar"],
       orcamentoMs: Number.POSITIVE_INFINITY,
+      iaAssistida: false,
     })
   })
 })

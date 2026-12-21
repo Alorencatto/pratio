@@ -60,6 +60,8 @@ budget_tokens: 2000
 - [2026-11-30] ADRs 0001-0005 em `docs/decisoes/` (bootstrap, Prisma 7, Sentry 11, auth S0, isolamento de tenant).
 - [2026-11-30] ADR 0006 (S1): onboarding marcado no AuditLog (sem coluna); configurações em duas chamadas PUT; RF-003 parcial; slug só no onboarding.
 
+- [2026-12-21] ADR 0105/D117 (#225): motor de preços de mercado usa regras determinísticas (tipo de produto, tamanho no nome/página, preço por unidade base), conjunto dourado em `pnpm avaliar:mercados` e fallback Crawl4AI + OpenRouter somente `:free` opt-in pela CLI (`--ia`). O pool gratuito do OpenRouter deu 429/timeout na medição ao vivo; adoção operacional da IA adiada, cron/tela permanecem determinísticos.
+
 - [2026-12-13] O Tailwind 4 no Pratio usa o loader do Turbopack. O dev em Webpack não gera as classes do kit shadcn. O CLI shadcn detecta a folha pela importação direta de tailwindcss; declare a ordem das camadas antes dela.
 
 - A plataforma mantém o tema Pratio claro e escuro original. Paletas experimentais e tipografia da amostra devem ter escopo de rota.

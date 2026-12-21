@@ -2,7 +2,13 @@ import { reaisParaCentavos } from "@/lib/domain/preco-mercado"
 import { ROTAS_PROIBIDAS_TENDA } from "@/lib/domain/robots-mercado"
 
 import { buscarTextoPublico } from "./http-mercado"
-import type { AdaptadorMercado, FetchMercado, OfertaColetada } from "./tipos"
+import {
+  ErroParserMercado,
+  tamanhoDaPaginaSeNecessario,
+  type AdaptadorMercado,
+  type FetchMercado,
+  type OfertaColetada,
+} from "./tipos"
 
 const SITEMAP = "https://www.tendaatacado.com.br/google-sitemap/sitemap-produtos.xml"
 const ZIP_SALTO = "https://api.tendaatacado.com.br/api/public/branch/zip/13324240"
@@ -25,7 +31,9 @@ export function extrairOfertaTenda(html: string, url: string): OfertaColetada | 
   if (!nome || !precoTexto) return null
   const preco = Number(precoTexto)
   if (!Number.isFinite(preco) || preco <= 0) return null
-  return { codigoExterno: sku, nome, url, precoCentavos: reaisParaCentavos(preco) }
+  const oferta: OfertaColetada = { codigoExterno: sku, nome, url, precoCentavos: reaisParaCentavos(preco) }
+  const tamanhoPagina = tamanhoDaPaginaSeNecessario(nome, html, url)
+  return tamanhoPagina ? { ...oferta, tamanhoPagina } : oferta
 }
 
 export function tendaExigeCepParaPreco(html: string): boolean {
@@ -61,6 +69,7 @@ export const adaptadorTenda: AdaptadorMercado = {
       throw new Error("O Tenda só mostra o preço regional depois do CEP, e a sessão anônima não fixa Salto.")
     }
     const oferta = extrairOfertaTenda(html, url)
-    return oferta ? [oferta] : []
+    if (!oferta) throw new ErroParserMercado(url)
+    return [oferta]
   },
 }

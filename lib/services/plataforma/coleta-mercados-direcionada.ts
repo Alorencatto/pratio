@@ -1,8 +1,10 @@
 import { textoCorrespondeAosAlimentos } from "@/lib/domain/filtro-alimento-mercado"
 import { ADAPTADORES_MERCADO } from "@/lib/integrations/mercados/adaptadores"
+import { tentarExtrairOfertaColetadaAssistida } from "@/lib/integrations/mercados/assistencia-mercado"
 import { ehUrlInexistente, esperar, fetchPadrao } from "@/lib/integrations/mercados/http-mercado"
 import { urlPesquisaSaoVicente } from "@/lib/integrations/mercados/sao-vicente"
 import {
+  ErroParserMercado,
   ORCAMENTO_EXECUCAO_MS,
   PAUSA_ENTRE_REQUISICOES_MS,
   type FetchMercado,
@@ -24,10 +26,13 @@ export async function executarColetaDirecionadaDeMercados(opcoes: {
   fetchFn?: FetchMercado
   pausaMs?: number
   orcamentoMs?: number
+  /** Opt-in só pela CLI: parser que falhou tenta Crawl4AI + LLM gratuita. A tela não usa. */
+  iaAssistida?: boolean
 }) {
   const fetchFn = opcoes.fetchFn ?? fetchPadrao
   const pausaMs = opcoes.pausaMs ?? PAUSA_ENTRE_REQUISICOES_MS
   const orcamentoMs = opcoes.orcamentoMs ?? ORCAMENTO_EXECUCAO_MS
+  const iaAssistida = opcoes.iaAssistida ?? false
   const fontes = await garantirFontesDeSalto()
   const resultados: ResultadoColetaMercado[] = []
 
@@ -44,13 +49,22 @@ export async function executarColetaDirecionadaDeMercados(opcoes: {
       const inicio = Date.now()
       let cursor = 0
       let lidos = 0
+      let falhasDeParser = 0
       while (cursor < urls.length && Date.now() - inicio < orcamentoMs) {
         if (cursor > 0) await esperar(pausaMs)
         let ofertasLidas: Awaited<ReturnType<typeof adaptador.lerOfertas>> = []
         try {
           ofertasLidas = await adaptador.lerOfertas(fetchFn, urls[cursor]!)
         } catch (erro) {
-          if (!ehUrlInexistente(erro)) throw erro
+          if (erro instanceof ErroParserMercado) {
+            const assistida = iaAssistida
+              ? await tentarExtrairOfertaColetadaAssistida(urls[cursor]!)
+              : null
+            if (assistida) ofertasLidas = [assistida]
+            else falhasDeParser += 1
+          } else if (!ehUrlInexistente(erro)) {
+            throw erro
+          }
         }
         const ofertas = ofertasLidas.filter((oferta) => textoCorrespondeAosAlimentos(oferta.nome, opcoes.alimentos))
         for (const oferta of ofertas) {
@@ -60,21 +74,37 @@ export async function executarColetaDirecionadaDeMercados(opcoes: {
         cursor += 1
         await prisma.coletaMercado.update({
           where: { id: coleta.id },
-          data: { cursorIndice: cursor, produtosLidos: lidos },
+          data: { cursorIndice: cursor, produtosLidos: lidos, falhasDeParser },
         })
       }
       const concluida = cursor >= urls.length
+      const falhaParser = concluida && urls.length > 0 && falhasDeParser > 0
+        && lidos === 0
+        && (falhasDeParser === urls.length || falhasDeParser >= 3)
+      const erroColeta = concluida
+        ? falhaParser
+          ? "Nenhuma oferta foi reconhecida nas páginas públicas; possível mudança de layout do site."
+          : null
+        : "A coleta direcionada não terminou no tempo desta execução."
       await prisma.coletaMercado.update({
         where: { id: coleta.id },
-        data: concluida
+        data: concluida && !erroColeta
           ? { status: "CONCLUIDA", concluidaEm: new Date(), erro: null }
-          : {
-              status: "FALHOU",
-              concluidaEm: new Date(),
-              erro: "A coleta direcionada não terminou no tempo desta execução.",
-            },
+          : { status: "FALHOU", concluidaEm: new Date(), erro: erroColeta },
       })
-      resultados.push({ codigo: fonte.codigo, acao: "iniciar", produtosLidos: lidos, concluida })
+      if (erroColeta) {
+        await prisma.mercadoFonte.update({
+          where: { id: fonte.id },
+          data: { ultimaFalhaEm: new Date(), ultimoErro: erroColeta },
+        })
+      }
+      resultados.push({
+        codigo: fonte.codigo,
+        acao: erroColeta ? "falhou" : "iniciar",
+        produtosLidos: lidos,
+        concluida: concluida && !erroColeta,
+        ...(erroColeta ? { erro: erroColeta } : {}),
+      })
     } catch (erro) {
       const mensagem = erro instanceof Error ? erro.message : "Falha na coleta do mercado."
       if (coletaId) {
@@ -83,6 +113,10 @@ export async function executarColetaDirecionadaDeMercados(opcoes: {
           data: { status: "FALHOU", erro: mensagem, concluidaEm: new Date() },
         })
       }
+      await prisma.mercadoFonte.update({
+        where: { id: fonte.id },
+        data: { ultimaFalhaEm: new Date(), ultimoErro: mensagem },
+      })
       resultados.push({
         codigo: fonte.codigo,
         acao: "falhou",

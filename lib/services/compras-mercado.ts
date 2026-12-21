@@ -17,6 +17,18 @@ function dataIso(valor: Date | null | undefined): string | null {
   return valor ? valor.toISOString() : null
 }
 
+function falhaDepoisDoSucesso(fonte: { ultimaColetaOkEm: Date | null; ultimaFalhaEm: Date | null }): boolean {
+  if (!fonte.ultimaFalhaEm) return false
+  if (!fonte.ultimaColetaOkEm) return true
+  return fonte.ultimaFalhaEm.getTime() > fonte.ultimaColetaOkEm.getTime()
+}
+
+function semDadosDesdeDe(
+  fonte: { ultimaColetaOkEm: Date | null; ultimaFalhaEm: Date | null },
+): string | null {
+  return dataIso(fonte.ultimaColetaOkEm ?? fonte.ultimaFalhaEm)
+}
+
 function precoExibicao(precoPorUnidadeBase: number | null, unidadeBase: "G" | "ML" | "UN" | null) {
   if (precoPorUnidadeBase === null || !unidadeBase) return null
   return custoDeExibicao(precoPorUnidadeBase, unidadeBase)
@@ -54,6 +66,7 @@ export async function listarComparativoDeMercado(tenantId: string, filtros: Filt
               unidadeBase: true,
               precoCentavos: true,
               quantidadeBase: true,
+              tamanhoTexto: true,
               coletadoEm: true,
             },
           },
@@ -72,8 +85,13 @@ export async function listarComparativoDeMercado(tenantId: string, filtros: Filt
     const mercados = fontes.map((fonte) => {
       const ligacao = insumo.ligacoesMercado.find((item) => item.fonteId === fonte.id)
       const produto = ligacao?.produto
-      const semDadosDesde = dataIso(fonte.ultimaColetaOkEm ?? fonte.ultimaFalhaEm)
+      const falhaRecente = falhaDepoisDoSucesso(fonte)
       if (!ligacao || ligacao.status !== "CONFIRMADO" || !produto) {
+        const semDadosDesde = falhaRecente
+          ? dataIso(fonte.ultimaFalhaEm)
+          : fonte.ultimaColetaOkEm
+            ? null
+            : semDadosDesdeDe(fonte)
         return {
           fonteId: fonte.id,
           codigo: fonte.codigo,
@@ -82,14 +100,25 @@ export async function listarComparativoDeMercado(tenantId: string, filtros: Filt
           comparavel: false,
           preco: null,
           coletadoEm: null,
-          semDadosDesde: fonte.ultimaColetaOkEm ? null : semDadosDesde,
+          semDadosDesde,
           aviso: fonte.ultimoErro,
         }
       }
       const normalizada = produto.precoCentavos
-        ? normalizarOfertaDeMercado(produto.precoCentavos, produto.nome, unidade)
+        ? normalizarOfertaDeMercado(produto.precoCentavos, produto.nome, unidade, {
+            tamanhoPagina: produto.tamanhoTexto,
+          })
         : null
       const comparavel = Boolean(produto.comparavel && normalizada?.comparavel && normalizada.precoPorUnidadeBaseCentavos !== null)
+      const semDadosDoProduto = !produto.coletadoEm || !produto.precoCentavos
+      const semDadosDesde = semDadosDoProduto
+        ? falhaRecente
+          ? dataIso(fonte.ultimaFalhaEm)
+          : semDadosDesdeDe(fonte)
+        : null
+      const aviso = semDadosDoProduto || falhaRecente
+        ? fonte.ultimoErro ?? (comparavel ? null : "não comparável")
+        : comparavel ? null : "não comparável"
       return {
         fonteId: fonte.id,
         codigo: fonte.codigo,
@@ -102,8 +131,8 @@ export async function listarComparativoDeMercado(tenantId: string, filtros: Filt
         preco: comparavel ? precoExibicao(normalizada!.precoPorUnidadeBaseCentavos, unidade) : null,
         precoPorUnidadeBaseCentavos: comparavel ? normalizada!.precoPorUnidadeBaseCentavos : null,
         coletadoEm: dataIso(produto.coletadoEm),
-        semDadosDesde: produto.coletadoEm ? null : semDadosDesde,
-        aviso: comparavel ? null : "não comparável",
+        semDadosDesde,
+        aviso,
       }
     })
     const menor = menorPrecoComparavel(mercados.map((m) => m.precoPorUnidadeBaseCentavos ?? null))

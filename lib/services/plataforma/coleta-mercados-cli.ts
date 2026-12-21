@@ -10,6 +10,7 @@ export type OpcoesColetaCli = {
   ajuda: boolean
   forcar: boolean
   umaVez: boolean
+  ia: boolean
   alimentos: string[]
   lista?: string
 }
@@ -23,17 +24,22 @@ Uso:
   pnpm coleta:mercados farinha
   pnpm coleta:mercados --alimento "farinha de trigo" --alimento acucar
   pnpm coleta:mercados --lista alimentos.txt
+  pnpm coleta:mercados --ia
 
 Opções:
   --forcar       inicia um ciclo novo se não houver coleta em andamento
   --uma-vez      respeita o orçamento de 240 s do cron e não percorre a fila inteira
   --alimento     coleta só esse alimento; pode repetir
   --lista        arquivo com um alimento por linha
+  --ia           quando o parser falhar, tenta Crawl4AI + OpenRouter gratuito na página pública
   --ajuda        mostra esta ajuda
+
+A leitura com --ia é opt-in, só usa modelos :free do OpenRouter e exige
+CRAWL4AI_PYTHON apontando para um Python com crawl4ai instalado.
 `
 
 const FLAGS_COM_VALOR = new Set(["--alimento", "--lista"])
-const FLAGS = new Set(["--ajuda", "-h", "--forcar", "--uma-vez", ...FLAGS_COM_VALOR])
+const FLAGS = new Set(["--ajuda", "-h", "--forcar", "--uma-vez", "--ia", ...FLAGS_COM_VALOR])
 
 /** Lê as flags do disparo local da coleta. */
 export function lerArgumentosDaColetaCli(argv: string[]): OpcoesColetaCli {
@@ -42,6 +48,7 @@ export function lerArgumentosDaColetaCli(argv: string[]): OpcoesColetaCli {
   let ajuda = false
   let forcar = false
   let umaVez = false
+  let ia = false
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!
@@ -55,6 +62,10 @@ export function lerArgumentosDaColetaCli(argv: string[]): OpcoesColetaCli {
     }
     if (arg === "--uma-vez") {
       umaVez = true
+      continue
+    }
+    if (arg === "--ia") {
+      ia = true
       continue
     }
     if (arg === "--alimento" || arg === "--lista") {
@@ -73,7 +84,7 @@ export function lerArgumentosDaColetaCli(argv: string[]): OpcoesColetaCli {
     alimentos.push(arg)
   }
 
-  return { ajuda, forcar, umaVez, alimentos, lista }
+  return { ajuda, forcar, umaVez, ia, alimentos, lista }
 }
 
 function linhaDoResultado(item: ResultadoColetaMercado): string {
@@ -122,10 +133,11 @@ export async function executarColetaPelaLinhaDeComando(
 
     const orcamentoMs = opcoes.umaVez ? ORCAMENTO_EXECUCAO_MS : Number.POSITIVE_INFINITY
     const resultado = alimentos.length
-      ? await executarDirecionada({ alimentos, orcamentoMs })
+      ? await executarDirecionada({ alimentos, orcamentoMs, iaAssistida: opcoes.ia })
       : await executar({
           origem: opcoes.forcar ? "manual" : "cron",
           orcamentoMs,
+          iaAssistida: opcoes.ia,
         })
 
     if (alimentos.length) escrever(`Coleta direcionada: ${alimentos.join(", ")}`)

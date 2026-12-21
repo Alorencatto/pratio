@@ -10,7 +10,7 @@ export class ErroHttpMercado extends Error {
   readonly url: string
 
   constructor(status: number, url: string) {
-    super(`HTTP ${status} em ${url}`)
+    super(`O mercado respondeu HTTP ${status} em ${url}.`)
     this.name = "ErroHttpMercado"
     this.status = status
     this.url = url
@@ -57,7 +57,7 @@ export async function buscarTextoPublico(
       continue
     }
     if (resposta.status === 403 || resposta.status === 401) {
-      throw new Error(`Acesso bloqueado (${resposta.status}) em ${url}`)
+      throw new Error(`O mercado bloqueou o acesso público (HTTP ${resposta.status}) em ${url}.`)
     }
     if (!resposta.ok) {
       throw new ErroHttpMercado(resposta.status, url)

@@ -1,5 +1,9 @@
 import { custoPorUnidadeBase } from "@/lib/domain/insumo"
-import { extrairTamanhoDoPacote } from "@/lib/domain/tamanho-pacote-mercado"
+import {
+  extrairTamanhoDoPacote,
+  tamanhoFisicoDe,
+  type TamanhoPacoteMercado,
+} from "@/lib/domain/tamanho-pacote-mercado"
 import type { UnidadeBase } from "@/lib/domain/conversao-unidades"
 
 export type OfertaNormalizada = {
@@ -10,12 +14,29 @@ export type OfertaNormalizada = {
   precoPorUnidadeBaseCentavos: number | null
 }
 
+export type OpcoesNormalizacaoMercado = {
+  /** Tamanho lido na página pública/URL, usado quando o nome não tem tamanho físico. */
+  tamanhoPagina?: string | null
+}
+
 /** Converte reais (ex.: 5.99) para centavos inteiros. */
 export function reaisParaCentavos(reais: number): number {
   if (!Number.isFinite(reais) || reais < 0) {
     throw new Error("O preço precisa ser um número não negativo.")
   }
   return Math.round(reais * 100)
+}
+
+export function escolherTamanhoDoProduto(
+  nomeOuTamanho: string,
+  tamanhoPagina?: string | null,
+): TamanhoPacoteMercado | null {
+  const doNome = extrairTamanhoDoPacote(nomeOuTamanho)
+  if (tamanhoFisicoDe(doNome)) return doNome
+
+  const daPagina = tamanhoPagina ? extrairTamanhoDoPacote(tamanhoPagina) : null
+  if (tamanhoFisicoDe(daPagina)) return daPagina
+  return doNome ?? daPagina
 }
 
 /**
@@ -26,8 +47,9 @@ export function normalizarOfertaDeMercado(
   precoCentavos: number,
   nomeOuTamanho: string,
   unidadeInsumo?: UnidadeBase,
+  opcoes: OpcoesNormalizacaoMercado = {},
 ): OfertaNormalizada {
-  const tamanho = extrairTamanhoDoPacote(nomeOuTamanho)
+  const tamanho = escolherTamanhoDoProduto(nomeOuTamanho, opcoes.tamanhoPagina)
   if (!tamanho) {
     return {
       comparavel: false,

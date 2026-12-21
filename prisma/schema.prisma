@@ -2423,6 +2423,7 @@ model ColetaMercado {
   cursorIndice   Int                 @default(0)
   filaUrls       Json
   produtosLidos  Int                 @default(0)
+  falhasDeParser Int                 @default(0)
   erro           String?
   iniciadaEm     DateTime            @default(now())
   concluidaEm    DateTime?

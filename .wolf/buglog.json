@@ -284,6 +284,22 @@
       ],
       "occurrences": 1,
       "updated_at": "2026-12-21"
+    },
+    {
+      "id": "bug-019",
+      "timestamp": "2026-12-21T11:10:00Z",
+      "error_message": "Parser de mercado devolvia lista vazia sem sinalizar falha; precisão de sugestão em 39,22% e tamanho extraído só pelo nome",
+      "file": "lib/integrations/mercados/tipos.ts",
+      "root_cause": "Adaptadores retornavam [] quando não reconheciam a página e a coleta não distinguia parser vazio de mercado sem ofertas; tokens amplos misturavam farinha de trigo com farinha láctea/biscoito.",
+      "fix": "Lançar ErroParserMercado, contar falhasDeParser e aplicar saúde da coleta; classificar tipo comercial, extrair tamanho do nome e da página pública e validar no conjunto dourado.",
+      "tags": [
+        "mercados",
+        "parser",
+        "precos",
+        "issue-225"
+      ],
+      "occurrences": 1,
+      "updated_at": "2026-12-21"
     }
   ]
 }

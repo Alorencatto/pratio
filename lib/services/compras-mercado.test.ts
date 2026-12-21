@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const findMany = vi.fn()
 const mercadoFindMany = vi.fn()
+const prismaDoTenantMock = vi.fn()
 
 vi.mock("@/lib/tenant/prisma-tenant", () => ({
   prismaDoTenant: (tenantId: string) => {
@@ -13,7 +14,32 @@ vi.mock("@/lib/tenant/prisma-tenant", () => ({
   },
 }))
 
-const prismaDoTenantMock = vi.fn()
+const DATA_OK = new Date("2026-12-20T12:00:00.000Z")
+const DATA_FALHA = new Date("2026-12-21T12:00:00.000Z")
+
+function fonteFalha(override: Record<string, unknown> = {}) {
+  return {
+    id: "fonte-pm",
+    codigo: "PAGUE_MENOS",
+    nome: "Super Pague Menos",
+    ultimaColetaOkEm: null,
+    ultimaFalhaEm: DATA_FALHA,
+    ultimoErro:
+      "A página pública do mercado não trouxe nome ou preço reconhecível (possível mudança de layout): https://www.superpaguemenos.com.br/x/p",
+    ...override,
+  }
+}
+
+function insumoComLigacao(override: Record<string, unknown> = {}) {
+  return {
+    id: "insumo-1",
+    nome: "Farinha de trigo",
+    unidadeBase: "G",
+    custoPorUnidadeBaseCentavos: 0.89,
+    ligacoesMercado: [],
+    ...override,
+  }
+}
 
 describe("listarComparativoDeMercado", () => {
   beforeEach(() => {
@@ -29,5 +55,59 @@ describe("listarComparativoDeMercado", () => {
     await listarComparativoDeMercado("tenant-sessao", { economia: "false", limite: 15 })
     expect(prismaDoTenantMock).toHaveBeenCalledWith("tenant-sessao")
     expect(prismaDoTenantMock).not.toHaveBeenCalledWith("outro-tenant")
+  })
+
+  it("expõe a falha de parser do mercado com texto claro e sem dados desde a data", async () => {
+    const fonte = fonteFalha()
+    findMany.mockResolvedValue([insumoComLigacao()])
+    mercadoFindMany.mockResolvedValue([fonte])
+    const { listarComparativoDeMercado } = await import("./compras-mercado")
+
+    const resultado = await listarComparativoDeMercado("tenant-sessao", { economia: "false", limite: 15 })
+    expect(resultado.fontes[0]).toMatchObject({
+      codigo: "PAGUE_MENOS",
+      ultimaFalhaEm: DATA_FALHA.toISOString(),
+      ultimoErro: fonte.ultimoErro,
+    })
+    expect(resultado.itens[0]?.mercados[0]).toMatchObject({
+      comparavel: false,
+      semDadosDesde: DATA_FALHA.toISOString(),
+      aviso: fonte.ultimoErro,
+    })
+  })
+
+  it("mantém sem dados desde a última coleta ok quando a fonte já teve sucesso e falha depois", async () => {
+    const fonte = fonteFalha({ ultimaColetaOkEm: DATA_OK })
+    findMany.mockResolvedValue([
+      insumoComLigacao({
+        ligacoesMercado: [
+          {
+            status: "CONFIRMADO",
+            fonteId: fonte.id,
+            fonte,
+            produto: {
+              id: "produto-1",
+              nome: "Farinha de trigo 1kg",
+              url: "https://exemplo.local/farinha",
+              comparavel: false,
+              unidadeBase: null,
+              precoCentavos: null,
+              quantidadeBase: null,
+              coletadoEm: null,
+            },
+          },
+        ],
+      }),
+    ])
+    mercadoFindMany.mockResolvedValue([fonte])
+    const { listarComparativoDeMercado } = await import("./compras-mercado")
+
+    const resultado = await listarComparativoDeMercado("tenant-sessao", { economia: "false", limite: 15 })
+    expect(resultado.itens[0]?.mercados[0]).toMatchObject({
+      semDadosDesde: DATA_FALHA.toISOString(),
+      comparavel: false,
+      preco: null,
+      aviso: fonte.ultimoErro,
+    })
   })
 })

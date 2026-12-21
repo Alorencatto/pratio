@@ -2136,3 +2136,4 @@ description: chronological action log per session, consolidated weekly
 | 14:21 | Created lib/services/compras-mercado.test.ts | — | ~1490 |
 | 14:21 | Created lib/services/compras-mercado.test.ts | — | ~1494 |
 | 14:21 | Created lib/services/compras-mercado.test.ts | — | ~1497 |
+| 14:42 | #227 comparativo de compras lista marcas do insumo e filtra por Marca | lib/domain/comparativo-marcas-mercado.ts, lib/services/compras-mercado-comparativo.ts, components/compras/{painel-compras,tabela-comparativo}.tsx, docs/decisoes/0107-marcas-no-comparativo-de-compras.md | eslint, tsc, unit e integração verdes | ~5500 |

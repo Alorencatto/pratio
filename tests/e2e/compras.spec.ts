@@ -68,8 +68,18 @@ test.describe("Monitor de preços (#224)", () => {
     await expect(page).toHaveURL(/\/compras$/)
     await expect(page.getByRole("heading", { name: "Compras" })).toBeVisible()
     await expect(page.getByRole("cell", { name: "Farinha de trigo" })).toBeVisible()
+    await expect(page.getByText("Farinha de trigo 1kg")).toBeVisible()
     await expect(page.getByText("menor").first()).toBeVisible()
     await expect(page.getByText(/R\$\s?7,20/).first()).toBeVisible()
+
+    const campoMarca = page.getByLabel("Marca")
+    await campoMarca.fill("Marca Inexistente")
+    await campoMarca.press("Enter")
+    await expect(page.getByText("Nenhuma oferta compatível encontrada para o filtro informado.")).toBeVisible()
+
+    await campoMarca.fill("")
+    await campoMarca.press("Enter")
+    await expect(page.getByText("Farinha de trigo 1kg")).toBeVisible()
   })
 
   test("esconde Compras da Cozinha e redireciona a rota", async ({ page }) => {

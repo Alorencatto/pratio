@@ -128,6 +128,98 @@ describe("monitor de preços (#224)", () => {
     expect(bloqueado.status).toBe(403)
   })
 
+  it("lista todas as marcas ou filtra pela marca escrita sem gravar Insumo nem InsumoPrecoHistorico (#227)", async () => {
+    const fontes = await garantirFontesDeSalto()
+    const pm = fontes.find((item) => item.codigo === "PAGUE_MENOS")!
+    const sv = fontes.find((item) => item.codigo === "SAO_VICENTE")!
+    const td = fontes.find((item) => item.codigo === "TENDA")!
+    const coletaPm = await prisma.coletaMercado.create({ data: { fonteId: pm.id, filaUrls: [] } })
+    const coletaSv = await prisma.coletaMercado.create({ data: { fonteId: sv.id, filaUrls: [] } })
+    const coletaTd = await prisma.coletaMercado.create({ data: { fonteId: td.id, filaUrls: [] } })
+
+    await gravarOfertaDeMercado(pm.id, coletaPm.id, {
+      codigoExterno: "db-1kg-pm",
+      nome: "Farinha de Trigo Dona Benta Tradicional 1kg",
+      url: "https://exemplo.local/db-1kg-pm",
+      precoCentavos: 499,
+    })
+    await gravarOfertaDeMercado(pm.id, coletaPm.id, {
+      codigoExterno: "fv-1kg-pm",
+      nome: "Farinha de Trigo Integral Famiglia Venturelli 1kg",
+      url: "https://exemplo.local/fv-1kg-pm",
+      precoCentavos: 629,
+    })
+    await gravarOfertaDeMercado(pm.id, coletaPm.id, {
+      codigoExterno: "lactea-pm",
+      nome: "Farinha Láctea Nestlé Tradicional 210g",
+      url: "https://exemplo.local/lactea-pm",
+      precoCentavos: 890,
+    })
+    await gravarOfertaDeMercado(sv.id, coletaSv.id, {
+      codigoExterno: "db-5kg-sv",
+      nome: "Farinha de Trigo Dona Benta Tradicional 5kg",
+      url: "https://exemplo.local/db-5kg-sv",
+      precoCentavos: 2295,
+    })
+    await gravarOfertaDeMercado(td.id, coletaTd.id, {
+      codigoExterno: "nita-25kg-td",
+      nome: "Farinha de Trigo Especial Nita 25Kg",
+      url: "https://exemplo.local/nita-25kg-td",
+      precoCentavos: 9489,
+    })
+
+    const produtoConfirmado = await prisma.produtoMercado.findFirstOrThrow({ where: { codigoExterno: "fv-1kg-pm" } })
+    await PUT_LIGACAO(
+      requisicao("PUT", "/api/v1/compras/ligacoes", {
+        insumoId: insumoA,
+        fonteId: pm.id,
+        produtoId: produtoConfirmado.id,
+        status: "CONFIRMADO",
+      }),
+      { params: Promise.resolve({}) },
+    )
+
+    const semMarcaResp = await GET_COMPARATIVO(requisicao("GET", "/api/v1/compras/comparativo"), { params: Promise.resolve({}) })
+    const semMarca = await semMarcaResp.json()
+    expect(semMarca.itens.map((item: { produtoNome: string }) => item.produtoNome)).toEqual([
+      "Farinha de Trigo Integral Famiglia Venturelli 1kg",
+      "Farinha de Trigo Dona Benta Tradicional 1kg",
+      "Farinha de Trigo Dona Benta Tradicional 5kg",
+      "Farinha de Trigo Especial Nita 25Kg",
+    ])
+    expect(semMarca.itens[0].confirmada).toBe(true)
+    expect(semMarca.itens[1].confirmada).toBe(false)
+
+    const comMarcaResp = await GET_COMPARATIVO(
+      requisicao("GET", "/api/v1/compras/comparativo?marca=dona+benta"),
+      { params: Promise.resolve({}) },
+    )
+    const comMarca = await comMarcaResp.json()
+    expect(comMarca.itens.map((item: { produtoNome: string }) => item.produtoNome)).toEqual([
+      "Farinha de Trigo Dona Benta Tradicional 1kg",
+      "Farinha de Trigo Dona Benta Tradicional 5kg",
+    ])
+    const tendaSemDonaBenta = comMarca.itens[0].mercados.find((m: { codigo: string }) => m.codigo === "TENDA")
+    expect(tendaSemDonaBenta.preco).toBeNull()
+
+    const vazioResp = await GET_COMPARATIVO(
+      requisicao("GET", "/api/v1/compras/comparativo?marca=marca-que-nao-existe"),
+      { params: Promise.resolve({}) },
+    )
+    const vazio = await vazioResp.json()
+    expect(vazio.itens).toEqual([])
+
+    const insumoDepois = await prisma.insumo.findFirstOrThrow({ where: { id: insumoA } })
+    expect(insumoDepois.embalagemPrecoCentavos).toBe(890)
+    expect(Number(insumoDepois.custoPorUnidadeBaseCentavos)).toBe(0.89)
+    expect(await prisma.insumoPrecoHistorico.count({ where: { insumoId: insumoA } })).toBe(0)
+    const ligacaoDepois = await prisma.ligacaoInsumoMercado.findFirstOrThrow({
+      where: { tenantId: tenantA, insumoId: insumoA, fonteId: pm.id },
+    })
+    expect(ligacaoDepois.status).toBe("CONFIRMADO")
+    expect(ligacaoDepois.produtoId).toBe(produtoConfirmado.id)
+  })
+
   it("coleta com fixture não escreve preço de insumo e isola falha de um mercado", async () => {
     const fetchFn = async (url: string) => {
       if (String(url).includes("tendaatacado") || String(url).includes("api.tendaatacado")) {

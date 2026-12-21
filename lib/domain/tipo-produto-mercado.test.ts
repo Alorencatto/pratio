@@ -24,6 +24,8 @@ describe("classificarTipoProdutoMercado", () => {
   it("reconhece não alimentos e mantém tipo desconhecido como neutro", () => {
     expect(classificarTipoProdutoMercado("Creme Dental Sendodyne 90g com 3 Unidades")).toBe("OUTRO")
     expect(classificarTipoProdutoMercado("Fertilizante Farinha de Osso 500g")).toBe("OUTRO")
+    expect(classificarTipoProdutoMercado("Trigo para Kibe Angélica 500g")).toBe("OUTRO")
+    expect(tiposDeProdutoCompativeis("FARINHA_TRIGO", classificarTipoProdutoMercado("Trigo para Kibe Angélica 500g"))).toBe(false)
     expect(classificarTipoProdutoMercado("Alface crespa")).toBeNull()
     expect(tiposDeProdutoCompativeis(null, "FARINHA_TRIGO")).toBe(true)
   })

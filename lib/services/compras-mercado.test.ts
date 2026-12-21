@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const findMany = vi.fn()
+const insumoUpdate = vi.fn()
+const insumoCreate = vi.fn()
+const historicoCreate = vi.fn()
+const ligacaoUpsert = vi.fn()
 const mercadoFindMany = vi.fn()
 const produtoFindMany = vi.fn()
 const prismaDoTenantMock = vi.fn()
@@ -9,7 +13,9 @@ vi.mock("@/lib/tenant/prisma-tenant", () => ({
   prismaDoTenant: (tenantId: string) => {
     prismaDoTenantMock(tenantId)
     return {
-      insumo: { findMany },
+      insumo: { findMany, update: insumoUpdate, create: insumoCreate },
+      insumoPrecoHistorico: { create: historicoCreate },
+      ligacaoInsumoMercado: { upsert: ligacaoUpsert },
       mercadoFonte: { findMany: mercadoFindMany },
       produtoMercado: { findMany: produtoFindMany },
     }
@@ -63,6 +69,10 @@ function produtoFarinha(override: Record<string, unknown> = {}) {
 describe("listarComparativoDeMercado", () => {
   beforeEach(() => {
     findMany.mockReset()
+    insumoUpdate.mockReset()
+    insumoCreate.mockReset()
+    historicoCreate.mockReset()
+    ligacaoUpsert.mockReset()
     mercadoFindMany.mockReset()
     produtoFindMany.mockReset()
     prismaDoTenantMock.mockReset()
@@ -133,6 +143,7 @@ describe("listarComparativoDeMercado", () => {
               unidadeBase: null,
               precoCentavos: null,
               quantidadeBase: null,
+              tamanhoTexto: null,
               coletadoEm: null,
             },
           },
@@ -149,5 +160,146 @@ describe("listarComparativoDeMercado", () => {
       preco: null,
       aviso: fonte.ultimoErro,
     })
+  })
+
+  it("lista todas as marcas quando Marca está vazia e filtra quando Marca está preenchida, sem gravar Insumo (#227)", async () => {
+    const pm = {
+      id: "fonte-pm",
+      codigo: "PAGUE_MENOS",
+      nome: "Super Pague Menos",
+      ultimaColetaOkEm: DATA_OFERTA,
+      ultimaFalhaEm: null,
+      ultimoErro: null,
+    }
+    const td = {
+      id: "fonte-td",
+      codigo: "TENDA",
+      nome: "Tenda Atacado",
+      ultimaColetaOkEm: DATA_OFERTA,
+      ultimaFalhaEm: null,
+      ultimoErro: null,
+    }
+    const confirmado = produtoFarinha({
+      id: "p-confirmado",
+      fonteId: pm.id,
+      nome: "Farinha de Trigo Famiglia Venturelli 1kg",
+      precoCentavos: 629,
+    })
+    findMany.mockResolvedValue([
+      insumoComLigacao({
+        ligacoesMercado: [
+          {
+            status: "CONFIRMADO",
+            fonteId: pm.id,
+            produto: confirmado,
+          },
+        ],
+      }),
+    ])
+    mercadoFindMany.mockResolvedValue([pm, td])
+    produtoFindMany.mockResolvedValue([
+      confirmado,
+      produtoFarinha({
+        id: "p-db-1",
+        fonteId: pm.id,
+        nome: "Farinha de Trigo Dona Benta Tradicional 1kg",
+        precoCentavos: 499,
+      }),
+      produtoFarinha({
+        id: "p-db-5",
+        fonteId: td.id,
+        nome: "Farinha de Trigo Dona Benta Tradicional 5kg",
+        precoCentavos: 2295,
+        quantidadeBase: 5000,
+        tamanhoTexto: "5kg",
+      }),
+      produtoFarinha({
+        id: "p-nita",
+        fonteId: td.id,
+        nome: "Farinha de Trigo Especial Nita 25Kg",
+        precoCentavos: 9489,
+        quantidadeBase: 25000,
+        tamanhoTexto: "25Kg",
+      }),
+    ])
+
+    const { listarComparativoDeMercado } = await import("./compras-mercado-comparativo")
+
+    const semMarca = await listarComparativoDeMercado("tenant-sessao", { economia: "false", limite: 15 })
+    expect(semMarca.itens.map((item) => item.produtoNome)).toEqual([
+      "Farinha de Trigo Famiglia Venturelli 1kg",
+      "Farinha de Trigo Dona Benta Tradicional 1kg",
+      "Farinha de Trigo Dona Benta Tradicional 5kg",
+      "Farinha de Trigo Especial Nita 25Kg",
+    ])
+    expect(semMarca.itens[0]?.confirmada).toBe(true)
+    expect(semMarca.itens[1]?.mercados.find((m) => m.codigo === "TENDA")?.preco).toBeNull()
+
+    const comMarca = await listarComparativoDeMercado("tenant-sessao", {
+      marca: "Dona Benta",
+      economia: "false",
+      limite: 15,
+    })
+    expect(comMarca.itens.map((item) => item.produtoNome)).toEqual([
+      "Farinha de Trigo Dona Benta Tradicional 1kg",
+      "Farinha de Trigo Dona Benta Tradicional 5kg",
+    ])
+
+    const semResultado = await listarComparativoDeMercado("tenant-sessao", {
+      marca: "Marca Inexistente",
+      economia: "false",
+      limite: 15,
+    })
+    expect(semResultado.itens).toEqual([])
+
+    expect(insumoUpdate).not.toHaveBeenCalled()
+    expect(insumoCreate).not.toHaveBeenCalled()
+    expect(historicoCreate).not.toHaveBeenCalled()
+    expect(ligacaoUpsert).not.toHaveBeenCalled()
+  })
+
+  it("ordena os alimentos pela maior economia entre as linhas visíveis quando economia=true (#227)", async () => {
+    const pm = {
+      id: "fonte-pm",
+      codigo: "PAGUE_MENOS",
+      nome: "Super Pague Menos",
+      ultimaColetaOkEm: DATA_OFERTA,
+      ultimaFalhaEm: null,
+      ultimoErro: null,
+    }
+    findMany.mockResolvedValue([
+      insumoComLigacao({ id: "ins-acucar", nome: "Açúcar refinado", custoPorUnidadeBaseCentavos: 0.5 }),
+      insumoComLigacao({ id: "ins-farinha", nome: "Farinha de trigo", custoPorUnidadeBaseCentavos: 1 }),
+    ])
+    mercadoFindMany.mockResolvedValue([pm])
+    produtoFindMany.mockResolvedValue([
+      produtoFarinha({
+        id: "p-acucar",
+        fonteId: pm.id,
+        nome: "Açúcar Refinado União 1kg",
+        precoCentavos: 450,
+      }),
+      produtoFarinha({
+        id: "p-farinha-cara",
+        fonteId: pm.id,
+        nome: "Farinha de Trigo Famiglia Venturelli 1kg",
+        precoCentavos: 950,
+      }),
+      produtoFarinha({
+        id: "p-farinha-barata",
+        fonteId: pm.id,
+        nome: "Farinha de Trigo Dona Benta Tradicional 1kg",
+        precoCentavos: 500,
+      }),
+    ])
+
+    const { listarComparativoDeMercado } = await import("./compras-mercado-comparativo")
+    const resultado = await listarComparativoDeMercado("tenant-sessao", { economia: "true", limite: 15 })
+
+    expect(resultado.itens.map((item) => `${item.nome}:${item.produtoNome}`)).toEqual([
+      "Farinha de trigo:Farinha de Trigo Dona Benta Tradicional 1kg",
+      "Farinha de trigo:Farinha de Trigo Famiglia Venturelli 1kg",
+      "Açúcar refinado:Açúcar Refinado União 1kg",
+    ])
   })
 })

@@ -300,6 +300,22 @@
       ],
       "occurrences": 1,
       "updated_at": "2026-12-21"
+    },
+    {
+      "id": "bug-020",
+      "timestamp": "2026-12-21T17:12:00Z",
+      "error_message": "Comparativo de /compras mostrava “não comparável” depois da coleta de farinha",
+      "file": "lib/services/compras-mercado.ts",
+      "root_cause": "O comparativo só lia LigacaoInsumoMercado CONFIRMADO. A coleta gravou o catálogo global, mas o tenant não tinha ligação; a célula vazia parecia falta de resultado. Falha antiga em MercadoFonte.ultimoErro também podia esconder oferta nova.",
+      "fix": "Sem confirmação, mostrar a melhor sugestão comparável com selo “sugestão”; oferta posterior à falha não fica escondida; coleta direcionada bem-sucedida limpa ultimoErro.",
+      "tags": [
+        "compras",
+        "comparativo",
+        "mercados",
+        "issue-224"
+      ],
+      "occurrences": 1,
+      "updated_at": "2026-12-21"
     }
   ]
 }

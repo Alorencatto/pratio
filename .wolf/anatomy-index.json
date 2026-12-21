@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-21T11:52:34.651Z",
-    "fileCount": 945,
+    "lastScanned": "2026-12-21T17:21:20.805Z",
+    "fileCount": 948,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "c11aa9074670616a649990d0f0d56b10fd7165f5a569bd7097b07f666136269d",
-    "storeUpdatedAt": "2026-12-21T11:52:34.673Z",
-    "rootHash": "a0f1eb5058e863bf"
+    "renderedHash": "061fc45e3fe96017c604ab8f79e30dec3e6a120ede34478ca2d63e3c7b402d11",
+    "storeUpdatedAt": "2026-12-21T17:21:20.845Z",
+    "rootHash": "b09fe33ed86ccb36"
   },
   "files": {
     "AGENTS.md": {
@@ -31,11 +31,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 56517,
-      "hash": "3bfe4ecf7d180c47",
-      "size": 231162,
-      "mtimeMs": 1797850507466.9119,
-      "updatedAt": "2026-12-21T10:55:07.667Z",
+      "tokens": 56783,
+      "hash": "1f6267462b9531dd",
+      "size": 232261,
+      "mtimeMs": 1797873305619.5325,
+      "updatedAt": "2026-12-21T17:15:08.781Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -376,20 +376,20 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 2761,
-      "hash": "2d6fe31f07284b79",
-      "size": 11189,
-      "mtimeMs": 1797850505783.702,
-      "updatedAt": "2026-12-21T10:55:05.941Z",
+      "tokens": 2841,
+      "hash": "6fca3e902c20fc6a",
+      "size": 11515,
+      "mtimeMs": 1797873303198.1797,
+      "updatedAt": "2026-12-21T17:15:04.148Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 14040,
-      "hash": "0ea7bcd8cde952ee",
-      "size": 56645,
-      "mtimeMs": 1797853109040.2954,
-      "updatedAt": "2026-12-21T11:38:29.539Z",
+      "tokens": 14496,
+      "hash": "e67bbf7b819ad509",
+      "size": 58478,
+      "mtimeMs": 1797873674627.2314,
+      "updatedAt": "2026-12-21T17:21:15.157Z",
       "source": "hook"
     },
     "README.md": {
@@ -19431,12 +19431,12 @@
       "source": "hook"
     },
     "lib/services/compras-mercado.ts": {
-      "description": "Comparativo de preços públicos com o custo cadastrado. Sempre no tenant da sessão.",
-      "tokens": 2984,
-      "hash": "b2bb9fbbf5e496e8",
-      "size": 10447,
-      "mtimeMs": 1797853083297.069,
-      "updatedAt": "2026-12-21T11:38:03.551Z",
+      "description": "Exports listarLigacoesDeMercado, salvarLigacaoDeMercado, sugerirProdutosDoMercado, listarHistoricoDe",
+      "tokens": 1524,
+      "hash": "eed24272a4d88ede",
+      "size": 5332,
+      "mtimeMs": 1797873674017.725,
+      "updatedAt": "2026-12-21T17:21:14.558Z",
       "source": "hook",
       "symbols": [
         {
@@ -19447,52 +19447,31 @@
           "tokens": 62
         },
         {
-          "name": "dataIso",
-          "kind": "fn",
-          "startLine": 16,
-          "endLine": 19,
-          "tokens": 32
-        },
-        {
-          "name": "precoExibicao",
-          "kind": "fn",
-          "startLine": 20,
-          "endLine": 25,
-          "tokens": 90
-        },
-        {
-          "name": "listarComparativoDeMercado",
-          "kind": "fn",
-          "startLine": 26,
-          "endLine": 147,
-          "tokens": 1305
-        },
-        {
           "name": "listarLigacoesDeMercado",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 192,
+          "startLine": 16,
+          "endLine": 60,
           "tokens": 511
         },
         {
           "name": "salvarLigacaoDeMercado",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 223,
+          "startLine": 61,
+          "endLine": 91,
           "tokens": 351
         },
         {
           "name": "sugerirProdutosDoMercado",
           "kind": "fn",
-          "startLine": 224,
-          "endLine": 236,
-          "tokens": 148
+          "startLine": 92,
+          "endLine": 103,
+          "tokens": 144
         },
         {
           "name": "listarHistoricoDeOferta",
           "kind": "fn",
-          "startLine": 237,
-          "endLine": 263,
+          "startLine": 104,
+          "endLine": 130,
           "tokens": 308
         }
       ]
@@ -19589,25 +19568,25 @@
     },
     "components/compras/tabela-comparativo.tsx": {
       "description": "CelulaMercado — renders table",
-      "tokens": 825,
-      "hash": "53b1377e6be048de",
-      "size": 2892,
-      "mtimeMs": 1797850462444.6392,
-      "updatedAt": "2026-12-21T10:54:22.540Z",
+      "tokens": 851,
+      "hash": "aa142d6abc87481f",
+      "size": 2983,
+      "mtimeMs": 1797873282893.0383,
+      "updatedAt": "2026-12-21T17:14:43.125Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CelulaMercado",
           "kind": "fn",
           "startLine": 10,
-          "endLine": 28,
-          "tokens": 219
+          "endLine": 29,
+          "tokens": 245
         },
         {
           "name": "TabelaComparativo",
           "kind": "fn",
-          "startLine": 29,
-          "endLine": 82,
+          "startLine": 30,
+          "endLine": 83,
           "tokens": 500
         }
       ]
@@ -19632,11 +19611,11 @@
     },
     "components/compras/painel-compras.tsx": {
       "description": "PainelCompras",
-      "tokens": 2248,
-      "hash": "72169776f1b2d0a1",
-      "size": 7888,
-      "mtimeMs": 1797853238775.2239,
-      "updatedAt": "2026-12-21T11:40:38.974Z",
+      "tokens": 2264,
+      "hash": "3c2318f779536e8f",
+      "size": 7948,
+      "mtimeMs": 1797873310297.1516,
+      "updatedAt": "2026-12-21T17:15:10.612Z",
       "source": "hook",
       "symbols": [
         {
@@ -19644,7 +19623,7 @@
           "kind": "fn",
           "startLine": 24,
           "endLine": 209,
-          "tokens": 2007
+          "tokens": 2024
         }
       ]
     },
@@ -19676,29 +19655,52 @@
       "source": "hook"
     },
     "lib/services/compras-mercado.test.ts": {
-      "description": "Declares findMany",
-      "tokens": 290,
-      "hash": "d3d131c3b175efd7",
-      "size": 1016,
-      "mtimeMs": 1797850490822.6409,
-      "updatedAt": "2026-12-21T10:54:50.939Z",
-      "source": "hook"
+      "description": "findMany: fonteFalha, insumoComLigacao, produtoFarinha",
+      "tokens": 1497,
+      "hash": "c4e359dcfa16e35e",
+      "size": 5256,
+      "mtimeMs": 1797873680571.3726,
+      "updatedAt": "2026-12-21T17:21:20.804Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "fonteFalha",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 35,
+          "tokens": 113
+        },
+        {
+          "name": "insumoComLigacao",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 46,
+          "tokens": 68
+        },
+        {
+          "name": "produtoFarinha",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 154,
+          "tokens": 1134
+        }
+      ]
     },
     "tests/integracao/compras-mercado.test.ts": {
       "description": "sessao: requisicao",
-      "tokens": 1999,
-      "hash": "aa66247512ab1d18",
-      "size": 7003,
-      "mtimeMs": 1797850497565.6917,
-      "updatedAt": "2026-12-21T10:54:57.686Z",
+      "tokens": 2128,
+      "hash": "57780cc7d16ea612",
+      "size": 7453,
+      "mtimeMs": 1797873300509.7632,
+      "updatedAt": "2026-12-21T17:15:00.881Z",
       "source": "hook",
       "symbols": [
         {
           "name": "requisicao",
           "kind": "fn",
           "startLine": 16,
-          "endLine": 160,
-          "tokens": 1760
+          "endLine": 165,
+          "tokens": 1889
         }
       ]
     },
@@ -19863,26 +19865,26 @@
     },
     "lib/services/plataforma/coleta-mercados-direcionada.ts": {
       "description": "Coleta só os alimentos pedidos. Não retoma nem encerra o ciclo semanal do catálogo.",
-      "tokens": 1139,
-      "hash": "c4e983a021217070",
-      "size": 3991,
-      "mtimeMs": 1797853934097.2395,
-      "updatedAt": "2026-12-21T11:52:14.299Z",
+      "tokens": 1600,
+      "hash": "df802bde3c30dccc",
+      "size": 5612,
+      "mtimeMs": 1797873282011.4756,
+      "updatedAt": "2026-12-21T17:14:42.228Z",
       "source": "hook",
       "symbols": [
         {
           "name": "urlsDaSelecao",
           "kind": "fn",
-          "startLine": 16,
-          "endLine": 21,
+          "startLine": 18,
+          "endLine": 23,
           "tokens": 105
         },
         {
           "name": "executarColetaDirecionadaDeMercados",
           "kind": "fn",
-          "startLine": 22,
-          "endLine": 98,
-          "tokens": 836
+          "startLine": 24,
+          "endLine": 137,
+          "tokens": 1262
         }
       ]
     },
@@ -19951,6 +19953,128 @@
       "mtimeMs": 1797853948106.2214,
       "updatedAt": "2026-12-21T11:52:28.358Z",
       "source": "hook"
+    },
+    "lib/services/plataforma/coleta-mercados.test.ts": {
+      "description": "URL_FARINHA: prepararPrisma, conferirSemEscritaEmInsumo",
+      "tokens": 2108,
+      "hash": "8edac796c4112111",
+      "size": 7387,
+      "mtimeMs": 1797873300007.594,
+      "updatedAt": "2026-12-21T17:15:00.407Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "prepararPrisma",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 105,
+          "tokens": 357
+        },
+        {
+          "name": "conferirSemEscritaEmInsumo",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 238,
+          "tokens": 1211
+        }
+      ]
+    },
+    "docs/decisoes/0106-comparativo-com-sugestao-pendente.md": {
+      "description": "0106 — Comparativo de mercado mostra a sugestão enquanto a ligação está pendente",
+      "tokens": 285,
+      "hash": "611c240e691589af",
+      "size": 1192,
+      "mtimeMs": 1797873302825.8972,
+      "updatedAt": "2026-12-21T17:15:03.207Z",
+      "source": "hook"
+    },
+    "lib/services/compras-mercado-comparativo.ts": {
+      "description": "Falha antiga não esconde oferta gravada depois dela.",
+      "tokens": 2987,
+      "hash": "7d2e9a789a160ebd",
+      "size": 10467,
+      "mtimeMs": 1797873666950.3342,
+      "updatedAt": "2026-12-21T17:21:07.133Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "numero",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 14,
+          "tokens": 62
+        },
+        {
+          "name": "dataIso",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 32
+        },
+        {
+          "name": "falhaDepoisDoSucesso",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 24,
+          "tokens": 78
+        },
+        {
+          "name": "semDadosDesdeDe",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 30,
+          "tokens": 53
+        },
+        {
+          "name": "precoExibicao",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 57,
+          "tokens": 194
+        },
+        {
+          "name": "ofertaMaisRecente",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 67,
+          "tokens": 107
+        },
+        {
+          "name": "falhaAindaEscondeDados",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 74,
+          "tokens": 94
+        },
+        {
+          "name": "celulaComProduto",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 115,
+          "tokens": 418
+        },
+        {
+          "name": "melhorProdutoSugerido",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 134,
+          "tokens": 200
+        },
+        {
+          "name": "agruparProdutosPorFonte",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 145,
+          "tokens": 125
+        },
+        {
+          "name": "listarComparativoDeMercado",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 295,
+          "tokens": 1474
+        }
+      ]
     }
   },
   "preamble": [

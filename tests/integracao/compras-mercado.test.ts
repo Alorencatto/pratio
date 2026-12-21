@@ -93,6 +93,11 @@ describe("monitor de preços (#224)", () => {
     })
     const produto = await prisma.produtoMercado.findFirstOrThrow({ where: { codigoExterno: "farinha-5kg" } })
 
+    const comparativoPendente = await GET_COMPARATIVO(requisicao("GET", "/api/v1/compras/comparativo"), { params: Promise.resolve({}) })
+    const corpoPendente = await comparativoPendente.json()
+    const mercadoPendente = corpoPendente.itens[0].mercados.find((item: { codigo: string }) => item.codigo === "PAGUE_MENOS")
+    expect(mercadoPendente).toMatchObject({ status: "PENDENTE", comparavel: true, produtoNome: "Farinha de trigo 5kg" })
+
     const salvar = await PUT_LIGACAO(
       requisicao("PUT", "/api/v1/compras/ligacoes", {
         insumoId: insumoA,
@@ -116,7 +121,7 @@ describe("monitor de preços (#224)", () => {
     const comparativoB = await GET_COMPARATIVO(requisicao("GET", "/api/v1/compras/comparativo"), { params: Promise.resolve({}) })
     const corpoB = await comparativoB.json()
     expect(corpoB.itens.map((item: { nome: string }) => item.nome)).toEqual(["Farinha B"])
-    expect(corpoB.itens[0].mercados.every((item: { produtoNome?: string }) => !item.produtoNome)).toBe(true)
+    expect(corpoB.itens[0].mercados.every((item: { status?: string }) => item.status !== "CONFIRMADO")).toBe(true)
 
     Object.assign(sessao, { tenantId: tenantA, papel: "COZINHA" })
     const bloqueado = await GET_COMPARATIVO(requisicao("GET", "/api/v1/compras/comparativo"), { params: Promise.resolve({}) })

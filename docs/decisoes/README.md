@@ -112,3 +112,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0103](0103-perdas-e-relatorio-de-desperdicio.md) | Perdas com motivo padronizado e relatório de desperdício (#200, RF-801/RF-802/RF-908) | aceita |
 | [0104](0104-monitor-de-precos-de-mercado.md) | Monitor de preços públicos de mercado em Salto (#224) | aceita |
 | [0105](0105-motor-precos-dourado-e-ia-gratuita.md) | Motor de preços de mercado: regras determinísticas, conjunto dourado e fallback opt-in gratuito (#225) | aceita |
+| [0106](0106-comparativo-com-sugestao-pendente.md) | Comparativo de mercado mostra a sugestão enquanto a ligação está pendente (#224/#225) | aceita |

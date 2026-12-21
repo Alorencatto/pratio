@@ -228,6 +228,10 @@ describe("fallback opt-in da coleta de mercados", () => {
     expect(tentarAssistida).toHaveBeenCalledWith(URL_FARINHA)
     expect(resultadoComIa.falhas).toBe(0)
     expect(resultadoComIa.resultados[0]).toMatchObject({ produtosLidos: 1, concluida: true })
+    expect(prismaMock.mercadoFonte.update).toHaveBeenCalledWith({
+      where: { id: "fonte-1" },
+      data: { ultimoErro: null },
+    })
     conferirSemEscritaEmInsumo()
   })
 })

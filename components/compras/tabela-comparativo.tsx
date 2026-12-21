@@ -21,6 +21,7 @@ function CelulaMercado({ item, codigo }: { item: ItemComparativo; codigo: string
   return (
     <TableCell>
       {formatarPrecoDeExibicao(mercado.preco)}
+      {mercado.status !== "CONFIRMADO" ? <Badge className="ml-2">sugestão</Badge> : null}
       {ehMenor ? <Badge className="ml-2">menor</Badge> : null}
     </TableCell>
   )

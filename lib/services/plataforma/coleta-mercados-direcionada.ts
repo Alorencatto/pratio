@@ -97,6 +97,11 @@ export async function executarColetaDirecionadaDeMercados(opcoes: {
           where: { id: fonte.id },
           data: { ultimaFalhaEm: new Date(), ultimoErro: erroColeta },
         })
+      } else if (concluida) {
+        await prisma.mercadoFonte.update({
+          where: { id: fonte.id },
+          data: { ultimoErro: null },
+        })
       }
       resultados.push({
         codigo: fonte.codigo,

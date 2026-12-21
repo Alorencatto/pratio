@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T11:52:34.651Z
-> Files: 945 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T17:21:20.805Z
+> Files: 948 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -1104,8 +1104,8 @@
 
 - `formatacao.ts` — Exports formatarPrecoDeExibicao, formatarDataCurta, formatarPercentual (~188 tok)
 - `lista-ligacoes.tsx` — ListaLigacoes — renders table (~1020 tok)
-- `painel-compras.tsx` — PainelCompras (~2248 tok)
-- `tabela-comparativo.tsx` — CelulaMercado — renders table (~825 tok)
+- `painel-compras.tsx` — PainelCompras (~2264 tok)
+- `tabela-comparativo.tsx` — CelulaMercado — renders table (~851 tok)
 - `tipos.ts` — Exports PrecoExibicao, MercadoComparativo, ItemComparativo, FonteComparativo + 3 more (~369 tok)
 
 ## components/comuns-v2/
@@ -1391,8 +1391,8 @@
 - `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~15597 tok)
 - `manual-de-modulos.md` — Pratio — Manual dos módulos (~6838 tok)
 - `modulos-e-funcionalidades.md` — Pratio — Módulos e funcionalidades (~9267 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~56517 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~14040 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~56783 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~14496 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 - `revisao-m0-m7.md` — Revisão de implementação M0–M7 (~783 tok)
 
@@ -1491,8 +1491,9 @@
 - `0090-mcp-nativo-token-e-auditoria-de-origem.md` — ADR 0090 — MCP nativo: token por usuário e auditoria de origem (~1100 tok)
 - `0098-mcp-catalogo-leitura-expandida.md` — ADR 0098 — MCP: catálogo de leitura expandida (#213, RF-1308) (~350 tok)
 - `0104-monitor-de-precos-de-mercado.md` — 0104 — Monitor de preços públicos de mercado em Salto (~710 tok)
+- `0106-comparativo-com-sugestao-pendente.md` — 0106 — Comparativo de mercado mostra a sugestão enquanto a ligação está pendente (~285 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
-- `README.md` — Project documentation (~2761 tok)
+- `README.md` — Project documentation (~2841 tok)
 
 ## docs/integracoes/
 
@@ -1693,10 +1694,11 @@
 - `cardapios.ts` — Exports listarCardapios, listarProdutosParaCardapio, obterCardapio, criarCardapio + 5 more (~3094 tok)
 - `cascata.ts` — Recalcula caches de receita e produto afetados dentro da mesma transação da mudança de insumo (RF-21 (~2720 tok)
 - `compras-mercado-atualizacao.ts` — Disparo manual global: a coleta é compartilhada e só pode começar uma vez a cada 24 h. (~255 tok)
+- `compras-mercado-comparativo.ts` — Falha antiga não esconde oferta gravada depois dela. (~2987 tok)
 - `compras-mercado-selecao.test.ts` — Declares listaFindMany (~416 tok)
 - `compras-mercado-selecao.ts` — Listas do tenant da sessão para filtrar o comparativo. (~563 tok)
-- `compras-mercado.test.ts` — Declares findMany (~290 tok)
-- `compras-mercado.ts` — Comparativo de preços públicos com o custo cadastrado. Sempre no tenant da sessão. (~2984 tok)
+- `compras-mercado.test.ts` — findMany: fonteFalha, insumoComLigacao, produtoFarinha (~1497 tok)
+- `compras-mercado.ts` — Exports listarLigacoesDeMercado, salvarLigacaoDeMercado, sugerirProdutosDoMercado, listarHistoricoDe (~1524 tok)
 - `compras-por-nota.ts` — RF-806: cria insumos novos da revisão e registra a compra no fluxo existente (ADR 0024). (~904 tok)
 - `configuracao-do-negocio.ts` — Tela de configurações: dados do negócio, configuração e módulos do tenant da sessão. (~2313 tok)
 - `consulta-de-lotes.ts` — Exports listarLotesDeEstoque, obterValidadeParaEtiqueta (~527 tok)
@@ -1780,8 +1782,9 @@
 - `catalogo-nutricional.ts` — Garante o catálogo global usado pelo cadastro manual. Não grava valor de alimento. (~265 tok)
 - `coleta-mercados-cli.test.ts` — Declares executar (~846 tok)
 - `coleta-mercados-cli.ts` — Lê as flags do disparo local da coleta. (~1454 tok)
-- `coleta-mercados-direcionada.ts` — Coleta só os alimentos pedidos. Não retoma nem encerra o ciclo semanal do catálogo. (~1139 tok)
+- `coleta-mercados-direcionada.ts` — Coleta só os alimentos pedidos. Não retoma nem encerra o ciclo semanal do catálogo. (~1600 tok)
 - `coleta-mercados-manual.ts` — Disparo manual global: a coleta é compartilhada e só pode começar uma vez a cada 24 h. (~248 tok)
+- `coleta-mercados.test.ts` — URL_FARINHA: prepararPrisma, conferirSemEscritaEmInsumo (~2108 tok)
 - `coleta-mercados.ts` — Coleta compartilhada de Salto. Um mercado falha e os outros seguem. Não grava Insumo. (~1468 tok)
 - `creditos-do-negocio.ts` — Evita “ilimitado” quando o banco ficou sem o seed do limite (#180). (~1308 tok)
 - `fontes-mercado.ts` — Garante as três lojas de Salto no catálogo global. (~384 tok)
@@ -1880,7 +1883,7 @@
 
 - `alergenicos-api.test.ts` — sessao: requisicao (~1439 tok)
 - `alertas-inflacao.test.ts` — Replica a rota POST /alertas-inflacao/[id]/dispensar. (~2326 tok)
-- `compras-mercado.test.ts` — sessao: requisicao (~1999 tok)
+- `compras-mercado.test.ts` — sessao: requisicao (~2128 tok)
 - `compras-por-nota.test.ts` — sessao: req (~1076 tok)
 - `detalhe-negocio-plataforma.test.ts` — sessao: get, getAudit, post, preparar (~2321 tok)
 - `entregas.test.ts` — Declares criarProduto (~3292 tok)

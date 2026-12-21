@@ -16,33 +16,50 @@ describe("lerArgumentosDaColetaCli", () => {
       umaVez: true,
       ia: false,
       alimentos: [],
+      mercados: [],
     })
   })
 
-  it("lê alimento avulso, --alimento e --lista", () => {
-    expect(lerArgumentosDaColetaCli(["farinha", "--alimento", "açúcar", "--lista", "itens.txt"])).toEqual({
+  it("lê alimento avulso, --alimento, --mercado e --lista", () => {
+    expect(
+      lerArgumentosDaColetaCli([
+        "farinha",
+        "--alimento",
+        "açúcar",
+        "--mercado",
+        "sonda",
+        "--mercado",
+        "max-atacadista",
+        "--mercado",
+        "DELTA",
+        "--lista",
+        "itens.txt",
+      ]),
+    ).toEqual({
       ajuda: false,
       forcar: false,
       umaVez: false,
       ia: false,
       alimentos: ["farinha", "açúcar"],
+      mercados: ["SONDA", "MAX_ATACADISTA", "DELTA"],
       lista: "itens.txt",
     })
   })
 
-  it("lê --ia como opt-in da leitura assistida", () => {
+  it("lê --ia como opt-in do pipeline assistido", () => {
     expect(lerArgumentosDaColetaCli(["--ia"]).ia).toBe(true)
   })
 
-  it("recusa opção desconhecida", () => {
-    expect(() => lerArgumentosDaColetaCli(["--mercado"])).toThrow("Opção desconhecida")
+  it("recusa opção desconhecida ou mercado inválido", () => {
+    expect(() => lerArgumentosDaColetaCli(["--desconhecida"])).toThrow("Opção desconhecida")
+    expect(() => lerArgumentosDaColetaCli(["--mercado", "INEXISTENTE"])).toThrow("Mercado desconhecido")
   })
 })
 
 describe("executarColetaPelaLinhaDeComando", () => {
-  it("usa as regras do cron e o orçamento local por padrão", async () => {
+  it("usa as regras do cron, inclui extras CLI e o orçamento local por padrão", async () => {
     const executar = vi.fn().mockResolvedValue({
-      resultados: [{ codigo: "SAO_VICENTE", acao: "iniciar", produtosLidos: 2, concluida: true }],
+      resultados: [{ codigo: "SONDA", acao: "iniciar", produtosLidos: 2, concluida: true }],
       falhas: 0,
     })
     const desconectar = vi.fn().mockResolvedValue(undefined)
@@ -55,13 +72,14 @@ describe("executarColetaPelaLinhaDeComando", () => {
       origem: "cron",
       orcamentoMs: Number.POSITIVE_INFINITY,
       iaAssistida: false,
+      incluirExtrasCli: true,
     })
     expect(desconectar).toHaveBeenCalledOnce()
   })
 
   it("com --forcar inicia como disparo manual e com --uma-vez usa o orçamento do cron", async () => {
     const executar = vi.fn().mockResolvedValue({ resultados: [], falhas: 0 })
-    await executarColetaPelaLinhaDeComando(["--forcar", "--uma-vez"], {
+    await executarColetaPelaLinhaDeComando(["--forcar", "--uma-vez", "--mercado", "SONDA"], {
       executar,
       desconectar: async () => undefined,
       escrever: () => undefined,
@@ -70,20 +88,55 @@ describe("executarColetaPelaLinhaDeComando", () => {
       origem: "manual",
       orcamentoMs: ORCAMENTO_EXECUCAO_MS,
       iaAssistida: false,
+      incluirExtrasCli: true,
+      mercados: ["SONDA"],
     })
   })
 
-  it("com --ia liga a leitura assistida somente nessa execução", async () => {
-    const executar = vi.fn().mockResolvedValue({ resultados: [], falhas: 0 })
-    await executarColetaPelaLinhaDeComando(["--ia"], {
-      executar,
-      desconectar: async () => undefined,
-      escrever: () => undefined,
+  it("com --ia e texto executa pré-análise IA -> crawler -> pós-processamento IA", async () => {
+    const analisarRequisicao = vi.fn().mockResolvedValue({
+      alimentos: ["Farinha de trigo"],
+      termosBusca: ["farinha de trigo"],
+      marcasDesejadas: ["Dona Benta"],
+      termosExcluidos: ["farinha láctea"],
+      origem: "ia",
+      modelo: "openrouter/free",
     })
-    expect(executar).toHaveBeenCalledWith(expect.objectContaining({ iaAssistida: true }))
+    const executarDirecionada = vi.fn().mockResolvedValue({
+      resultados: [{ codigo: "SONDA", acao: "iniciar", produtosLidos: 3, concluida: true }],
+      falhas: 0,
+    })
+    const escrever = vi.fn()
+
+    const codigo = await executarColetaPelaLinhaDeComando(
+      ["farinha de trigo dona benta", "--mercado", "SONDA", "--ia"],
+      {
+        analisarRequisicao,
+        executarDirecionada,
+        desconectar: async () => undefined,
+        escrever,
+      },
+    )
+
+    expect(codigo).toBe(0)
+    expect(analisarRequisicao).toHaveBeenCalledWith(["farinha de trigo dona benta"])
+    expect(executarDirecionada).toHaveBeenCalledWith(
+      expect.objectContaining({
+        alimentos: ["Farinha de trigo"],
+        iaAssistida: true,
+        incluirExtrasCli: true,
+        mercados: ["SONDA"],
+        posProcessarIA: true,
+        planoBusca: expect.objectContaining({
+          marcasDesejadas: ["Dona Benta"],
+          origem: "ia",
+        }),
+      }),
+    )
+    expect(escrever).toHaveBeenCalledWith(expect.stringContaining("Pré-análise (ia/openrouter/free)"))
   })
 
-  it("com alimento ou lista dispara a coleta direcionada", async () => {
+  it("com alimento ou lista sem --ia dispara a coleta direcionada determinística", async () => {
     const executar = vi.fn()
     const executarDirecionada = vi.fn().mockResolvedValue({ resultados: [], falhas: 0 })
     await executarColetaPelaLinhaDeComando(["--alimento", "farinha", "--lista", "itens.txt"], {
@@ -98,6 +151,7 @@ describe("executarColetaPelaLinhaDeComando", () => {
       alimentos: ["farinha", "açúcar"],
       orcamentoMs: Number.POSITIVE_INFINITY,
       iaAssistida: false,
+      incluirExtrasCli: true,
     })
   })
 })

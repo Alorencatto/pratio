@@ -1,7 +1,8 @@
 import { decidirAcaoDaColeta } from "@/lib/domain/coleta-mercado"
 import { avaliarSaudeDaColeta } from "@/lib/domain/saude-coleta-mercado"
+import type { CodigoMercadoSalto } from "@/lib/generated/prisma/enums"
 import { ADAPTADORES_MERCADO } from "@/lib/integrations/mercados/adaptadores"
-import { tentarExtrairOfertaColetadaAssistida } from "@/lib/integrations/mercados/assistencia-mercado"
+import { tentarExtrairOfertasColetadasAssistidas } from "@/lib/integrations/mercados/assistencia-mercado"
 import { ehUrlInexistente, esperar, fetchPadrao } from "@/lib/integrations/mercados/http-mercado"
 import {
   ErroParserMercado,
@@ -12,7 +13,7 @@ import {
 } from "@/lib/integrations/mercados/tipos"
 import { prisma } from "@/lib/prisma"
 
-import { garantirFontesDeSalto } from "./fontes-mercado"
+import { garantirFontesDeMercado } from "./fontes-mercado"
 import { gravarOfertaDeMercado } from "./gravar-oferta-mercado"
 
 export type ResultadoColetaMercado = {
@@ -65,8 +66,8 @@ async function avancarColeta(
       ofertas = await adaptador.lerOfertas(fetchFn, url)
     } catch (erro) {
       if (erro instanceof ErroParserMercado) {
-        const assistida = iaAssistida ? await tentarExtrairOfertaColetadaAssistida(url) : null
-        if (assistida) ofertas = [assistida]
+        const assistidas = iaAssistida ? await tentarExtrairOfertasColetadasAssistidas(url) : []
+        if (assistidas.length > 0) ofertas = assistidas
         else falhasDeParser += 1
       } else if (!ehUrlInexistente(erro)) {
         throw erro
@@ -143,12 +144,19 @@ export async function executarColetaDeMercados(opcoes: {
   orcamentoMs?: number
   /** Opt-in só pela CLI: parser que falhou tenta Crawl4AI + LLM gratuita. O cron não usa. */
   iaAssistida?: boolean
+  /** Inclui os mercados adicionais da CLI (Sonda, Max Atacadista e Delta). */
+  incluirExtrasCli?: boolean
+  /** Restringe a coleta a códigos específicos de mercado. */
+  mercados?: readonly CodigoMercadoSalto[]
 } = { origem: "cron" }) {
   const fetchFn = opcoes.fetchFn ?? fetchPadrao
   const pausaMs = opcoes.pausaMs ?? PAUSA_ENTRE_REQUISICOES_MS
   const orcamentoMs = opcoes.orcamentoMs ?? ORCAMENTO_EXECUCAO_MS
   const iaAssistida = opcoes.iaAssistida ?? false
-  const fontes = await garantirFontesDeSalto()
+  const fontes = await garantirFontesDeMercado({
+    incluirExtrasCli: opcoes.incluirExtrasCli,
+    codigos: opcoes.mercados,
+  })
   const resultados: ResultadoColetaMercado[] = []
 
   for (const fonte of fontes) {

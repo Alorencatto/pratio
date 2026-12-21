@@ -50,11 +50,11 @@ vi.mock("@/lib/integrations/mercados/adaptadores", async () => {
 })
 
 vi.mock("@/lib/integrations/mercados/assistencia-mercado", () => ({
-  tentarExtrairOfertaColetadaAssistida: tentarAssistida,
+  tentarExtrairOfertasColetadasAssistidas: tentarAssistida,
 }))
 
 vi.mock("./fontes-mercado", () => ({
-  garantirFontesDeSalto: async () => [{
+  garantirFontesDeMercado: async () => [{
     id: "fonte-1",
     codigo: "PAGUE_MENOS",
     nome: "Super Pague Menos",
@@ -149,13 +149,13 @@ describe("fallback opt-in da coleta de mercados", () => {
   })
 
   it("com iaAssistida usa a oferta assistida no catálogo global e não altera Insumo", async () => {
-    tentarAssistida.mockResolvedValue({
+    tentarAssistida.mockResolvedValue([{
       codigoExterno: URL_FARINHA,
       nome: "Farinha de Trigo Dona Benta 1kg",
       url: URL_FARINHA,
       precoCentavos: 890,
       tamanhoPagina: "1kg",
-    })
+    }])
 
     const resultado = await executarColetaDeMercados({
       origem: "manual",
@@ -207,13 +207,13 @@ describe("fallback opt-in da coleta de mercados", () => {
     prepararPrisma()
     prismaMock.coletaMercado.findFirst.mockReset()
     prismaMock.coletaMercado.findFirstOrThrow.mockReset()
-    tentarAssistida.mockResolvedValue({
+    tentarAssistida.mockResolvedValue([{
       codigoExterno: URL_FARINHA,
       nome: "Farinha de Trigo Dona Benta 1kg",
       url: URL_FARINHA,
       precoCentavos: 890,
       tamanhoPagina: "1kg",
-    })
+    }])
 
     const resultadoComIa = await executarColetaDirecionadaDeMercados({
       alimentos: ["farinha de trigo"],

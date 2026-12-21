@@ -271,6 +271,9 @@ enum CodigoMercadoSalto {
   PAGUE_MENOS
   SAO_VICENTE
   TENDA
+  SONDA
+  MAX_ATACADISTA
+  DELTA
 }
 
 enum StatusColetaMercado {

@@ -8,7 +8,7 @@ import {
 } from "./crawl4ai-publico"
 
 describe("validarUrlPublicaDeMercado", () => {
-  it("aceita páginas públicas das três lojas de Salto", () => {
+  it("aceita páginas públicas dos mercados configurados", () => {
     expect(validarUrlPublicaDeMercado(
       "https://www.superpaguemenos.com.br/farinha-de-trigo-dona-benta-1kg/p",
     ).hostname).toBe("www.superpaguemenos.com.br")
@@ -16,14 +16,24 @@ describe("validarUrlPublicaDeMercado", () => {
       .toBe("www.svicente.com.br")
     expect(validarUrlPublicaDeMercado("https://www.tendaatacado.com.br/produto/farinha-1kg-123").hostname)
       .toBe("www.tendaatacado.com.br")
+    expect(validarUrlPublicaDeMercado("https://www.sondadelivery.com.br/delivery/busca/farinha").hostname)
+      .toBe("www.sondadelivery.com.br")
+    expect(validarUrlPublicaDeMercado("https://www.maxatacadista.com.br/promocoes").hostname)
+      .toBe("www.maxatacadista.com.br")
+    expect(validarUrlPublicaDeMercado("https://www.loja.deltasuper.com.br/").hostname)
+      .toBe("www.loja.deltasuper.com.br")
   })
 
   it("recusa domínios fora do catálogo e páginas privadas", () => {
-    expect(() => validarUrlPublicaDeMercado("https://exemplo.com/produto")).toThrow("lojas de Salto")
+    expect(() => validarUrlPublicaDeMercado("https://exemplo.com/produto")).toThrow("mercados configurados")
     expect(() => validarUrlPublicaDeMercado("ftp://www.superpaguemenos.com.br/produto")).toThrow(/http\(s\)/)
     expect(() => validarUrlPublicaDeMercado("https://www.superpaguemenos.com.br/login"))
       .toThrow("robots.txt")
     expect(() => validarUrlPublicaDeMercado("https://www.superpaguemenos.com.br/carrinho"))
+      .toThrow("robots.txt")
+    expect(() => validarUrlPublicaDeMercado("https://www.loja.deltasuper.com.br/busca?q=farinha"))
+      .toThrow("robots.txt")
+    expect(() => validarUrlPublicaDeMercado("https://www.sondadelivery.com.br/delivery/carrinho"))
       .toThrow("robots.txt")
   })
 

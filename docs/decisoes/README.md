@@ -113,3 +113,6 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0104](0104-monitor-de-precos-de-mercado.md) | Monitor de preços públicos de mercado em Salto (#224) | aceita |
 | [0105](0105-motor-precos-dourado-e-ia-gratuita.md) | Motor de preços de mercado: regras determinísticas, conjunto dourado e fallback opt-in gratuito (#225) | aceita |
 | [0106](0106-comparativo-com-sugestao-pendente.md) | Comparativo de mercado mostra a sugestão enquanto a ligação está pendente (#224/#225) | aceita |
+| [0107](0107-marcas-no-comparativo-de-compras.md) | Marcas e linhas por produto no comparativo de compras (#227) | aceita |
+| [0108](0108-novos-mercados-e-pipeline-ia-cli.md) | Sonda, Max Atacadista e Delta na CLI, com pipeline IA → crawler → pós-IA | aceita |
+| [0109](0109-sonda-cep-e-mercados-indisponiveis.md) | Sonda pelo CEP de configuração e mercados sem preço público | aceita |

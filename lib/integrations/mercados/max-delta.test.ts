@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest"
 
 import { adaptadorDelta, extrairProdutosDelta } from "./delta"
 import { adaptadorMaxAtacadista, extrairProdutosMaxAtacadista } from "./max-atacadista"
-import { ErroParserMercado } from "./tipos"
-
 const HTML_JSON_LD = `
 <html><head>
 <script type="application/ld+json">
@@ -26,7 +24,7 @@ const HTML_JSON_LD = `
 `
 
 describe("adaptadorMaxAtacadista e adaptadorDelta", () => {
-  it("Max Atacadista extrai JSON-LD quando presente e sinaliza ErroParserMercado em página institucional sem preço", async () => {
+  it("Max Atacadista extrai JSON-LD quando presente e sinaliza indisponibilidade em página institucional sem preço", async () => {
     const ofertas = extrairProdutosMaxAtacadista(HTML_JSON_LD, "https://www.maxatacadista.com.br/promocoes")
     expect(ofertas).toEqual([
       {
@@ -42,10 +40,10 @@ describe("adaptadorMaxAtacadista e adaptadorDelta", () => {
         async () => new Response("<html><body><title>Max Atacadista</title></body></html>", { status: 200 }),
         "https://www.maxatacadista.com.br/promocoes",
       ),
-    ).rejects.toBeInstanceOf(ErroParserMercado)
+    ).rejects.toThrow(/não publica preço|indisponível/)
   })
 
-  it("Delta extrai JSON-LD quando presente, bloqueia rotas do robots.txt e sinaliza ErroParserMercado em SPA vazia", async () => {
+  it("Delta extrai JSON-LD quando presente, bloqueia rotas do robots.txt e sinaliza indisponibilidade em SPA vazia", async () => {
     const ofertas = extrairProdutosDelta(HTML_JSON_LD, "https://www.loja.deltasuper.com.br/")
     expect(ofertas[0]).toMatchObject({
       codigoExterno: "sku-1",
@@ -65,6 +63,15 @@ describe("adaptadorMaxAtacadista e adaptadorDelta", () => {
         async () => new Response("<html><body><vip-root></vip-root></body></html>", { status: 200 }),
         "https://www.loja.deltasuper.com.br/",
       ),
-    ).rejects.toBeInstanceOf(ErroParserMercado)
+    ).rejects.toThrow(/não publicou preço|indisponível|HTTP 403/)
+  })
+
+  it("Delta trata HTTP 403 como bloqueio e não segue para leitura assistida", async () => {
+    await expect(
+      adaptadorDelta.lerOfertas(
+        async () => new Response("bloqueado", { status: 403 }),
+        "https://www.loja.deltasuper.com.br/",
+      ),
+    ).rejects.toThrow(/HTTP 403/)
   })
 })

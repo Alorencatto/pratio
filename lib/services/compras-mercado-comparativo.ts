@@ -10,6 +10,8 @@ import { idsDosInsumosDaLista } from "@/lib/services/compras-mercado-selecao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 
+const CODIGOS_LOJAS_COMPRAS = ["PAGUE_MENOS", "SAO_VICENTE", "TENDA"] as const
+
 function numero(valor: { toString(): string } | number | null | undefined): number | null {
   if (valor === null || valor === undefined) return null
   const n = Number(valor)
@@ -76,7 +78,10 @@ export async function listarComparativoDeMercado(tenantId: string, filtros: Filt
   })
 
   const [fontes, produtos] = await Promise.all([
-    db.mercadoFonte.findMany({ orderBy: { codigo: "asc" } }),
+    db.mercadoFonte.findMany({
+      where: { codigo: { in: [...CODIGOS_LOJAS_COMPRAS] } },
+      orderBy: { codigo: "asc" },
+    }),
     db.produtoMercado.findMany({
       select: {
         id: true,

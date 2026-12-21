@@ -40,10 +40,10 @@ export const FONTES_EXTRAS_CLI: DefinicaoFonteMercado[] = [
   {
     codigo: "SONDA",
     nome: "Sonda Delivery",
-    endereco: "Delivery Online - SP",
-    cep: "03112-000",
-    urlBase: "https://www.sondadelivery.com.br/delivery",
-    cidade: "São Paulo",
+    endereco: "Avenida José Maria Marques de Oliveira, 711, Salto/SP",
+    cep: "13327-300",
+    urlBase: "https://www.sondadelivery.com.br/salto2",
+    cidade: "Salto",
     uf: "SP",
   },
   {
@@ -100,6 +100,8 @@ export async function garantirFontesDeMercado(opcoes: {
         endereco: fonte.endereco,
         cep: fonte.cep,
         urlBase: fonte.urlBase,
+        cidade: fonte.cidade ?? "Salto",
+        uf: fonte.uf ?? "SP",
       },
     })
   }

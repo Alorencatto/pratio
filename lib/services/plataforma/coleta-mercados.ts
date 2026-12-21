@@ -50,6 +50,7 @@ async function avancarColeta(
   pausaMs: number,
   orcamentoMs: number,
   iaAssistida = false,
+  cep?: string,
 ) {
   const inicio = Date.now()
   let coleta = await prisma.coletaMercado.findFirstOrThrow({ where: { id: coletaId } })
@@ -63,7 +64,7 @@ async function avancarColeta(
     if (cursor > coleta.cursorIndice || lidos > 0) await esperar(pausaMs)
     let ofertas: Awaited<ReturnType<AdaptadorMercado["lerOfertas"]>> = []
     try {
-      ofertas = await adaptador.lerOfertas(fetchFn, url)
+      ofertas = await adaptador.lerOfertas(fetchFn, url, { cep })
     } catch (erro) {
       if (erro instanceof ErroParserMercado) {
         const assistidas = iaAssistida ? await tentarExtrairOfertasColetadasAssistidas(url) : []
@@ -186,6 +187,7 @@ export async function executarColetaDeMercados(opcoes: {
         pausaMs,
         orcamentoMs,
         iaAssistida,
+        fonte.cep,
       )
       if ("erro" in avanco && avanco.erro) {
         resultados.push({

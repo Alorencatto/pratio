@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -32,6 +32,7 @@ export function PainelCompras({
 }) {
   const [aba, setAba] = useState("comparativo")
   const [busca, setBusca] = useState("")
+  const [marca, setMarca] = useState("")
   const [listaId, setListaId] = useState("")
   const [economia, setEconomia] = useState(false)
   const [comparativo, setComparativo] = useState(comparativoInicial)
@@ -39,22 +40,55 @@ export function PainelCompras({
   const [historico, setHistorico] = useState<HistoricoData | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(false)
+  const seqComparativoRef = useRef(0)
   const selecaoAtiva = Boolean(busca.trim() || listaId)
+  const temFiltroComparativo = Boolean(busca.trim() || marca.trim() || listaId)
 
-  async function recarregar(proximaBusca = busca, soEconomia = economia, proximaLista = listaId) {
+  function montarParametrosComparativo(
+    proximaBusca = busca,
+    soEconomia = economia,
+    proximaLista = listaId,
+    proximaMarca = marca,
+  ) {
     const params = new URLSearchParams()
-    if (proximaBusca) params.set("busca", proximaBusca)
+    if (proximaBusca.trim()) params.set("busca", proximaBusca.trim())
+    if (proximaMarca.trim()) params.set("marca", proximaMarca.trim())
     if (proximaLista) params.set("listaId", proximaLista)
     if (soEconomia) params.set("economia", "true")
+    return params
+  }
+
+  async function recarregarComparativo(
+    proximaBusca = busca,
+    soEconomia = economia,
+    proximaLista = listaId,
+    proximaMarca = marca,
+  ) {
+    const seq = ++seqComparativoRef.current
+    const params = montarParametrosComparativo(proximaBusca, soEconomia, proximaLista, proximaMarca)
+    const novoComparativo = await consultar<ComparativoData>(`/api/v1/compras/comparativo?${params}`)
+    if (seq === seqComparativoRef.current) setComparativo(novoComparativo)
+  }
+
+  async function recarregar(
+    proximaBusca = busca,
+    soEconomia = economia,
+    proximaLista = listaId,
+    proximaMarca = marca,
+  ) {
+    const seq = ++seqComparativoRef.current
+    const params = montarParametrosComparativo(proximaBusca, soEconomia, proximaLista, proximaMarca)
     const ligacoesParams = new URLSearchParams()
-    if (proximaBusca) ligacoesParams.set("busca", proximaBusca)
+    if (proximaBusca.trim()) ligacoesParams.set("busca", proximaBusca.trim())
     if (proximaLista) ligacoesParams.set("listaId", proximaLista)
     const [novoComparativo, novasLigacoes] = await Promise.all([
       consultar<ComparativoData>(`/api/v1/compras/comparativo?${params}`),
       consultar<LigacoesData>(`/api/v1/compras/ligacoes?${ligacoesParams}`),
     ])
-    setComparativo(novoComparativo)
-    setLigacoes(novasLigacoes)
+    if (seq === seqComparativoRef.current) {
+      setComparativo(novoComparativo)
+      setLigacoes(novasLigacoes)
+    }
   }
 
   async function atualizarPrecos() {
@@ -89,7 +123,7 @@ export function PainelCompras({
       <header className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Compras</h1>
-          <p className="text-muted-foreground">Preços públicos de Salto/SP. O custo do insumo não é alterado. Sem ligação confirmada, o comparativo mostra a sugestão.</p>
+          <p className="text-muted-foreground">Preços públicos de Salto/SP. O custo do insumo não é alterado. Sem ligação confirmada, o comparativo mostra as sugestões.</p>
         </div>
         <Button onClick={atualizarPrecos} disabled={carregando}>
           {carregando ? "Atualizando…" : selecaoAtiva ? "Atualizar seleção" : "Atualizar preços"}
@@ -117,12 +151,27 @@ export function PainelCompras({
             id="busca-compras"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            onBlur={() => recarregar()}
+            onBlur={() => void recarregar()}
             onKeyDown={(e) => {
               if (e.key === "Enter") void recarregar()
             }}
           />
         </div>
+        {aba === "comparativo" ? (
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="marca-compras">Marca</Label>
+            <Input
+              id="marca-compras"
+              placeholder="Todas as marcas"
+              value={marca}
+              onChange={(e) => setMarca(e.target.value)}
+              onBlur={() => void recarregarComparativo()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void recarregarComparativo()
+              }}
+            />
+          </div>
+        ) : null}
         <div className="flex flex-col gap-1">
           <Label htmlFor="lista-compras">Lista de compras</Label>
           <select
@@ -132,7 +181,7 @@ export function PainelCompras({
             onChange={(e) => {
               const proxima = e.target.value
               setListaId(proxima)
-              void recarregar(busca, economia, proxima)
+              void recarregar(busca, economia, proxima, marca)
             }}
           >
             <option value="">Todos os insumos</option>
@@ -159,20 +208,25 @@ export function PainelCompras({
             onClick={() => {
               const proximo = !economia
               setEconomia(proximo)
-              void recarregar(busca, proximo)
+              void recarregarComparativo(busca, proximo, listaId, marca)
             }}
           >
             Onde economizo mais
           </Button>
-          <TabelaComparativo dados={comparativo} onHistorico={(id) => void abrirHistorico(id)} />
+          <TabelaComparativo
+            dados={comparativo}
+            temFiltro={temFiltroComparativo}
+            onHistorico={(id) => void abrirHistorico(id)}
+          />
           {comparativo.proximoCursor ? (
             <Button
               variant="outline"
               onClick={async () => {
-                const params = new URLSearchParams({ cursor: comparativo.proximoCursor! })
-                if (busca) params.set("busca", busca)
-                if (listaId) params.set("listaId", listaId)
-                setComparativo(await consultar<ComparativoData>(`/api/v1/compras/comparativo?${params}`))
+                const params = montarParametrosComparativo(busca, economia, listaId, marca)
+                params.set("cursor", comparativo.proximoCursor!)
+                const seq = ++seqComparativoRef.current
+                const proximaPagina = await consultar<ComparativoData>(`/api/v1/compras/comparativo?${params}`)
+                if (seq === seqComparativoRef.current) setComparativo(proximaPagina)
               }}
             >
               Próxima página

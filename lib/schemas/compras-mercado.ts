@@ -3,6 +3,7 @@ import { z } from "zod"
 
 export const esquemaFiltrosComparativo = z.object({
   busca: z.string().trim().max(100).optional(),
+  marca: z.string().trim().max(100).optional(),
   listaId: z.string().min(1).optional(),
   economia: z.enum(["true", "false"]).default("false"),
   cursor: z.string().min(1).optional(),

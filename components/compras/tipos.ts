@@ -17,8 +17,11 @@ export type MercadoComparativo = {
 }
 
 export type ItemComparativo = {
+  linhaId?: string
   insumoId: string
   nome: string
+  produtoNome?: string | null
+  confirmada?: boolean
   unidadeBase: "G" | "ML" | "UN"
   precoCadastrado: PrecoExibicao | null
   mercados: MercadoComparativo[]

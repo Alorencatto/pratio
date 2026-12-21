@@ -135,6 +135,9 @@ export function classificarTipoProdutoMercado(texto: string): TipoProdutoMercado
   if (!normalizado) return null
 
   if (contemAlgum(normalizado, TERMOS_NAO_ALIMENTO)) return "OUTRO"
+  if (contem(normalizado, "TRIGO PARA KIBE") || contem(normalizado, "TRIGO KIBE") || contem(normalizado, "TRIGO PARA QUIBE")) {
+    return "OUTRO"
+  }
   if (contemPalavra(normalizado, "MELHORADOR")) return "MELHORADOR_FARINHA"
   if (contem(normalizado, "MIX DE FARINHA") || contem(normalizado, "MIX FARINHA")) return "MIX_FARINHA"
   if (contem(normalizado, "BISCOITO") || contem(normalizado, "BOLACHA")) return "BISCOITO"

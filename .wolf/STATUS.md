@@ -1,18 +1,16 @@
 # Session Status
 
 **Updated:** 2026-12-21
-**Focus:** Comparativo de `/compras` após a coleta de farinha.
+**Focus:** Marcas no comparativo de `/compras` (#227).
 
 ## Done nesta sessão
-- `main` local alinhada com `origin/main` (`8d518f8`).
-- Prisma Client regenerado; `pnpm coleta:mercados farinha` concluiu nos três mercados.
-- Comparativo mostrava “não comparável” porque não havia ligação confirmada. Sem confirmação, a tela agora mostra a melhor sugestão comparável com o selo “sugestão” (ADR 0106, D118).
-- Falha antiga da fonte deixa de esconder oferta gravada depois; coleta direcionada bem-sucedida limpa `ultimoErro`.
+- Domínio puro `lib/domain/comparativo-marcas-mercado.ts` monta uma linha por produto encontrado (agrupado por nome normalizado e tamanho na unidade base), filtra por `marca` sem diferenciar maiúsculas/acentos e devolve lista vazia quando não há oferta compatível (ADR 0107, D119).
+- `tipo-produto-mercado.ts` exclui trigo para quibe de `FARINHA_TRIGO`, preservando as regras da #225.
+- `GET /api/v1/compras/comparativo` e `listarComparativoDeMercado` aceitam `marca`, mantêm a ligação confirmada identificada ao lado das sugestões, deixam vazio o mercado sem aquele produto e ordenam os alimentos pela maior economia visível em **Onde economizo mais**.
+- `PainelCompras` e `TabelaComparativo` exibem o campo **Marca** ao lado de **Alimento** na aba Comparativo, o nome completo do produto e o insumo em cada linha, sem gravar `Insumo` nem `InsumoPrecoHistorico`.
 
 ## Next
-- Confirmar na aba Ligações o SKU desejado, se a sugestão não for o produto certo.
-- Recarregar `/compras` e filtrar `Farinha de trigo`.
+- Validar visualmente `/compras` com dados coletados e abrir PR da branch `227-2`.
 
 ## Notes
-- Custo do insumo continua intacto.
-- A sugestão do Pague Menos para “Farinha de trigo” caiu em Dona Benta com Fermento Especial 1kg (R$ 5,79/kg), por ordem alfabética entre empates de pontuação.
+- Custo do insumo e ligações salvas permanecem intactos ao usar o filtro **Marca**.

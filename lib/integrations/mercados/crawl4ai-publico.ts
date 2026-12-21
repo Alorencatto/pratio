@@ -4,19 +4,28 @@ import path from "node:path"
 import { z } from "zod"
 
 import {
+  ROTAS_PROIBIDAS_DELTA,
+  ROTAS_PROIBIDAS_MAX,
   ROTAS_PROIBIDAS_PAGUE_MENOS,
+  ROTAS_PROIBIDAS_SONDA,
   ROTAS_PROIBIDAS_TENDA,
   garantirUrlPermitida,
 } from "@/lib/domain/robots-mercado"
 
-const HOSTS_PUBLICOS = new Set([
-  "superpaguemenos.com.br",
-  "www.superpaguemenos.com.br",
-  "svicente.com.br",
-  "www.svicente.com.br",
-  "tendaatacado.com.br",
-  "www.tendaatacado.com.br",
-])
+const ROTAS_POR_HOST: Record<string, readonly string[]> = {
+  "superpaguemenos.com.br": ROTAS_PROIBIDAS_PAGUE_MENOS,
+  "www.superpaguemenos.com.br": ROTAS_PROIBIDAS_PAGUE_MENOS,
+  "svicente.com.br": [],
+  "www.svicente.com.br": [],
+  "tendaatacado.com.br": ROTAS_PROIBIDAS_TENDA,
+  "www.tendaatacado.com.br": ROTAS_PROIBIDAS_TENDA,
+  "sondadelivery.com.br": ROTAS_PROIBIDAS_SONDA,
+  "www.sondadelivery.com.br": ROTAS_PROIBIDAS_SONDA,
+  "maxatacadista.com.br": ROTAS_PROIBIDAS_MAX,
+  "www.maxatacadista.com.br": ROTAS_PROIBIDAS_MAX,
+  "loja.deltasuper.com.br": ROTAS_PROIBIDAS_DELTA,
+  "www.loja.deltasuper.com.br": ROTAS_PROIBIDAS_DELTA,
+}
 
 const CAMINHOS_PRIVADOS = ["/login", "/carrinho", "/cadastro", "/checkout", "/minha-conta"] as const
 
@@ -33,7 +42,7 @@ const SaidaCrawl4AiSchema = z.object({
 
 export type SaidaCrawl4Ai = z.infer<typeof SaidaCrawl4AiSchema>
 
-/** Só páginas públicas das três lojas de Salto; nunca login, carrinho ou rota proibida pelo robots.txt. */
+/** Só páginas públicas dos mercados configurados; nunca login, carrinho ou rota proibida pelo robots.txt. */
 export function validarUrlPublicaDeMercado(url: string): URL {
   let parsed: URL
   try {
@@ -44,14 +53,12 @@ export function validarUrlPublicaDeMercado(url: string): URL {
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
     throw new Error(`A leitura assistida só aceita páginas http(s) públicas: ${url}`)
   }
-  if (!HOSTS_PUBLICOS.has(parsed.hostname.toLowerCase())) {
-    throw new Error(`A leitura assistida só aceita páginas públicas das lojas de Salto: ${url}`)
+  const host = parsed.hostname.toLowerCase()
+  const rotasDoHost = ROTAS_POR_HOST[host]
+  if (!rotasDoHost) {
+    throw new Error(`A leitura assistida só aceita páginas públicas dos mercados configurados: ${url}`)
   }
-  garantirUrlPermitida(url, [
-    ...ROTAS_PROIBIDAS_TENDA,
-    ...ROTAS_PROIBIDAS_PAGUE_MENOS,
-    ...CAMINHOS_PRIVADOS,
-  ])
+  garantirUrlPermitida(url, [...rotasDoHost, ...CAMINHOS_PRIVADOS])
   return parsed
 }
 

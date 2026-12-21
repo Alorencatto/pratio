@@ -1,16 +1,17 @@
 # Session Status
 
 **Updated:** 2026-12-21
-**Focus:** Marcas no comparativo de `/compras` (#227).
+**Focus:** #227 (marcas no comparativo) + novos mercados na CLI (Sonda, Max Atacadista, Delta) com pipeline IA → Crawler → Pós-IA.
 
 ## Done nesta sessão
-- Domínio puro `lib/domain/comparativo-marcas-mercado.ts` monta uma linha por produto encontrado (agrupado por nome normalizado e tamanho na unidade base), filtra por `marca` sem diferenciar maiúsculas/acentos e devolve lista vazia quando não há oferta compatível (ADR 0107, D119).
-- `tipo-produto-mercado.ts` exclui trigo para quibe de `FARINHA_TRIGO`, preservando as regras da #225.
-- `GET /api/v1/compras/comparativo` e `listarComparativoDeMercado` aceitam `marca`, mantêm a ligação confirmada identificada ao lado das sugestões, deixam vazio o mercado sem aquele produto e ordenam os alimentos pela maior economia visível em **Onde economizo mais**.
-- `PainelCompras` e `TabelaComparativo` exibem o campo **Marca** ao lado de **Alimento** na aba Comparativo, o nome completo do produto e o insumo em cada linha, sem gravar `Insumo` nem `InsumoPrecoHistorico`.
+- #227 concluída: campo **Marca** e linhas por produto no comparativo de `/compras` (ADR 0107, D119).
+- Adicionados `SONDA`, `MAX_ATACADISTA` e `DELTA` em `CodigoMercadoSalto` (`20261221150000_novos_mercados_cli`) e em `FONTES_EXTRAS_CLI`, mantendo a interface `/compras` intacta (ADR 0108, D120).
+- Implementados adaptadores `sonda.ts`, `max-atacadista.ts` e `delta.ts` respeitando o `robots.txt` por host no `crawl4ai-publico.ts`.
+- Implementado pipeline de 3 estágios na CLI (`--ia`): pré-análise do texto (`analisarRequisicaoCliComIA`) → crawler com extração de múltiplas ofertas (`extrairOfertasAssistidasMercado`) → pós-processamento com IA (`posProcessarOfertasCliComIA`), com fallback determinístico e sem alterar `precoCentavos` ou `Insumo`.
 
 ## Next
-- Validar visualmente `/compras` com dados coletados e abrir PR da branch `227-2`.
+- Configurar `OPENROUTER_API_KEY` e `CRAWL4AI_PYTHON` (com `crawl4ai` instalado) para rodar `pnpm coleta:mercados "farinha de trigo dona benta" --ia` ao vivo nos seis mercados.
+- Abrir PR da branch `227-2`.
 
 ## Notes
-- Custo do insumo e ligações salvas permanecem intactos ao usar o filtro **Marca**.
+- Sonda Delivery já responde com HTML SSR público sem precisar de crawler; Delta (SPA Angular) e Max Atacadista (portal institucional) delegam ao Crawl4AI + IA quando `--ia` está ativo.

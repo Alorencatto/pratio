@@ -32,6 +32,7 @@ describe("TabelaComparativo e PainelCompras (#227)", () => {
     expect(html).toContain("Alimento")
     expect(html).toContain("Marca")
     expect(html).toContain("id=\"marca-compras\"")
+    expect(html).toContain("sem coleta")
   })
 
   it("exibe nome completo do produto, insumo, linha confirmada, sugestões e mercado vazio", () => {

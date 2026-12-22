@@ -13,23 +13,23 @@ function CelulaMercado({ item, codigo }: { item: ItemComparativo; codigo: string
   const menor = item.menorPrecoPorUnidadeBaseCentavos
   const ehMenor = mercado.comparavel && menor !== null && mercado.precoPorUnidadeBaseCentavos === menor
   if (mercado.semDadosDesde && !mercado.preco) {
-    return <TableCell>sem dados desde {formatarDataCurta(mercado.semDadosDesde)}</TableCell>
+    return <TableCell className="whitespace-normal text-muted-foreground">sem dados desde {formatarDataCurta(mercado.semDadosDesde)}</TableCell>
   }
   if (!mercado.comparavel) {
     if (!mercado.produtoId && !mercado.aviso) {
       return <TableCell className="text-muted-foreground">—</TableCell>
     }
-    return <TableCell>{mercado.aviso ?? "não comparável"}</TableCell>
+    return <TableCell className="whitespace-normal text-muted-foreground">{mercado.aviso ?? "não comparável"}</TableCell>
   }
   return (
     <TableCell>
-      {formatarPrecoDeExibicao(mercado.preco)}
-      {mercado.status !== "CONFIRMADO" ? (
-        <Badge variant="outline" className="ml-2">
-          sugestão
-        </Badge>
-      ) : null}
-      {ehMenor ? <Badge className="ml-2">menor</Badge> : null}
+      <div className="flex flex-col items-start gap-1">
+        <span className="tabular-nums">{formatarPrecoDeExibicao(mercado.preco)}</span>
+        <div className="flex flex-wrap gap-1">
+          {mercado.status !== "CONFIRMADO" ? <Badge variant="outline">sugestão</Badge> : null}
+          {ehMenor ? <Badge>menor</Badge> : null}
+        </div>
+      </div>
     </TableCell>
   )
 }
@@ -62,7 +62,7 @@ export function TabelaComparativo({
           {dados.fontes.map((fonte) => (
             <TableHead key={fonte.id}>{fonte.nome}</TableHead>
           ))}
-          <TableHead>Economia</TableHead>
+          <TableHead className="text-right">Economia</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -73,7 +73,7 @@ export function TabelaComparativo({
 
           return (
             <TableRow key={item.linhaId ?? item.insumoId}>
-              <TableCell>
+              <TableCell className="max-w-72 whitespace-normal">
                 {item.produtoNome ? (
                   <div className="flex flex-col gap-0.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -86,27 +86,28 @@ export function TabelaComparativo({
                   <span className="font-medium">{item.nome}</span>
                 )}
               </TableCell>
-              <TableCell>{formatarPrecoDeExibicao(item.precoCadastrado)}</TableCell>
+              <TableCell className="tabular-nums">{formatarPrecoDeExibicao(item.precoCadastrado)}</TableCell>
               {dados.fontes.map((fonte) => (
                 <CelulaMercado key={fonte.id} item={item} codigo={fonte.codigo} />
               ))}
-              <TableCell>
-                {formatarPercentual(item.economiaPercentual)}
-                {mercadoComProduto?.produtoId ? (
-                  <Button
-                    className="ml-2"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() =>
-                      onHistorico(
-                        mercadoComProduto.produtoId!,
-                        mercadoComProduto.produtoNome ?? item.produtoNome ?? item.nome,
-                      )
-                    }
-                  >
-                    Histórico
-                  </Button>
-                ) : null}
+              <TableCell className="text-right">
+                <div className="flex flex-col items-end gap-1">
+                  <span className="tabular-nums">{formatarPercentual(item.economiaPercentual)}</span>
+                  {mercadoComProduto?.produtoId ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() =>
+                        onHistorico(
+                          mercadoComProduto.produtoId!,
+                          mercadoComProduto.produtoNome ?? item.produtoNome ?? item.nome,
+                        )
+                      }
+                    >
+                      Histórico
+                    </Button>
+                  ) : null}
+                </div>
               </TableCell>
             </TableRow>
           )

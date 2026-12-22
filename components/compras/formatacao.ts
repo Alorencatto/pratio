@@ -13,3 +13,13 @@ export function formatarPercentual(valor: number | null | undefined): string {
   const sinal = valor > 0 ? "+" : ""
   return `${sinal}${valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`
 }
+
+export function formatarPrecoEmReais(centavos: number): string {
+  return (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+}
+
+export function rotuloSituacaoLigacao(status: string): string {
+  if (status === "CONFIRMADO") return "Confirmada"
+  if (status === "NAO_VENDIDO") return "Não vendido aqui"
+  return "Pendente"
+}

@@ -6,13 +6,17 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { consultar, postar } from "@/lib/http/cliente"
 
-import { formatarDataCurta } from "./formatacao"
+import { formatarDataCurta, formatarPrecoEmReais } from "./formatacao"
 import { ListaLigacoes } from "./lista-ligacoes"
 import { TabelaComparativo } from "./tabela-comparativo"
 import type { ComparativoData, LigacoesData } from "./tipos"
+
+const CLASSE_SELECT =
+  "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:min-w-52"
 
 type HistoricoData = {
   produto: { nome: string; fonte: { nome: string } }
@@ -43,6 +47,7 @@ export function PainelCompras({
   const seqComparativoRef = useRef(0)
   const selecaoAtiva = Boolean(busca.trim() || listaId)
   const temFiltroComparativo = Boolean(busca.trim() || marca.trim() || listaId)
+  const fontesComFalha = comparativo.fontes.filter((fonte) => fonte.ultimoErro)
 
   function montarParametrosComparativo(
     proximaBusca = busca,
@@ -119,33 +124,49 @@ export function PainelCompras({
   }
 
   return (
-    <div className="compras-monitor flex flex-col gap-4 p-4">
-      <header className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Compras</h1>
-          <p className="text-muted-foreground">Preços públicos de Salto/SP. O custo do insumo não é alterado. Sem ligação confirmada, o comparativo mostra as sugestões.</p>
+    <div className="compras-monitor flex flex-col gap-5 p-4 md:p-6">
+      <header className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+        <div className="flex max-w-2xl flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Compras</h1>
+          <p className="text-sm text-muted-foreground">
+            Preços públicos de Salto/SP. O custo cadastrado do insumo permanece o mesmo.
+          </p>
+          <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            {comparativo.fontes.map((fonte) => (
+              <span key={fonte.id}>
+                {fonte.ultimaColetaOkEm
+                  ? `${fonte.nome}: ${formatarDataCurta(fonte.ultimaColetaOkEm)}`
+                  : `${fonte.nome}: sem coleta`}
+              </span>
+            ))}
+          </p>
         </div>
-        <Button onClick={atualizarPrecos} disabled={carregando}>
+        <Button className="self-start" onClick={atualizarPrecos} disabled={carregando}>
           {carregando ? "Atualizando…" : selecaoAtiva ? "Atualizar seleção" : "Atualizar preços"}
         </Button>
       </header>
 
-      {comparativo.fontes.some((fonte) => fonte.ultimoErro) ? (
+      {fontesComFalha.length ? (
         <Alert>
           <AlertTitle>Coleta incompleta</AlertTitle>
-          <AlertDescription>
-            {comparativo.fontes
-              .filter((fonte) => fonte.ultimoErro)
-              .map((fonte) => `${fonte.nome}: ${fonte.ultimoErro}`)
-              .join(" ")}
+          <AlertDescription className="flex flex-col gap-1">
+            {fontesComFalha.map((fonte) => (
+              <span key={fonte.id}>
+                {fonte.nome}: {fonte.ultimoErro}
+              </span>
+            ))}
           </AlertDescription>
         </Alert>
       ) : null}
 
-      {aviso ? <Alert><AlertDescription>{aviso}</AlertDescription></Alert> : null}
+      {aviso ? (
+        <Alert>
+          <AlertDescription>{aviso}</AlertDescription>
+        </Alert>
+      ) : null}
 
-      <div className="flex flex-col gap-2 md:flex-row md:items-end">
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 md:flex-row md:flex-wrap md:items-end">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 md:max-w-64">
           <Label htmlFor="busca-compras">Alimento</Label>
           <Input
             id="busca-compras"
@@ -158,7 +179,7 @@ export function PainelCompras({
           />
         </div>
         {aba === "comparativo" ? (
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-1 flex-col gap-1 md:max-w-64">
             <Label htmlFor="marca-compras">Marca</Label>
             <Input
               id="marca-compras"
@@ -172,11 +193,11 @@ export function PainelCompras({
             />
           </div>
         ) : null}
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 md:max-w-72">
           <Label htmlFor="lista-compras">Lista de compras</Label>
           <select
             id="lista-compras"
-            className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm"
+            className={CLASSE_SELECT}
             value={listaId}
             onChange={(e) => {
               const proxima = e.target.value
@@ -240,20 +261,34 @@ export function PainelCompras({
 
         <TabsContent value="historico">
           {historico ? (
-            <div className="flex flex-col gap-2">
-              <p>
-                {historico.produto.nome} · {historico.produto.fonte.nome}
+            <div className="flex flex-col gap-3">
+              <p className="font-medium">
+                {historico.produto.nome}
+                <span className="font-normal text-muted-foreground"> · {historico.produto.fonte.nome}</span>
               </p>
-              <ul className="flex flex-col gap-1">
-                {historico.itens.map((item) => (
-                  <li key={item.id}>
-                    {formatarDataCurta(item.coletadoEm)} · {(item.precoCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-                  </li>
-                ))}
-              </ul>
+              {historico.itens.length ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Data</TableHead>
+                      <TableHead className="text-right">Preço</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {historico.itens.map((item) => (
+                      <TableRow key={item.id}>
+                        <TableCell>{formatarDataCurta(item.coletadoEm)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{formatarPrecoEmReais(item.precoCentavos)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <p className="text-muted-foreground">Ainda não há coletas gravadas para este produto.</p>
+              )}
             </div>
           ) : (
-            <p className="text-muted-foreground">Abra o histórico a partir de um produto ligado no comparativo.</p>
+            <p className="text-muted-foreground">Abra o histórico a partir de um produto no comparativo.</p>
           )}
         </TabsContent>
       </Tabs>

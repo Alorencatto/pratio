@@ -15,7 +15,7 @@ vi.mock("@/lib/tenant/prisma-tenant", () => ({
     return {
       insumo: { findMany, update: insumoUpdate, create: insumoCreate },
       insumoPrecoHistorico: { create: historicoCreate },
-      ligacaoInsumoMercado: { upsert: ligacaoUpsert },
+      ligacaoInsumoMercado: { upsert: ligacaoUpsert, findMany: vi.fn().mockResolvedValue([]) },
       mercadoFonte: { findMany: mercadoFindMany },
       produtoMercado: { findMany: produtoFindMany },
     }
@@ -86,6 +86,19 @@ describe("listarComparativoDeMercado", () => {
     await listarComparativoDeMercado("tenant-sessao", { economia: "false", limite: 15 })
     expect(prismaDoTenantMock).toHaveBeenCalledWith("tenant-sessao")
     expect(prismaDoTenantMock).not.toHaveBeenCalledWith("outro-tenant")
+  })
+
+  it("lista no comparativo e nas ligações só as lojas de Salto da interface", async () => {
+    const { listarComparativoDeMercado } = await import("./compras-mercado-comparativo")
+    const { listarLigacoesDeMercado } = await import("./compras-mercado")
+    await listarComparativoDeMercado("tenant-sessao", { economia: "false", limite: 15 })
+    await listarLigacoesDeMercado("tenant-sessao", { status: "todos", limite: 15 })
+    const filtroSalto = {
+      where: { codigo: { in: ["PAGUE_MENOS", "SAO_VICENTE", "TENDA"] } },
+      orderBy: { codigo: "asc" },
+    }
+    expect(mercadoFindMany).toHaveBeenCalledWith(filtroSalto)
+    expect(mercadoFindMany.mock.calls.every((chamada) => chamada[0]?.where?.codigo?.in?.includes("SONDA") !== true)).toBe(true)
   })
 
   it("expõe a falha de parser do mercado com texto claro e sem dados desde a data", async () => {

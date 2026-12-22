@@ -5,6 +5,8 @@ import { idsDosInsumosDaLista } from "@/lib/services/compras-mercado-selecao"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 
+const CODIGOS_LOJAS_COMPRAS = ["PAGUE_MENOS", "SAO_VICENTE", "TENDA"] as const
+
 export { listarComparativoDeMercado } from "@/lib/services/compras-mercado-comparativo"
 
 function numero(valor: { toString(): string } | number | null | undefined): number | null {
@@ -29,7 +31,10 @@ export async function listarLigacoesDeMercado(tenantId: string, filtros: Filtros
     select: { id: true, nome: true, unidadeBase: true },
   })
   const pagina = insumos.slice(0, limite)
-  const fontes = await db.mercadoFonte.findMany({ orderBy: { codigo: "asc" } })
+  const fontes = await db.mercadoFonte.findMany({
+    where: { codigo: { in: [...CODIGOS_LOJAS_COMPRAS] } },
+    orderBy: { codigo: "asc" },
+  })
   const ligacoes = await db.ligacaoInsumoMercado.findMany({
     where: { insumoId: { in: pagina.map((item) => item.id) } },
     include: { produto: { select: { id: true, nome: true } } },

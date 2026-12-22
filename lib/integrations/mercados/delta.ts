@@ -3,7 +3,6 @@ import { ROTAS_PROIBIDAS_DELTA, garantirUrlPermitida } from "@/lib/domain/robots
 
 import { buscarTextoPublico } from "./http-mercado"
 import {
-  ErroParserMercado,
   tamanhoDaPaginaSeNecessario,
   type AdaptadorMercado,
   type OfertaColetada,
@@ -24,7 +23,7 @@ type JsonLdProdutoDelta = {
 /**
  * Extrai produtos de JSON-LD ou HTML pré-renderizado da loja Delta Supermercados.
  * Como a loja é uma SPA Angular (VIPCommerce) e o robots.txt proíbe /busca e /filtro,
- * sem produtos no HTML estático o adaptador lança ErroParserMercado para o Crawl4AI renderizar.
+ * sem produtos no HTML estático a coleta falha como indisponível, sem crawler para contornar o bloqueio.
  */
 export function extrairProdutosDelta(html: string, urlPagina: string): OfertaColetada[] {
   const ofertas: OfertaColetada[] = []
@@ -80,9 +79,8 @@ export const adaptadorDelta: AdaptadorMercado = {
     const html = await buscarTextoPublico(fetchFn, url)
     const ofertas = extrairProdutosDelta(html, url)
     if (ofertas.length === 0) {
-      throw new ErroParserMercado(
-        url,
-        "vitrine SPA do Delta Supermercados sem produtos no HTML estático; requer crawler",
+      throw new Error(
+        `A loja Delta não publicou preço público nesta página: ${url}`,
       )
     }
     return ofertas

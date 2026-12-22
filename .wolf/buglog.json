@@ -316,6 +316,17 @@
       ],
       "occurrences": 1,
       "updated_at": "2026-12-21"
+    },
+    {
+      "id": "bug-021",
+      "timestamp": "2026-12-21T18:05:00Z",
+      "error_message": "Parser da Sonda gravava SKU falso e preço da Delivery Mooca",
+      "file": "lib/integrations/mercados/sonda.ts",
+      "root_cause": "A regex aceitava item_id não numérico do template ViewItemAnalytics e lia a busca /delivery, cuja afiliação padrão é Delivery Mooca, sem paginar nem usar o CEP de configuração.",
+      "fix": "Aceitar só item_id numérico, seguir a página seguinte e ler a loja resolvida pelo CEP de MercadoFonte; sem afiliação esperada, falhar sem gravar.",
+      "tags": ["mercados", "sonda", "cep"],
+      "occurrences": 1,
+      "updated_at": "2026-12-21"
     }
   ]
 }

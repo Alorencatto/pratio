@@ -112,7 +112,7 @@ export async function executarColetaDirecionadaDeMercados(opcoes: {
         if (cursor > 0) await esperar(pausaMs)
         let ofertasLidas: OfertaColetada[] = []
         try {
-          ofertasLidas = await adaptador.lerOfertas(fetchFn, urls[cursor]!)
+          ofertasLidas = await adaptador.lerOfertas(fetchFn, urls[cursor]!, { cep: fonte.cep })
         } catch (erro) {
           if (erro instanceof ErroParserMercado) {
             const assistidas = iaAssistida ? await extrairComCrawler(urls[cursor]!) : []

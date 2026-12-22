@@ -1,17 +1,18 @@
 # Session Status
 
 **Updated:** 2026-12-21
-**Focus:** #227 (marcas no comparativo) + novos mercados na CLI (Sonda, Max Atacadista, Delta) com pipeline IA → Crawler → Pós-IA.
+**Focus:** Motor da Sonda pelo CEP de configuração, Max/Delta indisponíveis e `/compras` só com as três lojas de Salto.
 
 ## Done nesta sessão
-- #227 concluída: campo **Marca** e linhas por produto no comparativo de `/compras` (ADR 0107, D119).
-- Adicionados `SONDA`, `MAX_ATACADISTA` e `DELTA` em `CodigoMercadoSalto` (`20261221150000_novos_mercados_cli`) e em `FONTES_EXTRAS_CLI`, mantendo a interface `/compras` intacta (ADR 0108, D120).
-- Implementados adaptadores `sonda.ts`, `max-atacadista.ts` e `delta.ts` respeitando o `robots.txt` por host no `crawl4ai-publico.ts`.
-- Implementado pipeline de 3 estágios na CLI (`--ia`): pré-análise do texto (`analisarRequisicaoCliComIA`) → crawler com extração de múltiplas ofertas (`extrairOfertasAssistidasMercado`) → pós-processamento com IA (`posProcessarOfertasCliComIA`), com fallback determinístico e sem alterar `precoCentavos` ou `Insumo`.
+- Parser da Sonda ignora o template JavaScript, lê SKU numérico e pagina a busca pública.
+- CEP `13327-300` da fonte Sonda lê `/salto2` e só aceita afiliação `Salto 2`. CEP sem loja atendida falha sem gravar preço da Mooca.
+- `/compras` e ligações filtram Pague Menos, São Vicente e Tenda.
+- Max sem preço público e Delta sem vitrine pública falham isolados, sem crawler para contornar.
+- ADR 0109 e D121.
 
 ## Next
-- Configurar `OPENROUTER_API_KEY` e `CRAWL4AI_PYTHON` (com `crawl4ai` instalado) para rodar `pnpm coleta:mercados "farinha de trigo dona benta" --ia` ao vivo nos seis mercados.
-- Abrir PR da branch `227-2`.
+- Conferir o comparativo de marcas da #227 na tela quando o app e o banco locais estiverem disponíveis; a issue continua aberta até essa conferência.
+- Coleta CLI da Sonda: `pnpm coleta:mercados --mercado SONDA --alimento "farinha de trigo"`.
 
 ## Notes
-- Sonda Delivery já responde com HTML SSR público sem precisar de crawler; Delta (SPA Angular) e Max Atacadista (portal institucional) delegam ao Crawl4AI + IA quando `--ia` está ativo.
+- Delivery da Sonda não atende CEP de Salto. A vitrine pública de Salto 1 não trouxe grade; a de Salto 2 trouxe 21 ofertas de farinha na leitura ao vivo, incluindo a página seguinte.

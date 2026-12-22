@@ -3,7 +3,6 @@ import { ROTAS_PROIBIDAS_MAX, garantirUrlPermitida } from "@/lib/domain/robots-m
 
 import { buscarTextoPublico } from "./http-mercado"
 import {
-  ErroParserMercado,
   tamanhoDaPaginaSeNecessario,
   type AdaptadorMercado,
   type OfertaColetada,
@@ -73,7 +72,7 @@ function extrairProdutosJsonLd(html: string, urlPagina: string): OfertaColetada[
 /**
  * Extrai ofertas públicas do Max Atacadista quando disponíveis em JSON-LD/HTML.
  * O portal web principal é institucional (encartes em imagem/app); sem preço no HTML,
- * sinaliza ErroParserMercado para acionar o crawler Crawl4AI + IA quando habilitado.
+ * a coleta falha como indisponível e não aciona crawler para contornar a ausência de preço.
  */
 export function extrairProdutosMaxAtacadista(html: string, url: string): OfertaColetada[] {
   return extrairProdutosJsonLd(html, url)
@@ -89,9 +88,8 @@ export const adaptadorMaxAtacadista: AdaptadorMercado = {
     const html = await buscarTextoPublico(fetchFn, url)
     const ofertas = extrairProdutosMaxAtacadista(html, url)
     if (ofertas.length === 0) {
-      throw new ErroParserMercado(
-        url,
-        "site institucional do Max Atacadista sem preços públicos no HTML estático",
+      throw new Error(
+        `O Max Atacadista não publica preço público na página institucional: ${url}`,
       )
     }
     return ofertas

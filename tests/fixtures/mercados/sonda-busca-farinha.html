@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-br"><body>
+<script>
+function ViewItemAnalytics(preco, codigoMaterial, nomeProduto, index, idLista, nomeLista) {
+
+            //colocar dentro do evento a propriedade pra testar: debug_mode:true,
+
+
+
+            gtag('event', 'select_item', {
+
+                item_list_id: "'" + idLista + "'",
+
+                item_list_name: "'" + nomeLista + "'",
+
+                items: [
+
+                    {
+
+                        item_id: "'" + codigoMaterial + "'",
+
+                        item_name: "'" + nomeProduto + "'",
+
+                        index: parseInt(index),
+
+                        price: parseFloat(preco)
+
+                    }
+
+                ]
+
+            });
+
+
+
+            ga('send', 'event', 'view_item', codigoMaterial, nomeProduto);
+
+            gtag('event', 'conversion', { 'send_to': 'AW-1012246233/ThmUCODqjqYBENnN1uID' });
+
+        }
+
+
+
+        
+</script>
+<script>
+gtag("event", "view_item_list", {
+
+  item_list_id: "smarthint-search",
+
+  item_list_name: "farinha de trigo",
+
+  category_event: "SmartHint",
+
+  items: [
+
+    {
+
+      item_id: "1000047711",
+
+      item_name: "Farinha de Trigo Tipo 1 Extra Clara Premium Adria Pacote 1kg",
+
+      affiliation: "Delivery Mooca",
+
+      discount: 0,
+
+      index: 0,
+
+      item_category: "",
+
+      price: 4.99,
+
+      quantity: 1
+
+    },
+
+    {
+
+      item_id: "1000002224",
+
+      item_name: "Farinha de Trigo Tradicional Tipo 1 Dona Benta Pacote 1kg",
+
+      affiliation: "Delivery Mooca",
+
+      discount: 2.70,
+
+      index: 0,
+
+      item_category: "",
+
+      price: 4.99,
+
+      quantity: 1
+
+    }
+  ]
+});
+
+</script>
+<a href="/delivery/produto/farinha-de-trigo-tipo-1-extra-clara-premium-adria-pacote-1kg/1000047711">Adria</a>
+<a id="ctl00_conteudo_linkPaginaProxima" href="/delivery/busca/farinha%20de%20trigo/2/18/0/">Próxima Página</a>
+
+<form>
+<input type="hidden" name="__VIEWSTATE" value="estado" />
+<input type="hidden" name="__EVENTVALIDATION" value="validacao" />
+<input name="ctl00$uscLogin$ucDisponibilidadeEntrega$txtCep" />
+</form>
+
+</body></html>

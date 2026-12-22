@@ -19,10 +19,15 @@ export type ResultadoListaUrls = {
   urls: string[]
 }
 
+export type ContextoLeituraMercado = {
+  /** CEP configurado da fonte. A Sonda só persiste preço da loja resolvida por esse CEP. */
+  cep?: string
+}
+
 export type AdaptadorMercado = {
   codigo: CodigoMercadoSalto
   listarUrls: (fetchFn: FetchMercado) => Promise<string[]>
-  lerOfertas: (fetchFn: FetchMercado, url: string) => Promise<OfertaColetada[]>
+  lerOfertas: (fetchFn: FetchMercado, url: string, contexto?: ContextoLeituraMercado) => Promise<OfertaColetada[]>
 }
 
 export class ErroParserMercado extends Error {

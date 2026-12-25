@@ -142,7 +142,9 @@ export async function prepararCriacaoPedido(
       ...linhasItens,
       `Total estimado ${formatarReais(totalCentavos)}.`,
       ...linhasAvisos,
-      dados.confirmarAoCriar ? "O pedido nascerá CONFIRMADO." : "O pedido nascerá PENDENTE.",
+      dados.confirmarAoCriar
+        ? "Este campo não grava o pedido e não substitui pratio_acao_confirmar. true significa que, após a confirmação, o pedido nasce confirmado."
+        : "Após a confirmação, o pedido nasce pendente.",
       "Confirma?",
     ].join("\n"),
   }
@@ -174,6 +176,7 @@ export async function concluirCriacaoPedidoStandalone(
 
   const previa = (atual.previa ?? acao.previa) as PreviaDeCriarPedido
   const chave = chaveIdempotenciaCriacaoPedido(acao.id)
+  const marca = marcaViaCanal(ctx.canal, ctx.nomeUsuario)
 
   let pedido: { id: string; numero: number }
   try {
@@ -184,7 +187,7 @@ export async function concluirCriacaoPedidoStandalone(
       {
         canal: "MANUAL",
         chaveIdempotencia: chave,
-        descricaoCriacao: "Pedido criado pelo assistente",
+        descricaoCriacao: marca ? `Pedido criado (${marca})` : "Pedido criado pelo assistente",
       },
     )
   } catch (erro) {

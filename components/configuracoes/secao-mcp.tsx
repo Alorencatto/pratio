@@ -182,7 +182,7 @@ export function SecaoMcp() {
             </HStack>
             {urlMcp ? (
               <Text type="supporting" color="secondary">
-                Endpoint: {urlMcp}
+                Endereço único de produção: {urlMcp}
               </Text>
             ) : null}
           </VStack>

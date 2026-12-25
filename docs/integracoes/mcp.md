@@ -58,6 +58,8 @@ codex mcp add pratio --url https://<domínio>/api/mcp --bearer-token-env-var PRA
 | `pratio_marcacoes_periodo` | Marcações leves do período (`inicio`, `fim?`) |
 | `pratio_pix_pedido` | Texto Pix do saldo (`numero`) — só gera, não registra pagamento |
 | `pratio_mensagem_pedido` | Texto da mensagem (`numero`, `evento`) — só gera, não envia WhatsApp |
+| `pratio_cardapio` | Cardápio publicado do dia (`data?` AAAA-MM-DD; sem data usa hoje no fuso do negócio) — não publica nem edita |
+| `pratio_comparativo` | Comparativo de preços de mercado (`busca?`, `marca?`, `listaId?`) — não grava ligação/preço; Cozinha não vê |
 
 ## Tools de escrita (escopo `escrita`)
 
@@ -65,16 +67,26 @@ Fluxo em dois passos: **preparar** → **confirmar** (ou cancelar). Desfazer seg
 
 | Tool | Descrição |
 | --- | --- |
-| `pratio_pedido_preparar` | Prévia de criação (`clienteId`, `itens[{produtoId,…}]`, `tipoEntrega`, `dataEntrega`, …). Sem desfazer após confirmar |
+| `pratio_pedido_preparar` | Prévia de criação (`clienteId`, `itens[{produtoId,…}]`, `tipoEntrega`, `dataEntrega`, `confirmarAoCriar?`, …). `confirmarAoCriar` não grava nem substitui `pratio_acao_confirmar`; `true` significa que, após a confirmação, o pedido nasce confirmado. Sem desfazer após confirmar |
 | `pratio_pedido_mudar_status` | Prévia de mudança de status (`numero`, `status`, `idempotencyKey?`). Não cancela pedido |
 | `pratio_pedido_cancelar` | Prévia de cancelamento (`numero`, `motivo`, `idempotencyKey?`) |
 | `pratio_pedido_registrar_pagamento` | Prévia de pagamento (`numero`, `metodo`, `valorCentavos` ou `valorReais`, `idempotencyKey?`) |
 | `pratio_lista_marcar_comprado` | Prévia de marcação na lista (`itens`, `listaId?`) |
+| `pratio_lista_gerar` | Prévia para gerar ou abrir a lista de compras do período (`de?`, `ate?`, `dias?`, `incluirPendentes?`, `novaVersao?`). Só cria/abre após `pratio_acao_confirmar` |
 | `pratio_compra_ler_itens` | Cria rascunho a partir de itens JSON (sem foto) |
 | `pratio_compra_preparar` | Prévia `COMPRA_REGISTRAR` (`rascunhoId`, …) |
 | `pratio_acao_confirmar` | Confirma ação (`acaoId` ou `"ultima"`) |
 | `pratio_acao_cancelar` | Descarta só a prévia pendente; não cancela o pedido |
-| `pratio_acao_desfazer` | Desfaz executada (destrutiva; não vale para criação de pedido) |
+| `pratio_acao_desfazer` | Desfaz executada (destrutiva; não vale para criação/cancelamento de pedido nem geração de lista) |
+
+> Tokens com escopo apenas `leitura` não recebem as tools de escrita em `tools/list`; chamadas diretas a elas continuam respondendo 403 (`SEM_PERMISSAO`).
+
+## Prompts (atalhos)
+
+| Prompt | Uso |
+| --- | --- |
+| `como_esta_o_dia` | Consulta o resumo operacional com `pratio_resumo_hoje` (e agenda/produção/alertas se precisar) |
+| `fechar_este_pedido` | Busca o pedido, prepara status ou pagamento e lembra que só `pratio_acao_confirmar` grava |
 
 Datas no fuso do negócio (padrão `America/Sao_Paulo`). Isolamento: `tenantId` e papel vêm só do token.
 
@@ -82,14 +94,9 @@ Datas no fuso do negócio (padrão `America/Sao_Paulo`). Isolamento: `tenantId` 
 
 Cada chamada autenticada grava `AuditLog` com entidade `AssistenteMcp`, `canal: "MCP"`, `origemCliente`, `tool`, `duracaoMs` e `status` (erros incluem `codigo`). Leituras MCP não consomem créditos do assistente e não duplicam auditoria `Assistente`. Ações confirmadas também geram auditoria de domínio e marca “via MCP” na timeline quando aplicável. Sem `idempotencyKey`, o preparo reusa um hash da intenção. `"ultima"` só vale quando há uma única prévia pendente.
 
-## Dois MCPs (não confundir)
+## Endereço único de produção (não usar o protótipo n8n)
 
-| | Nativo (usar no Codex) | n8n (protótipo) |
-| --- | --- | --- |
-| URL | `https://pratio.vercel.app/api/mcp` | webhook do workflow **Pratio · MCP Server (protótipo)** |
-| Auth | Token por usuário (`prt_mcp_…`) | Um Bearer estático no workflow |
-| Tenant | Vem do token | Conta única / vínculo Telegram |
-| Status | Produção (RF-1301–1308) | Piloto; não desligado ainda |
+O único endereço de produção do servidor MCP é **`/api/mcp`** (ex.: `https://pratio.vercel.app/api/mcp`). O workflow legado **Pratio · MCP Server (protótipo)** no n8n **não deve ser conectado** por clientes MCP — ele usava Bearer estático sem isolamento por usuário/tenant. Desligar esse workflow no n8n é ação operacional do dono, fora do repositório.
 
 ## Fora deste documento
 

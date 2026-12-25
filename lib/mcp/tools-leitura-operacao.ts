@@ -3,12 +3,16 @@ import type { McpServer } from "@modelcontextprotocol/server"
 import { comoContextoConsulta, contextoMcpAtual } from "@/lib/auth/mcp"
 import { esquemaMcpSaida } from "@/lib/schemas/mcp"
 import {
+  esquemaMcpCardapio,
+  esquemaMcpComparativo,
   esquemaMcpMensagemPedido,
   esquemaMcpOrdemDoDia,
   esquemaMcpPeriodoProducao,
   esquemaMcpPixPedido,
 } from "@/lib/schemas/mcp-catalogo"
 import {
+  consultaCardapio,
+  consultaComparativo,
   consultaMarcacoesPeriodo,
   consultaMensagemPedido,
   consultaOrdemDoDia,
@@ -69,4 +73,23 @@ export function registrarToolsLeituraOperacaoMcp(server: McpServer): void {
     annotations: ANOTACAO_LEITURA,
     outputSchema: esquemaMcpSaida,
   }, async (args) => executarTool("pratio_mensagem_pedido", async () => consultaMensagemPedido(ctx(), esquemaMcpMensagemPedido.parse(args))))
+
+  server.registerTool("pratio_cardapio", {
+    title: "Cardápio publicado do dia",
+    description: "Consulta o cardápio publicado para uma data (AAAA-MM-DD); sem data usa hoje no fuso do negócio. Só leitura: não publica nem edita cardápio.",
+    inputSchema: esquemaMcpCardapio,
+    annotations: ANOTACAO_LEITURA,
+    outputSchema: esquemaMcpSaida,
+  }, async (args) => executarTool("pratio_cardapio", async () => {
+    const entrada = esquemaMcpCardapio.parse(args ?? {})
+    return consultaCardapio(ctx(), entrada.data)
+  }))
+
+  server.registerTool("pratio_comparativo", {
+    title: "Comparativo de preços de mercado",
+    description: "Consulta o comparativo de preços de mercado dos insumos (busca?, marca?, listaId?). Só leitura: não grava ligação, preço nem ficha. Cozinha não vê.",
+    inputSchema: esquemaMcpComparativo,
+    annotations: ANOTACAO_LEITURA,
+    outputSchema: esquemaMcpSaida,
+  }, async (args) => executarTool("pratio_comparativo", async () => consultaComparativo(ctx(), esquemaMcpComparativo.parse(args ?? {}))))
 }

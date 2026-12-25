@@ -1,5 +1,6 @@
 "use client"
 
+import { Badge } from "@astryxdesign/core/Badge"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Collapsible } from "@astryxdesign/core/Collapsible"
@@ -124,7 +125,13 @@ export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedi
   )
 
   const colunas: TableColumn<LinhaTabela>[] = [
-    { key: "numero", header: "Pedido", renderCell: (item) => <Link href={`/pedidos/${item.id}`} weight="semibold">{`#${item.numero}`}</Link> },
+    { key: "numero", header: "Pedido", renderCell: (item) => (
+      <HStack gap={2} vAlign="center" wrap="wrap">
+        <Link href={`/pedidos/${item.id}`} weight="semibold">{`#${item.numero}`}</Link>
+        {item.canal === "IFOOD" ? <Badge label="iFood" variant="orange" /> : null}
+        {item.criadoViaMcp ? <Badge label="Manual · via MCP" variant="neutral" /> : null}
+      </HStack>
+    ) },
     { key: "cliente", header: "Cliente", renderCell: (item) => item.cliente.nome },
     { key: "entrega", header: "Entrega", renderCell: (item) => `${dataAmigavel(item.dataEntrega as ISODateString, hoje)} · ${item.tipoEntrega === "ENTREGA" ? "Entrega" : "Retirada"}` },
     { key: "itens", header: "Itens", renderCell: (item) => resumoDosItens(item.itens) },
@@ -160,7 +167,7 @@ export function ListaDePedidos({ inicial, papel, hoje }: { inicial: PaginaDePedi
             <CartaoDeLista
               key={pedido.id}
               titulo={`#${pedido.numero} · ${pedido.cliente.nome}`}
-              subtitulo={`${dataAmigavel(pedido.dataEntrega as ISODateString, hoje)} · ${pedido.tipoEntrega === "ENTREGA" ? "Entrega" : "Retirada"} · ${ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento]}`}
+              subtitulo={`${dataAmigavel(pedido.dataEntrega as ISODateString, hoje)} · ${pedido.tipoEntrega === "ENTREGA" ? "Entrega" : "Retirada"} · ${ROTULO_STATUS_PAGAMENTO[pedido.statusPagamento]}${pedido.criadoViaMcp ? " · Manual · via MCP" : ""}`}
               descricao={resumoDosItens(pedido.itens)}
               valor={REAIS(pedido.totalCentavos)}
               status={{ label: rotuloDoStatus(pedido.status), variant: varianteDoStatus(pedido.status) }}

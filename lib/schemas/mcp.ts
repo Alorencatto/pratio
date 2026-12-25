@@ -137,6 +137,17 @@ const mes = z
 
 const idempotencyKey = z.string().trim().min(1).max(128).optional()
 
+export const esquemaMcpListaGerar = z
+  .object({
+    de: data.optional(),
+    ate: data.optional(),
+    dias: diasFlexivel,
+    incluirPendentes: booleanoFlexivel,
+    novaVersao: booleanoFlexivel,
+    idempotencyKey,
+  })
+  .refine((query) => query.dias === undefined || query.ate === undefined, "Informe dias ou uma data final.")
+
 const STATUS_DESTINO = [
   "PENDENTE",
   "CONFIRMADO",

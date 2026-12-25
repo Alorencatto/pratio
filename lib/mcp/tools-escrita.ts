@@ -7,8 +7,6 @@ import {
 } from "@/lib/auth/mcp"
 import {
   esquemaMcpAcaoId,
-  esquemaMcpCompraLerItens,
-  esquemaMcpCompraPreparar,
   esquemaMcpListaMarcarComprado,
   esquemaMcpPedidoCancelar,
   esquemaMcpPedidoMudarStatus,
@@ -17,7 +15,6 @@ import {
   esquemaMcpSaida,
 } from "@/lib/schemas/mcp"
 import { prepararAcao, resolverAcao } from "@/lib/services/assistente/acoes"
-import { lerCompraPorItens } from "@/lib/services/assistente/compras-leitura"
 
 import {
   ANOTACAO_DESTRUTIVA,
@@ -27,6 +24,7 @@ import {
   executarTool,
   textoDaPrevia,
 } from "./tools-comum"
+import { registrarToolsEscritaComprasMcp } from "./tools-escrita-compras"
 
 /** Tools de escrita M2 + compra JSON (RF-1303, RF-1305). */
 export function registrarToolsEscritaMcp(server: McpServer): void {
@@ -35,7 +33,7 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
     {
       title: "Preparar criação de pedido",
       description:
-        "Prepara criação de pedido (não grava ainda). Use pratio_clientes e pratio_produtos para obter IDs. Parâmetros: clienteId, itens[{produtoId,quantidade,observacao?}], tipoEntrega (RETIRADA|ENTREGA), dataEntrega (AAAA-MM-DD), taxaEntregaCentavos, enderecoEntrega? (obrigatório se ENTREGA), desconto?, descontoMotivo?, confirmarAoCriar?, idempotencyKey?. Confirme com pratio_acao_confirmar.",
+        "Prepara criação de pedido (não grava ainda). Use pratio_clientes e pratio_produtos para obter IDs. Parâmetros: clienteId, itens[{produtoId,quantidade,observacao?}], tipoEntrega (RETIRADA|ENTREGA), dataEntrega (AAAA-MM-DD), taxaEntregaCentavos, enderecoEntrega? (obrigatório se ENTREGA), desconto?, descontoMotivo?, confirmarAoCriar?, idempotencyKey?. confirmarAoCriar: Este campo não grava o pedido e não substitui pratio_acao_confirmar. true significa que, após a confirmação, o pedido nasce confirmado. Confirme com pratio_acao_confirmar.",
       inputSchema: esquemaMcpPedidoPreparar,
       outputSchema: esquemaMcpSaida,
       annotations: ANOTACAO_ESCRITA,
@@ -246,65 +244,5 @@ export function registrarToolsEscritaMcp(server: McpServer): void {
       }),
   )
 
-  server.registerTool(
-    "pratio_compra_ler_itens",
-    {
-      title: "Ler itens de compra (JSON)",
-      description:
-        "Cria rascunho de compra a partir de itens JSON (sem foto). Parâmetros: itens[{descricao,quantidade,unidade,precoTotal|precoTotalCentavos,…}], estabelecimento?, data?. Retorna rascunhoId e texto; depois use pratio_compra_preparar.",
-      inputSchema: esquemaMcpCompraLerItens,
-      outputSchema: esquemaMcpSaida,
-      annotations: ANOTACAO_ESCRITA,
-    },
-    async (args) =>
-      executarTool("pratio_compra_ler_itens", async () => {
-        const mcp = contextoMcpAtual()
-        exigirEscopoEscrita(mcp)
-        const entrada = esquemaMcpCompraLerItens.parse(args)
-        const resultado = await lerCompraPorItens(comoContextoAssistenteMcp(mcp), {
-          estabelecimento: entrada.estabelecimento ?? null,
-          data: entrada.data ?? null,
-          itens: entrada.itens,
-        })
-        return {
-          dados: resultado,
-          texto: "texto" in resultado && typeof resultado.texto === "string"
-            ? resultado.texto
-            : "Rascunho de compra criado.",
-        }
-      }),
-  )
-
-  server.registerTool(
-    "pratio_compra_preparar",
-    {
-      title: "Preparar registro de compra",
-      description:
-        "Prepara COMPRA_REGISTRAR a partir de um rascunho. Parâmetros: rascunhoId, itens?[{chave,insumoId}], fornecedorId?, data?, idempotencyKey?. Confirme com pratio_acao_confirmar.",
-      inputSchema: esquemaMcpCompraPreparar,
-      outputSchema: esquemaMcpSaida,
-      annotations: ANOTACAO_ESCRITA,
-    },
-    async (args) =>
-      executarTool("pratio_compra_preparar", async () => {
-        const mcp = contextoMcpAtual()
-        exigirEscopoEscrita(mcp)
-        const entrada = esquemaMcpCompraPreparar.parse(args)
-        const payload = {
-          tipo: "COMPRA_REGISTRAR" as const,
-          parametros: {
-            rascunhoId: entrada.rascunhoId,
-            itens: entrada.itens,
-            fornecedorId: entrada.fornecedorId,
-            data: entrada.data,
-          },
-        }
-        const resultado = await prepararAcao(
-          comoContextoAssistenteMcp(mcp),
-          payload,
-          chavePreparo(mcp.tokenId, entrada.idempotencyKey, payload),
-        )
-        return { dados: resultado, texto: textoDaPrevia(resultado) }
-      }),
-  )
+  registrarToolsEscritaComprasMcp(server)
 }

@@ -1,13 +1,19 @@
 import type { ContextoConsultaAssistente } from "@/lib/auth/assistente"
-import { hojeNoFuso, type ISODateString } from "@/lib/domain/datas"
-import { podeAcessarProducao } from "@/lib/domain/permissoes"
+import { dataAplicavel } from "@/lib/domain/cardapio"
+import { daDataDoBanco, hojeNoFuso, paraDataDoBanco, type ISODateString } from "@/lib/domain/datas"
+import { PAPEIS_QUE_EDITAM_CATALOGO, podeAcessarProducao, podeVerCusto } from "@/lib/domain/permissoes"
+import { formatarReais } from "@/lib/domain/rotulos"
 import type { EventoNotificacao } from "@/lib/generated/prisma/enums"
 import { naoEncontrado, semPermissao } from "@/lib/http/erros"
+import { listarCardapios, obterCardapio } from "@/lib/services/cardapios"
+import { listarComparativoDeMercado } from "@/lib/services/compras-mercado-comparativo"
 import { obterMarcacoesDoPeriodo } from "@/lib/services/marcacoes-producao"
 import { montarMensagem } from "@/lib/services/mensagens-de-pedido"
 import { obterOrdemDoDia } from "@/lib/services/ordens-producao"
 import { obterPixDoPedido } from "@/lib/services/pix-do-pedido"
 import { obterOrdensDoPeriodo } from "@/lib/services/producao-quadro"
+import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
+import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 
 import { exigirModulo, exigirPapel, idDoPedidoPorNumero, serializarMapaPeriodo } from "./consultas-leitura-comum"
 
@@ -70,4 +76,96 @@ export async function consultaMensagemPedido(
   const pedidoId = await idDoPedidoPorNumero(ctx.tenantId, filtros.numero)
   const dados = await montarMensagem(ctx.tenantId, pedidoId, filtros.evento)
   return { dados: { texto: dados.texto, href: dados.href, destino: dados.destino }, texto: dados.texto }
+}
+
+export async function consultaCardapio(ctx: ContextoConsultaAssistente, dataInformada?: ISODateString) {
+  const data = dataInformada ?? hojeNoFuso(ctx.timezone)
+  const lista = await listarCardapios(ctx.tenantId, { publicado: "true", limite: 50 })
+  const encontrado = lista.itens.find(
+    (c) => daDataDoBanco(c.dataInicio) <= data && daDataDoBanco(c.dataFim) >= data,
+  )
+  if (!encontrado) {
+    return {
+      dados: { data, cardapio: null, itens: [] },
+      texto: `Nenhum cardápio publicado para ${data}.`,
+    }
+  }
+  const menu = await obterCardapio(ctx.tenantId, encontrado.id)
+  if (!menu) {
+    return {
+      dados: { data, cardapio: null, itens: [] },
+      texto: `Nenhum cardápio publicado para ${data}.`,
+    }
+  }
+  const itensDoDia = menu.itens.filter((item) => dataAplicavel(item.data, data))
+  const produtoIdsComLimite = itensDoDia
+    .filter((item) => item.limiteQuantidade !== null || item.produto.capacidadeDiaria !== null)
+    .map((item) => item.produtoId)
+  const vendidosPorProduto = new Map<string, number>()
+  if (produtoIdsComLimite.length > 0) {
+    const soma = await prismaDoTenant(ctx.tenantId).pedidoItem.groupBy({
+      by: ["produtoId"],
+      where: {
+        produtoId: { in: produtoIdsComLimite },
+        pedido: { dataEntrega: paraDataDoBanco(data), status: { not: "CANCELADO" } },
+      },
+      _sum: { quantidade: true },
+    })
+    for (const row of soma) {
+      vendidosPorProduto.set(row.produtoId, row._sum.quantidade ?? 0)
+    }
+  }
+  const itens = itensDoDia.map((item) => {
+    const precoVendaCentavos = item.precoCentavos ?? item.produto.precoVendaCentavos
+    const limite = item.limiteQuantidade ?? item.produto.capacidadeDiaria
+    const vendidos = vendidosPorProduto.get(item.produtoId) ?? 0
+    const esgotado = !item.produto.ativo || (limite !== null && vendidos >= limite)
+    return {
+      produtoId: item.produtoId,
+      nome: item.produto.nome,
+      precoVendaCentavos,
+      precoVenda: formatarReais(precoVendaCentavos),
+      rotuloUnidadeVenda: item.produto.rotuloUnidadeVenda,
+      esgotado,
+    }
+  })
+  return {
+    dados: {
+      data,
+      cardapio: {
+        id: menu.id,
+        titulo: menu.titulo,
+        tipo: menu.tipo,
+        dataInicio: daDataDoBanco(menu.dataInicio),
+        dataFim: daDataDoBanco(menu.dataFim),
+        mensagemTopo: menu.mensagemTopo,
+      },
+      itens,
+    },
+    texto: itens.length
+      ? `Cardápio “${menu.titulo}” (${data}): ${itens.length} item(ns).`
+      : `Cardápio “${menu.titulo}” (${data}) sem itens para esta data.`,
+  }
+}
+
+export async function consultaComparativo(
+  ctx: ContextoConsultaAssistente,
+  filtros: { busca?: string; marca?: string; listaId?: string },
+) {
+  if (!PAPEIS_QUE_EDITAM_CATALOGO.includes(ctx.papel) || !podeVerCusto(ctx.papel)) {
+    throw semPermissao()
+  }
+  const dados = await listarComparativoDeMercado(ctx.tenantId, {
+    busca: filtros.busca,
+    marca: filtros.marca,
+    listaId: filtros.listaId,
+    economia: "false",
+    limite: LIMITE_PADRAO_LISTA,
+  })
+  return {
+    dados,
+    texto: dados.itens.length
+      ? `${dados.itens.length} linha(s) no comparativo de mercado.`
+      : "Nenhum item encontrado no comparativo de mercado.",
+  }
 }

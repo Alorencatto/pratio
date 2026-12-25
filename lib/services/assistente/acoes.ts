@@ -22,6 +22,7 @@ import {
 } from "./acoes-nucleo"
 import { prepararCompra } from "./acoes-compra"
 import { type ContextoDeEfeito, finalizarResultado } from "./acoes-finalizar"
+import { prepararListaGerar, rejeitarDesfazerListaGerar } from "./acoes-lista-gerar"
 import { concluirPagamento, concluirStatus, prepararPagamento, prepararStatus } from "./acoes-pedido"
 import { concluirCancelamentoPedido, prepararCancelamentoPedido, rejeitarDesfazerCancelamentoPedido } from "./acoes-pedido-cancelar"
 import { prepararCriacaoPedido, rejeitarDesfazerCriacaoPedido } from "./acoes-pedido-criar"
@@ -89,6 +90,10 @@ async function executarOperacaoDaAcao(
   }
   if (acao.tipo === "COMPRA_REGISTRAR") {
     return { __compra: true as const, acao, ator, desfazer, agora, efeito }
+  }
+  if (acao.tipo === "LISTA_GERAR") {
+    if (desfazer) rejeitarDesfazerListaGerar()
+    return { __listaGerar: true as const, acao, ator, agora, efeito }
   }
   const previa = acao.previa as { listaId: string; antes: { id: string; comprado: boolean }[]; depois: { id: string; comprado: boolean }[] }
   const antes = desfazer ? previa.depois : previa.antes
@@ -187,6 +192,7 @@ export async function prepararAcao(ctx: ContextoAssistente, entrada: EntradaAcao
     if (entrada.tipo === "PEDIDO_CRIAR") return prepararCriacaoPedido(tx, ctx, entrada, chave, agora)
     if (entrada.tipo === "PEDIDO_CANCELAR") return prepararCancelamentoPedido(tx, ctx, entrada, chave, agora)
     if (entrada.tipo === "COMPRA_REGISTRAR") return prepararCompra(tx, ctx, entrada, ator, chave, agora)
+    if (entrada.tipo === "LISTA_GERAR") return prepararListaGerar(tx, ctx, entrada, chave, agora)
     const hoje = paraDataDoBanco(hojeNoFuso(ctx.timezone, agora))
     const lista = await tx.listaCompras.findFirst({
       where: entrada.parametros.listaId

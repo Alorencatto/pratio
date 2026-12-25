@@ -7,6 +7,7 @@ import {
   autenticarRequisicaoMcp,
   auditarChamadaMcp,
   comContextoMcp,
+  ESCOPO_ESCRITA_MCP,
   marcarUsoDoTokenMcp,
   tentarContextoMcp,
   validarOrigemMcp,
@@ -39,6 +40,17 @@ const mcp = createMcpHandler(
   },
 )
 
+async function ehListagemDeTools(request: Request): Promise<boolean> {
+  if (request.method !== "POST") return false
+  try {
+    const corpo = (await request.clone().json()) as { method?: string } | Array<{ method?: string }>
+    if (Array.isArray(corpo)) return corpo.some((item) => item?.method === "tools/list")
+    return corpo?.method === "tools/list"
+  } catch {
+    return false
+  }
+}
+
 async function tratar(request: Request): Promise<Response> {
   try {
     validarOrigemMcp(request)
@@ -47,7 +59,10 @@ async function tratar(request: Request): Promise<Response> {
     await aplicarRateLimitMcp(request, ctx.tokenId)
     await marcarUsoDoTokenMcp(ctx.tokenId, ctx.tenantId, ctx.origemCliente)
 
-    return await comContextoMcp(ctx, () => mcp(request))
+    const omitirEscritaNaListagem =
+      !ctx.escopos.includes(ESCOPO_ESCRITA_MCP) && (await ehListagemDeTools(request))
+
+    return await comContextoMcp({ ...ctx, omitirEscritaNaListagem }, () => mcp(request))
   } catch (erro) {
     if (erro instanceof ErroDeNegocio) {
       if (erro.status === 401) {

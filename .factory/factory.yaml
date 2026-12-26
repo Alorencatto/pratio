@@ -1,0 +1,93 @@
+# Open Factory Spec v0.2.0 — piloto da Fábrica Pessoal do Pratio.
+# Runtime: OpenBot (orquestração, triagem/spec, revisão) + Orca IDE (implementação) + GitHub.
+# Labels exclusivas fabrica:* — sem colisão com pilar:*, ai:* ou comentários /.
+schemaVersion: "0.2.0"
+name: fabrica-pratio
+description: >
+  Piloto simplificado da fábrica pessoal: triagem e spec no OpenBot,
+  aprovação humana do plano, implementação no Orca IDE via webhook,
+  revisão no OpenBot e merge humano.
+
+codeForges:
+  - github
+
+repositories:
+  - owner: Alorencatto
+    name: pratio
+
+workerDefaults:
+  x-runtime: openbot
+
+blueprint:
+  worker: foreman
+  start:
+    to: triagem
+  stages:
+    triagem:
+      worker: foreman
+      inputs: Issue GitHub com label fabrica:pronta aplicada pelo proprietário.
+      outputs: Escopo classificado, RF-xxx quando aplicável, decisão de seguir para spec ou encerrar.
+      prompt:
+        file: stages/triagem.md
+      to:
+        - stage: end
+          when: Fora de escopo, ambígua demais sem decisão de produto, ou risco de tocar .ai/workflows/produção.
+        - stage: spec
+          when: Demanda clara o bastante para um plano acionável no Pratio.
+
+    spec:
+      worker: foreman
+      inputs: Resultado da triagem e texto atual da issue.
+      outputs: Plano integral em pt-BR, hash de 16 hex, marcador <!-- fabrica-plan --> e label fabrica:plano.
+      prompt:
+        file: stages/spec.md
+      gates:
+        aprovar_plano:
+          prompt: >
+            Publique o plano na issue, aplique fabrica:plano e peça ao proprietário
+            (GitHub ID 71663475) que revise. Só avance após o proprietário aplicar
+            fabrica:implementando. Labels fabrica:pronta/plano/revisao e comentários
+            de bots não aprovam.
+          outputs: >
+            'aprovado' quando o proprietário aplicar fabrica:implementando sobre o
+            plano vigente; 'revisar' com feedback; ou 'cancelar' explícito.
+      to:
+        - stage: spec
+          when: aprovar_plano devolve 'revisar' com feedback.
+        - stage: end
+          when: aprovar_plano devolve 'cancelar'.
+        - stage: implementar
+          when: aprovar_plano devolve 'aprovado' (label fabrica:implementando pelo proprietário).
+
+    implementar:
+      worker: implement
+      inputs: Issue aprovada, plano vigente e hash <!-- fabrica-plan HASH -->.
+      outputs: Branch de trabalho, PR aberto referenciando a issue, testes dos arquivos afetados.
+      prompt:
+        file: stages/implementar.md
+      to:
+        - stage: revisar
+          when: PR aberto com implementação do plano aprovado e verificação reportada.
+        - stage: end
+          when: Bloqueio concreto (contrato inválido, falha de webhook ou decisão de produto).
+
+    revisar:
+      worker: review
+      inputs: PR aberto pela etapa implementar e plano aprovado.
+      outputs: Parecer de revisão na issue/PR, label fabrica:revisao e pendências humanas.
+      prompt:
+        file: stages/revisar.md
+      gates:
+        merge:
+          prompt: >
+            Após o parecer do revisor, só o proprietário decide merge. Não faça merge
+            automático. Confirme CI, rastreabilidade RF-xxx e ausência de alterações
+            em .ai/, workflows legados ou produção.
+          outputs: >
+            'merged' quando o proprietário fizer merge manual; 'revisar' com pedidos
+            de correção; ou 'cancelar' explícito.
+      to:
+        - stage: implementar
+          when: merge devolve 'revisar' com correções pedidas.
+        - stage: end
+          when: merge devolve 'merged' ou 'cancelar'.

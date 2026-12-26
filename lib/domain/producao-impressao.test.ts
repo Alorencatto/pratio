@@ -122,6 +122,21 @@ describe("producao-impressao", () => {
     const semPreparo = montarFolhaDeProducao(colunas, fichas)
     expect(semPreparo.dias[0]?.produtos[0]?.insumos).toEqual([{ nome: "Farinha", unidade: "G", quantidade: 500 }])
     expect(semPreparo.dias[0]?.produtos[0]?.preparos).toEqual([])
+    expect(semPreparo.preparos).toEqual([])
+
+    const comLista = montarFolhaDeProducao(colunas, fichas, {}, [
+      {
+        receitaId: "massa",
+        nome: "Massa",
+        unidade: "UN",
+        papel: "RECEITA",
+        quantidadeNecessaria: "2",
+        rendimento: "1",
+        fornadas: 2,
+        sobra: "0",
+      },
+    ])
+    expect(comLista.preparos).toHaveLength(1)
 
     const comPreparo = montarFolhaDeProducao(colunas, fichas, { incluirPreparo: true })
     expect(comPreparo.dias[0]?.produtos[0]?.preparos).toEqual([

@@ -122,3 +122,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0113](0113-ia-mercado-vercel-ai-gateway.md) | IA de mercado no Vercel AI Gateway | aceita |
 | [0114](0114-analise-lista-alimentos-cli.md) | Análise de preços da lista de alimentos na CLI | aceita |
 | [0115](0115-mcp-contrato-cardapio-comparativo-lista.md) | MCP: contrato, cardápio, comparativo, lista e atalhos (#233) | aceita |
+| [0116](0116-preparo-consolidado-por-receita.md) | Preparo consolidado por receita, com fornadas (#198) | aceita |

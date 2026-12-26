@@ -75,8 +75,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   let folha: ReturnType<typeof montarFolhaDeProducao> | null = null
   let falhou = false
   try {
-    const { quadro, fichasTecnicas } = await obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo, hoje)
-    folha = montarFolhaDeProducao(quadro, fichasTecnicas, { incluirPreparo })
+    const { quadro, fichasTecnicas, preparos } = await obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo, hoje)
+    folha = montarFolhaDeProducao(quadro, fichasTecnicas, { incluirPreparo }, preparos)
   } catch {
     falhou = true
   }

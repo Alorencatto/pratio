@@ -10,6 +10,7 @@ import {
   type PedidoParaProducao,
   type PlanoDeProducao,
 } from "@/lib/domain/producao"
+import { consolidarPreparo, type PreparoConsolidado } from "@/lib/domain/preparo-consolidado"
 import { montarQuadroPorDia, type ColunaDoQuadroDeProducao } from "@/lib/domain/producao-quadro"
 import type { PapelMembro, StatusPedido } from "@/lib/generated/prisma/enums"
 import { ErroDeNegocio, semPermissao } from "@/lib/http/erros"
@@ -295,7 +296,7 @@ export async function obterNecessidadesDoPeriodo(tenantId: string, papel: PapelM
   return projetarNecessidades(await calcularPlanoDoPeriodo(tenantId, periodo), verCusto)
 }
 
-/** Produção planejada, quadro por dia, fichas técnicas e necessidades do período, para a tela de produção. */
+/** Produção planejada, quadro por dia, fichas técnicas, preparo por receita e necessidades do período. */
 export async function obterProducaoCompleta(
   tenantId: string,
   papel: PapelMembro,
@@ -306,6 +307,7 @@ export async function obterProducaoCompleta(
   necessidades: ReturnType<typeof projetarNecessidades>
   quadro: ColunaDoQuadroDeProducao[]
   fichasTecnicas: Record<string, FichaTecnicaDoProduto>
+  preparos: PreparoConsolidado[]
 }> {
   const verCusto = exigirAcessoAProducao(papel)
   const calculado = await calcularPlanoDoPeriodo(tenantId, periodo)
@@ -325,5 +327,6 @@ export async function obterProducaoCompleta(
       verCusto,
     }),
     fichasTecnicas: projetarFichasTecnicas(calculado),
+    preparos: consolidarPreparo(calculado.plano.totaisPorProduto, calculado.catalogo),
   }
 }

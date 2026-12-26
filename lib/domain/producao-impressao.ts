@@ -1,5 +1,6 @@
 import type { UnidadeBase } from "@/lib/domain/conversao-unidades"
 import type { ISODateString } from "@/lib/domain/datas"
+import type { PreparoConsolidado } from "@/lib/domain/preparo-consolidado"
 import type { ColunaDoQuadroDeProducao, PedidoOrigemDoCartao } from "@/lib/domain/producao-quadro"
 
 /**
@@ -53,6 +54,7 @@ export interface FolhaDeProducao {
   dias: DiaNaFolha[]
   totalUnidades: number
   pedidosDistintos: number
+  preparos: PreparoConsolidado[]
   custoEstimadoCentavos?: number
 }
 
@@ -88,6 +90,7 @@ export function montarFolhaDeProducao(
   colunas: readonly ColunaDoQuadroDeProducao[],
   fichas: Readonly<Record<string, FichaParaFolha>> = {},
   opcoes: { incluirPreparo?: boolean } = {},
+  preparos: readonly PreparoConsolidado[] = [],
 ): FolhaDeProducao {
   const incluirPreparo = opcoes.incluirPreparo ?? false
   const dias: DiaNaFolha[] = []
@@ -128,6 +131,7 @@ export function montarFolhaDeProducao(
     dias,
     totalUnidades,
     pedidosDistintos: pedidosVistos.size,
+    preparos: [...preparos],
     ...(custoTotal !== undefined ? { custoEstimadoCentavos: custoTotal } : {}),
   }
 }

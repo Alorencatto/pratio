@@ -79,7 +79,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
   const periodo = analise.data
   const comEstoque = contexto.modulos.includes("ESTOQUE")
   const voltarHref = hrefVoltarDaProducaoFoco({ data, incluirPendentes: periodo.incluirPendentes })
-  const [{ quadro, fichasTecnicas }, ordem] = await Promise.all([
+  const [{ quadro, fichasTecnicas, preparos }, ordem] = await Promise.all([
     obterProducaoCompleta(contexto.tenantId, contexto.papel, periodo, hoje),
     comEstoque ? obterOrdemDoDia(contexto.tenantId, data) : null,
   ])
@@ -127,6 +127,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Consulta> }) {
         ordemConcluida: ordem?.status === "CONCLUIDA",
         itens,
         fichasTecnicas,
+        preparos,
         lotesIniciais: ordem?.lotes ?? [],
         rendimentosEsperados,
         voltarHref,

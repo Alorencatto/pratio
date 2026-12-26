@@ -113,6 +113,34 @@ describe("produção planejada RF-502/RF-503", () => {
     expect(dono.fichasTecnicas[c.produtoId]).toEqual(ficha)
   })
 
+  it("consolida o preparo por receita no dia e na semana, e a Cozinha não recebe custo (#198)", async () => {
+    const c = await montarCenarioDeProducao("Produção A")
+    await c.pedido(1, 3, "CONFIRMADO")
+    await c.pedido(2, 2, "CONFIRMADO")
+
+    const dia = await obterProducaoCompleta(c.tenant.id, "COZINHA", periodo(1, 1))
+    expect(dia.preparos).toEqual([
+      expect.objectContaining({
+        receitaId: c.receitaId,
+        nome: "Massa",
+        quantidadeNecessaria: "3",
+        rendimento: "1",
+        fornadas: 3,
+        sobra: "0",
+      }),
+    ])
+    semCamposFinanceiros(dia)
+    semCamposFinanceiros(dia.preparos)
+
+    const semana = await obterProducaoCompleta(c.tenant.id, "COZINHA", periodo(1, 7))
+    expect(semana.preparos[0]).toMatchObject({ quantidadeNecessaria: "5", fornadas: 5, sobra: "0" })
+    semCamposFinanceiros(semana.preparos)
+
+    const folha = montarFolhaDeProducao(semana.quadro, semana.fichasTecnicas, {}, semana.preparos)
+    expect(folha.preparos).toEqual(semana.preparos)
+    semCamposFinanceiros(folha)
+  })
+
   it("Atendente e Entregador recebem 403", async () => {
     const c = await montarCenarioDeProducao("Produção A")
     for (const papel of ["ATENDENTE", "ENTREGADOR"] as const) {

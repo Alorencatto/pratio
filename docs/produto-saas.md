@@ -2443,7 +2443,7 @@ Detalhes dos cenários e critérios de aceite estão em [`docs/sdd/2026-12-04-as
 | Entregas | `GET /v1/entregas?data=` · `PATCH /v1/entregas/:id` · `GET/POST/PUT/DELETE /v1/zonas-entrega` |
 | Compras registradas | `GET/POST /v1/compras` (histórico paginado e registro) |
 | Estoque | `GET/PATCH /v1/estoque/insumos` (saldo e mínimo) · `GET/POST /v1/estoque/movimentacoes` (histórico e registro manual) · `GET/PATCH /v1/estoque/produtos` (saldo e mínimo) · `GET/POST /v1/estoque/produtos/movimentacoes` (histórico e registro manual) |
-| Financeiro | `GET /v1/financeiro/resumo?de=&ate=` · `GET /v1/financeiro/margens?de=&ate=` · `GET/POST /v1/financeiro/lancamentos` |
+| Financeiro | `GET /v1/financeiro/resumo?de=&ate=` · `GET /v1/financeiro/margens?de=&ate=` · `GET /v1/financeiro/cmv?de=&ate=` · `GET /v1/financeiro/compras-fichas?de=&ate=` · `GET/POST /v1/financeiro/lancamentos` |
 | Notificações | `GET/PUT /v1/notificacoes/modelos` · `POST /v1/pedidos/:id/notificacoes` |
 | Equipe (F2) | `GET /v1/equipe` · `POST /v1/equipe/convites` · `PATCH /v1/equipe/:id` |
 | Assinatura SaaS | `GET /v1/assinatura` · `POST /v1/assinatura/trocar-plano` · `POST /v1/assinatura/cancelar` |
@@ -2916,6 +2916,7 @@ Instrumentar eventos de produto desde o MVP: `cadastro`, `onboarding_passo`, `pr
 | D126 | Análise da lista de alimentos na CLI | Um produto por comando · mesma lista da coleta | **`pnpm analisar:mercados --lista alimentos.txt` analisa cada alimento do catálogo já coletado, com resumo por tipo e unidade e totais de tokens/custo quando `--ia` ou `--gateway` estiverem ativos; não dispara coleta nem altera custos** ([ADR 0114](decisoes/0114-analise-lista-alimentos-cli.md)). |
 | D127 | Correções e alcance do MCP (#233) | Manter RF-1308 · corrigir contrato e expor o que o painel já faz | **`confirmarAoCriar` não grava; token só `leitura` não lista escrita; pedido MCP segue `MANUAL` com marca `via MCP`; cardápio, comparativo e gerar lista entram com as regras do painel; prompts `como_esta_o_dia` e `fechar_este_pedido`; endereço único `/api/mcp`** ([ADR 0115](decisoes/0115-mcp-contrato-cardapio-comparativo-lista.md)). |
 | D128 | Preparo consolidado por receita (#198, RF-502/RF-503/RF-511) | Só insumos · lista por receita com fornadas | **A visão Por receita soma a necessidade de cada receita e sub-receita do período, mostra rendimento útil, fornadas no teto e sobra; a mesma lista vai à folha e ao modo foco; Cozinha vê sem custos; insumos da lista fecham com a explosão** ([ADR 0116](decisoes/0116-preparo-consolidado-por-receita.md)). |
+| D129 | Fichas vs compras no Financeiro (#231) | Substituir o CMV · leitura ao lado | **No mesmo período do Financeiro, fichas dos pedidos e compras `RECEBIDA`/`DIVERGENTE` lado a lado por insumo, com diferença em quantidade e reais; CMV da #189 intacto; sem Estoque o lado da compra fica vazio; Cozinha sem a tela; leitura não altera custo** ([ADR 0117](decisoes/0117-fichas-vs-compras-no-financeiro.md)). |
 
 ---
 

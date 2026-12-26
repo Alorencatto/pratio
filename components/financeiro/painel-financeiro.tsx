@@ -13,12 +13,14 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 import { CmvDoPeriodo } from "@/components/financeiro/cmv-do-periodo"
+import { ComprasVsFichas } from "@/components/financeiro/compras-vs-fichas"
 import { FechamentoDoPeriodo } from "@/components/financeiro/fechamento-do-periodo"
 import { primeiroDiaDoMes } from "@/lib/domain/fechamento"
 import { dataBrasileira } from "@/lib/domain/lista-compras-texto"
 import { formatarReais } from "@/lib/domain/rotulos"
 import { esquemaPeriodoFinanceiro } from "@/lib/schemas/financeiro"
 import type { ResultadoCmv } from "@/lib/services/cmv"
+import type { ResultadoComprasVsFichas } from "@/lib/services/compras-vs-fichas"
 import type {
   obterFechamentoFinanceiro,
   obterMargensFinanceiras,
@@ -79,12 +81,14 @@ export function PainelFinanceiro({
   margens,
   fechamento,
   cmv,
+  comprasVsFichas,
   hoje,
 }: {
   resumo: Resumo
   margens: Margens
   fechamento: Fechamento
   cmv: ResultadoCmv
+  comprasVsFichas: ResultadoComprasVsFichas
   hoje: ISODateString
 }) {
   const router = useRouter()
@@ -168,6 +172,7 @@ export function PainelFinanceiro({
         </VStack>
         <FechamentoDoPeriodo fechamento={fechamento} />
         <CmvDoPeriodo cmv={cmv} />
+        <ComprasVsFichas dados={comprasVsFichas} />
         <VStack gap={6}>
           <Text color="secondary">Margem pelo custo do pedido (com descontos e taxas). Entrega fica fora da receita de produtos.</Text>
           <TabelaDeMargens titulo="Margem por pedido" linhas={margens.porPedido} colunas={colunasPedidos} />

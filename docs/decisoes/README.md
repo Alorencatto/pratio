@@ -123,3 +123,4 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0114](0114-analise-lista-alimentos-cli.md) | Análise de preços da lista de alimentos na CLI | aceita |
 | [0115](0115-mcp-contrato-cardapio-comparativo-lista.md) | MCP: contrato, cardápio, comparativo, lista e atalhos (#233) | aceita |
 | [0116](0116-preparo-consolidado-por-receita.md) | Preparo consolidado por receita, com fornadas (#198) | aceita |
+| [0117](0117-fichas-vs-compras-no-financeiro.md) | Fichas dos pedidos ao lado das compras do período (#231) | aceita |

@@ -3,10 +3,12 @@ import { z } from "zod"
 import { nomeProdutoContemMarca } from "@/lib/domain/comparativo-marcas-mercado-celulas"
 import { textoCorrespondeAosAlimentos, unirAlimentos } from "@/lib/domain/filtro-alimento-mercado"
 import { sanitizarEntradaIA } from "@/lib/domain/ia-guardrails"
+import type { AoUsarIA, MedicaoUsoIA } from "@/lib/domain/uso-tokens-ia"
 import type { OfertaColetada } from "@/lib/integrations/mercados/tipos"
 
 import { consultarJsonOpenRouterFree } from "./openrouter-json-free"
 import type { VariaveisAmbienteIA } from "./openrouter-free"
+import type { UsoInformadoOpenRouter } from "./uso-openrouter"
 
 export const PlanoBuscaCliSchema = z.object({
   alimentos: z.array(z.string().trim().min(1).max(100)).min(1).max(20),
@@ -63,6 +65,24 @@ Regras:
 
 const LOTE_POS_PROCESSAMENTO = 25
 
+function medicaoDaEtapa(etapa: string, uso: UsoInformadoOpenRouter): MedicaoUsoIA {
+  return {
+    etapa,
+    provedor: uso.provedor,
+    modelo: uso.modelo,
+    tokensEntrada: uso.tokensEntrada,
+    tokensSaida: uso.tokensSaida,
+    tokensTotal: uso.tokensTotal,
+    custoCentavos: uso.custoCentavos,
+    latenciaMs: uso.latenciaMs,
+  }
+}
+
+function aoConsumirEtapa(etapa: string, aoUsar?: AoUsarIA) {
+  if (!aoUsar) return undefined
+  return (uso: UsoInformadoOpenRouter) => aoUsar(medicaoDaEtapa(etapa, uso))
+}
+
 function planoDeterministico(entradas: readonly string[], aviso?: string): PlanoBuscaCli {
   const limpos = unirAlimentos(entradas)
   return {
@@ -84,6 +104,7 @@ export async function analisarRequisicaoCliComIA(
   deps: {
     fetchFn?: typeof fetch
     env?: VariaveisAmbienteIA
+    aoUsar?: AoUsarIA
   } = {},
 ): Promise<PlanoBuscaCli> {
   const limpos = unirAlimentos(entradas)
@@ -102,7 +123,7 @@ export async function analisarRequisicaoCliComIA(
         ].join("\n"),
         schema: PlanoBuscaCliSchema,
       },
-      deps,
+      { ...deps, aoConsumirUso: aoConsumirEtapa("PRE_ANALISE", deps.aoUsar) },
     )
     return {
       ...resposta.dados,
@@ -144,6 +165,7 @@ export async function posProcessarOfertasCliComIA(
   deps: {
     fetchFn?: typeof fetch
     env?: VariaveisAmbienteIA
+    aoUsar?: AoUsarIA
   } = {},
 ): Promise<ResultadoPosProcessamentoCli> {
   if (!ofertas.length) {
@@ -179,7 +201,7 @@ export async function posProcessarOfertasCliComIA(
           entradaUsuario: `<ofertas_crawler>\n${entrada}\n</ofertas_crawler>`,
           schema: RespostaPosProcessamentoSchema,
         },
-        deps,
+        { ...deps, aoConsumirUso: aoConsumirEtapa("POS_PROCESSAMENTO", deps.aoUsar) },
       )
       modeloUsado = resposta.modelo
 

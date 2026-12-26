@@ -4,6 +4,7 @@ import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
 import type { AtorAcao, OrigemResolucao } from "./acoes-nucleo"
 import { concluirCompraStandalone } from "./acoes-compra"
+import { concluirListaGerarStandalone } from "./acoes-lista-gerar"
 import { concluirCriacaoPedidoStandalone } from "./acoes-pedido-criar"
 
 export type ContextoDeEfeito = {
@@ -38,6 +39,14 @@ type SinalCriarPedido = {
   efeito: ContextoDeEfeito
 }
 
+type SinalListaGerar = {
+  __listaGerar: true
+  acao: { id: string; previa: unknown }
+  ator: AtorAcao
+  agora: Date
+  efeito: ContextoDeEfeito
+}
+
 function ehSinalCompra(valor: unknown): valor is SinalCompra {
   return Boolean(valor && typeof valor === "object" && "__compra" in valor && (valor as SinalCompra).__compra)
 }
@@ -45,6 +54,12 @@ function ehSinalCompra(valor: unknown): valor is SinalCompra {
 function ehSinalCriarPedido(valor: unknown): valor is SinalCriarPedido {
   return Boolean(
     valor && typeof valor === "object" && "__criarPedido" in valor && (valor as SinalCriarPedido).__criarPedido,
+  )
+}
+
+function ehSinalListaGerar(valor: unknown): valor is SinalListaGerar {
+  return Boolean(
+    valor && typeof valor === "object" && "__listaGerar" in valor && (valor as SinalListaGerar).__listaGerar,
   )
 }
 
@@ -65,6 +80,14 @@ function contextoDoEfeito(efeito: ContextoDeEfeito, papel: AtorAcao["papel"]): C
 export async function finalizarResultado(resultado: unknown, efeito?: ContextoDeEfeito) {
   if (ehSinalCriarPedido(resultado)) {
     return concluirCriacaoPedidoStandalone(
+      contextoDoEfeito(resultado.efeito, resultado.ator.papel),
+      resultado.ator,
+      resultado.acao,
+      resultado.agora,
+    )
+  }
+  if (ehSinalListaGerar(resultado)) {
+    return concluirListaGerarStandalone(
       contextoDoEfeito(resultado.efeito, resultado.ator.papel),
       resultado.ator,
       resultado.acao,

@@ -418,6 +418,7 @@ total    = subtotal − desconto + taxa de entrega
 - **Ordem de produção (RF-505/803):** uma ordem por dia, ficha técnica congelada no momento da geração, registro da quantidade produzida, conclusão com baixa atômica de insumos e histórico.
 - **Compartilhar lista (RF-508):** texto (copiar/WhatsApp assistido) e PDF; o agrupamento da tela (categoria ou fornecedor) segue na exportação; Cozinha não vê custo no JSON, texto ou PDF.
 - **Abatimento de estoque (RF-504/801):** com Estoque ativo, a lista desconta o saldo antes de arredondar; o saldo fica congelado na versão.
+- **Monitor e pesquisa de preços de mercado:** `/compras` compara o catálogo público de Salto com os insumos; a CLI `coleta:mercados` / `analisar:mercados` coleta e analisa listas de alimentos. Guia: [`busca-e-analise-de-mercados.md`](busca-e-analise-de-mercados.md).
 
 #### Regras
 
@@ -428,7 +429,7 @@ total    = subtotal − desconto + taxa de entrega
 
 #### APIs principais
 
-`/api/v1/producao`, `/api/v1/producao/necessidades`, `/api/v1/producao/ordens`, `/api/v1/producao/ordens/:id/itens`, `/api/v1/listas-compras`, `/api/v1/listas-compras/:id`, `/api/v1/listas-compras/:id/texto`, `/api/v1/listas-compras/:id/pdf`.
+`/api/v1/producao`, `/api/v1/producao/necessidades`, `/api/v1/producao/ordens`, `/api/v1/producao/ordens/:id/itens`, `/api/v1/listas-compras`, `/api/v1/listas-compras/:id`, `/api/v1/listas-compras/:id/texto`, `/api/v1/listas-compras/:id/pdf`, `/api/v1/compras/configuracao`, `/api/v1/compras/pesquisa`.
 
 #### Pendências conhecidas
 
@@ -969,6 +970,7 @@ Opcionais: `PAYMENT_GATEWAY`, `ASAAS_*`, `CADASTRO_SOMENTE_CONVITE`, `SMTP_*`, `
 pnpm dev | build | lint | typecheck | test | test:unit | test:isolamento
 pnpm test:e2e          # sob demanda
 pnpm db:migrate | db:deploy | db:seed | db:seed:geral | db:seed:da-gabs
+pnpm coleta:mercados | analisar:mercados | avaliar:mercados | uso:ia
 pnpm astryx ...        # componentes, templates e doctor
 ```
 
@@ -1046,6 +1048,7 @@ Logins de demonstração: `demo@pratio.local` e `dagabs@pratio.local` (senha de 
 - [Rastreabilidade RF → arquivos → testes](rastreabilidade.md)
 - [Decisões de arquitetura (ADRs)](decisoes/README.md)
 - [Padrão de CRUD do backoffice](padroes/backoffice-crud.md)
+- [Busca e análise de preços de mercado](busca-e-analise-de-mercados.md)
 - [Revisão de estoque e compras](revisao-estoque-e-compras.md)
 - [Revisão M0–M7](revisao-m0-m7.md)
 - [Instruções para agentes](../AGENTS.md)

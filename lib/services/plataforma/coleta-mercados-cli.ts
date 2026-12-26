@@ -1,12 +1,16 @@
 import { readFile } from "node:fs/promises"
 
 import { alimentosDaListaTexto, unirAlimentos } from "@/lib/domain/filtro-alimento-mercado"
+import { linhasUsoPipelineColetaIA, type RegistroUsoTokensIA } from "@/lib/domain/uso-tokens-ia"
 import type { CodigoMercadoSalto } from "@/lib/generated/prisma/enums"
+import { ambienteIaGateway, exigirChaveIaGateway } from "@/lib/integrations/mercados/ia-mercado"
+import type { VariaveisAmbienteIA } from "@/lib/integrations/mercados/openrouter-free"
 import { analisarRequisicaoCliComIA } from "@/lib/integrations/mercados/pipeline-ia-cli"
 import { ORCAMENTO_EXECUCAO_MS } from "@/lib/integrations/mercados/tipos"
 
 import { executarColetaDeMercados, type ResultadoColetaMercado } from "./coleta-mercados"
 import { executarColetaDirecionadaDeMercados } from "./coleta-mercados-direcionada"
+import { criarMedidorUsoIA } from "./uso-tokens-ia"
 
 const MERCADOS_VALIDOS: ReadonlySet<CodigoMercadoSalto> = new Set([
   "PAGUE_MENOS",
@@ -22,6 +26,7 @@ export type OpcoesColetaCli = {
   forcar: boolean
   umaVez: boolean
   ia: boolean
+  gateway: boolean
   alimentos: string[]
   mercados: CodigoMercadoSalto[]
   lista?: string
@@ -36,6 +41,7 @@ Uso:
   pnpm coleta:mercados "farinha de trigo dona benta" --ia
   pnpm coleta:mercados --alimento "farinha de trigo" --mercado SONDA --mercado DELTA --ia
   pnpm coleta:mercados --lista alimentos.txt --ia
+  pnpm coleta:mercados --lista alimentos.txt --gateway
 
 Opções:
   --forcar       inicia um ciclo novo se não houver coleta em andamento
@@ -44,14 +50,17 @@ Opções:
   --mercado      restringe a um mercado (PAGUE_MENOS, SAO_VICENTE, TENDA, SONDA, MAX_ATACADISTA, DELTA); pode repetir
   --lista        arquivo com um alimento por linha
   --ia           ativa o pipeline completo: pré-análise do texto com IA -> crawler (Crawl4AI) -> pós-processamento com IA
+  --gateway      igual a --ia, usando o Vercel AI Gateway e os créditos da conta
   --ajuda        mostra esta ajuda
 
 O pipeline --ia é opt-in na CLI, só usa modelos :free do OpenRouter, respeita robots.txt
 e exige CRAWL4AI_PYTHON apontando para um Python com crawl4ai instalado quando acionar o crawler.
+--gateway também é opt-in, gasta créditos do Vercel AI Gateway e exige AI_GATEWAY_API_KEY no .env.
+Ao final, imprime o total de tokens de cada etapa (pré-análise, extração do crawler e pós-processamento).
 `
 
 const FLAGS_COM_VALOR = new Set(["--alimento", "--lista", "--mercado"])
-const FLAGS = new Set(["--ajuda", "-h", "--forcar", "--uma-vez", "--ia", ...FLAGS_COM_VALOR])
+const FLAGS = new Set(["--ajuda", "-h", "--forcar", "--uma-vez", "--ia", "--gateway", ...FLAGS_COM_VALOR])
 
 function normalizarCodigoMercado(valor: string): CodigoMercadoSalto {
   const codigo = valor.trim().toUpperCase().replace(/-/g, "_") as CodigoMercadoSalto
@@ -72,6 +81,7 @@ export function lerArgumentosDaColetaCli(argv: string[]): OpcoesColetaCli {
   let forcar = false
   let umaVez = false
   let ia = false
+  let gateway = false
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!
@@ -89,6 +99,11 @@ export function lerArgumentosDaColetaCli(argv: string[]): OpcoesColetaCli {
     }
     if (arg === "--ia") {
       ia = true
+      continue
+    }
+    if (arg === "--gateway") {
+      ia = true
+      gateway = true
       continue
     }
     if (arg === "--alimento" || arg === "--lista" || arg === "--mercado") {
@@ -110,7 +125,7 @@ export function lerArgumentosDaColetaCli(argv: string[]): OpcoesColetaCli {
     alimentos.push(arg)
   }
 
-  return { ajuda, forcar, umaVez, ia, alimentos, mercados, lista }
+  return { ajuda, forcar, umaVez, ia, gateway, alimentos, mercados, lista }
 }
 
 function linhaDoResultado(item: ResultadoColetaMercado): string {
@@ -135,9 +150,17 @@ export async function executarColetaPelaLinhaDeComando(
     desconectar?: () => Promise<void>
     escrever?: (texto: string) => void
     lerLista?: (caminho: string) => Promise<string>
+    registrarUso?: (registro: RegistroUsoTokensIA) => Promise<void> | void
+    execucaoId?: string
+    env?: VariaveisAmbienteIA
   } = {},
 ): Promise<number> {
   const escrever = deps.escrever ?? ((texto) => console.info(texto))
+  const medidor = criarMedidorUsoIA({
+    origem: "CLI_COLETA",
+    ...(deps.execucaoId ? { execucaoId: deps.execucaoId } : {}),
+    ...(deps.registrarUso ? { registrar: deps.registrarUso } : {}),
+  })
   const executar = deps.executar ?? executarColetaDeMercados
   const executarDirecionada = deps.executarDirecionada ?? executarColetaDirecionadaDeMercados
   const analisarRequisicao = deps.analisarRequisicao ?? analisarRequisicaoCliComIA
@@ -147,11 +170,18 @@ export async function executarColetaPelaLinhaDeComando(
     await prisma.$disconnect()
   })
 
+  let imprimirUso: (() => void) | undefined
   try {
     const opcoes = lerArgumentosDaColetaCli(argv)
     if (opcoes.ajuda) {
       escrever(AJUDA.trimEnd())
       return 0
+    }
+    const envIA = opcoes.gateway ? ambienteIaGateway(deps.env ?? process.env) : undefined
+    if (envIA) exigirChaveIaGateway(envIA)
+    imprimirUso = () => {
+      if (!opcoes.ia) return
+      for (const linha of linhasUsoPipelineColetaIA(medidor.execucaoId, medidor.registros)) escrever(linha)
     }
 
     const alimentos = await alimentosPedidos(opcoes, lerLista)
@@ -164,7 +194,12 @@ export async function executarColetaPelaLinhaDeComando(
 
     let resultado: { resultados: ResultadoColetaMercado[]; falhas: number }
     if (alimentos.length) {
-      const planoBusca = opcoes.ia ? await analisarRequisicao(alimentos) : undefined
+      const planoBusca = opcoes.ia
+        ? await analisarRequisicao(alimentos, {
+          aoUsar: medidor.aoUsar,
+          ...(envIA ? { env: envIA } : {}),
+        })
+        : undefined
       if (planoBusca) {
         const resumoMarcas = planoBusca.marcasDesejadas.length
           ? ` · marcas: ${planoBusca.marcasDesejadas.join(", ")}`
@@ -181,7 +216,8 @@ export async function executarColetaPelaLinhaDeComando(
         incluirExtrasCli: true,
         ...(mercados ? { mercados } : {}),
         ...(planoBusca ? { planoBusca } : {}),
-        ...(opcoes.ia ? { posProcessarIA: true } : {}),
+        ...(opcoes.ia ? { posProcessarIA: true, aoUsarIA: medidor.aoUsar } : {}),
+        ...(envIA ? { envIA } : {}),
       })
     } else {
       resultado = await executar({
@@ -190,11 +226,14 @@ export async function executarColetaPelaLinhaDeComando(
         iaAssistida: opcoes.ia,
         incluirExtrasCli: true,
         ...(mercados ? { mercados } : {}),
+        ...(opcoes.ia ? { aoUsarIA: medidor.aoUsar } : {}),
+        ...(envIA ? { envIA } : {}),
       })
     }
 
     if (alimentos.length) escrever(`Coleta direcionada: ${alimentos.join(", ")}`)
     for (const item of resultado.resultados) escrever(linhaDoResultado(item))
+    imprimirUso?.()
     if (resultado.falhas > 0) {
       escrever(`Coleta encerrada com ${resultado.falhas} falha(s). Os outros mercados seguiram.`)
       return 1
@@ -204,6 +243,7 @@ export async function executarColetaPelaLinhaDeComando(
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : "Falha na coleta de mercados."
     console.warn(mensagem)
+    imprimirUso?.()
     return 1
   } finally {
     await desconectar()

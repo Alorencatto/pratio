@@ -15,6 +15,7 @@ describe("lerArgumentosDaColetaCli", () => {
       forcar: true,
       umaVez: true,
       ia: false,
+      gateway: false,
       alimentos: [],
       mercados: [],
     })
@@ -40,6 +41,7 @@ describe("lerArgumentosDaColetaCli", () => {
       forcar: false,
       umaVez: false,
       ia: false,
+      gateway: false,
       alimentos: ["farinha", "açúcar"],
       mercados: ["SONDA", "MAX_ATACADISTA", "DELTA"],
       lista: "itens.txt",
@@ -48,6 +50,11 @@ describe("lerArgumentosDaColetaCli", () => {
 
   it("lê --ia como opt-in do pipeline assistido", () => {
     expect(lerArgumentosDaColetaCli(["--ia"]).ia).toBe(true)
+    expect(lerArgumentosDaColetaCli(["--ia"]).gateway).toBe(false)
+  })
+
+  it("lê --gateway como opt-in do mesmo pipeline no Vercel AI Gateway", () => {
+    expect(lerArgumentosDaColetaCli(["--gateway"])).toMatchObject({ ia: true, gateway: true })
   })
 
   it("recusa opção desconhecida ou mercado inválido", () => {
@@ -119,7 +126,10 @@ describe("executarColetaPelaLinhaDeComando", () => {
     )
 
     expect(codigo).toBe(0)
-    expect(analisarRequisicao).toHaveBeenCalledWith(["farinha de trigo dona benta"])
+    expect(analisarRequisicao).toHaveBeenCalledWith(
+      ["farinha de trigo dona benta"],
+      { aoUsar: expect.any(Function) },
+    )
     expect(executarDirecionada).toHaveBeenCalledWith(
       expect.objectContaining({
         alimentos: ["Farinha de trigo"],
@@ -153,5 +163,122 @@ describe("executarColetaPelaLinhaDeComando", () => {
       iaAssistida: false,
       incluirExtrasCli: true,
     })
+  })
+
+  it("com --ia registra e resume os tokens de cada chamada por etapa", async () => {
+    const registrarUso = vi.fn()
+    const escrever = vi.fn()
+    const analisarRequisicao = vi.fn(async (_entradas: string[], deps?: { aoUsar?: (uso: object) => void }) => {
+      await deps?.aoUsar?.({
+        etapa: "PRE_ANALISE",
+        provedor: "openrouter",
+        modelo: "openrouter/free",
+        tokensEntrada: 100,
+        tokensSaida: 20,
+        custoCentavos: 0,
+        latenciaMs: 300,
+      })
+      return {
+        alimentos: ["Farinha de trigo"],
+        termosBusca: ["farinha de trigo"],
+        marcasDesejadas: [],
+        termosExcluidos: [],
+        origem: "ia",
+        modelo: "openrouter/free",
+      }
+    })
+    const executarDirecionada = vi.fn(async (opcoes: { aoUsarIA?: (uso: object) => void }) => {
+      await opcoes.aoUsarIA?.({
+        etapa: "EXTRACAO_CRAWLER",
+        provedor: "openrouter",
+        modelo: "google/gemma-4-26b-a4b-it:free",
+        tokensEntrada: 1000,
+        tokensSaida: 200,
+        custoCentavos: 1,
+        latenciaMs: 900,
+      })
+      return { resultados: [], falhas: 0 }
+    })
+
+    const codigo = await executarColetaPelaLinhaDeComando(["farinha", "--ia"], {
+      analisarRequisicao: analisarRequisicao as never,
+      executarDirecionada: executarDirecionada as never,
+      desconectar: async () => undefined,
+      escrever,
+      registrarUso,
+      execucaoId: "exec-cli-1",
+    })
+
+    expect(codigo).toBe(0)
+    expect(registrarUso).toHaveBeenCalledTimes(2)
+    expect(registrarUso).toHaveBeenCalledWith(expect.objectContaining({
+      execucaoId: "exec-cli-1",
+      origem: "CLI_COLETA",
+      etapa: "PRE_ANALISE",
+      tokensEntrada: 100,
+      tokensSaida: 20,
+    }))
+    expect(registrarUso).toHaveBeenCalledWith(expect.objectContaining({
+      execucaoId: "exec-cli-1",
+      origem: "CLI_COLETA",
+      etapa: "EXTRACAO_CRAWLER",
+      tokensEntrada: 1000,
+      tokensSaida: 200,
+    }))
+    const saida = escrever.mock.calls.map(([texto]) => texto).join("\n")
+    expect(saida).toContain("Uso de IA por etapa do pipeline (execução exec-cli-1)")
+    expect(saida).toContain("1. Pré-análise (PRE_ANALISE)")
+    expect(saida).toContain("120 tokens")
+    expect(saida).toContain("2. Extração do crawler (EXTRACAO_CRAWLER)")
+    expect(saida).toContain("1.200 tokens")
+    expect(saida).toContain("3. Pós-processamento (POS_PROCESSAMENTO)")
+    expect(saida).toContain("0 chamada(s)")
+    expect(saida).toContain("1.320 tokens")
+  })
+
+  it("com --gateway recusa a execução sem chave e não dispara a coleta", async () => {
+    const executar = vi.fn()
+    const escrever = vi.fn()
+    const codigo = await executarColetaPelaLinhaDeComando(["--gateway"], {
+      executar,
+      env: {},
+      desconectar: async () => undefined,
+      escrever,
+    })
+    expect(codigo).toBe(1)
+    expect(executar).not.toHaveBeenCalled()
+  })
+
+  it("com --gateway passa o ambiente do Vercel AI Gateway ao pipeline", async () => {
+    const analisarRequisicao = vi.fn().mockResolvedValue({
+      alimentos: ["Farinha de trigo"],
+      termosBusca: ["farinha de trigo"],
+      marcasDesejadas: [],
+      termosExcluidos: [],
+      origem: "ia",
+      modelo: "google/gemini-2.5-flash-lite",
+    })
+    const executarDirecionada = vi.fn().mockResolvedValue({ resultados: [], falhas: 0 })
+    const codigo = await executarColetaPelaLinhaDeComando(["farinha", "--gateway"], {
+      analisarRequisicao,
+      executarDirecionada,
+      env: { AI_GATEWAY_API_KEY: "gw-teste" },
+      desconectar: async () => undefined,
+      escrever: () => undefined,
+    })
+    expect(codigo).toBe(0)
+    expect(analisarRequisicao).toHaveBeenCalledWith(
+      ["farinha"],
+      expect.objectContaining({
+        env: expect.objectContaining({
+          AI_GATEWAY_API_KEY: "gw-teste",
+          IA_MERCADO_PROVEDOR: "gateway",
+        }),
+      }),
+    )
+    expect(executarDirecionada).toHaveBeenCalledWith(expect.objectContaining({
+      iaAssistida: true,
+      envIA: expect.objectContaining({ IA_MERCADO_PROVEDOR: "gateway" }),
+    }))
   })
 })

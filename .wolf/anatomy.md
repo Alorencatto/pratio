@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T17:21:20.805Z
-> Files: 948 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T19:41:10.140Z
+> Files: 972 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -25,7 +25,7 @@
 - `prisma.config.ts` — Divergência registrada em docs/decisoes/0002: `env("DATABASE_URL")` lança erro quando a (~263 tok)
 - `providers.tsx` — CHAVE_MODO_TEMA — uses useContext, useCallback (~670 tok)
 - `proxy.ts` — Checagem LEVE de cookie (Next.js 16: `proxy.ts` substitui o `middleware.ts`). Não autoriza nada: (~274 tok)
-- `README.md` — Project documentation (~1282 tok)
+- `README.md` — Project documentation (~1446 tok)
 - `sentry.edge.config.ts` (~54 tok)
 - `sentry.server.config.ts` — Sem DSN (desenvolvimento local, CI), o SDK fica inerte. (~71 tok)
 - `tmp-repro-custo.ts` — Declares main (~650 tok)
@@ -1104,7 +1104,7 @@
 
 - `formatacao.ts` — Exports formatarPrecoDeExibicao, formatarDataCurta, formatarPercentual (~188 tok)
 - `lista-ligacoes.tsx` — ListaLigacoes — renders table (~1020 tok)
-- `painel-compras.tsx` — PainelCompras (~2264 tok)
+- `painel-compras.tsx` — CLASSE_SELECT — renders table (~3379 tok)
 - `tabela-comparativo.tsx` — CelulaMercado — renders table (~851 tok)
 - `tipos.ts` — Exports PrecoExibicao, MercadoComparativo, ItemComparativo, FonteComparativo + 3 more (~369 tok)
 
@@ -1145,7 +1145,7 @@
 - `partes-uso-assistente.tsx` — numero — renders table (~1965 tok)
 - `secao-assistente.tsx` — rotuloCanal — renders table (~1776 tok)
 - `secao-integracao-ifood.tsx` — rotuloStatus — renders table (~1779 tok)
-- `secao-mcp.tsx` — SecaoMcp — renders table (~2355 tok)
+- `secao-mcp.tsx` — SecaoMcp — renders table (~2378 tok)
 - `secao-precos-margem.tsx` — SecaoPrecosMargem (~1172 tok)
 - `secao-uso-assistente.tsx` — SecaoUsoAssistente (~2237 tok)
 - `secoes.tsx` — Dados do negócio: nome, endereço e tipo são somente leitura aqui (mudam só no onboarding). (~2750 tok)
@@ -1388,11 +1388,12 @@
 ## docs/
 
 - `arquivo-issues-github-2026-12-04.md` — Arquivo das issues do GitHub — Pratio (~84268 tok)
-- `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~15597 tok)
-- `manual-de-modulos.md` — Pratio — Manual dos módulos (~6838 tok)
+- `busca-e-analise-de-mercados.md` — Busca e análise de preços de mercado (~5619 tok)
+- `documentacao-do-sistema.md` — Pratio — Documentação do sistema (~15750 tok)
+- `manual-de-modulos.md` — Pratio — Manual dos módulos (~7075 tok)
 - `modulos-e-funcionalidades.md` — Pratio — Módulos e funcionalidades (~9267 tok)
-- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~56783 tok)
-- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~14496 tok)
+- `produto-saas.md` — Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura) (~57951 tok)
+- `rastreabilidade.md` — Rastreabilidade `RF-xxx → arquivos → testes` (~15992 tok)
 - `revisao-estoque-e-compras.md` — Revisão de estoque e compras (RF-801, RF-802 e RF-804) (~929 tok)
 - `revisao-m0-m7.md` — Revisão de implementação M0–M7 (~783 tok)
 
@@ -1492,8 +1493,13 @@
 - `0098-mcp-catalogo-leitura-expandida.md` — ADR 0098 — MCP: catálogo de leitura expandida (#213, RF-1308) (~350 tok)
 - `0104-monitor-de-precos-de-mercado.md` — 0104 — Monitor de preços públicos de mercado em Salto (~710 tok)
 - `0106-comparativo-com-sugestao-pendente.md` — 0106 — Comparativo de mercado mostra a sugestão enquanto a ligação está pendente (~285 tok)
+- `0111-analise-precos-cli.md` — 0111 — Relatório de preços coletados na CLI (~299 tok)
+- `0112-uso-e-comparacao-de-tokens-ia.md` — 0112 — Uso e comparação de tokens de IA (~648 tok)
+- `0113-ia-mercado-vercel-ai-gateway.md` — 0113 — IA de mercado no Vercel AI Gateway (~376 tok)
+- `0114-analise-lista-alimentos-cli.md` — 0114 — Análise de preços da lista de alimentos na CLI (~318 tok)
+- `0115-mcp-contrato-cardapio-comparativo-lista.md` — ADR 0115 — MCP: contrato, cardápio, comparativo, lista e atalhos (#233) (~414 tok)
 - `astryx-spike.md` — Spike técnico do design system Astryx (seção 21.10) (~1928 tok)
-- `README.md` — Project documentation (~2841 tok)
+- `README.md` — Project documentation (~3097 tok)
 
 ## docs/integracoes/
 
@@ -1612,6 +1618,8 @@
 - `tamanho-pacote-mercado.ts` — Extrai o tamanho do pacote a partir do nome ou da página. (~418 tok)
 - `uso-do-plano.test.ts` — Declares fuso (~333 tok)
 - `uso-do-plano.ts` — Override do admin prevalece; `null` no override mantém o limite do plano (incl. ilimitado). (~251 tok)
+- `uso-tokens-ia.test.ts` — Declares MedicaoUsoIA (~1406 tok)
+- `uso-tokens-ia.ts` — Total informado pelo provedor, quando maior que entrada + saída (ex.: raciocínio). (~1792 tok)
 
 ## lib/http/
 
@@ -1636,15 +1644,26 @@
 ## lib/integrations/mercados/
 
 - `adaptadores.ts` — Exports ADAPTADORES_MERCADO (~94 tok)
+- `assistencia-mercado.test.ts` — URL_PUBLICA: interpretacao (~980 tok)
+- `assistencia-mercado.ts` — Leitura assistida opt-in: Crawl4AI (robots.txt) + LLM gratuita do OpenRouter. (~2074 tok)
+- `cliente-ia-mercado.ts` — Exports conteudoMensagemChatIA, corpoChatIaMercado (~286 tok)
 - `http-mercado.test.ts` — Declares fetchFn (~284 tok)
 - `http-mercado.ts` — API routes: GET (1 endpoints) (~661 tok)
+- `ia-mercado.test.ts` — Declares configuracao (~574 tok)
+- `ia-mercado.ts` — Configuração do Vercel AI Gateway para a CLI `--gateway`. Host travado em ai-gateway.vercel.sh. (~1002 tok)
+- `openrouter-free.test.ts` — URL_PUBLICA: respostaOpenRouter, fetchFalso (~2999 tok)
+- `openrouter-free.ts` — Configuração exclusiva do plano gratuito do OpenRouter; nenhum fallback TokenRouter/paid entra aqui. (~3391 tok)
+- `openrouter-json-free.ts` — Consulta JSON estruturada. Padrão: modelos gratuitos do OpenRouter. (~1904 tok)
 - `pague-menos.test.ts` — Declares html (~313 tok)
 - `pague-menos.ts` — Exports extrairUrlsDoSitemapProdutos, extrairSitemapsDeProduto, extrairOfertaPagueMenos, adaptadorPa (~769 tok)
+- `pipeline-ia-cli.test.ts` — Declares respostaOpenRouter (~2100 tok)
+- `pipeline-ia-cli.ts` — Estágio 1 do motor CLI: usa IA gratuita para interpretar o texto da requisição, (~2554 tok)
 - `sao-vicente.test.ts` — Declares html (~669 tok)
 - `sao-vicente.ts` — Caminhos de subcategoria publicados no menu da loja. (~1646 tok)
 - `tenda.test.ts` — Declares html (~523 tok)
 - `tenda.ts` — Exports extrairUrlsSitemapTenda, extrairOfertaTenda, tendaExigeCepParaPreco, adaptadorTenda (~789 tok)
-- `tipos.ts` — Exports FetchMercado, OfertaColetada, ResultadoListaUrls, AdaptadorMercado + 5 more (~257 tok)
+- `tipos.ts` — Tamanho lido na página pública/URL quando o nome sozinho não tem massa/volume. (~552 tok)
+- `uso-openrouter.ts` — Converte custo em USD informado pelo OpenRouter para centavos de real (câmbio conservador 5,5). (~958 tok)
 
 ## lib/mcp/
 
@@ -1752,7 +1771,7 @@
 - `consultas-catalogo.ts` — Busca clientes ativos por nome/telefone (IDs para criar pedido via MCP). (~803 tok)
 - `consultas-leitura-catalogo.ts` — Exports consultaFechamento, consultaCmv, consultaClientePedidos, consultaPacotesCliente + 11 more (~2455 tok)
 - `consultas-leitura-comum.ts` — Exports exigirPapel, exigirModulo, idDoPedidoPorNumero, serializarMapaPeriodo (~475 tok)
-- `consultas-leitura-operacao.ts` — Exports consultaOrdemDoDia, consultaOrdensPeriodo, consultaMarcacoesPeriodo, consultaPixPedido, cons (~973 tok)
+- `consultas-leitura-operacao.ts` — Exports consultaOrdemDoDia, consultaOrdensPeriodo, consultaMarcacoesPeriodo, consultaPixPedido + 3 m (~2131 tok)
 - `consultas.ts` — Detalhe da agenda: um dia (`data`) ou o calendário do mês (`mes` AAAA-MM). Sem ambos, usa hoje. (~3565 tok)
 - `nfce-sefaz.ts` — Busca a página pública da NFC-e SP a partir da URL do QR. (~896 tok)
 - `textos.test.ts` — Declares base (~546 tok)
@@ -1775,24 +1794,28 @@
 
 ## lib/services/plataforma/
 
+- `analise-precos-cli.test.ts` — Declares escrever (~2336 tok)
+- `analise-precos-cli.ts` — Lê flags, lista e termos da análise de preços. (~3148 tok)
 - `assinaturas.ts` — Exports operarAssinaturaNaPlataforma, listarEventosWebhook (~2498 tok)
 - `assistente-tokens-mcp.ts` — DONO vê todos; GERENTE só os próprios. (~1640 tok)
 - `assistente-vinculos.ts` — Gera um código de vínculo de uso único para o usuário logado. (~2442 tok)
 - `autenticacao.ts` — RF-002: login. Mesma resposta e mesmo custo de tempo para e-mail inexistente, senha errada ou conta (~1178 tok)
 - `catalogo-nutricional.ts` — Garante o catálogo global usado pelo cadastro manual. Não grava valor de alimento. (~265 tok)
-- `coleta-mercados-cli.test.ts` — Declares executar (~846 tok)
-- `coleta-mercados-cli.ts` — Lê as flags do disparo local da coleta. (~1454 tok)
-- `coleta-mercados-direcionada.ts` — Coleta só os alimentos pedidos. Não retoma nem encerra o ciclo semanal do catálogo. (~1600 tok)
+- `coleta-mercados-cli.test.ts` — Declares executar (~2772 tok)
+- `coleta-mercados-cli.ts` — Lê as flags do disparo local da coleta. (~2759 tok)
+- `coleta-mercados-direcionada.ts` — Coleta só os alimentos pedidos. Não retoma nem encerra o ciclo semanal do catálogo. (~2368 tok)
 - `coleta-mercados-manual.ts` — Disparo manual global: a coleta é compartilhada e só pode começar uma vez a cada 24 h. (~248 tok)
 - `coleta-mercados.test.ts` — URL_FARINHA: prepararPrisma, conferirSemEscritaEmInsumo (~2108 tok)
-- `coleta-mercados.ts` — Coleta compartilhada de Salto. Um mercado falha e os outros seguem. Não grava Insumo. (~1468 tok)
+- `coleta-mercados.ts` — Coleta compartilhada de Salto. Um mercado falha e os outros seguem. Não grava Insumo. (~2345 tok)
 - `creditos-do-negocio.ts` — Evita “ilimitado” quando o banco ficou sem o seed do limite (#180). (~1308 tok)
 - `fontes-mercado.ts` — Garante as três lojas de Salto no catálogo global. (~384 tok)
 - `gravar-oferta-mercado.ts` — Grava produto e oferta no catálogo global. Não toca em Insumo. (~571 tok)
 - `importacao-nutricional.ts` — Importa uma fonte global somente depois do gate de termos e checksum. RF-105. (~3299 tok)
 - `negocios.ts` — RF-010 (mínimo): lista os negócios da plataforma. Somente equipe interna; quem chama valida `superAd (~2710 tok)
+- `pesquisar-precos-mercado.ts` — Exports pesquisarPrecosMercado, ResultadoPesquisaMercado (~1661 tok)
 - `planos.ts` — Exports listarPlanosPlataforma, obterPlanoPlataforma, atualizarPlanoPlataforma (~790 tok)
 - `saude.ts` — Verifica as dependências críticas. Usado por `GET /api/health` (healthcheck do deploy). (~157 tok)
+- `uso-tokens-ia.ts` — Acumula o uso de tokens de uma execução e grava cada chamada no catálogo global. (~934 tok)
 
 ## lib/storage/
 
@@ -1862,6 +1885,7 @@
 
 ## scripts/
 
+- `avaliar-motor-mercado.ts` — Declares argumentos (~663 tok)
 - `coleta-mercados.ts` — Declares codigo (~65 tok)
 - `debug-logo-etiqueta.ts` — Declares loadEnv (~660 tok)
 - `repro-nutricao-receita.mjs` — Declares receitaId (~177 tok)

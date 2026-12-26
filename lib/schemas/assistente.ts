@@ -180,6 +180,17 @@ const esquemaPrepararPagamento = z.object({
   })),
 })
 
+const esquemaPrepararListaGerar = z.object({
+  tipo: z.literal("LISTA_GERAR"),
+  parametros: z.object({
+    de: data.optional(),
+    ate: data.optional(),
+    dias: z.coerce.number().int().min(1).max(31).optional(),
+    incluirPendentes: z.boolean().default(false),
+    novaVersao: z.boolean().default(false),
+  }),
+})
+
 const esquemaPrepararCompra = z.object({
   tipo: z.literal("COMPRA_REGISTRAR"),
   parametros: z.object({
@@ -289,6 +300,7 @@ export const esquemaPrepararAcao = z.preprocess((valor) => {
   return { tipo: "PEDIDO_MUDAR_STATUS", parametros: { ...parametros, status: "ENTREGUE" } }
 }, z.discriminatedUnion("tipo", [
   esquemaPrepararLista,
+  esquemaPrepararListaGerar,
   esquemaPrepararStatus,
   esquemaPrepararPagamento,
   esquemaPrepararCompra,

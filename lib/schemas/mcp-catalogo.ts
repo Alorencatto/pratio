@@ -95,6 +95,16 @@ export const esquemaMcpOrdemDoDia = z.object({
   data: data.optional(),
 })
 
+export const esquemaMcpCardapio = z.object({
+  data: data.optional(),
+})
+
+export const esquemaMcpComparativo = z.object({
+  busca: z.string().trim().max(80).optional(),
+  marca: z.string().trim().max(80).optional(),
+  listaId: id.optional(),
+})
+
 export const esquemaMcpPeriodoProducao = z
   .object({
     inicio: data,

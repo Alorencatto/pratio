@@ -100,7 +100,7 @@ export async function validarAcessoDaAcao(tx: TransacaoDoTenant, ctx: ContextoAs
 }
 
 export function exigirPapelDaAcao(tipo: string, papel: PapelMembro) {
-  if (tipo === "LISTA_MARCAR_COMPRADO") {
+  if (tipo === "LISTA_MARCAR_COMPRADO" || tipo === "LISTA_GERAR") {
     if (!podeAcessarProducao(papel)) throw semPermissao()
     return
   }
@@ -135,6 +135,9 @@ export function exigirPapelParaDesfazer(tipo: string, papel: PapelMembro) {
   if (tipo === "PEDIDO_CANCELAR") {
     throw conflito("ACAO_SEM_DESFAZER", "Cancelamento de pedido não pode ser desfeito pelo assistente.")
   }
+  if (tipo === "LISTA_GERAR") {
+    throw conflito("ACAO_SEM_DESFAZER", "Geração de lista de compras não pode ser desfeita pelo assistente.")
+  }
   if (tipo === "PEDIDO_REGISTRAR_PAGAMENTO") {
     if (!PAPEIS_DE_DESFAZER_PAGAMENTO.includes(papel)) throw semPermissao()
     return
@@ -147,7 +150,7 @@ export function podeDesfazerAcaoDoAssistente(
   papel: PapelMembro,
   agora = new Date(),
 ) {
-  if (acao.tipo === "PEDIDO_CRIAR" || acao.tipo === "PEDIDO_CANCELAR") return false
+  if (acao.tipo === "PEDIDO_CRIAR" || acao.tipo === "PEDIDO_CANCELAR" || acao.tipo === "LISTA_GERAR") return false
   if (acao.status !== "EXECUTADA" || !acao.executadaEm) return false
   if (agora.getTime() - acao.executadaEm.getTime() >= CINCO_MINUTOS) return false
   try {
@@ -195,6 +198,20 @@ export function mesmaIntencaoDaAcao(anterior: { tipo: string; parametros: unknow
   if (entrada.tipo === "PEDIDO_CANCELAR") {
     const parametros = anterior.parametros as { numero?: number; motivo?: string }
     return parametros.numero === entrada.parametros.numero && parametros.motivo === entrada.parametros.motivo
+  }
+  if (entrada.tipo === "LISTA_GERAR") {
+    const parametros = anterior.parametros as {
+      de?: string
+      ate?: string
+      dias?: number
+      incluirPendentes?: boolean
+      novaVersao?: boolean
+    }
+    return (parametros.de ?? null) === (entrada.parametros.de ?? null)
+      && (parametros.ate ?? null) === (entrada.parametros.ate ?? null)
+      && (parametros.dias ?? null) === (entrada.parametros.dias ?? null)
+      && (parametros.incluirPendentes ?? false) === (entrada.parametros.incluirPendentes ?? false)
+      && (parametros.novaVersao ?? false) === (entrada.parametros.novaVersao ?? false)
   }
   if (entrada.tipo === "PEDIDO_CRIAR") {
     // Comparação estrutural: JSON do Postgres pode reordenar chaves (#207 / RF-1307).

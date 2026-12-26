@@ -17,6 +17,7 @@ export interface PedidoLinha {
   statusPagamento: StatusPagamentoPedido
   tipoEntrega: string
   canal?: string
+  criadoViaMcp?: boolean
   idExterno?: string | null
   taxasCanalCentavos?: number
   itensExternosPendentes?: unknown

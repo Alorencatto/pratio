@@ -139,6 +139,9 @@ describe("interpretarPaginaMercadoComOpenRouterFree", () => {
       tamanhoTexto: "1 kg",
       provedor: "openrouter",
       modelo: "recursive/flint-v1.1:free",
+      tokensEntrada: 10,
+      tokensSaida: 5,
+      tokensTotal: 15,
       custoCentavos: 0,
       latenciaMs: expect.any(Number),
     })
@@ -213,5 +216,67 @@ describe("interpretarPaginaMercadoComOpenRouterFree", () => {
       "google/gemma-4-26b-a4b-it:free",
       OPENROUTER_MODELO_FREE,
     ])
+  })
+
+  it("informa o uso de tokens mesmo quando a resposta sai do contrato", async () => {
+    const { fetchFn } = fetchFalso([
+      respostaOpenRouter(JSON.stringify({ nome: 123, precoCentavos: "grátis" })),
+      new Response("indisponível", { status: 404 }),
+    ])
+    const aoConsumirUso = vi.fn()
+
+    await expect(interpretarPaginaMercadoComOpenRouterFree(
+      { url: URL_PUBLICA, markdown: "Farinha 1kg R$ 7,99" },
+      {
+        env: { OPENROUTER_API_KEY: "sk-or-teste", IA_MODEL: "google/gemma-4-26b-a4b-it:free" },
+        fetchFn,
+        aoConsumirUso,
+      },
+    )).rejects.toBeInstanceOf(ErroOpenRouterFree)
+
+    expect(aoConsumirUso).toHaveBeenCalledWith(expect.objectContaining({
+      tokensEntrada: 10,
+      tokensSaida: 5,
+      tokensTotal: 15,
+    }))
+  })
+
+  it("com ambiente de Gateway chama ai-gateway.vercel.sh e registra o provedor", async () => {
+    const { fetchFn, chamadas } = fetchFalso([
+      new Response(JSON.stringify({
+        model: "google/gemini-2.5-flash-lite",
+        choices: [{ message: { content: JSON.stringify({
+          nome: "Farinha de Trigo 1kg",
+          precoCentavos: 799,
+          tamanhoTexto: "1 kg",
+        }) } }],
+        usage: { prompt_tokens: 12, completion_tokens: 6, cost: "0.002" },
+      }), { status: 200, headers: { "Content-Type": "application/json" } }),
+    ])
+
+    const resultado = await interpretarPaginaMercadoComOpenRouterFree(
+      { url: URL_PUBLICA, markdown: "Farinha 1kg R$ 7,99" },
+      {
+        env: {
+          IA_MERCADO_PROVEDOR: "gateway",
+          AI_GATEWAY_API_KEY: "gw-teste",
+          OPENROUTER_API_KEY: "sk-or-teste",
+        },
+        fetchFn,
+      },
+    )
+
+    expect(resultado).toMatchObject({
+      provedor: "vercel-ai-gateway",
+      modelo: "google/gemini-2.5-flash-lite",
+      tokensEntrada: 12,
+      tokensSaida: 6,
+      tokensTotal: 18,
+      custoCentavos: 2,
+    })
+    expect(chamadas[0]?.url).toBe("https://ai-gateway.vercel.sh/v1/chat/completions")
+    expect(chamadas[0]?.corpo.model).toBe("google/gemini-2.5-flash-lite")
+    expect(chamadas[0]?.corpo.usage).toBeUndefined()
+    expect(chamadas[0]?.init?.headers).toMatchObject({ Authorization: "Bearer gw-teste" })
   })
 })

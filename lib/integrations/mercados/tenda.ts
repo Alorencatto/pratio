@@ -11,7 +11,7 @@ import {
 } from "./tipos"
 
 const SITEMAP = "https://www.tendaatacado.com.br/google-sitemap/sitemap-produtos.xml"
-const ZIP_SALTO = "https://api.tendaatacado.com.br/api/public/branch/zip/13324240"
+const BASE_CEP = "https://api.tendaatacado.com.br/api/public/branch/zip"
 const CEP_EXIGIDO = /informe seu cep para visualizar o pre[cç]o/i
 
 export function extrairUrlsSitemapTenda(xml: string): string[] {
@@ -42,31 +42,37 @@ export function tendaExigeCepParaPreco(html: string): boolean {
 
 type LojaTenda = { id?: number; name?: string; address?: { city?: string; addressLine1?: string } }
 
-async function confirmarLojaSalto(fetchFn: FetchMercado): Promise<void> {
-  const bruto = await buscarTextoPublico(fetchFn, ZIP_SALTO, ROTAS_PROIBIDAS_TENDA)
+async function confirmarLojaTenda(fetchFn: FetchMercado, cep?: string): Promise<void> {
+  if (cep !== undefined && !/^\d{8}$/.test(cep)) throw new Error("CEP inválido.")
+  const bruto = await buscarTextoPublico(fetchFn, `${BASE_CEP}/${cep ?? "13324240"}`, ROTAS_PROIBIDAS_TENDA)
   let lojas: LojaTenda[]
   try {
     lojas = JSON.parse(bruto) as LojaTenda[]
   } catch {
-    throw new Error("O Tenda não devolveu a lista pública de lojas para o CEP de Salto.")
+    throw new Error("O Tenda não devolveu a lista pública de lojas para o CEP consultado.")
   }
-  const salto = lojas.find((loja) => loja.name === "Salto" && loja.address?.city === "Salto")
-  if (!salto) {
+  if (cep !== undefined) {
+    if (!Array.isArray(lojas) || !lojas.some((loja) => loja?.id)) {
+      throw new Error("O Tenda não informou uma loja pública para o CEP consultado.")
+    }
+    return
+  }
+  if (!lojas.some((loja) => loja.name === "Salto" && loja.address?.city === "Salto")) {
     throw new Error("Não foi possível fixar a loja Tenda de Salto pelo CEP público.")
   }
 }
 
 export const adaptadorTenda: AdaptadorMercado = {
   codigo: "TENDA",
-  async listarUrls(fetchFn) {
-    await confirmarLojaSalto(fetchFn)
+  async listarUrls(fetchFn, cep) {
+    await confirmarLojaTenda(fetchFn, cep)
     const xml = await buscarTextoPublico(fetchFn, SITEMAP, ROTAS_PROIBIDAS_TENDA)
     return [...new Set(extrairUrlsSitemapTenda(xml))]
   },
   async lerOfertas(fetchFn, url) {
     const html = await buscarTextoPublico(fetchFn, url, ROTAS_PROIBIDAS_TENDA)
     if (tendaExigeCepParaPreco(html)) {
-      throw new Error("O Tenda só mostra o preço regional depois do CEP, e a sessão anônima não fixa Salto.")
+      throw new Error("O Tenda só mostra o preço regional depois do CEP, e a sessão anônima não confirmou uma loja.")
     }
     const oferta = extrairOfertaTenda(html, url)
     if (!oferta) throw new ErroParserMercado(url)

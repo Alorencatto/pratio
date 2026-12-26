@@ -1,9 +1,10 @@
 "use client"
 
+import Link from "next/link"
 import { useRef, useState } from "react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -141,9 +142,13 @@ export function PainelCompras({
             ))}
           </p>
         </div>
-        <Button className="self-start" onClick={atualizarPrecos} disabled={carregando}>
-          {carregando ? "Atualizando…" : selecaoAtiva ? "Atualizar seleção" : "Atualizar preços"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/compras/pesquisa" className={buttonVariants()}>Nova pesquisa</Link>
+          <Link href="/compras/configuracao" className={buttonVariants({ variant: "outline" })}>Configurar pesquisa</Link>
+          <Button variant="outline" onClick={atualizarPrecos} disabled={carregando}>
+            {carregando ? "Atualizando…" : selecaoAtiva ? "Atualizar seleção" : "Atualizar preços"}
+          </Button>
+        </div>
       </header>
 
       {fontesComFalha.length ? (

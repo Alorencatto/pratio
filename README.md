@@ -16,6 +16,13 @@ pnpm db:seed:geral            # tenant Cozinha Demo com insumos, receitas, produ
 pnpm db:seed:da-gabs          # tenant Da Gabs (fit): catálogo geral + insumos, receitas, produtos, clientes e pedidos fit
 pnpm coleta:mercados          # preços públicos de Super Pague Menos, São Vicente e Tenda em Salto/SP
 pnpm coleta:mercados farinha  # só esse alimento; --lista arquivo.txt lê um item por linha
+pnpm coleta:mercados farinha --ia  # fallback IA gratuito; imprime tokens e custo por etapa do pipeline
+pnpm coleta:mercados farinha --gateway  # mesmo pipeline no Vercel AI Gateway (AI_GATEWAY_API_KEY no .env)
+pnpm analisar:mercados arroz --ia  # relatório de ofertas coletadas com análise IA opcional
+pnpm analisar:mercados arroz --gateway  # mesma análise no Vercel AI Gateway
+pnpm analisar:mercados --lista alimentos.txt --gateway  # analisa cada item da lista e imprime tokens e custo
+pnpm uso:ia                   # tokens e custo por execução, etapa e modelo (--desde, --ate, --origem, --json)
+# Guia completo: docs/busca-e-analise-de-mercados.md
 pnpm dev
 ```
 

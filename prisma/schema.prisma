@@ -454,6 +454,7 @@ model Tenant {
   apelidosInsumo         ApelidoInsumo[]
   rascunhosCompra        RascunhoCompra[]
   ligacoesInsumoMercado  LigacaoInsumoMercado[]
+  configuracaoPesquisaMercado ConfiguracaoPesquisaMercado?
   conexoesCanalVenda     ConexaoCanalVenda[]
   pedidosExternos        PedidoExterno[]
   mapeamentosItemExterno MapeamentoItemExterno[]
@@ -663,6 +664,27 @@ model CredencialPlataforma {
   createdAt    DateTime @default(now())
 
   @@map("credenciais_plataforma")
+}
+
+/// Uso de tokens de IA (CLI e pesquisa de mercado). Global, sem tenant, fora do client do tenant.
+model UsoTokensIA {
+  id            String   @id @default(cuid())
+  execucaoId    String
+  origem        String
+  etapa         String
+  provedor      String
+  modelo        String
+  tokensEntrada Int      @default(0)
+  tokensSaida   Int      @default(0)
+  tokensTotal   Int      @default(0)
+  custoCentavos Int      @default(0)
+  latenciaMs    Int      @default(0)
+  criadoEm      DateTime @default(now())
+
+  @@index([origem, criadoEm])
+  @@index([execucaoId])
+  @@index([modelo, criadoEm])
+  @@map("usos_tokens_ia")
 }
 
 // ============================================================
@@ -2474,4 +2496,17 @@ model LigacaoInsumoMercado {
   @@unique([tenantId, insumoId, fonteId])
   @@index([tenantId, status])
   @@map("ligacoes_insumo_mercado")
+}
+
+
+model ConfiguracaoPesquisaMercado {
+  tenantId String              @id
+  cep      String
+  mercados CodigoMercadoSalto[]
+  alimentos String[]
+  usarIa   Boolean             @default(false)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("configuracoes_pesquisa_mercado")
 }

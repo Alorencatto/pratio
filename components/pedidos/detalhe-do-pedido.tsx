@@ -107,6 +107,9 @@ export function DetalheDoPedido({
             <Heading level={1}>Pedido #{pedido.numero}</Heading>
             <StatusDot label={ROTULO_STATUS_PEDIDO[pedido.status]} variant={corDoStatus(pedido.status)} />
             {pedido.canal === "IFOOD" ? <Badge label="iFood" variant="orange" /> : null}
+            {pedido.eventos.some((e) => e.tipo === "STATUS" && !e.statusAnterior && e.descricao?.includes("via MCP")) ? (
+              <Badge label="Manual · via MCP" variant="neutral" />
+            ) : null}
             {Array.isArray(pedido.itensExternosPendentes) && pedido.itensExternosPendentes.length > 0 ? (
               <Badge label="Custo incompleto" variant="warning" />
             ) : null}

@@ -38,6 +38,7 @@ export interface PedidoHistoricoItem {
   dataEntrega: ISODateString
   totalCentavos: number
   totalItens: number
+  criadoViaMcp?: boolean
 }
 
 type LinhaPedido = PedidoHistoricoItem & Record<string, unknown>
@@ -85,7 +86,8 @@ export function HistoricoDePedidosCliente({
     {
       key: "canal",
       header: "Canal",
-      renderCell: (p) => ROTULO_CANAL_PEDIDO[p.canal],
+      renderCell: (p) =>
+        p.criadoViaMcp ? `${ROTULO_CANAL_PEDIDO[p.canal]} · via MCP` : ROTULO_CANAL_PEDIDO[p.canal],
     },
     {
       key: "pagamento",
@@ -125,7 +127,7 @@ export function HistoricoDePedidosCliente({
                 key={p.id}
                 href={`/pedidos/${p.id}`}
                 label={`Pedido #${p.numero} · ${formatarReais(p.totalCentavos)}`}
-                description={`${dataAmigavel(p.dataEntrega, hoje)} · ${ROTULO_CANAL_PEDIDO[p.canal]} · ${ROTULO_STATUS_PAGAMENTO[p.statusPagamento]}`}
+                description={`${dataAmigavel(p.dataEntrega, hoje)} · ${p.criadoViaMcp ? `${ROTULO_CANAL_PEDIDO[p.canal]} · via MCP` : ROTULO_CANAL_PEDIDO[p.canal]} · ${ROTULO_STATUS_PAGAMENTO[p.statusPagamento]}`}
                 endContent={
                   <StatusDot
                     variant={corDoStatus(p.status)}

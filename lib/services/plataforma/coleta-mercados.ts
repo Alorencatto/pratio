@@ -1,8 +1,10 @@
 import { decidirAcaoDaColeta } from "@/lib/domain/coleta-mercado"
 import { avaliarSaudeDaColeta } from "@/lib/domain/saude-coleta-mercado"
+import type { AoUsarIA } from "@/lib/domain/uso-tokens-ia"
 import type { CodigoMercadoSalto } from "@/lib/generated/prisma/enums"
 import { ADAPTADORES_MERCADO } from "@/lib/integrations/mercados/adaptadores"
 import { tentarExtrairOfertasColetadasAssistidas } from "@/lib/integrations/mercados/assistencia-mercado"
+import type { VariaveisAmbienteIA } from "@/lib/integrations/mercados/openrouter-free"
 import { ehUrlInexistente, esperar, fetchPadrao } from "@/lib/integrations/mercados/http-mercado"
 import {
   ErroParserMercado,
@@ -51,6 +53,8 @@ async function avancarColeta(
   orcamentoMs: number,
   iaAssistida = false,
   cep?: string,
+  aoUsarIA?: AoUsarIA,
+  envIA?: VariaveisAmbienteIA,
 ) {
   const inicio = Date.now()
   let coleta = await prisma.coletaMercado.findFirstOrThrow({ where: { id: coletaId } })
@@ -67,7 +71,14 @@ async function avancarColeta(
       ofertas = await adaptador.lerOfertas(fetchFn, url, { cep })
     } catch (erro) {
       if (erro instanceof ErroParserMercado) {
-        const assistidas = iaAssistida ? await tentarExtrairOfertasColetadasAssistidas(url) : []
+        const assistidas = !iaAssistida
+          ? []
+          : aoUsarIA || envIA
+            ? await tentarExtrairOfertasColetadasAssistidas(url, {
+              ...(aoUsarIA ? { aoUsar: aoUsarIA } : {}),
+              ...(envIA ? { env: envIA } : {}),
+            })
+            : await tentarExtrairOfertasColetadasAssistidas(url)
         if (assistidas.length > 0) ofertas = assistidas
         else falhasDeParser += 1
       } else if (!ehUrlInexistente(erro)) {
@@ -149,11 +160,17 @@ export async function executarColetaDeMercados(opcoes: {
   incluirExtrasCli?: boolean
   /** Restringe a coleta a códigos específicos de mercado. */
   mercados?: readonly CodigoMercadoSalto[]
+  /** Mede tokens/custo de cada chamada de IA do fallback assistido. */
+  aoUsarIA?: AoUsarIA
+  /** Ambiente da IA da CLI (`--gateway` aponta para o Vercel AI Gateway). */
+  envIA?: VariaveisAmbienteIA
 } = { origem: "cron" }) {
   const fetchFn = opcoes.fetchFn ?? fetchPadrao
   const pausaMs = opcoes.pausaMs ?? PAUSA_ENTRE_REQUISICOES_MS
   const orcamentoMs = opcoes.orcamentoMs ?? ORCAMENTO_EXECUCAO_MS
   const iaAssistida = opcoes.iaAssistida ?? false
+  const aoUsarIA = opcoes.aoUsarIA
+  const envIA = opcoes.envIA
   const fontes = await garantirFontesDeMercado({
     incluirExtrasCli: opcoes.incluirExtrasCli,
     codigos: opcoes.mercados,
@@ -188,6 +205,8 @@ export async function executarColetaDeMercados(opcoes: {
         orcamentoMs,
         iaAssistida,
         fonte.cep,
+        aoUsarIA,
+        envIA,
       )
       if ("erro" in avanco && avanco.erro) {
         resultados.push({

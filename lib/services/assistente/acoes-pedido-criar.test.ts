@@ -33,6 +33,59 @@ describe("prévia de pedido", () => {
     await prepararCriacaoPedido(tx, ctx, entrada, "chave", new Date())
     expect(conferirAgenda).toHaveBeenCalledWith("tenant", expect.anything(), expect.any(Date), tx)
   })
+
+  it("explica confirmarAoCriar na prévia para true e false", async () => {
+    const createAcao = vi.fn().mockResolvedValue({ id: "acao", expiraEm: new Date(), status: "PENDENTE" })
+    const tx = {
+      cliente: { findFirst: vi.fn().mockResolvedValue({ id: "cliente", nome: "Ana" }) },
+      produto: { findMany: vi.fn().mockResolvedValue([{ id: "produto", nome: "Bolo", precoVendaCentavos: 2500 }]) },
+      acaoAssistente: { create: createAcao },
+    } as unknown as TransacaoDoTenant
+    conferirAgenda.mockResolvedValue([])
+    const ctx = { tenantId: "tenant", userId: "usuario", vinculoId: "vinculo", chatId: "chat" } as ContextoAssistente
+
+    await prepararCriacaoPedido(
+      tx,
+      ctx,
+      {
+        tipo: "PEDIDO_CRIAR",
+        parametros: {
+          clienteId: "cliente",
+          itens: [{ produtoId: "produto", quantidade: 1 }],
+          tipoEntrega: "RETIRADA",
+          dataEntrega: "2099-01-15" as ISODateString,
+          taxaEntregaCentavos: 0,
+          confirmarAoCriar: true,
+        },
+      },
+      "chave-true",
+      new Date(),
+    )
+    const previaTrue = createAcao.mock.calls[0]?.[0]?.data?.previa as { texto: string }
+    expect(previaTrue.texto).toContain(
+      "Este campo não grava o pedido e não substitui pratio_acao_confirmar. true significa que, após a confirmação, o pedido nasce confirmado.",
+    )
+
+    await prepararCriacaoPedido(
+      tx,
+      ctx,
+      {
+        tipo: "PEDIDO_CRIAR",
+        parametros: {
+          clienteId: "cliente",
+          itens: [{ produtoId: "produto", quantidade: 1 }],
+          tipoEntrega: "RETIRADA",
+          dataEntrega: "2099-01-15" as ISODateString,
+          taxaEntregaCentavos: 0,
+          confirmarAoCriar: false,
+        },
+      },
+      "chave-false",
+      new Date(),
+    )
+    const previaFalse = createAcao.mock.calls[1]?.[0]?.data?.previa as { texto: string }
+    expect(previaFalse.texto).toContain("Após a confirmação, o pedido nasce pendente.")
+  })
 })
 
 describe("confirmação idempotente de pedido (RF-1307)", () => {

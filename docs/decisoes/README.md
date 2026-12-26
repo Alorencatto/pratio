@@ -116,3 +116,9 @@ Divergências entre o documento e a realidade (versão de pacote, API do Astryx,
 | [0107](0107-marcas-no-comparativo-de-compras.md) | Marcas e linhas por produto no comparativo de compras (#227) | aceita |
 | [0108](0108-novos-mercados-e-pipeline-ia-cli.md) | Sonda, Max Atacadista e Delta na CLI, com pipeline IA → crawler → pós-IA | aceita |
 | [0109](0109-sonda-cep-e-mercados-indisponiveis.md) | Sonda pelo CEP de configuração e mercados sem preço público | aceita |
+| [0110](0110-configuracao-e-pesquisa-de-mercado.md) | Configuração e pesquisa de preços no painel de compras | aceita |
+| [0111](0111-analise-precos-cli.md) | Relatório de preços coletados na CLI | aceita |
+| [0112](0112-uso-e-comparacao-de-tokens-ia.md) | Uso e comparação de tokens de IA | aceita |
+| [0113](0113-ia-mercado-vercel-ai-gateway.md) | IA de mercado no Vercel AI Gateway | aceita |
+| [0114](0114-analise-lista-alimentos-cli.md) | Análise de preços da lista de alimentos na CLI | aceita |
+| [0115](0115-mcp-contrato-cardapio-comparativo-lista.md) | MCP: contrato, cardápio, comparativo, lista e atalhos (#233) | aceita |

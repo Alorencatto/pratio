@@ -1,15 +1,16 @@
 import { nomeProdutoContemMarca } from "@/lib/domain/comparativo-marcas-mercado-celulas"
 import { textoCorrespondeAosAlimentos } from "@/lib/domain/filtro-alimento-mercado"
+import type { AoUsarIA } from "@/lib/domain/uso-tokens-ia"
 import type { CodigoMercadoSalto } from "@/lib/generated/prisma/enums"
 import { ADAPTADORES_MERCADO } from "@/lib/integrations/mercados/adaptadores"
 import { tentarExtrairOfertasColetadasAssistidas } from "@/lib/integrations/mercados/assistencia-mercado"
 import { ehUrlInexistente, esperar, fetchPadrao } from "@/lib/integrations/mercados/http-mercado"
+import type { VariaveisAmbienteIA } from "@/lib/integrations/mercados/openrouter-free"
 import {
   posProcessarOfertasCliComIA,
   type PlanoBuscaCli,
 } from "@/lib/integrations/mercados/pipeline-ia-cli"
-import { urlPesquisaSaoVicente } from "@/lib/integrations/mercados/sao-vicente"
-import { urlPesquisaSonda } from "@/lib/integrations/mercados/sonda"
+import { urlsDaSelecao } from "@/lib/integrations/mercados/urls-selecao"
 import {
   ErroParserMercado,
   ORCAMENTO_EXECUCAO_MS,
@@ -22,13 +23,6 @@ import { prisma } from "@/lib/prisma"
 import type { ResultadoColetaMercado } from "./coleta-mercados"
 import { garantirFontesDeMercado } from "./fontes-mercado"
 import { gravarOfertaDeMercado } from "./gravar-oferta-mercado"
-
-function urlsDaSelecao(codigo: string, urls: string[], termos: readonly string[]): string[] {
-  if (codigo === "SAO_VICENTE") return termos.map((termo) => urlPesquisaSaoVicente(termo))
-  if (codigo === "SONDA") return termos.map((termo) => urlPesquisaSonda(termo))
-  if (codigo === "MAX_ATACADISTA" || codigo === "DELTA") return urls
-  return urls.filter((url) => textoCorrespondeAosAlimentos(url, termos))
-}
 
 function filtrarOfertasDeterministico(ofertas: readonly OfertaColetada[], plano: PlanoBuscaCli): OfertaColetada[] {
   return ofertas.filter((oferta) => {
@@ -65,6 +59,10 @@ export async function executarColetaDirecionadaDeMercados(opcoes: {
   planoBusca?: PlanoBuscaCli
   /** Estágio 3 da CLI: pós-processamento com IA nas ofertas coletadas pelo crawler. */
   posProcessarIA?: boolean
+  /** Mede tokens/custo de cada chamada de IA do pipeline. */
+  aoUsarIA?: AoUsarIA
+  /** Ambiente da IA da CLI (`--gateway` aponta para o Vercel AI Gateway). */
+  envIA?: VariaveisAmbienteIA
   depsPipeline?: {
     extrairComCrawler?: (url: string) => Promise<OfertaColetada[]>
     posProcessar?: typeof posProcessarOfertasCliComIA
@@ -75,8 +73,21 @@ export async function executarColetaDirecionadaDeMercados(opcoes: {
   const orcamentoMs = opcoes.orcamentoMs ?? ORCAMENTO_EXECUCAO_MS
   const iaAssistida = opcoes.iaAssistida ?? false
   const posProcessarIA = opcoes.posProcessarIA ?? false
-  const extrairComCrawler = opcoes.depsPipeline?.extrairComCrawler ?? tentarExtrairOfertasColetadasAssistidas
-  const posProcessar = opcoes.depsPipeline?.posProcessar ?? posProcessarOfertasCliComIA
+  const aoUsarIA = opcoes.aoUsarIA
+  const envIA = opcoes.envIA
+  const depsIA = {
+    ...(aoUsarIA ? { aoUsar: aoUsarIA } : {}),
+    ...(envIA ? { env: envIA } : {}),
+  }
+  const extrairComCrawler = opcoes.depsPipeline?.extrairComCrawler
+    ?? (aoUsarIA || envIA
+      ? (url: string) => tentarExtrairOfertasColetadasAssistidas(url, depsIA)
+      : tentarExtrairOfertasColetadasAssistidas)
+  const posProcessar = opcoes.depsPipeline?.posProcessar
+    ?? (aoUsarIA || envIA
+      ? (plano: PlanoBuscaCli, ofertas: readonly OfertaColetada[]) =>
+        posProcessarOfertasCliComIA(plano, ofertas, depsIA)
+      : posProcessarOfertasCliComIA)
 
   const planoEfetivo: PlanoBuscaCli = opcoes.planoBusca ?? {
     alimentos: [...opcoes.alimentos],

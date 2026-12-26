@@ -126,6 +126,8 @@ Pix dinâmico com confirmação automática, cupons e domínio próprio seguem o
 
 A marcação de comprado ajuda a equipe a acompanhar a lista. Registro de compras, movimentação de estoque e ordens de produção com baixa automática estão disponíveis no módulo Estoque. Etiquetas por pedido e previsão de produção permanecem nas fases seguintes.
 
+Em **Compras**, Dono e Gerente comparam preços públicos de Salto, ligam insumos às ofertas e disparam uma pesquisa pontual. A coleta e a análise por lista de alimentos saem pela CLI. O passo a passo está em [`busca-e-analise-de-mercados.md`](busca-e-analise-de-mercados.md). A consulta não altera o custo do insumo.
+
 ## M6 · Entregas
 
 **RF-601–606 · Entradas:** **Configurações**, **Entregas** e detalhe do pedido.

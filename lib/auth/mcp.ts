@@ -34,6 +34,7 @@ export type ContextoMcp = {
   origemCliente: string
   escopos: string[]
   modulos: Modulo[]
+  omitirEscritaNaListagem?: boolean
 }
 
 const armazenamento = new AsyncLocalStorage<ContextoMcp>()

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-21T17:21:20.805Z",
-    "fileCount": 948,
+    "lastScanned": "2026-12-26T19:41:10.140Z",
+    "fileCount": 972,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "061fc45e3fe96017c604ab8f79e30dec3e6a120ede34478ca2d63e3c7b402d11",
-    "storeUpdatedAt": "2026-12-21T17:21:20.845Z",
-    "rootHash": "b09fe33ed86ccb36"
+    "renderedHash": "9aae67800c0dd2d6da58da19efacf8e07e0745bba45de19f01feadc43c33b14e",
+    "storeUpdatedAt": "2026-12-26T19:41:10.173Z",
+    "rootHash": "500283ea6b452a07"
   },
   "files": {
     "AGENTS.md": {
@@ -31,11 +31,11 @@
     },
     "docs/produto-saas.md": {
       "description": "Pratio — SaaS para Produtores Independentes de Alimentos (Documento de Produto e Arquitetura)",
-      "tokens": 56783,
-      "hash": "1f6267462b9531dd",
-      "size": 232261,
-      "mtimeMs": 1797873305619.5325,
-      "updatedAt": "2026-12-21T17:15:08.781Z",
+      "tokens": 57951,
+      "hash": "497538ef38574623",
+      "size": 237032,
+      "mtimeMs": 1798314069258.6829,
+      "updatedAt": "2026-12-26T19:41:10.138Z",
       "source": "hook"
     },
     "GEMINI.md": {
@@ -376,29 +376,29 @@
     },
     "docs/decisoes/README.md": {
       "description": "Project documentation",
-      "tokens": 2841,
-      "hash": "6fca3e902c20fc6a",
-      "size": 11515,
-      "mtimeMs": 1797873303198.1797,
-      "updatedAt": "2026-12-21T17:15:04.148Z",
+      "tokens": 3097,
+      "hash": "ad9642b0ec811a7c",
+      "size": 12557,
+      "mtimeMs": 1798314066600.1047,
+      "updatedAt": "2026-12-26T19:41:07.182Z",
       "source": "hook"
     },
     "docs/rastreabilidade.md": {
       "description": "Rastreabilidade `RF-xxx → arquivos → testes`",
-      "tokens": 14496,
-      "hash": "e67bbf7b819ad509",
-      "size": 58478,
-      "mtimeMs": 1797873674627.2314,
-      "updatedAt": "2026-12-21T17:21:15.157Z",
+      "tokens": 15992,
+      "hash": "50ff9ccc9b1a6dde",
+      "size": 64507,
+      "mtimeMs": 1798314063811.3591,
+      "updatedAt": "2026-12-26T19:41:04.248Z",
       "source": "hook"
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 1282,
-      "hash": "b04e79f7ed1859ae",
-      "size": 5244,
-      "mtimeMs": 1797853109413.852,
-      "updatedAt": "2026-12-21T11:38:29.743Z",
+      "tokens": 1446,
+      "hash": "863ee1ba9f98d6ed",
+      "size": 5903,
+      "mtimeMs": 1798231450308.8237,
+      "updatedAt": "2026-12-25T20:44:10.964Z",
       "source": "hook"
     },
     "docs/decisoes/astryx-spike.md": {
@@ -3393,11 +3393,11 @@
     },
     "docs/manual-de-modulos.md": {
       "description": "Pratio — Manual dos módulos",
-      "tokens": 6838,
-      "hash": "8dbe904364cb6fae",
-      "size": 28105,
-      "mtimeMs": 1796649148836.6594,
-      "updatedAt": "2026-12-07T13:12:28.892Z",
+      "tokens": 7075,
+      "hash": "ec6f660ba552308a",
+      "size": 29075,
+      "mtimeMs": 1798231460507.7566,
+      "updatedAt": "2026-12-25T20:44:21.058Z",
       "source": "hook"
     },
     "docs/padroes/prompt-alinhar-modulo-ao-crud.md": {
@@ -12420,11 +12420,11 @@
     },
     "docs/documentacao-do-sistema.md": {
       "description": "Pratio — Documentação do sistema",
-      "tokens": 15597,
-      "hash": "8664f8eceb5aaa96",
-      "size": 64184,
-      "mtimeMs": 1796900814442.8826,
-      "updatedAt": "2026-12-10T11:06:54.532Z",
+      "tokens": 15750,
+      "hash": "3e19005bd8c09bd7",
+      "size": 64804,
+      "mtimeMs": 1798231462180.4749,
+      "updatedAt": "2026-12-25T20:44:22.466Z",
       "source": "hook"
     },
     "docs/modulos-e-funcionalidades.md": {
@@ -18248,11 +18248,11 @@
     },
     "components/configuracoes/secao-mcp.tsx": {
       "description": "SecaoMcp — renders table",
-      "tokens": 2355,
-      "hash": "7347393b8132146d",
-      "size": 8273,
-      "mtimeMs": 1797151208884.2332,
-      "updatedAt": "2026-12-13T08:40:08.941Z",
+      "tokens": 2378,
+      "hash": "a6ef65531023998e",
+      "size": 8365,
+      "mtimeMs": 1798314062750.789,
+      "updatedAt": "2026-12-26T19:41:03.342Z",
       "source": "hook",
       "symbols": [
         {
@@ -18260,7 +18260,7 @@
           "kind": "fn",
           "startLine": 28,
           "endLine": 246,
-          "tokens": 2102
+          "tokens": 2125
         }
       ]
     },
@@ -18890,48 +18890,69 @@
       "source": "hook"
     },
     "lib/services/assistente/consultas-leitura-operacao.ts": {
-      "description": "Exports consultaOrdemDoDia, consultaOrdensPeriodo, consultaMarcacoesPeriodo, consultaPixPedido, cons",
-      "tokens": 973,
-      "hash": "6d5a6aa8b185728c",
-      "size": 3421,
-      "mtimeMs": 1797677911887.9307,
-      "updatedAt": "2026-12-19T10:58:31.941Z",
+      "description": "Exports consultaOrdemDoDia, consultaOrdensPeriodo, consultaMarcacoesPeriodo, consultaPixPedido + 3 m",
+      "tokens": 2131,
+      "hash": "94cf1f3c5dbe4f30",
+      "size": 7485,
+      "mtimeMs": 1798314062537.511,
+      "updatedAt": "2026-12-26T19:41:03.037Z",
       "source": "hook",
       "symbols": [
         {
           "name": "consultaOrdemDoDia",
           "kind": "fn",
-          "startLine": 14,
-          "endLine": 24,
+          "startLine": 20,
+          "endLine": 30,
           "tokens": 135
         },
         {
           "name": "consultaOrdensPeriodo",
           "kind": "fn",
-          "startLine": 25,
-          "endLine": 40,
+          "startLine": 31,
+          "endLine": 46,
           "tokens": 172
         },
         {
           "name": "consultaMarcacoesPeriodo",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 55,
+          "startLine": 47,
+          "endLine": 61,
           "tokens": 165
         },
         {
           "name": "consultaPixPedido",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 64,
+          "startLine": 62,
+          "endLine": 70,
           "tokens": 142
         },
         {
           "name": "consultaMensagemPedido",
           "kind": "fn",
-          "startLine": 65,
-          "endLine": 74,
+          "startLine": 71,
+          "endLine": 80,
           "tokens": 132
+        },
+        {
+          "name": "cardapioPublicadoNaData",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 93,
+          "tokens": 147
+        },
+        {
+          "name": "consultaCardapio",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 160,
+          "tokens": 690
+        },
+        {
+          "name": "consultaComparativo",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 182,
+          "tokens": 188
         }
       ]
     },
@@ -19079,13 +19100,29 @@
       "source": "hook"
     },
     "lib/integrations/mercados/tipos.ts": {
-      "description": "Exports FetchMercado, OfertaColetada, ResultadoListaUrls, AdaptadorMercado + 5 more",
-      "tokens": 257,
-      "hash": "2dae9997a13e0e71",
-      "size": 898,
-      "mtimeMs": 1797850393173.8638,
-      "updatedAt": "2026-12-21T10:53:13.329Z",
-      "source": "hook"
+      "description": "Tamanho lido na página pública/URL quando o nome sozinho não tem massa/volume.",
+      "tokens": 552,
+      "hash": "cff2df2f1b2beda6",
+      "size": 1946,
+      "mtimeMs": 1797946843336.4841,
+      "updatedAt": "2026-12-22T13:40:43.446Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ErroParserMercado",
+          "kind": "class",
+          "startLine": 33,
+          "endLine": 42,
+          "tokens": 96
+        },
+        {
+          "name": "tamanhoDaPaginaSeNecessario",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 56,
+          "tokens": 181
+        }
+      ]
     },
     "lib/integrations/mercados/http-mercado.ts": {
       "description": "API routes: GET (1 endpoints)",
@@ -19361,54 +19398,54 @@
     },
     "lib/services/plataforma/coleta-mercados.ts": {
       "description": "Coleta compartilhada de Salto. Um mercado falha e os outros seguem. Não grava Insumo.",
-      "tokens": 1468,
-      "hash": "004a4d38313f7e1d",
-      "size": 5137,
-      "mtimeMs": 1797853931665.5383,
-      "updatedAt": "2026-12-21T11:52:11.919Z",
+      "tokens": 2345,
+      "hash": "f8a88f050d8fc3c3",
+      "size": 8211,
+      "mtimeMs": 1798206896022.9585,
+      "updatedAt": "2026-12-25T13:54:56.226Z",
       "source": "hook",
       "symbols": [
         {
           "name": "filaDe",
           "kind": "fn",
-          "startLine": 23,
-          "endLine": 26,
+          "startLine": 29,
+          "endLine": 32,
           "tokens": 43
         },
         {
           "name": "coletaEmAndamento",
           "kind": "fn",
-          "startLine": 27,
-          "endLine": 33,
+          "startLine": 33,
+          "endLine": 39,
           "tokens": 54
         },
         {
           "name": "iniciarColeta",
           "kind": "fn",
-          "startLine": 34,
-          "endLine": 40,
+          "startLine": 40,
+          "endLine": 46,
           "tokens": 85
         },
         {
           "name": "avancarColeta",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 89,
-          "tokens": 432
+          "startLine": 47,
+          "endLine": 135,
+          "tokens": 867
         },
         {
           "name": "marcarFalha",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 105,
+          "startLine": 136,
+          "endLine": 151,
           "tokens": 170
         },
         {
           "name": "executarColetaDeMercados",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 147,
-          "tokens": 477
+          "startLine": 152,
+          "endLine": 230,
+          "tokens": 800
         }
       ]
     },
@@ -19610,20 +19647,20 @@
       ]
     },
     "components/compras/painel-compras.tsx": {
-      "description": "PainelCompras",
-      "tokens": 2264,
-      "hash": "3c2318f779536e8f",
-      "size": 7948,
-      "mtimeMs": 1797873310297.1516,
-      "updatedAt": "2026-12-21T17:15:10.612Z",
+      "description": "CLASSE_SELECT — renders table",
+      "tokens": 3379,
+      "hash": "7debf0a3284fb9d6",
+      "size": 11849,
+      "mtimeMs": 1797946844319.7874,
+      "updatedAt": "2026-12-22T13:40:44.479Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PainelCompras",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 209,
-          "tokens": 2024
+          "startLine": 29,
+          "endLine": 303,
+          "tokens": 3030
         }
       ]
     },
@@ -19790,40 +19827,47 @@
     },
     "lib/services/plataforma/coleta-mercados-cli.ts": {
       "description": "Lê as flags do disparo local da coleta.",
-      "tokens": 1454,
-      "hash": "3971ad8fa1a3d58e",
-      "size": 5104,
-      "mtimeMs": 1797853050380.729,
-      "updatedAt": "2026-12-21T11:37:30.509Z",
+      "tokens": 2759,
+      "hash": "08f6e0238f58a19b",
+      "size": 9688,
+      "mtimeMs": 1798206825024.623,
+      "updatedAt": "2026-12-25T13:53:45.231Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "normalizarCodigoMercado",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 75,
+          "tokens": 107
+        },
+        {
           "name": "lerArgumentosDaColetaCli",
           "kind": "fn",
-          "startLine": 39,
-          "endLine": 78,
-          "tokens": 292
+          "startLine": 76,
+          "endLine": 130,
+          "tokens": 417
         },
         {
           "name": "linhaDoResultado",
           "kind": "fn",
-          "startLine": 79,
-          "endLine": 85,
+          "startLine": 131,
+          "endLine": 137,
           "tokens": 115
         },
         {
           "name": "alimentosPedidos",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 91,
+          "startLine": 138,
+          "endLine": 143,
           "tokens": 97
         },
         {
           "name": "executarColetaPelaLinhaDeComando",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 147,
-          "tokens": 564
+          "startLine": 144,
+          "endLine": 252,
+          "tokens": 1192
         }
       ]
     },
@@ -19838,11 +19882,11 @@
     },
     "lib/services/plataforma/coleta-mercados-cli.test.ts": {
       "description": "Declares executar",
-      "tokens": 846,
-      "hash": "2f519114bfc4d3ec",
-      "size": 2975,
-      "mtimeMs": 1797853053818.5435,
-      "updatedAt": "2026-12-21T11:37:33.943Z",
+      "tokens": 2772,
+      "hash": "d129b8e7418b05af",
+      "size": 9737,
+      "mtimeMs": 1798206859873.1006,
+      "updatedAt": "2026-12-25T13:54:20.390Z",
       "source": "hook"
     },
     "lib/domain/filtro-alimento-mercado.ts": {
@@ -19865,26 +19909,26 @@
     },
     "lib/services/plataforma/coleta-mercados-direcionada.ts": {
       "description": "Coleta só os alimentos pedidos. Não retoma nem encerra o ciclo semanal do catálogo.",
-      "tokens": 1600,
-      "hash": "df802bde3c30dccc",
-      "size": 5612,
-      "mtimeMs": 1797873282011.4756,
-      "updatedAt": "2026-12-21T17:14:42.228Z",
+      "tokens": 2368,
+      "hash": "e1a61e4668bff50e",
+      "size": 8306,
+      "mtimeMs": 1798206812286.483,
+      "updatedAt": "2026-12-25T13:53:32.605Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "urlsDaSelecao",
+          "name": "filtrarOfertasDeterministico",
           "kind": "fn",
-          "startLine": 18,
-          "endLine": 23,
-          "tokens": 105
+          "startLine": 27,
+          "endLine": 46,
+          "tokens": 199
         },
         {
           "name": "executarColetaDirecionadaDeMercados",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 137,
-          "tokens": 1262
+          "startLine": 47,
+          "endLine": 210,
+          "tokens": 1810
         }
       ]
     },
@@ -20075,6 +20119,696 @@
           "tokens": 1474
         }
       ]
+    },
+    "docs/decisoes/0111-analise-precos-cli.md": {
+      "description": "0111 — Relatório de preços coletados na CLI",
+      "tokens": 299,
+      "hash": "c7518874360fd7b3",
+      "size": 1236,
+      "mtimeMs": 1797946858196.8489,
+      "updatedAt": "2026-12-22T13:40:58.558Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/pesquisar-precos-mercado.ts": {
+      "description": "Exports pesquisarPrecosMercado, ResultadoPesquisaMercado",
+      "tokens": 1661,
+      "hash": "1c86803b5f1f2a43",
+      "size": 5820,
+      "mtimeMs": 1798206842017.9294,
+      "updatedAt": "2026-12-25T13:54:03.420Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "lerMercado",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 91,
+          "tokens": 981
+        },
+        {
+          "name": "pesquisarPrecosMercado",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 117,
+          "tokens": 321
+        }
+      ]
+    },
+    "lib/domain/uso-tokens-ia.ts": {
+      "description": "Total informado pelo provedor, quando maior que entrada + saída (ex.: raciocínio).",
+      "tokens": 1792,
+      "hash": "23958ae1ec9f5e5d",
+      "size": 6297,
+      "mtimeMs": 1798197541505.3167,
+      "updatedAt": "2026-12-25T11:19:02.906Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "tokensTotalDaMedicao",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 52,
+          "tokens": 62
+        },
+        {
+          "name": "calcularTotaisUsoIA",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 83,
+          "tokens": 337
+        },
+        {
+          "name": "resumirEtapasPipelineColetaIA",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 95,
+          "tokens": 161
+        },
+        {
+          "name": "linhasUsoPipelineColetaIA",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 115,
+          "tokens": 266
+        },
+        {
+          "name": "agruparUsoIA",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 131,
+          "tokens": 170
+        },
+        {
+          "name": "resumirUsoIA",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 140,
+          "tokens": 102
+        },
+        {
+          "name": "agruparExecucoesUsoIA",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 163,
+          "tokens": 251
+        },
+        {
+          "name": "formatarNumeroUsoIA",
+          "kind": "fn",
+          "startLine": 164,
+          "endLine": 167,
+          "tokens": 30
+        },
+        {
+          "name": "formatarCentavosUsoIA",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 171,
+          "tokens": 46
+        },
+        {
+          "name": "formatarTotaisUsoIA",
+          "kind": "fn",
+          "startLine": 172,
+          "endLine": 175,
+          "tokens": 91
+        }
+      ]
+    },
+    "lib/integrations/mercados/openrouter-free.ts": {
+      "description": "Configuração exclusiva do plano gratuito do OpenRouter; nenhum fallback TokenRouter/paid entra aqui.",
+      "tokens": 3391,
+      "hash": "4d098413f4a9707f",
+      "size": 11922,
+      "mtimeMs": 1798206919973.1711,
+      "updatedAt": "2026-12-25T13:55:20.718Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ErroOpenRouterFree",
+          "kind": "class",
+          "startLine": 36,
+          "endLine": 107,
+          "tokens": 740
+        },
+        {
+          "name": "modeloGratuitoOpenRouter",
+          "kind": "fn",
+          "startLine": 108,
+          "endLine": 113,
+          "tokens": 89
+        },
+        {
+          "name": "obterConfiguracaoOpenRouterFree",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 150,
+          "tokens": 411
+        },
+        {
+          "name": "obterConfiguracaoClienteIaMercado",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 157,
+          "tokens": 77
+        },
+        {
+          "name": "extrairJsonDoTextoIA",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 175,
+          "tokens": 155
+        },
+        {
+          "name": "montarEntradaUsuarioMercado",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 187,
+          "tokens": 122
+        },
+        {
+          "name": "consultarModeloGratuito",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 295,
+          "tokens": 1175
+        },
+        {
+          "name": "interpretarPaginaMercadoComOpenRouterFree",
+          "kind": "fn",
+          "startLine": 296,
+          "endLine": 333,
+          "tokens": 363
+        }
+      ]
+    },
+    "lib/integrations/mercados/openrouter-json-free.ts": {
+      "description": "Consulta JSON estruturada. Padrão: modelos gratuitos do OpenRouter.",
+      "tokens": 1904,
+      "hash": "6a64d014a5dbb6ed",
+      "size": 6671,
+      "mtimeMs": 1798206918533.5886,
+      "updatedAt": "2026-12-25T13:55:19.129Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "chamarModeloJsonFree",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 154,
+          "tokens": 1201
+        },
+        {
+          "name": "consultarJsonOpenRouterFree",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 194,
+          "tokens": 364
+        }
+      ]
+    },
+    "lib/integrations/mercados/pipeline-ia-cli.ts": {
+      "description": "Estágio 1 do motor CLI: usa IA gratuita para interpretar o texto da requisição,",
+      "tokens": 2554,
+      "hash": "23194bca525588e1",
+      "size": 8984,
+      "mtimeMs": 1798197763631.8835,
+      "updatedAt": "2026-12-25T11:22:44.354Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "medicaoDaEtapa",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 80,
+          "tokens": 98
+        },
+        {
+          "name": "aoConsumirEtapa",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 85,
+          "tokens": 50
+        },
+        {
+          "name": "planoDeterministico",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 101,
+          "tokens": 143
+        },
+        {
+          "name": "analisarRequisicaoCliComIA",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 138,
+          "tokens": 308
+        },
+        {
+          "name": "filtrarDeterministico",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 161,
+          "tokens": 226
+        },
+        {
+          "name": "posProcessarOfertasCliComIA",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 237,
+          "tokens": 730
+        }
+      ]
+    },
+    "lib/integrations/mercados/assistencia-mercado.ts": {
+      "description": "Leitura assistida opt-in: Crawl4AI (robots.txt) + LLM gratuita do OpenRouter.",
+      "tokens": 2074,
+      "hash": "60a32492b9f3e79d",
+      "size": 7302,
+      "mtimeMs": 1798197764409.5483,
+      "updatedAt": "2026-12-25T11:22:45.483Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "medicaoCrawler",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 67,
+          "tokens": 358
+        },
+        {
+          "name": "extrairOfertaAssistidaMercado",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 120,
+          "tokens": 590
+        },
+        {
+          "name": "ofertaColetadaAssistida",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 134,
+          "tokens": 135
+        },
+        {
+          "name": "extrairOfertasAssistidasMercado",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 172,
+          "tokens": 373
+        },
+        {
+          "name": "tentarExtrairOfertaColetadaAssistida",
+          "kind": "fn",
+          "startLine": 173,
+          "endLine": 187,
+          "tokens": 146
+        },
+        {
+          "name": "tentarExtrairOfertasColetadasAssistidas",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 201,
+          "tokens": 112
+        }
+      ]
+    },
+    "lib/services/plataforma/uso-tokens-ia.ts": {
+      "description": "Acumula o uso de tokens de uma execução e grava cada chamada no catálogo global.",
+      "tokens": 934,
+      "hash": "e08833fcaaf6a266",
+      "size": 3277,
+      "mtimeMs": 1798197622454.626,
+      "updatedAt": "2026-12-25T11:20:24.496Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "registrarUsoTokensIA",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 45,
+          "tokens": 226
+        },
+        {
+          "name": "criarMedidorUsoIA",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 91,
+          "tokens": 304
+        },
+        {
+          "name": "consultarUsoTokensIA",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 127,
+          "tokens": 260
+        }
+      ]
+    },
+    "lib/integrations/mercados/pipeline-ia-cli.test.ts": {
+      "description": "Declares respostaOpenRouter",
+      "tokens": 2100,
+      "hash": "b805f8463b8915e8",
+      "size": 7377,
+      "mtimeMs": 1798206864117.5806,
+      "updatedAt": "2026-12-25T13:54:24.341Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "respostaOpenRouter",
+          "kind": "fn",
+          "startLine": 6,
+          "endLine": 222,
+          "tokens": 2038
+        }
+      ]
+    },
+    "lib/integrations/mercados/openrouter-free.test.ts": {
+      "description": "URL_PUBLICA: respostaOpenRouter, fetchFalso",
+      "tokens": 2999,
+      "hash": "650dd6042815b6d1",
+      "size": 10512,
+      "mtimeMs": 1798206862521.8276,
+      "updatedAt": "2026-12-25T13:54:22.881Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "respostaOpenRouter",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 114
+        },
+        {
+          "name": "fetchFalso",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 283,
+          "tokens": 2771
+        }
+      ]
+    },
+    "lib/domain/uso-tokens-ia.test.ts": {
+      "description": "Declares MedicaoUsoIA",
+      "tokens": 1406,
+      "hash": "a910a17e794c0e51",
+      "size": 4934,
+      "mtimeMs": 1798197652863.686,
+      "updatedAt": "2026-12-25T11:20:53.781Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/assistencia-mercado.test.ts": {
+      "description": "URL_PUBLICA: interpretacao",
+      "tokens": 980,
+      "hash": "2a98123a7dcb0eb8",
+      "size": 3436,
+      "mtimeMs": 1798197713472.8896,
+      "updatedAt": "2026-12-25T11:21:55.029Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "interpretacao",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 104,
+          "tokens": 898
+        }
+      ]
+    },
+    "docs/decisoes/0112-uso-e-comparacao-de-tokens-ia.md": {
+      "description": "0112 — Uso e comparação de tokens de IA",
+      "tokens": 648,
+      "hash": "0345052dd742f8c2",
+      "size": 2653,
+      "mtimeMs": 1798197717161.5586,
+      "updatedAt": "2026-12-25T11:21:57.947Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/uso-openrouter.ts": {
+      "description": "Converte custo em USD informado pelo OpenRouter para centavos de real (câmbio conservador 5,5).",
+      "tokens": 958,
+      "hash": "55840f31c5aae1b6",
+      "size": 3357,
+      "mtimeMs": 1798206653549.7075,
+      "updatedAt": "2026-12-25T13:50:53.728Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "custoOpenRouterEmCentavos",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 20,
+          "tokens": 64
+        },
+        {
+          "name": "inteiroNaoNegativo",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 24,
+          "tokens": 44
+        },
+        {
+          "name": "custoUsdInformado",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 31,
+          "tokens": 107
+        },
+        {
+          "name": "lerUsoInformadoOpenRouter",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 70,
+          "tokens": 524
+        },
+        {
+          "name": "usoOpenRouterSemTokens",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 86,
+          "tokens": 85
+        }
+      ]
+    },
+    "lib/integrations/mercados/ia-mercado.ts": {
+      "description": "Configuração do Vercel AI Gateway para a CLI `--gateway`. Host travado em ai-gateway.vercel.sh.",
+      "tokens": 1002,
+      "hash": "c11c9d9301a9792a",
+      "size": 3514,
+      "mtimeMs": 1798206757218.0432,
+      "updatedAt": "2026-12-25T13:52:37.483Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ambienteIaGateway",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 16,
+          "tokens": 44
+        },
+        {
+          "name": "usaGatewayIaMercado",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 48
+        },
+        {
+          "name": "rotuloProvedorIaMercado",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 24,
+          "tokens": 48
+        },
+        {
+          "name": "modeloPermitidoIaMercado",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 30,
+          "tokens": 86
+        },
+        {
+          "name": "timeoutIaMercado",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 37,
+          "tokens": 71
+        },
+        {
+          "name": "modeloGatewayValido",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 42,
+          "tokens": 55
+        },
+        {
+          "name": "obterConfiguracaoGateway",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 71,
+          "tokens": 338
+        },
+        {
+          "name": "mensagemIaMercadoNaoConfigurada",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 78,
+          "tokens": 100
+        },
+        {
+          "name": "exigirChaveIaGateway",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 85,
+          "tokens": 71
+        }
+      ]
+    },
+    "lib/services/plataforma/analise-precos-cli.ts": {
+      "description": "Lê flags, lista e termos da análise de preços.",
+      "tokens": 3148,
+      "hash": "6cb59263269653fc",
+      "size": 11092,
+      "mtimeMs": 1798229567806.7307,
+      "updatedAt": "2026-12-25T20:12:47.999Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "moeda",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 23,
+          "tokens": 34
+        },
+        {
+          "name": "seguro",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 48,
+          "tokens": 210
+        },
+        {
+          "name": "lerArgumentosDaAnaliseCli",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 75,
+          "tokens": 280
+        },
+        {
+          "name": "unidadeDoGrupo",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 79,
+          "tokens": 34
+        },
+        {
+          "name": "fatorDoGrupo",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 83,
+          "tokens": 26
+        },
+        {
+          "name": "linhasDoResumoLista",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 108,
+          "tokens": 257
+        },
+        {
+          "name": "linhasDoItem",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 152,
+          "tokens": 564
+        },
+        {
+          "name": "ofertasDoCatalogo",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 160,
+          "tokens": 150
+        },
+        {
+          "name": "executarAnalisePrecosCli",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 256,
+          "tokens": 1204
+        }
+      ]
+    },
+    "scripts/avaliar-motor-mercado.ts": {
+      "description": "Declares argumentos",
+      "tokens": 663,
+      "hash": "130a1d1c16790d19",
+      "size": 2319,
+      "mtimeMs": 1798206850517.8142,
+      "updatedAt": "2026-12-25T13:54:10.760Z",
+      "source": "hook"
+    },
+    "lib/services/plataforma/analise-precos-cli.test.ts": {
+      "description": "Declares escrever",
+      "tokens": 2336,
+      "hash": "c8cbdfee0826ec6a",
+      "size": 8192,
+      "mtimeMs": 1798229576127.2554,
+      "updatedAt": "2026-12-25T20:12:56.332Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/ia-mercado.test.ts": {
+      "description": "Declares configuracao",
+      "tokens": 574,
+      "hash": "577f37ef5d6c0655",
+      "size": 2017,
+      "mtimeMs": 1798206918486.8823,
+      "updatedAt": "2026-12-25T13:55:19.053Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0113-ia-mercado-vercel-ai-gateway.md": {
+      "description": "0113 — IA de mercado no Vercel AI Gateway",
+      "tokens": 376,
+      "hash": "c6effc9fed2a3015",
+      "size": 1534,
+      "mtimeMs": 1798206871455.8008,
+      "updatedAt": "2026-12-25T13:54:31.653Z",
+      "source": "hook"
+    },
+    "lib/integrations/mercados/cliente-ia-mercado.ts": {
+      "description": "Exports conteudoMensagemChatIA, corpoChatIaMercado",
+      "tokens": 286,
+      "hash": "4c031dac3d9cfe6f",
+      "size": 998,
+      "mtimeMs": 1798206911152.4167,
+      "updatedAt": "2026-12-25T13:55:11.745Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0114-analise-lista-alimentos-cli.md": {
+      "description": "0114 — Análise de preços da lista de alimentos na CLI",
+      "tokens": 318,
+      "hash": "eb0ea68c92c15544",
+      "size": 1305,
+      "mtimeMs": 1798229590438.3596,
+      "updatedAt": "2026-12-25T20:13:12.489Z",
+      "source": "hook"
+    },
+    "docs/busca-e-analise-de-mercados.md": {
+      "description": "Busca e análise de preços de mercado",
+      "tokens": 5619,
+      "hash": "6caf9ee337bb3c46",
+      "size": 22905,
+      "mtimeMs": 1798231450280.8264,
+      "updatedAt": "2026-12-25T20:44:10.780Z",
+      "source": "hook"
+    },
+    "docs/decisoes/0115-mcp-contrato-cardapio-comparativo-lista.md": {
+      "description": "ADR 0115 — MCP: contrato, cardápio, comparativo, lista e atalhos (#233)",
+      "tokens": 414,
+      "hash": "ee4cc605b0e7697a",
+      "size": 1697,
+      "mtimeMs": 1798314069249.368,
+      "updatedAt": "2026-12-26T19:41:09.791Z",
+      "source": "hook"
     }
   },
   "preamble": [

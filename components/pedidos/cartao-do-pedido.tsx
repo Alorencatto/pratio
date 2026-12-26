@@ -54,6 +54,7 @@ export function CartaoDoPedido({ pedido, status, papel, hoje, emArrasto = false,
             <HStack gap={2} vAlign="center" wrap="wrap">
               <Link href={`/pedidos/${pedido.id}`} weight="semibold">{`#${pedido.numero}`}</Link>
               {ifood ? <Badge label="iFood" variant="orange" /> : null}
+              {pedido.criadoViaMcp ? <Badge label="Manual · via MCP" variant="neutral" /> : null}
               {pendentes > 0 ? <Badge label="Custo incompleto" variant="warning" /> : null}
             </HStack>
             <Text maxLines={1} weight="medium">{pedido.cliente.nome}</Text>

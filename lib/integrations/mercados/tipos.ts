@@ -26,7 +26,7 @@ export type ContextoLeituraMercado = {
 
 export type AdaptadorMercado = {
   codigo: CodigoMercadoSalto
-  listarUrls: (fetchFn: FetchMercado) => Promise<string[]>
+  listarUrls: (fetchFn: FetchMercado, cep?: string) => Promise<string[]>
   lerOfertas: (fetchFn: FetchMercado, url: string, contexto?: ContextoLeituraMercado) => Promise<OfertaColetada[]>
 }
 

@@ -274,7 +274,19 @@ export async function listarPedidosDoCliente(tenantId: string, clienteId: string
   const [linhas, todosParaResumo] = await Promise.all([
     db.pedido.findMany({
       where: { clienteId },
-      select: { id: true, numero: true, status: true, statusPagamento: true, canal: true, tipoEntrega: true, dataEntrega: true, totalCentavos: true, createdAt: true, _count: { select: { itens: true } } },
+      select: {
+        id: true,
+        numero: true,
+        status: true,
+        statusPagamento: true,
+        canal: true,
+        tipoEntrega: true,
+        dataEntrega: true,
+        totalCentavos: true,
+        createdAt: true,
+        _count: { select: { itens: true } },
+        eventos: { where: { tipo: "STATUS", statusAnterior: null, descricao: { contains: "via MCP" } }, select: { id: true }, take: 1 },
+      },
       orderBy: [{ dataEntrega: "desc" }, { numero: "desc" }, { id: "desc" }],
       take: filtros.limite + 1,
       ...(filtros.cursor ? { cursor: { id: filtros.cursor }, skip: 1 } : {}),
@@ -283,7 +295,7 @@ export async function listarPedidosDoCliente(tenantId: string, clienteId: string
   ])
 
   const itens = linhas.slice(0, filtros.limite).map((p) => ({
-    id: p.id, numero: p.numero, status: p.status, statusPagamento: p.statusPagamento, canal: p.canal, tipoEntrega: p.tipoEntrega, dataEntrega: daDataDoBanco(p.dataEntrega), totalCentavos: p.totalCentavos, totalItens: p._count.itens, createdAt: p.createdAt,
+    id: p.id, numero: p.numero, status: p.status, statusPagamento: p.statusPagamento, canal: p.canal, tipoEntrega: p.tipoEntrega, dataEntrega: daDataDoBanco(p.dataEntrega), totalCentavos: p.totalCentavos, totalItens: p._count.itens, criadoViaMcp: p.eventos.length > 0, createdAt: p.createdAt,
   }))
   const resumo = resumoHistoricoPedidos(todosParaResumo.map((p) => ({ status: p.status, totalCentavos: p.totalCentavos, dataEntrega: daDataDoBanco(p.dataEntrega) })))
   return { itens, proximoCursor: linhas.length > filtros.limite ? itens.at(-1)?.id ?? null : null, resumo }

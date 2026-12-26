@@ -327,6 +327,37 @@
       "tags": ["mercados", "sonda", "cep"],
       "occurrences": 1,
       "updated_at": "2026-12-21"
+    },
+    {
+      "id": "bug-022",
+      "timestamp": "2026-12-21T18:25:00Z",
+      "error_message": "Invalid value for argument `codigo`. Expected CodigoMercadoSalto ao upsertar SONDA",
+      "file": "lib/services/plataforma/fontes-mercado.ts",
+      "root_cause": "O schema e o banco já tinham SONDA, MAX_ATACADISTA e DELTA, mas lib/generated/prisma ainda enumerava só PAGUE_MENOS, SAO_VICENTE e TENDA. O client gerado não entra no git.",
+      "fix": "Rodar pnpm exec prisma generate depois de puxar a migration 20261221150000_novos_mercados_cli.",
+      "tags": [
+        "prisma",
+        "mercados",
+        "cli",
+        "adr-0108"
+      ],
+      "occurrences": 2,
+      "updated_at": "2026-12-21"
+    },
+    {
+      "id": "bug-023",
+      "timestamp": "2026-12-21T19:36:00Z",
+      "error_message": "Attempted to call buttonVariants() from the server",
+      "file": "components/compras/tela-pesquisa-mercado.tsx",
+      "root_cause": "buttonVariants é exportada de um módulo com use client e não pode ser executada pelo componente de servidor.",
+      "fix": "Renderizar o componente Button com Next Link no lugar de chamar buttonVariants no servidor.",
+      "tags": [
+        "next",
+        "shadcn",
+        "compras"
+      ],
+      "occurrences": 1,
+      "updated_at": "2026-12-21"
     }
   ]
 }

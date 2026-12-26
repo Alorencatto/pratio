@@ -39,6 +39,14 @@ describe("adaptador Tenda", () => {
     await expect(adaptadorTenda.lerOfertas(fetchFn, "https://www.tendaatacado.com.br/busca?q=arroz")).rejects.toThrow(/robots/)
   })
 
+  it("confirma a oferta pública de lojas pelo CEP configurado antes de ler o catálogo", async () => {
+    const buscar = vi.fn(async (url: string) => new Response(
+      url.includes("/zip/") ? JSON.stringify([{ id: 7 }]) : "<loc>https://www.tendaatacado.com.br/produto/arroz-5kg</loc>",
+    ))
+    await expect(adaptadorTenda.listarUrls(buscar, "18010000")).resolves.toHaveLength(1)
+    expect(buscar.mock.calls[0]?.[0]).toContain("/zip/18010000")
+  })
+
   it("lê preço e completa o tamanho pela página pública (JSON-LD)", () => {
     const oferta = extrairOfertaTenda(
       fixtureTenda("tenda-produto.html"),

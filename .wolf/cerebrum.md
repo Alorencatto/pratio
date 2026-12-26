@@ -61,6 +61,9 @@ budget_tokens: 2000
 - [2026-11-30] ADR 0006 (S1): onboarding marcado no AuditLog (sem coluna); configurações em duas chamadas PUT; RF-003 parcial; slug só no onboarding.
 
 - [2026-12-21] ADR 0105/D117 (#225): motor de preços de mercado usa regras determinísticas (tipo de produto, tamanho no nome/página, preço por unidade base), conjunto dourado em `pnpm avaliar:mercados` e fallback Crawl4AI + OpenRouter somente `:free` opt-in pela CLI (`--ia`). O pool gratuito do OpenRouter deu 429/timeout na medição ao vivo; adoção operacional da IA adiada, cron/tela permanecem determinísticos.
+- [2026-12-25] ADR 0113/D125: `--gateway` na CLI de mercados usa o Vercel AI Gateway (`AI_GATEWAY_API_KEY` no `.env`); `--ia` permanece `:free`. A CLI lê `.env`, não `.env.local`. Painel de pesquisa força OpenRouter gratuito.
+- [2026-12-25] ADR 0114/D126: `pnpm analisar:mercados --lista alimentos.txt` analisa cada alimento do catálogo já coletado. Com `--gateway`, a execução imprime tokens e custo; o histórico fica em `pnpm uso:ia --origem CLI_ANALISE`.
+- [2026-12-25] Guia operacional do módulo: `docs/busca-e-analise-de-mercados.md`. Coleta grava o catálogo; análise só lê. Max e Delta sem preço público encerram a CLI com código 1.
 - [2026-12-21] ADR 0109: a busca `/delivery/busca` da Sonda mostra Delivery Mooca e o HTML traz um template `item_id` não numérico antes da lista real. CEP de loja Salto 2 (`13327-300`) usa `/salto2` e exige afiliação `Salto 2`. O delivery não atende CEP de Salto. `/salto1` não trouxe grade pública. Importar `fontes-mercado` em serviço de tela puxa Prisma e quebra teste unitário sem `DATABASE_URL`.
 
 - [2026-12-13] O Tailwind 4 no Pratio usa o loader do Turbopack. O dev em Webpack não gera as classes do kit shadcn. O CLI shadcn detecta a folha pela importação direta de tailwindcss; declare a ordem das camadas antes dela.

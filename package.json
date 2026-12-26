@@ -25,7 +25,9 @@
     "test:isolamento": "vitest run --project integracao",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "analisar:mercados": "tsx scripts/analisar-precos-mercados.ts",
+    "uso:ia": "tsx scripts/uso-ia.ts"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.17",

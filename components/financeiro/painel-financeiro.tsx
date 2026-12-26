@@ -14,6 +14,7 @@ import { useState } from "react"
 
 import { CmvDoPeriodo } from "@/components/financeiro/cmv-do-periodo"
 import { ComprasVsFichas } from "@/components/financeiro/compras-vs-fichas"
+import { CustoRealizadoDoPeriodo } from "@/components/financeiro/custo-realizado-do-periodo"
 import { FechamentoDoPeriodo } from "@/components/financeiro/fechamento-do-periodo"
 import { primeiroDiaDoMes } from "@/lib/domain/fechamento"
 import { dataBrasileira } from "@/lib/domain/lista-compras-texto"
@@ -172,6 +173,7 @@ export function PainelFinanceiro({
         </VStack>
         <FechamentoDoPeriodo fechamento={fechamento} />
         <CmvDoPeriodo cmv={cmv} />
+        {cmv.realizado ? <CustoRealizadoDoPeriodo realizado={cmv.realizado} /> : null}
         <ComprasVsFichas dados={comprasVsFichas} />
         <VStack gap={6}>
           <Text color="secondary">Margem pelo custo do pedido (com descontos e taxas). Entrega fica fora da receita de produtos.</Text>

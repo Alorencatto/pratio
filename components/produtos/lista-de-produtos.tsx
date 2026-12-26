@@ -20,6 +20,7 @@ import { usePaginacaoPorCursor, type PaginaComCursor } from "@/components/comuns
 import { PaginacaoDeLista } from "@/components/comuns/paginacao-de-lista"
 import { CartaoDeLista } from "@/components/comuns/cartao-de-lista"
 import { LegendaDeStatus } from "@/components/comuns/legenda-de-status"
+import { ROTULO_CAUSA_DESVIO, type CausaDesvio } from "@/lib/domain/custo-realizado"
 import { formatarPercentual } from "@/lib/domain/rotulos"
 import { LIMITE_PADRAO_LISTA } from "@/lib/ui/limites-de-lista"
 import { useMediaQuery } from "@astryxdesign/core/hooks"
@@ -34,7 +35,21 @@ interface Produto {
   custoTotalCentavos: number | null
   margemAlvoPercent: number | null
   margemRealPercent: number | null
+  margemPlanejadaPercent: number | null
+  margemRealizadaPercent: number | null
+  usouCustoCadastrado: boolean | null
+  causasDesvio: CausaDesvio[] | null
   ativo: boolean
+}
+
+function textoMargemRealizada(p: Produto): string {
+  if (p.margemRealizadaPercent === null || p.margemRealizadaPercent === undefined) return "—"
+  const causas = (p.causasDesvio ?? []).map((c) => ROTULO_CAUSA_DESVIO[c]).join(", ")
+  return [
+    formatarPercentual(p.margemRealizadaPercent),
+    p.usouCustoCadastrado ? "custo cadastrado" : "",
+    causas,
+  ].filter(Boolean).join(" · ")
 }
 type Linha = Produto & Record<string, unknown>
 type SortKey = "nome" | "categoria" | "cliente" | "preco" | "custo" | "margem"
@@ -96,7 +111,8 @@ export function ListaDeProdutos({
     { key: "preco", header: "Preço", renderCell: (p) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.precoVendaCentavos / 100), sortable: true },
     ...(verCusto ? [
       { key: "custo", header: "Custo", renderCell: (p: Linha) => p.custoTotalCentavos === null ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.custoTotalCentavos / 100), sortable: true },
-      { key: "margem", header: "Margem real", renderCell: (p: Linha) => { const margem = p.margemRealPercent ?? 0; const variant = margem < 0 ? "error" : margem < (p.margemAlvoPercent ?? 40) / 2 ? "warning" : "success"; return <HStack gap={2} vAlign="center"><StatusDot variant={variant} label={margem < 0 ? "Negativa" : variant === "warning" ? "Atenção" : "OK"} /><Text>{formatarPercentual(margem)}</Text></HStack> }, sortable: true },
+      { key: "margem", header: "Margem planejada", renderCell: (p: Linha) => { const margem = p.margemPlanejadaPercent ?? p.margemRealPercent ?? 0; const variant = margem < 0 ? "error" : margem < (p.margemAlvoPercent ?? 40) / 2 ? "warning" : "success"; return <HStack gap={2} vAlign="center"><StatusDot variant={variant} label={margem < 0 ? "Negativa" : variant === "warning" ? "Atenção" : "OK"} /><Text>{formatarPercentual(margem)}</Text></HStack> }, sortable: true },
+      { key: "margemRealizada", header: "Margem realizada", renderCell: (p: Linha) => textoMargemRealizada(p) },
     ] : []),
     { key: "situacao", header: "Situação", renderCell: (p) => p.ativo ? "Ativo" : "Inativo" },
     ...(podeEditar ? [{ key: "duplicar", header: "Ações", renderCell: (p: Linha) => <Button label="Duplicar" variant="secondary" size="sm" onClick={() => void duplicar(p.id)} /> }] : []),
@@ -170,7 +186,7 @@ export function ListaDeProdutos({
                       key={p.id}
                       titulo={p.nome}
                       subtitulo={[p.cliente?.nome, p.categoria?.nome].filter(Boolean).join(" · ") || undefined}
-                      descricao={verCusto ? `Custo: ${p.custoTotalCentavos === null ? "—" : formatarDinheiro(p.custoTotalCentavos)} · Margem real: ${p.margemRealPercent === null ? "—" : formatarPercentual(p.margemRealPercent)}` : undefined}
+                      descricao={verCusto ? `Custo: ${p.custoTotalCentavos === null ? "—" : formatarDinheiro(p.custoTotalCentavos)} · Planejada: ${p.margemPlanejadaPercent === null ? "—" : formatarPercentual(p.margemPlanejadaPercent)} · Realizada: ${textoMargemRealizada(p)}` : undefined}
                       valor={formatarDinheiro(p.precoVendaCentavos)}
                       status={p.ativo ? undefined : { variant: "neutral", label: "Inativo" }}
                       href={podeEditar ? `/produtos/${p.id}` : undefined}

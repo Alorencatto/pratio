@@ -13,7 +13,7 @@ O painel financeiro já mostra custo e margem teóricos (snapshot do pedido). O 
 ## Decisão
 
 1. **CMV teórico** = Σ `Pedido.custoDiretoCentavos` dos pedidos do período (`pedidosDoPeriodo`: `dataEntrega` em `[de, ate]`, `status notIn [PENDENTE, CANCELADO]`). Bate com o “Custo direto” do fechamento (RF-906). Não usa `custoTotalCentavos` (inclui indireto).
-2. **CMV real** = consumo de insumos pelas movimentações (`tipoItem = INSUMO`, `delta = saldoAtual − saldoAnterior < 0`, tipos `PRODUCAO|SAIDA|PERDA|AJUSTE`), valorado pelo mesmo `c_i` implícito no teórico (via `explodirInsumos`), arredondado em centavos só no total (`ROUND_HALF_UP`). Quantidade sempre por `saldoAnterior − saldoAtual` (baixa multi-lote).
+2. **CMV real** = consumo de insumos pelas movimentações (`tipoItem = INSUMO`, `delta = saldoAtual − saldoAnterior < 0`, tipos `PRODUCAO|SAIDA|PERDA|AJUSTE`), arredondado em centavos só no total (`ROUND_HALF_UP`). Quantidade sempre por `saldoAnterior − saldoAtual` (baixa multi-lote). A partir do #205 ([ADR 0118](0118-custo-e-margem-realizados.md)), cada linha é valorada pelo custo de compra do lote; sem compra, pelo custo cadastrado. O `c_i` implícito permanece no domínio de comparação por quantidade quando não há lote.
 3. **Compras** (`RECEBIDA`/`DIVERGENTE`) aparecem só como informação complementar; não são o CMV real.
 4. Sem módulo ESTOQUE ou sem saída de insumo: teórico normal, `real: null` + motivo, desvio `null` (“—”), nunca `R$ 0,00`.
 5. Instantes (`MovimentacaoEstoque.createdAt`) filtrados pelo dia civil no fuso do tenant.

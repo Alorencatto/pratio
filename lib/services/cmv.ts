@@ -10,10 +10,11 @@ import {
   type CompraItemParaVariacao,
   type InsumoParaValoracao,
   type MovimentacaoParaCmv,
-  type ResultadoCmvDominio,
 } from "@/lib/domain/cmv"
-import type { RelatorioDePerdas } from "@/lib/domain/perda-estoque"
 import { montarPerdasDoPeriodo } from "@/lib/services/cmv-perdas"
+import { respostaSemReal, type ResultadoCmv } from "@/lib/services/cmv-resposta"
+import { calcularCustoRealizadoDoPeriodo } from "@/lib/services/custo-realizado"
+import { formatarPercentual } from "@/lib/domain/rotulos"
 import {
   diasCivisInclusivos,
   intervaloCivilNoFuso,
@@ -28,57 +29,7 @@ import {
 } from "@/lib/services/cmv-catalogo"
 import { prismaDoTenant } from "@/lib/tenant/prisma-tenant"
 
-export interface ResultadoCmv {
-  periodo: PeriodoFinanceiro
-  teorico: { centavos: number; percentualReceita: string | null }
-  real: { centavos: number; percentualReceita: string | null } | null
-  motivoRealIndisponivel: string | null
-  desvioCentavos: number | null
-  desvioPercentualReceita: string | null
-  receitaBaseCentavos: number
-  comprasRecebidasCentavos: number
-  mensagemCompras: string | null
-  causas: ResultadoCmvDominio["causas"] | null
-  /** Relatório de desperdício (#200); null se o CMV real estiver indisponível. */
-  perdas: RelatorioDePerdas | null
-  porInsumo: ResultadoCmvDominio["porInsumo"]
-  avisos: string[]
-  estoqueAtivo: boolean
-}
-
-function respostaSemReal(
-  periodo: PeriodoFinanceiro,
-  cmvTeoricoCentavos: number,
-  receitaBaseCentavos: number,
-  motivo: string,
-  comprasRecebidasCentavos: number,
-  mensagemCompras: string,
-  avisos: string[],
-  estoqueAtivo: boolean,
-): ResultadoCmv {
-  const parcial = calcularCmvDominio({
-    cmvTeoricoCentavos,
-    receitaBaseCentavos,
-    insumos: [],
-    movimentacoes: [],
-  })
-  return {
-    periodo,
-    teorico: { centavos: cmvTeoricoCentavos, percentualReceita: parcial.cmvTeoricoPercentual },
-    real: null,
-    motivoRealIndisponivel: motivo,
-    desvioCentavos: null,
-    desvioPercentualReceita: null,
-    receitaBaseCentavos,
-    comprasRecebidasCentavos,
-    mensagemCompras,
-    causas: null,
-    perdas: null,
-    porInsumo: [],
-    avisos,
-    estoqueAtivo,
-  }
-}
+export type { ResultadoCmv }
 
 /** RF-908: CMV real × teórico no período do tenant. */
 export async function calcularCmv(
@@ -280,13 +231,19 @@ export async function calcularCmv(
     comprasRecebidasCentavos,
   )
 
+  const realizado = await calcularCustoRealizadoDoPeriodo(tenantId, periodo, timezone)
+  const cmvRealCentavos = realizado.totalRealizadoCentavos
+  const desvioCentavos = cmvRealCentavos - resultado.cmvTeoricoCentavos
+  const percentual = (parte: number) =>
+    receitaBaseCentavos <= 0 ? null : formatarPercentual((parte / receitaBaseCentavos) * 100, 1)
+
   return {
     periodo,
     teorico: { centavos: resultado.cmvTeoricoCentavos, percentualReceita: resultado.cmvTeoricoPercentual },
-    real: { centavos: resultado.cmvRealCentavos, percentualReceita: resultado.cmvRealPercentual },
+    real: { centavos: cmvRealCentavos, percentualReceita: percentual(cmvRealCentavos) },
     motivoRealIndisponivel: null,
-    desvioCentavos: resultado.desvioCentavos,
-    desvioPercentualReceita: resultado.desvioPercentualReceita,
+    desvioCentavos,
+    desvioPercentualReceita: percentual(desvioCentavos),
     receitaBaseCentavos,
     comprasRecebidasCentavos,
     mensagemCompras,
@@ -295,5 +252,6 @@ export async function calcularCmv(
     porInsumo: resultado.porInsumo,
     avisos,
     estoqueAtivo,
+    realizado,
   }
 }

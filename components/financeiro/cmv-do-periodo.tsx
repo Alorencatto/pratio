@@ -198,8 +198,8 @@ export function CmvDoPeriodo({ cmv }: { cmv: ResultadoCmv }) {
           </Text>
           <Text color="secondary">
             CMV real = quantidade que saiu do estoque de insumos (produção, perda, saída e ajuste
-            negativo), valorada pelo mesmo custo unitário implícito no teórico — assim o desvio
-            reflete quantidade, não preço de compra.
+            negativo), valorada pelo custo de compra do lote. Sem compra registrada, usa o custo
+            cadastrado do insumo.
           </Text>
           <Text color="secondary">
             Desvio R$ = CMV real − CMV teórico. Desvio % e CMV % usam a receita base (total do

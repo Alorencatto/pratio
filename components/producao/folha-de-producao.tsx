@@ -12,6 +12,8 @@ import {
 } from "@/lib/domain/producao-impressao"
 import { formatarReais } from "@/lib/domain/rotulos"
 
+import { PreparoPorReceita } from "./preparo-por-receita"
+
 const quantidade = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 })
 
 /**
@@ -55,6 +57,10 @@ export function FolhaDeProducaoView({
             : ` · custo estimado ${formatarReais(folha.custoEstimadoCentavos)}`}
         </Text>
       </VStack>
+
+      {folha.preparos.length > 0 ? (
+        <PreparoPorReceita preparos={folha.preparos} titulo="Preparo por receita" />
+      ) : null}
 
       {folha.dias.map((dia) => (
         <section key={dia.data} aria-label={`Produção de ${dataBrasileira(dia.data)}`}>

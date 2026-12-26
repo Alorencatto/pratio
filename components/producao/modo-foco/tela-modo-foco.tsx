@@ -14,6 +14,7 @@ import { sugerirLotesDosItens } from "@/lib/domain/lote-producao"
 import { ErroApi, atualizar, aplicarParcial, postar } from "@/lib/http/cliente"
 import type { LoteDaOrdem, OrdemDeProducaoData } from "@/lib/services/ordens-producao"
 
+import { PreparoPorReceita } from "../preparo-por-receita"
 import { AtalhoSair } from "./atalho-sair"
 import { CabecalhoModoFoco } from "./cabecalho-modo-foco"
 import { CartoesDoModoFoco } from "./cartoes-do-modo-foco"
@@ -260,6 +261,7 @@ export function TelaModoFoco({ dados }: { dados: DadosDoModoFoco }) {
       {erroGeral ? <Banner status="error" title={erroGeral} collapsible={false} /> : null}
       {ordemConcluida ? <Banner status="success" title="Dia concluído" description="A ordem deste dia já foi baixada no estoque." collapsible={false} endContent={lotesDoDia.length > 0 ? <Button label="Etiquetas do dia" variant="secondary" size="sm" onClick={() => setEtiquetasAbertas(true)} /> : undefined} /> : null}
       <RendimentosDoDia esperados={dados.rendimentosEsperados} valores={rendimentos.valores} somenteLeitura={ordemConcluida} salvando={rendimentos.salvando} aoAlterar={rendimentos.alterar} aoRegistrar={() => void rendimentos.registrar().catch(() => undefined)} />
+      {dados.preparos.length > 0 ? <PreparoPorReceita preparos={dados.preparos} titulo="Preparo do dia" /> : null}
       <CartoesDoModoFoco itens={itens} ocupados={ocupados} erros={erros} tentativas={tentativas} somenteLeitura={ordemConcluida} comEstoque={dados.comEstoque} aoAlterar={(produtoId, proxima) => void aplicarQuantidade(produtoId, proxima)} aoAbrirFicha={setFichaProdutoId} />
       {dados.comEstoque && !ordemConcluida ? <HStack><Button label="Concluir o dia e dar baixa no estoque" variant="primary" size="lg" isDisabled={baixando || preparando} isLoading={preparando} onClick={() => void abrirConclusao()} /></HStack> : null}
 

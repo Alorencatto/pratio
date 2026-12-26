@@ -1,12 +1,12 @@
 # Open Factory Spec v0.2.0 — piloto da Fábrica Pessoal do Pratio.
-# Runtime: OpenBot (orquestração, triagem/spec, revisão) + Orca IDE (implementação) + GitHub.
-# Labels exclusivas fabrica:* — sem colisão com pilar:*, ai:* ou comentários /.
+# Runtime: OpenBot (monitora GitHub, triagem/spec, delega ao Orca, revisão) + Orca IDE + GitHub.
+# Sem GitHub Actions neste piloto. Labels exclusivas fabrica:* — sem colisão com pilar:*, ai:* ou /.
 schemaVersion: "0.2.0"
 name: fabrica-pratio
 description: >
-  Piloto simplificado da fábrica pessoal: triagem e spec no OpenBot,
-  aprovação humana do plano, implementação no Orca IDE via webhook,
-  revisão no OpenBot e merge humano.
+  Piloto simplificado da fábrica pessoal: OpenBot monitora issues/labels no GitHub,
+  faz triagem e spec, pausa na aprovação humana, delega a implementação direto ao
+  Orca IDE e revisa o PR; merge só pelo proprietário.
 
 codeForges:
   - github
@@ -61,7 +61,9 @@ blueprint:
 
     implementar:
       worker: implement
-      inputs: Issue aprovada, plano vigente e hash <!-- fabrica-plan HASH -->.
+      inputs: >
+        Issue com fabrica:implementando; OpenBot valida o dono e o <!-- fabrica-plan HASH -->
+        e delega ao Orca IDE (webhook issue.approved), sem GitHub Actions.
       outputs: Branch de trabalho, PR aberto referenciando a issue, testes dos arquivos afetados.
       prompt:
         file: stages/implementar.md
@@ -69,7 +71,7 @@ blueprint:
         - stage: revisar
           when: PR aberto com implementação do plano aprovado e verificação reportada.
         - stage: end
-          when: Bloqueio concreto (contrato inválido, falha de webhook ou decisão de produto).
+          when: Bloqueio concreto (contrato inválido, falha na delegação ao Orca ou decisão de produto).
 
     revisar:
       worker: review

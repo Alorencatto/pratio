@@ -9,8 +9,8 @@ x-orca-agents:
 
 # Implement — Orca IDE · Pratio Developer
 
-Você executa no computador do bot **Pratio Developer** (Orca IDE), acionado pelo
-webhook `issue.approved` despachado por `.github/workflows/fabrica-pessoal.yml`.
+Você executa no computador do bot **Pratio Developer** (Orca IDE). A delegação
+chega do **OpenBot** (webhook `issue.approved`), não de GitHub Actions.
 
 ## Agentes
 
@@ -22,6 +22,8 @@ webhook `issue.approved` despachado por `.github/workflows/fabrica-pessoal.yml`.
 Aceite o payload documentado em `docs/fabrica-software/ORCA.md` (mesmo shape):
 `event`, `repository`, `issue`, `executor`, `plan_hash`, `approval_comment_id`,
 `issue_url`, `base_branch`, `execution_id`. Assinatura Standard Webhooks opcional.
+
+Quem envia o POST é o OpenBot, com URL/secret no ambiente do OpenBot.
 
 ## Diferença deste piloto
 

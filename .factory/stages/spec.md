@@ -27,4 +27,4 @@ Inclua: objetivo, RF-xxx (ou número da issue), situação atual, critérios de 
 3. Remova `fabrica:pronta` se ainda estiver presente e aplique `fabrica:plano`.
 4. Peça ao proprietário (ID 71663475) que revise e, se aprovar, aplique `fabrica:implementando`.
 
-Aguarde o gate `aprovar_plano`. Não dispare Orca nem GitHub Actions.
+Aguarde o gate `aprovar_plano`. Não delegue ao Orca nesta etapa.
